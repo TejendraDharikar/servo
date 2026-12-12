@@ -17,8 +17,8 @@
 
 import * as runtime from "@prisma/client/runtime/index-browser"
 
-export type * from '../models.ts'
-export type * from './prismaNamespace.ts'
+export type * from '../models.js'
+export type * from './prismaNamespace.js'
 
 export const Decimal = runtime.Decimal
 
@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Provider: 'Provider',
   Service: 'Service',
+  Category: 'Category',
   Booking: 'Booking',
   Review: 'Review'
 } as const
@@ -91,9 +92,15 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const ProviderScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  profession: 'profession',
   bio: 'bio',
   location: 'location',
+  avatarUrl: 'avatarUrl',
+  isVerified: 'isVerified',
   rating: 'rating',
+  reviewsCount: 'reviewsCount',
+  completedJobs: 'completedJobs',
+  startingPrice: 'startingPrice',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -104,14 +111,33 @@ export type ProviderScalarFieldEnum = (typeof ProviderScalarFieldEnum)[keyof typ
 export const ServiceScalarFieldEnum = {
   id: 'id',
   providerId: 'providerId',
+  categoryId: 'categoryId',
   name: 'name',
   description: 'description',
   price: 'price',
+  durationEstimate: 'durationEstimate',
+  imageUrl: 'imageUrl',
+  isActive: 'isActive',
+  rating: 'rating',
+  reviewsCount: 'reviewsCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ServiceScalarFieldEnum = (typeof ServiceScalarFieldEnum)[keyof typeof ServiceScalarFieldEnum]
+
+
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  iconName: 'iconName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
 
 
 export const BookingScalarFieldEnum = {

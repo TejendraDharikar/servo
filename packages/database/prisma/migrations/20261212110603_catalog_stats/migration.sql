@@ -1,0 +1,8 @@
+-- AlterTable
+ALTER TABLE "Provider" ADD COLUMN     "completedJobs" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "reviewsCount" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "startingPrice" DECIMAL(10,2);
+
+-- AlterTable
+ALTER TABLE "Service" ADD COLUMN     "rating" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN     "reviewsCount" INTEGER NOT NULL DEFAULT 0;

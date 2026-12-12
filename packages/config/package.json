@@ -1,5 +1,9 @@
 {
   "name": "@servo/config",
   "version": "1.0.0",
-  "private": true
+  "private": true,
+  "scripts": {
+    "build": "exit 0",
+    "lint": "exit 0"
+  }
 }
