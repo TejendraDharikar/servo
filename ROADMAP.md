@@ -29,20 +29,22 @@ Replace mock data with the API so everything a visitor sees is real.
 - ✅ Provider profile page: real services, reviews and stats (invented stats removed)
 - ✅ Home page: categories, featured services and top providers from the API
 - ✅ Loading, empty and error states everywhere data is fetched; app-level error page
-- ⬜ Delete `src/data/mock-{services,providers,categories}.ts` and `src/types/{service,provider,category}.ts`
-  (unused now; left in place because they are not in git yet)
+- ✅ Removed the unused mock catalog data
 
 **Done when:** no page imports from `src/data` except testimonials, and the app works with
 the API stopped (shows errors instead of crashing).
 
-## Phase 2 — Provider dashboard ⬜
+## Phase 2 — Provider dashboard ✅
 
 Let providers run their own listing without touching the database.
 
-- ⬜ Protected `/dashboard` area (redirect to login when signed out; providers only)
-- ⬜ Edit profile: profession, bio, location, avatar URL
-- ⬜ Manage services: create, edit, activate/deactivate, delete
-- ⬜ Navbar link to the dashboard for providers
+- ✅ Protected `/dashboard` area (redirect to login when signed out; providers only)
+- ✅ Overview: directory visibility, stats, profile checklist
+- ✅ Edit profile: profession, bio, location, avatar URL
+- ✅ Manage services: create, edit, activate/deactivate, delete
+- ✅ Navbar link to the dashboard for providers; new providers land on the dashboard
+- ⬜ Public pages refresh up to 60 s after an edit (server cache). Revalidate on save if
+  that delay matters.
 
 **Done when:** a new provider can sign up and publish a service that appears on `/services`.
 

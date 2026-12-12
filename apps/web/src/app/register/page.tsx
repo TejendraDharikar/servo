@@ -43,7 +43,10 @@ export default function RegisterPage() {
   const selectedRole = useWatch({ control, name: "role" });
 
   const onSubmit = handleSubmit((values) =>
-    registerUser.mutate(values, { onSuccess: () => router.push("/") }),
+    registerUser.mutate(values, {
+      // New providers go straight to setting up their listing.
+      onSuccess: ({ user }) => router.push(user.role === "PROVIDER" ? "/dashboard" : "/"),
+    }),
   );
 
   return (

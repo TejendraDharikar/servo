@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, LogOut, UserCircle2 } from "lucide-react";
+import { ArrowRight, LayoutDashboard, LogOut, UserCircle2 } from "lucide-react";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
 
 interface AuthNavProps {
@@ -30,13 +30,24 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
   }
 
   if (user) {
+    const isProvider = user.role === "PROVIDER";
+
     if (variant === "desktop") {
       return (
         <>
+          {isProvider && (
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text"
+            >
+              <LayoutDashboard className="h-4 w-4" />
+              Dashboard
+            </Link>
+          )}
           <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-text">
             <UserCircle2 className="h-5 w-5 text-brand-primary" />
             {user.name.split(" ")[0]}
-            {user.role === "PROVIDER" && (
+            {isProvider && (
               <span className="rounded-full bg-brand-lavender px-2 py-0.5 text-[10px] font-semibold text-brand-primary">
                 Provider
               </span>
@@ -60,6 +71,15 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
         <p className="px-3 text-sm text-zinc-500">
           Signed in as <span className="font-semibold text-brand-text">{user.name}</span>
         </p>
+        {isProvider && (
+          <Link
+            href="/dashboard"
+            onClick={onNavigate}
+            className="w-full text-center rounded-lg bg-brand-primary py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover shadow-sm"
+          >
+            Dashboard
+          </Link>
+        )}
         <button
           type="button"
           onClick={handleLogout}
