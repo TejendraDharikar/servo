@@ -1,0 +1,63 @@
+import type { Request, Response, NextFunction } from "express";
+import type { ListCategoriesUseCase } from "../../application/use-cases/catalog/list-categories.use-case.js";
+import type { ListServicesUseCase } from "../../application/use-cases/catalog/list-services.use-case.js";
+import type { GetServiceUseCase } from "../../application/use-cases/catalog/get-service.use-case.js";
+import type { ListProvidersUseCase } from "../../application/use-cases/catalog/list-providers.use-case.js";
+import type { GetProviderUseCase } from "../../application/use-cases/catalog/get-provider.use-case.js";
+import { listProvidersQuerySchema, listServicesQuerySchema } from "../validators/catalog.validators.js";
+import { sendSuccess } from "../responses/api-response.helper.js";
+
+interface CatalogControllerDependencies {
+  listCategories: ListCategoriesUseCase;
+  listServices: ListServicesUseCase;
+  getService: GetServiceUseCase;
+  listProviders: ListProvidersUseCase;
+  getProvider: GetProviderUseCase;
+}
+
+/** Public, read-only endpoints for browsing categories, services and providers. */
+export class CatalogController {
+  constructor(private readonly deps: CatalogControllerDependencies) {}
+
+  listCategories = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      sendSuccess(res, { data: await this.deps.listCategories.execute() });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  listServices = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const filters = listServicesQuerySchema.parse(req.query);
+      sendSuccess(res, { data: await this.deps.listServices.execute(filters) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getService = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      sendSuccess(res, { data: await this.deps.getService.execute({ id: String(req.params.id) }) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  listProviders = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const filters = listProvidersQuerySchema.parse(req.query);
+      sendSuccess(res, { data: await this.deps.listProviders.execute(filters) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getProvider = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      sendSuccess(res, { data: await this.deps.getProvider.execute({ id: String(req.params.id) }) });
+    } catch (error) {
+      next(error);
+    }
+  };
+}

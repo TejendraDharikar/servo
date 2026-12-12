@@ -1,0 +1,113 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, LogOut, UserCircle2 } from "lucide-react";
+import { useCurrentUser, useLogout } from "@/hooks/use-auth";
+
+interface AuthNavProps {
+  variant: "desktop" | "mobile";
+  onNavigate?: () => void;
+}
+
+export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
+  const router = useRouter();
+  const { data: user, isPending } = useCurrentUser();
+  const logout = useLogout();
+
+  const handleLogout = () => {
+    logout.mutate(undefined, {
+      onSuccess: () => {
+        onNavigate?.();
+        router.push("/");
+      },
+    });
+  };
+
+  // Reserve space while the session loads to avoid the buttons flickering.
+  if (isPending) {
+    return <div className={variant === "desktop" ? "h-9 w-44" : "h-24"} aria-hidden />;
+  }
+
+  if (user) {
+    if (variant === "desktop") {
+      return (
+        <>
+          <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-text">
+            <UserCircle2 className="h-5 w-5 text-brand-primary" />
+            {user.name.split(" ")[0]}
+            {user.role === "PROVIDER" && (
+              <span className="rounded-full bg-brand-lavender px-2 py-0.5 text-[10px] font-semibold text-brand-primary">
+                Provider
+              </span>
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={logout.isPending}
+            className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text disabled:opacity-60"
+          >
+            <LogOut className="h-4 w-4" />
+            Log out
+          </button>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <p className="px-3 text-sm text-zinc-500">
+          Signed in as <span className="font-semibold text-brand-text">{user.name}</span>
+        </p>
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={logout.isPending}
+          className="w-full text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
+        >
+          Log out
+        </button>
+      </>
+    );
+  }
+
+  if (variant === "desktop") {
+    return (
+      <>
+        <Link
+          href="/login"
+          className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text"
+        >
+          Log In
+        </Link>
+        <Link
+          href="/register"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-primary-hover active:scale-95"
+        >
+          <span>Get Started</span>
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Link
+        href="/login"
+        onClick={onNavigate}
+        className="w-full text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+      >
+        Log In
+      </Link>
+      <Link
+        href="/register"
+        onClick={onNavigate}
+        className="w-full text-center rounded-lg bg-brand-primary py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover shadow-sm"
+      >
+        Get Started
+      </Link>
+    </>
+  );
+}

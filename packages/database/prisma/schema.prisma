@@ -43,9 +43,18 @@ model Provider {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  bio      String?
-  location String?
-  rating   Float     @default(0)
+  profession String?
+  bio        String?
+  location   String?
+  avatarUrl  String?
+  isVerified Boolean   @default(false)
+
+  // Denormalized stats, kept in sync by the API's write paths
+  rating        Float    @default(0)
+  reviewsCount  Int      @default(0)
+  completedJobs Int      @default(0)
+  startingPrice Decimal? @db.Decimal(10, 2)
+
   services Service[]
   bookings Booking[]
   reviews  Review[]
@@ -59,11 +68,37 @@ model Service {
   providerId String
   provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
-  name        String
-  description String?
-  price       Decimal @db.Decimal(10, 2)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  name             String
+  description      String?
+  price            Decimal @db.Decimal(10, 2)
+  durationEstimate String?
+  imageUrl         String?
+  isActive         Boolean @default(true)
+
+  // Denormalized stats, kept in sync by the API's write paths
+  rating       Float @default(0)
+  reviewsCount Int   @default(0)
 
   bookings Booking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([providerId])
+  @@index([categoryId])
+}
+
+model Category {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  iconName    String?
+
+  services Service[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -105,4 +140,6 @@ model Review {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([providerId])
 }

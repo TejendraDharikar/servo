@@ -1,0 +1,86 @@
+# Servo roadmap
+
+Servo is a marketplace where customers find local service providers (cleaning, plumbing,
+electrical, …) and book them. This roadmap lists what is built, what is next, and in what
+order. Each phase should leave the app working end to end before the next one starts.
+
+Status: ✅ done · 🚧 in progress · ⬜ not started
+
+---
+
+## Phase 0 — Foundations ✅
+
+- ✅ Monorepo: `apps/api` (Express 5, clean architecture), `apps/web` (Next.js 16),
+  `packages/database` (Prisma 7 + Postgres), `packages/contracts` (shared API types)
+- ✅ Health endpoints (`/api/health`, `/api/health/db`)
+- ✅ Auth: register / login / logout / me, bcrypt + JWT in an httpOnly cookie,
+  `requireAuth` and `requireRole` middleware
+- ✅ Web: login and register forms, session-aware navbar
+- ✅ Catalog API: categories, services and providers (search, filters, sorting, pagination),
+  provider profile and service management for providers
+- ✅ Seed script with demo data (`npm run db:seed`)
+
+## Phase 1 — Real data in the web app ✅
+
+Replace mock data with the API so everything a visitor sees is real.
+
+- ✅ Services page: search, category, area, price, rating, sorting, "Load more"
+- ✅ Providers page: same, plus a "verified only" filter
+- ✅ Provider profile page: real services, reviews and stats (invented stats removed)
+- ✅ Home page: categories, featured services and top providers from the API
+- ✅ Loading, empty and error states everywhere data is fetched; app-level error page
+- ⬜ Delete `src/data/mock-{services,providers,categories}.ts` and `src/types/{service,provider,category}.ts`
+  (unused now; left in place because they are not in git yet)
+
+**Done when:** no page imports from `src/data` except testimonials, and the app works with
+the API stopped (shows errors instead of crashing).
+
+## Phase 2 — Provider dashboard ⬜
+
+Let providers run their own listing without touching the database.
+
+- ⬜ Protected `/dashboard` area (redirect to login when signed out; providers only)
+- ⬜ Edit profile: profession, bio, location, avatar URL
+- ⬜ Manage services: create, edit, activate/deactivate, delete
+- ⬜ Navbar link to the dashboard for providers
+
+**Done when:** a new provider can sign up and publish a service that appears on `/services`.
+
+## Phase 3 — Bookings ⬜
+
+The core transaction.
+
+- ⬜ API: customer creates a booking (service, date/time, address, details)
+- ⬜ API: provider accepts / rejects; moves it to in progress / completed; either side cancels
+  (enforce valid status transitions in the `Booking` domain entity)
+- ⬜ API: list "my bookings" for customers and for providers
+- ⬜ Keep `Provider.completedJobs` in sync when a booking completes
+- ⬜ Web: "Book" flow from a service, booking pages for customers and providers
+
+**Done when:** a customer can book a seeded service and the provider can complete it.
+
+## Phase 4 — Reviews ⬜
+
+- ⬜ API: a customer reviews a completed booking (one review per booking)
+- ⬜ Keep `rating` / `reviewsCount` on `Service` and `Provider` in sync
+- ⬜ Web: review form after completion; reviews shown on provider profiles
+- ⬜ Reseed demo data with real review rows instead of display-only numbers
+
+## Phase 5 — Quality and hardening ⬜
+
+Can start alongside Phases 2–4; the testing item should not wait until the end.
+
+- ⬜ Automated tests: use-case unit tests (ports are already mockable) and API integration
+  tests against a test database
+- ⬜ Rate limiting on auth endpoints; security headers (helmet)
+- ⬜ Stop committing `apps/api/dist`; add it to `.gitignore`
+- ⬜ CI: typecheck, lint, test on every push
+- ⬜ Error tracking and request logging
+
+## Later / ideas
+
+- Admin area: verify providers, manage categories
+- Image uploads instead of pasted URLs
+- Provider availability calendar
+- Email notifications for booking changes
+- Payments

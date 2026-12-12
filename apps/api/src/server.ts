@@ -1,8 +1,57 @@
-import "dotenv/config";
-import app from "./app.js";
+import { env } from "./infrastructure/config/env.js";
+import { createApp } from "./app.js";
+import { CheckDatabaseHealth } from "./application/use-cases/health/check-database-health.use-case.js";
+import { PrismaDatabaseHealthChecker } from "./infrastructure/database/prisma-database-health-checker.js";
+import { PrismaUserRepository } from "./infrastructure/repositories/prisma-user.repository.js";
+import { PrismaProviderRepository } from "./infrastructure/repositories/prisma-provider.repository.js";
+import { PrismaServiceRepository } from "./infrastructure/repositories/prisma-service.repository.js";
+import { PrismaCategoryRepository } from "./infrastructure/repositories/prisma-category.repository.js";
+import { PrismaCatalogQueryService } from "./infrastructure/repositories/prisma-catalog-query.service.js";
+import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
+import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
+import { parseDurationMs } from "./infrastructure/config/duration.js";
 
-const PORT = process.env.PORT || 3001;
+// Composition Root: Wire dependencies
+const databaseHealthChecker = new PrismaDatabaseHealthChecker();
+const checkDatabaseHealth = new CheckDatabaseHealth(databaseHealthChecker);
 
-app.listen(PORT, () => {
-  console.log(`🚀 Servo API running on http://localhost:${PORT}`);
+const tokenTtlMs = parseDurationMs(env.JWT_EXPIRES_IN);
+
+const app = createApp({
+  checkDatabaseHealth,
+  userRepository: new PrismaUserRepository(),
+  passwordHasher: new BcryptPasswordHasher(),
+  tokenService: new JwtTokenService(env.JWT_SECRET, Math.floor(tokenTtlMs / 1000)),
+  providerRepository: new PrismaProviderRepository(),
+  serviceRepository: new PrismaServiceRepository(),
+  categoryRepository: new PrismaCategoryRepository(),
+  catalogQueries: new PrismaCatalogQueryService(),
+  auth: {
+    cookieName: env.AUTH_COOKIE_NAME,
+    cookieMaxAgeMs: tokenTtlMs,
+    secureCookies: env.NODE_ENV === "production",
+  },
+  corsOrigin: env.CORS_ORIGIN,
 });
+
+const server = app.listen(env.PORT, () => {
+  console.log(`🚀 Servo API running in ${env.NODE_ENV} mode on http://localhost:${env.PORT}`);
+});
+
+// Graceful shutdown handling
+function gracefulShutdown(signal: string) {
+  console.log(`\nReceived ${signal}. Shutting down gracefully...`);
+  server.close(() => {
+    console.log("HTTP server closed.");
+    process.exit(0);
+  });
+
+  // Force exit after 10s if connections remain open
+  setTimeout(() => {
+    console.error("Forcefully shutting down after timeout.");
+    process.exit(1);
+  }, 10000).unref();
+}
+
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));

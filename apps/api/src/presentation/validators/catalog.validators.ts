@@ -1,0 +1,86 @@
+import { z } from "zod";
+
+const optionalSearch = z.string().trim().max(100).optional();
+const optionalNumber = z.coerce.number().min(0).optional();
+const page = z.coerce.number().int().min(1).default(1);
+const limit = z.coerce.number().int().min(1).max(50).default(12);
+
+export const listServicesQuerySchema = z
+  .object({
+    query: optionalSearch,
+    category: optionalSearch,
+    providerId: z.string().trim().max(64).optional(),
+    location: optionalSearch,
+    minPrice: optionalNumber,
+    maxPrice: optionalNumber,
+    minRating: z.coerce.number().min(0).max(5).optional(),
+    sort: z.enum(["rating", "popular", "price-asc", "price-desc", "newest"]).optional(),
+    page,
+    limit,
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: "minPrice cannot be greater than maxPrice.",
+    path: ["minPrice"],
+  });
+
+export const listProvidersQuerySchema = z.object({
+  query: optionalSearch,
+  category: optionalSearch,
+  location: optionalSearch,
+  maxPrice: optionalNumber,
+  minRating: z.coerce.number().min(0).max(5).optional(),
+  verified: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .optional(),
+  sort: z.enum(["rating", "reviews", "jobs", "price-asc"]).optional(),
+  page,
+  limit,
+});
+
+/** Optional free text: trimmed, and an empty string clears the field (null). */
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => (v === "" ? null : v))
+    .nullable()
+    .optional();
+
+const optionalUrl = z
+  .union([z.url({ protocol: /^https?$/ }).max(2048), z.literal("")])
+  .transform((v) => (v === "" ? null : v))
+  .nullable()
+  .optional();
+
+export const createServiceSchema = z.object({
+  categoryId: z.string().trim().min(1, "Category is required."),
+  name: z.string().trim().min(3, "Name must be at least 3 characters.").max(120),
+  description: optionalText(2000),
+  price: z
+    .number()
+    .min(0, "Price cannot be negative.")
+    .max(1_000_000)
+    .transform((v) => Math.round(v * 100) / 100),
+  durationEstimate: optionalText(50),
+  imageUrl: optionalUrl,
+});
+
+export const updateServiceSchema = createServiceSchema
+  .partial()
+  .extend({ isActive: z.boolean().optional() })
+  .refine((body) => Object.values(body).some((v) => v !== undefined), {
+    message: "Provide at least one field to update.",
+  });
+
+export const updateProviderProfileSchema = z
+  .object({
+    profession: optionalText(100),
+    bio: optionalText(2000),
+    location: optionalText(120),
+    avatarUrl: optionalUrl,
+  })
+  .refine((body) => Object.values(body).some((v) => v !== undefined), {
+    message: "Provide at least one field to update.",
+  });

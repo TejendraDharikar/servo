@@ -1,0 +1,30 @@
+import type {
+  CategoryDto,
+  ListProvidersQuery,
+  ListServicesQuery,
+  Paginated,
+  ProviderDetailDto,
+  ProviderSummaryDto,
+  ServiceDto,
+} from "@servo/contracts";
+
+export type ServiceFilters = Omit<ListServicesQuery, "page" | "limit"> & {
+  page: number;
+  limit: number;
+};
+
+export type ProviderFilters = Omit<ListProvidersQuery, "page" | "limit"> & {
+  page: number;
+  limit: number;
+};
+
+/** Read-side queries for the public catalog. Returns ready-to-serve DTOs. */
+export interface CatalogQueryService {
+  listCategories(): Promise<CategoryDto[]>;
+  listServices(filters: ServiceFilters): Promise<Paginated<ServiceDto>>;
+  /** Returns inactive services only when includeInactive is set. */
+  getService(id: string, options?: { includeInactive?: boolean }): Promise<ServiceDto | null>;
+  listProviders(filters: ProviderFilters): Promise<Paginated<ProviderSummaryDto>>;
+  /** includeInactive also lists the provider's deactivated services (for their own dashboard). */
+  getProvider(id: string, options?: { includeInactive?: boolean }): Promise<ProviderDetailDto | null>;
+}

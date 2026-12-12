@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums.js"
+import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model Provider
@@ -28,18 +28,30 @@ export type AggregateProvider = {
 
 export type ProviderAvgAggregateOutputType = {
   rating: number | null
+  reviewsCount: number | null
+  completedJobs: number | null
+  startingPrice: runtime.Decimal | null
 }
 
 export type ProviderSumAggregateOutputType = {
   rating: number | null
+  reviewsCount: number | null
+  completedJobs: number | null
+  startingPrice: runtime.Decimal | null
 }
 
 export type ProviderMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  profession: string | null
   bio: string | null
   location: string | null
+  avatarUrl: string | null
+  isVerified: boolean | null
   rating: number | null
+  reviewsCount: number | null
+  completedJobs: number | null
+  startingPrice: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,9 +59,15 @@ export type ProviderMinAggregateOutputType = {
 export type ProviderMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  profession: string | null
   bio: string | null
   location: string | null
+  avatarUrl: string | null
+  isVerified: boolean | null
   rating: number | null
+  reviewsCount: number | null
+  completedJobs: number | null
+  startingPrice: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -57,9 +75,15 @@ export type ProviderMaxAggregateOutputType = {
 export type ProviderCountAggregateOutputType = {
   id: number
   userId: number
+  profession: number
   bio: number
   location: number
+  avatarUrl: number
+  isVerified: number
   rating: number
+  reviewsCount: number
+  completedJobs: number
+  startingPrice: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -68,18 +92,30 @@ export type ProviderCountAggregateOutputType = {
 
 export type ProviderAvgAggregateInputType = {
   rating?: true
+  reviewsCount?: true
+  completedJobs?: true
+  startingPrice?: true
 }
 
 export type ProviderSumAggregateInputType = {
   rating?: true
+  reviewsCount?: true
+  completedJobs?: true
+  startingPrice?: true
 }
 
 export type ProviderMinAggregateInputType = {
   id?: true
   userId?: true
+  profession?: true
   bio?: true
   location?: true
+  avatarUrl?: true
+  isVerified?: true
   rating?: true
+  reviewsCount?: true
+  completedJobs?: true
+  startingPrice?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,9 +123,15 @@ export type ProviderMinAggregateInputType = {
 export type ProviderMaxAggregateInputType = {
   id?: true
   userId?: true
+  profession?: true
   bio?: true
   location?: true
+  avatarUrl?: true
+  isVerified?: true
   rating?: true
+  reviewsCount?: true
+  completedJobs?: true
+  startingPrice?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -97,9 +139,15 @@ export type ProviderMaxAggregateInputType = {
 export type ProviderCountAggregateInputType = {
   id?: true
   userId?: true
+  profession?: true
   bio?: true
   location?: true
+  avatarUrl?: true
+  isVerified?: true
   rating?: true
+  reviewsCount?: true
+  completedJobs?: true
+  startingPrice?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -194,9 +242,15 @@ export type ProviderGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type ProviderGroupByOutputType = {
   id: string
   userId: string
+  profession: string | null
   bio: string | null
   location: string | null
+  avatarUrl: string | null
+  isVerified: boolean
   rating: number
+  reviewsCount: number
+  completedJobs: number
+  startingPrice: runtime.Decimal | null
   createdAt: Date
   updatedAt: Date
   _count: ProviderCountAggregateOutputType | null
@@ -227,9 +281,15 @@ export type ProviderWhereInput = {
   NOT?: Prisma.ProviderWhereInput | Prisma.ProviderWhereInput[]
   id?: Prisma.StringFilter<"Provider"> | string
   userId?: Prisma.StringFilter<"Provider"> | string
+  profession?: Prisma.StringNullableFilter<"Provider"> | string | null
   bio?: Prisma.StringNullableFilter<"Provider"> | string | null
   location?: Prisma.StringNullableFilter<"Provider"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"Provider"> | string | null
+  isVerified?: Prisma.BoolFilter<"Provider"> | boolean
   rating?: Prisma.FloatFilter<"Provider"> | number
+  reviewsCount?: Prisma.IntFilter<"Provider"> | number
+  completedJobs?: Prisma.IntFilter<"Provider"> | number
+  startingPrice?: Prisma.DecimalNullableFilter<"Provider"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -241,9 +301,15 @@ export type ProviderWhereInput = {
 export type ProviderOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  profession?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  isVerified?: Prisma.SortOrder
   rating?: Prisma.SortOrder
+  reviewsCount?: Prisma.SortOrder
+  completedJobs?: Prisma.SortOrder
+  startingPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -258,9 +324,15 @@ export type ProviderWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ProviderWhereInput | Prisma.ProviderWhereInput[]
   OR?: Prisma.ProviderWhereInput[]
   NOT?: Prisma.ProviderWhereInput | Prisma.ProviderWhereInput[]
+  profession?: Prisma.StringNullableFilter<"Provider"> | string | null
   bio?: Prisma.StringNullableFilter<"Provider"> | string | null
   location?: Prisma.StringNullableFilter<"Provider"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"Provider"> | string | null
+  isVerified?: Prisma.BoolFilter<"Provider"> | boolean
   rating?: Prisma.FloatFilter<"Provider"> | number
+  reviewsCount?: Prisma.IntFilter<"Provider"> | number
+  completedJobs?: Prisma.IntFilter<"Provider"> | number
+  startingPrice?: Prisma.DecimalNullableFilter<"Provider"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -272,9 +344,15 @@ export type ProviderWhereUniqueInput = Prisma.AtLeast<{
 export type ProviderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  profession?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  isVerified?: Prisma.SortOrder
   rating?: Prisma.SortOrder
+  reviewsCount?: Prisma.SortOrder
+  completedJobs?: Prisma.SortOrder
+  startingPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProviderCountOrderByAggregateInput
@@ -290,18 +368,30 @@ export type ProviderScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ProviderScalarWhereWithAggregatesInput | Prisma.ProviderScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Provider"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Provider"> | string
+  profession?: Prisma.StringNullableWithAggregatesFilter<"Provider"> | string | null
   bio?: Prisma.StringNullableWithAggregatesFilter<"Provider"> | string | null
   location?: Prisma.StringNullableWithAggregatesFilter<"Provider"> | string | null
+  avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Provider"> | string | null
+  isVerified?: Prisma.BoolWithAggregatesFilter<"Provider"> | boolean
   rating?: Prisma.FloatWithAggregatesFilter<"Provider"> | number
+  reviewsCount?: Prisma.IntWithAggregatesFilter<"Provider"> | number
+  completedJobs?: Prisma.IntWithAggregatesFilter<"Provider"> | number
+  startingPrice?: Prisma.DecimalNullableWithAggregatesFilter<"Provider"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Provider"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Provider"> | Date | string
 }
 
 export type ProviderCreateInput = {
   id?: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -313,9 +403,15 @@ export type ProviderCreateInput = {
 export type ProviderUncheckedCreateInput = {
   id?: string
   userId: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -325,9 +421,15 @@ export type ProviderUncheckedCreateInput = {
 
 export type ProviderUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -339,9 +441,15 @@ export type ProviderUpdateInput = {
 export type ProviderUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -352,18 +460,30 @@ export type ProviderUncheckedUpdateInput = {
 export type ProviderCreateManyInput = {
   id?: string
   userId: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ProviderUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -371,9 +491,15 @@ export type ProviderUpdateManyMutationInput = {
 export type ProviderUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -386,23 +512,38 @@ export type ProviderNullableScalarRelationFilter = {
 export type ProviderCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  profession?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
+  isVerified?: Prisma.SortOrder
   rating?: Prisma.SortOrder
+  reviewsCount?: Prisma.SortOrder
+  completedJobs?: Prisma.SortOrder
+  startingPrice?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ProviderAvgOrderByAggregateInput = {
   rating?: Prisma.SortOrder
+  reviewsCount?: Prisma.SortOrder
+  completedJobs?: Prisma.SortOrder
+  startingPrice?: Prisma.SortOrder
 }
 
 export type ProviderMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  profession?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
+  isVerified?: Prisma.SortOrder
   rating?: Prisma.SortOrder
+  reviewsCount?: Prisma.SortOrder
+  completedJobs?: Prisma.SortOrder
+  startingPrice?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -410,15 +551,24 @@ export type ProviderMaxOrderByAggregateInput = {
 export type ProviderMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  profession?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
+  isVerified?: Prisma.SortOrder
   rating?: Prisma.SortOrder
+  reviewsCount?: Prisma.SortOrder
+  completedJobs?: Prisma.SortOrder
+  startingPrice?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ProviderSumOrderByAggregateInput = {
   rating?: Prisma.SortOrder
+  reviewsCount?: Prisma.SortOrder
+  completedJobs?: Prisma.SortOrder
+  startingPrice?: Prisma.SortOrder
 }
 
 export type ProviderScalarRelationFilter = {
@@ -458,12 +608,32 @@ export type ProviderUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderUpdateToOneWithWhereWithoutUserInput, Prisma.ProviderUpdateWithoutUserInput>, Prisma.ProviderUncheckedUpdateWithoutUserInput>
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type FloatFieldUpdateOperationsInput = {
   set?: number
   increment?: number
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type ProviderCreateNestedOneWithoutServicesInput = {
@@ -510,9 +680,15 @@ export type ProviderUpdateOneRequiredWithoutReviewsNestedInput = {
 
 export type ProviderCreateWithoutUserInput = {
   id?: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
@@ -522,9 +698,15 @@ export type ProviderCreateWithoutUserInput = {
 
 export type ProviderUncheckedCreateWithoutUserInput = {
   id?: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -550,9 +732,15 @@ export type ProviderUpdateToOneWithWhereWithoutUserInput = {
 
 export type ProviderUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
@@ -562,9 +750,15 @@ export type ProviderUpdateWithoutUserInput = {
 
 export type ProviderUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -574,9 +768,15 @@ export type ProviderUncheckedUpdateWithoutUserInput = {
 
 export type ProviderCreateWithoutServicesInput = {
   id?: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -587,9 +787,15 @@ export type ProviderCreateWithoutServicesInput = {
 export type ProviderUncheckedCreateWithoutServicesInput = {
   id?: string
   userId: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderInput
@@ -614,9 +820,15 @@ export type ProviderUpdateToOneWithWhereWithoutServicesInput = {
 
 export type ProviderUpdateWithoutServicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -627,9 +839,15 @@ export type ProviderUpdateWithoutServicesInput = {
 export type ProviderUncheckedUpdateWithoutServicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderNestedInput
@@ -638,9 +856,15 @@ export type ProviderUncheckedUpdateWithoutServicesInput = {
 
 export type ProviderCreateWithoutBookingsInput = {
   id?: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -651,9 +875,15 @@ export type ProviderCreateWithoutBookingsInput = {
 export type ProviderUncheckedCreateWithoutBookingsInput = {
   id?: string
   userId: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -678,9 +908,15 @@ export type ProviderUpdateToOneWithWhereWithoutBookingsInput = {
 
 export type ProviderUpdateWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -691,9 +927,15 @@ export type ProviderUpdateWithoutBookingsInput = {
 export type ProviderUncheckedUpdateWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -702,9 +944,15 @@ export type ProviderUncheckedUpdateWithoutBookingsInput = {
 
 export type ProviderCreateWithoutReviewsInput = {
   id?: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -715,9 +963,15 @@ export type ProviderCreateWithoutReviewsInput = {
 export type ProviderUncheckedCreateWithoutReviewsInput = {
   id?: string
   userId: string
+  profession?: string | null
   bio?: string | null
   location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
   rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -742,9 +996,15 @@ export type ProviderUpdateToOneWithWhereWithoutReviewsInput = {
 
 export type ProviderUpdateWithoutReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -755,9 +1015,15 @@ export type ProviderUpdateWithoutReviewsInput = {
 export type ProviderUncheckedUpdateWithoutReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -816,9 +1082,15 @@ export type ProviderCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Type
 export type ProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  profession?: boolean
   bio?: boolean
   location?: boolean
+  avatarUrl?: boolean
+  isVerified?: boolean
   rating?: boolean
+  reviewsCount?: boolean
+  completedJobs?: boolean
+  startingPrice?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -831,9 +1103,15 @@ export type ProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type ProviderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  profession?: boolean
   bio?: boolean
   location?: boolean
+  avatarUrl?: boolean
+  isVerified?: boolean
   rating?: boolean
+  reviewsCount?: boolean
+  completedJobs?: boolean
+  startingPrice?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -842,9 +1120,15 @@ export type ProviderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type ProviderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  profession?: boolean
   bio?: boolean
   location?: boolean
+  avatarUrl?: boolean
+  isVerified?: boolean
   rating?: boolean
+  reviewsCount?: boolean
+  completedJobs?: boolean
+  startingPrice?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -853,14 +1137,20 @@ export type ProviderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type ProviderSelectScalar = {
   id?: boolean
   userId?: boolean
+  profession?: boolean
   bio?: boolean
   location?: boolean
+  avatarUrl?: boolean
+  isVerified?: boolean
   rating?: boolean
+  reviewsCount?: boolean
+  completedJobs?: boolean
+  startingPrice?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProviderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "bio" | "location" | "rating" | "createdAt" | "updatedAt", ExtArgs["result"]["provider"]>
+export type ProviderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "profession" | "bio" | "location" | "avatarUrl" | "isVerified" | "rating" | "reviewsCount" | "completedJobs" | "startingPrice" | "createdAt" | "updatedAt", ExtArgs["result"]["provider"]>
 export type ProviderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   services?: boolean | Prisma.Provider$servicesArgs<ExtArgs>
@@ -886,9 +1176,15 @@ export type $ProviderPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
+    profession: string | null
     bio: string | null
     location: string | null
+    avatarUrl: string | null
+    isVerified: boolean
     rating: number
+    reviewsCount: number
+    completedJobs: number
+    startingPrice: runtime.Decimal | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["provider"]>
@@ -1320,9 +1616,15 @@ export interface Prisma__ProviderClient<T, Null = never, ExtArgs extends runtime
 export interface ProviderFieldRefs {
   readonly id: Prisma.FieldRef<"Provider", 'String'>
   readonly userId: Prisma.FieldRef<"Provider", 'String'>
+  readonly profession: Prisma.FieldRef<"Provider", 'String'>
   readonly bio: Prisma.FieldRef<"Provider", 'String'>
   readonly location: Prisma.FieldRef<"Provider", 'String'>
+  readonly avatarUrl: Prisma.FieldRef<"Provider", 'String'>
+  readonly isVerified: Prisma.FieldRef<"Provider", 'Boolean'>
   readonly rating: Prisma.FieldRef<"Provider", 'Float'>
+  readonly reviewsCount: Prisma.FieldRef<"Provider", 'Int'>
+  readonly completedJobs: Prisma.FieldRef<"Provider", 'Int'>
+  readonly startingPrice: Prisma.FieldRef<"Provider", 'Decimal'>
   readonly createdAt: Prisma.FieldRef<"Provider", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Provider", 'DateTime'>
 }
