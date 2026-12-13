@@ -17,7 +17,7 @@ const serviceSchema = z.object({
   name: z.string().trim().min(3, "Name must be at least 3 characters.").max(120),
   description: z.string().trim().max(2000, "Keep it under 2000 characters."),
   price: z
-    .number({ invalid_type_error: "Enter a price." })
+    .number({ error: "Enter a price." })
     .min(0, "Price cannot be negative.")
     .max(1_000_000, "That price is too high."),
   durationEstimate: z.string().trim().max(50, "Keep it under 50 characters."),
