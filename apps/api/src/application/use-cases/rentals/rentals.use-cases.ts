@@ -1,8 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { Paginated, RentalAction, RentalDto } from "@servo/contracts";
-import type { HostRepository, ListingRepository, RentalRepository } from "../../ports/rental-repositories.port.js";
+import type {
+  HostRepository,
+  ListingRepository,
+  RentalRepository,
+  StayReviewRepository,
+} from "../../ports/rental-repositories.port.js";
 import type { RentalFilters, RentalQueryService, RentalView } from "../../ports/rental-query.port.js";
 import { RentalRequest } from "../../../domain/entities/rental-request.entity.js";
+import { StayReview } from "../../../domain/entities/stay-review.entity.js";
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 import { presentRental, resolveRentalActor } from "./rental-access.js";
@@ -70,7 +76,39 @@ export class GetRental {
   async execute({ userId, rentalId }: { userId: string; rentalId: string }): Promise<RentalDto> {
     const view = await loadView(this.queries, rentalId);
     const actor = resolveRentalActor(userId, { renterId: view.renter.id, hostUserId: view.host.userId });
-    return presentRental(view, actor);
+    // Hosts deciding on a request see what other hosts said about the renter.
+    const renterReputation = actor === "host" ? await this.queries.getRenterReputation(view.renter.id) : undefined;
+    return presentRental(view, actor, { renterReputation });
+  }
+}
+
+export class ReviewStay {
+  constructor(
+    private readonly rentals: RentalRepository,
+    private readonly reviews: StayReviewRepository,
+    private readonly queries: RentalQueryService,
+  ) {}
+
+  async execute({
+    userId,
+    rentalId,
+    rating,
+    comment,
+  }: {
+    userId: string;
+    rentalId: string;
+    rating: number;
+    comment?: string | null;
+  }): Promise<RentalDto> {
+    const current = await loadView(this.queries, rentalId);
+    const actor = resolveRentalActor(userId, { renterId: current.renter.id, hostUserId: current.host.userId });
+    const rental = await this.rentals.findById(rentalId);
+    if (!rental) throw new NotFoundError("Stay");
+
+    const review = StayReview.write({ id: randomUUID(), rental, actor, rating, comment });
+    if (!(await this.reviews.create(review))) throw new ConflictError("You've already reviewed this stay.");
+
+    return presentRental(await loadView(this.queries, rentalId), actor);
   }
 }
 

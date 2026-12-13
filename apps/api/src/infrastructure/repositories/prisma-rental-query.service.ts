@@ -1,5 +1,13 @@
 import { prisma, type Prisma } from "@servo/database";
-import type { HostListingDto, HostProfileDto, Paginated, RoomListingDto } from "@servo/contracts";
+import type {
+  HostListingDto,
+  HostProfileDto,
+  Paginated,
+  RenterReputationDto,
+  RoomListingDto,
+  RoomReviewDto,
+  StayReviewDto,
+} from "@servo/contracts";
 import type {
   ListingFilters,
   RentalFilters,
@@ -20,7 +28,49 @@ const listingInclude = {
 
 type ListingRecord = Prisma.RoomListingGetPayload<{ include: typeof listingInclude }>;
 
-function toListingDto(record: ListingRecord): RoomListingDto {
+type RatingStats = { rating: number; reviewsCount: number };
+const NO_REVIEWS: RatingStats = { rating: 0, reviewsCount: 0 };
+
+/** Renter reviews that anyone can see now. */
+const publishedRoomReviews = (): Prisma.StayReviewWhereInput => ({ author: "RENTER", publishedAt: { lte: new Date() } });
+
+const roundRating = (average: number | null) => (average === null ? 0 : Math.round(average * 100) / 100);
+
+/**
+ * Ratings for these rooms and their hosts, from published renter reviews. Computed when read
+ * (not stored), because reviews become public on a timer when the window closes.
+ */
+async function ratingsFor(records: { id: string; hostId: string }[]) {
+  if (records.length === 0) return { rooms: new Map<string, RatingStats>(), hosts: new Map<string, RatingStats>() };
+  const [rooms, hosts] = await Promise.all([
+    prisma.stayReview.groupBy({
+      by: ["listingId"],
+      where: { ...publishedRoomReviews(), listingId: { in: records.map((r) => r.id) } },
+      _avg: { rating: true },
+      _count: { _all: true },
+    }),
+    prisma.stayReview.groupBy({
+      by: ["hostId"],
+      where: { ...publishedRoomReviews(), hostId: { in: [...new Set(records.map((r) => r.hostId))] } },
+      _avg: { rating: true },
+      _count: { _all: true },
+    }),
+  ]);
+  const stats = (g: { _avg: { rating: number | null }; _count: { _all: number } }) => ({
+    rating: roundRating(g._avg.rating),
+    reviewsCount: g._count._all,
+  });
+  return {
+    rooms: new Map(rooms.map((g) => [g.listingId, stats(g)])),
+    hosts: new Map(hosts.map((g) => [g.hostId, stats(g)])),
+  };
+}
+
+type Ratings = Awaited<ReturnType<typeof ratingsFor>>;
+
+function toListingDto(record: ListingRecord, ratings: Ratings): RoomListingDto {
+  const room = ratings.rooms.get(record.id) ?? NO_REVIEWS;
+  const host = ratings.hosts.get(record.hostId) ?? NO_REVIEWS;
   return {
     id: record.id,
     title: record.title,
@@ -36,12 +86,16 @@ function toListingDto(record: ListingRecord): RoomListingDto {
     houseRules: record.houseRules,
     photoUrl: record.photoUrl,
     isActive: record.isActive,
+    rating: room.rating,
+    reviewsCount: room.reviewsCount,
     host: {
       id: record.host.id,
       name: record.host.user.name,
       about: record.host.about,
       isVerified: record.host.isVerified,
       memberSince: record.host.user.createdAt.toISOString(),
+      rating: host.rating,
+      reviewsCount: host.reviewsCount,
     },
     createdAt: record.createdAt.toISOString(),
   };
@@ -54,15 +108,39 @@ const hostListingInclude = {
 
 type HostListingRecord = Prisma.RoomListingGetPayload<{ include: typeof hostListingInclude }>;
 
-function toHostListingDto(record: HostListingRecord): HostListingDto {
-  return { ...toListingDto(record), address: record.address, pendingRequests: record._count.rentals };
+function toHostListingDto(record: HostListingRecord, ratings: Ratings): HostListingDto {
+  return { ...toListingDto(record, ratings), address: record.address, pendingRequests: record._count.rentals };
 }
 
 const rentalInclude = {
   listing: { select: { id: true, title: true, area: true, address: true, roomType: true, photoUrl: true, deposit: true } },
   host: { select: { id: true, userId: true, user: { select: { name: true, phone: true } } } },
   renter: { select: { id: true, name: true, phone: true } },
+  reviews: { select: { id: true, author: true, rating: true, comment: true, createdAt: true, publishedAt: true } },
 } satisfies Prisma.RentalRequestInclude;
+
+function toStayReviewDto(review: {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: Date;
+  publishedAt: Date;
+}): StayReviewDto {
+  return {
+    id: review.id,
+    rating: review.rating,
+    comment: review.comment,
+    createdAt: review.createdAt.toISOString(),
+    publishedAt: review.publishedAt.toISOString(),
+  };
+}
+
+/** "Priya Raman" -> "Priya R." */
+function shortName(name: string): string {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  const last = rest.at(-1);
+  return last ? `${first} ${last[0].toUpperCase()}.` : first;
+}
 
 type RentalRecord = Prisma.RentalRequestGetPayload<{ include: typeof rentalInclude }>;
 
@@ -97,6 +175,17 @@ function toRentalView(record: RentalRecord): RentalView {
     address: listing.address,
     host: { id: record.host.id, userId: record.host.userId, name: record.host.user.name, phone: record.host.user.phone },
     renter: record.renter,
+    endedAt: record.endedAt?.toISOString() ?? null,
+    reviews: {
+      RENTER: (() => {
+        const r = record.reviews.find((x) => x.author === "RENTER");
+        return r ? toStayReviewDto(r) : null;
+      })(),
+      HOST: (() => {
+        const r = record.reviews.find((x) => x.author === "HOST");
+        return r ? toStayReviewDto(r) : null;
+      })(),
+    },
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };
@@ -154,12 +243,18 @@ export class PrismaRentalQueryService implements RentalQueryService {
       prisma.roomListing.findMany({ where, include: listingInclude, orderBy, skip: (page - 1) * limit, take: limit }),
       prisma.roomListing.count({ where }),
     ]);
-    return paginate(records.map(toListingDto), total, page, limit);
+    const ratings = await ratingsFor(records);
+    return paginate(
+      records.map((r) => toListingDto(r, ratings)),
+      total,
+      page,
+      limit,
+    );
   }
 
   async getListing(id: string): Promise<RoomListingDto | null> {
     const record = await prisma.roomListing.findUnique({ where: { id }, include: listingInclude });
-    return record ? toListingDto(record) : null;
+    return record ? toListingDto(record, await ratingsFor([record])) : null;
   }
 
   async listHostListings(hostId: string): Promise<HostListingDto[]> {
@@ -168,12 +263,13 @@ export class PrismaRentalQueryService implements RentalQueryService {
       include: hostListingInclude,
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     });
-    return records.map(toHostListingDto);
+    const ratings = await ratingsFor(records);
+    return records.map((r) => toHostListingDto(r, ratings));
   }
 
   async getHostListing(id: string): Promise<HostListingDto | null> {
     const record = await prisma.roomListing.findUnique({ where: { id }, include: hostListingInclude });
-    return record ? toHostListingDto(record) : null;
+    return record ? toHostListingDto(record, await ratingsFor([record])) : null;
   }
 
   async getRental(id: string): Promise<RentalView | null> {
@@ -187,6 +283,60 @@ export class PrismaRentalQueryService implements RentalQueryService {
 
   listForHost(hostId: string, filters: RentalFilters): Promise<Paginated<RentalView>> {
     return this.listRentals({ hostId }, filters);
+  }
+
+  async listRoomReviews(
+    listingId: string,
+    { page, limit }: { page: number; limit: number },
+  ): Promise<Paginated<RoomReviewDto> | null> {
+    const room = await prisma.roomListing.findUnique({ where: { id: listingId }, select: { isActive: true } });
+    if (!room?.isActive) return null;
+    const where: Prisma.StayReviewWhereInput = { ...publishedRoomReviews(), listingId };
+    const [records, total] = await Promise.all([
+      prisma.stayReview.findMany({
+        where,
+        include: { renter: { select: { name: true } }, rental: { select: { startDate: true } } },
+        orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.stayReview.count({ where }),
+    ]);
+    const items = records.map((r) => ({
+      id: r.id,
+      rating: r.rating,
+      comment: r.comment,
+      authorName: shortName(r.renter.name),
+      stayedFrom: toCalendarString(r.rental.startDate),
+      publishedAt: r.publishedAt.toISOString(),
+    }));
+    return paginate(items, total, page, limit);
+  }
+
+  async getRenterReputation(renterId: string): Promise<RenterReputationDto> {
+    const where: Prisma.StayReviewWhereInput = { renterId, author: "HOST", publishedAt: { lte: new Date() } };
+    const [summary, recent, staysCount] = await Promise.all([
+      prisma.stayReview.aggregate({ where, _avg: { rating: true }, _count: { _all: true } }),
+      prisma.stayReview.findMany({
+        where,
+        include: { host: { select: { user: { select: { name: true } } } } },
+        orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+        take: 3,
+      }),
+      prisma.rentalRequest.count({ where: { renterId, status: RentalStatus.ENDED } }),
+    ]);
+    return {
+      rating: roundRating(summary._avg.rating),
+      reviewsCount: summary._count._all,
+      staysCount,
+      recent: recent.map((r) => ({
+        id: r.id,
+        rating: r.rating,
+        comment: r.comment,
+        hostName: shortName(r.host.user.name),
+        publishedAt: r.publishedAt.toISOString(),
+      })),
+    };
   }
 
   /** "upcoming" = still open, soonest move-in first. "past" = closed, most recent first. */

@@ -1,4 +1,4 @@
-import { prisma, type Prisma, type RoomListing as PrismaRoomListing, type RentalRequest as PrismaRental } from "@servo/database";
+import { prisma, Prisma, type RoomListing as PrismaRoomListing, type RentalRequest as PrismaRental } from "@servo/database";
 import type {
   HostProfileRecord,
   HostRepository,
@@ -6,7 +6,9 @@ import type {
   RentalCreateResult,
   RentalRepository,
   RentalSaveResult,
+  StayReviewRepository,
 } from "../../application/ports/rental-repositories.port.js";
+import type { StayReview } from "../../domain/entities/stay-review.entity.js";
 import { RoomListing } from "../../domain/entities/room-listing.entity.js";
 import { RentalRequest, type RequestableListing } from "../../domain/entities/rental-request.entity.js";
 import {
@@ -116,6 +118,7 @@ function toRental(record: PrismaRental): RentalRequest {
     total: Number(record.total),
     message: record.message,
     status: record.status as RentalStatus,
+    endedAt: record.endedAt,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });
@@ -168,9 +171,36 @@ export class PrismaRentalRepository implements RentalRepository {
       // Conditional update: only applies if nobody changed the status in the meantime.
       const { count } = await tx.rentalRequest.updateMany({
         where: { id: rental.id, status: expectedStatus },
-        data: { status: rental.status },
+        data: { status: rental.status, endedAt: rental.endedAt },
       });
       return count === 0 ? "stale" : "saved";
     });
+  }
+}
+
+export class PrismaStayReviewRepository implements StayReviewRepository {
+  async create(review: StayReview): Promise<boolean> {
+    const data = review.toJSON();
+    try {
+      await prisma.$transaction(async (tx) => {
+        // Lock the stay so two reviews saved at once both see each other and both get published.
+        await tx.$queryRaw`SELECT id FROM "RentalRequest" WHERE id = ${data.rentalId} FOR UPDATE`;
+        const other = await tx.stayReview.findUnique({
+          where: { rentalId_author: { rentalId: data.rentalId, author: data.author === "HOST" ? "RENTER" : "HOST" } },
+          select: { id: true, publishedAt: true },
+        });
+        const now = new Date();
+        // Both sides have now reviewed: publish both straight away.
+        if (other && other.publishedAt > now) {
+          await tx.stayReview.update({ where: { id: other.id }, data: { publishedAt: now } });
+        }
+        await tx.stayReview.create({ data: { ...data, publishedAt: other ? now : data.publishedAt } });
+      });
+      return true;
+    } catch (error) {
+      // (rentalId, author) is unique: this side already reviewed (e.g. a double submit).
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return false;
+      throw error;
+    }
   }
 }

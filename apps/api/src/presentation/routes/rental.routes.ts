@@ -27,6 +27,7 @@ export function createRoomRoutes({ controller, optionalAuth }: RentalRoutesDepen
   const router = Router();
   router.get("/", controller.searchListings);
   router.get("/:id", optionalAuth, controller.getListing);
+  router.get("/:id/reviews", controller.listRoomReviews);
   return router;
 }
 
@@ -38,5 +39,6 @@ export function createRentalRoutes({ controller, requireAuth }: RentalRoutesDepe
   router.get("/", controller.listMyRentals);
   router.get("/:id", controller.getRental);
   router.patch("/:id", controller.updateRental);
+  router.post("/:id/review", controller.reviewStay);
   return router;
 }

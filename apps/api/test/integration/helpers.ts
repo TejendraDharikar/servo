@@ -17,6 +17,7 @@ import {
   PrismaHostRepository,
   PrismaListingRepository,
   PrismaRentalRepository,
+  PrismaStayReviewRepository,
 } from "../../src/infrastructure/repositories/prisma-rental.repositories.js";
 import { PrismaRentalQueryService } from "../../src/infrastructure/repositories/prisma-rental-query.service.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
@@ -48,6 +49,7 @@ export function buildApp(
     hostRepository: new PrismaHostRepository(),
     listingRepository: new PrismaListingRepository(),
     rentalRepository: new PrismaRentalRepository(),
+    stayReviewRepository: new PrismaStayReviewRepository(),
     rentalQueries: new PrismaRentalQueryService(),
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",

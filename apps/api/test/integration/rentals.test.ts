@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildApp, request, resetDatabase, signUp } from "./helpers.js";
+import { buildApp, prisma, request, resetDatabase, signUp } from "./helpers.js";
 
 const app = buildApp();
 
@@ -228,5 +228,114 @@ describe("stays", () => {
 
     const past = await request(app).get("/api/rentals").query({ scope: "past" }).set("Cookie", renter.cookie);
     expect(past.body.data.items.map((r: { id: string }) => r.id)).toEqual([today.body.data.id]);
+  });
+});
+
+/** A nightly stay from today that the host has accepted, started and ended. */
+async function endedStay() {
+  const ctx = await rentals();
+  const asked = await ask(ctx.renter.cookie, ctx.room.id, day(0), day(2));
+  for (const action of ["accept", "start", "end"]) {
+    expect((await act(ctx.host.cookie, asked.body.data.id, action)).status).toBe(200);
+  }
+  return { ...ctx, stayId: asked.body.data.id as string };
+}
+
+const review = (cookie: string, id: string, rating: number, comment?: string) =>
+  request(app).post(`/api/rentals/${id}/review`).set("Cookie", cookie).send({ rating, comment });
+
+const getStay = (cookie: string, id: string) => request(app).get(`/api/rentals/${id}`).set("Cookie", cookie);
+
+describe("stay reviews", () => {
+  it("keeps each review hidden from the other side until both have reviewed", async () => {
+    const { host, renter, room, stayId } = await endedStay();
+    const before = await getStay(renter.cookie, stayId);
+    expect(before.body.data).toMatchObject({ canReview: true, myReview: null, theirReview: null });
+    expect(before.body.data.reviewDeadline).toBeTruthy();
+
+    const first = await review(renter.cookie, stayId, 4, "Quiet and clean.");
+    expect(first.status).toBe(201);
+    expect(first.body.message).toMatch(/hidden until the other side reviews/);
+    expect(first.body.data).toMatchObject({ canReview: false, myReview: { rating: 4 }, theirReview: null });
+
+    const hostView = await getStay(host.cookie, stayId);
+    expect(hostView.body.data).toMatchObject({ canReview: true, theirReview: null });
+    expect((await request(app).get(`/api/rooms/${room.id}`)).body.data).toMatchObject({ rating: 0, reviewsCount: 0 });
+
+    const second = await review(host.cookie, stayId, 5, "A model guest.");
+    expect(second.body.data.theirReview).toMatchObject({ rating: 4, comment: "Quiet and clean." });
+    const renterView = await getStay(renter.cookie, stayId);
+    expect(renterView.body.data.theirReview).toMatchObject({ rating: 5, comment: "A model guest." });
+
+    const roomNow = await request(app).get(`/api/rooms/${room.id}`);
+    expect(roomNow.body.data).toMatchObject({ rating: 4, reviewsCount: 1, host: { rating: 4, reviewsCount: 1 } });
+    const roomReviews = await request(app).get(`/api/rooms/${room.id}/reviews`);
+    expect(roomReviews.body.data.items).toEqual([
+      expect.objectContaining({ rating: 4, comment: "Quiet and clean.", authorName: "Remy R.", stayedFrom: day(0) }),
+    ]);
+    // The host's review of the renter isn't part of the room's reviews.
+    expect(JSON.stringify(roomReviews.body.data)).not.toContain("model guest");
+  });
+
+  it("publishes a one-sided review once the window closes, and then stops new ones", async () => {
+    const { host, renter, room, stayId } = await endedStay();
+    await review(renter.cookie, stayId, 2, "Noisy street.");
+    // Pretend the stay ended 15 days ago: the renter's review was due to publish a day ago.
+    const longAgo = new Date(Date.now() - 15 * 86_400_000);
+    await prisma.rentalRequest.update({ where: { id: stayId }, data: { endedAt: longAgo } });
+    await prisma.stayReview.updateMany({
+      where: { rentalId: stayId },
+      data: { publishedAt: new Date(longAgo.getTime() + 14 * 86_400_000) },
+    });
+
+    const hostView = await getStay(host.cookie, stayId);
+    expect(hostView.body.data).toMatchObject({ canReview: false, theirReview: { rating: 2 } });
+    const late = await review(host.cookie, stayId, 1);
+    expect(late.status).toBe(409);
+    expect(late.body.message).toMatch(/time to review this stay is over/);
+    expect((await request(app).get(`/api/rooms/${room.id}`)).body.data.reviewsCount).toBe(1);
+  });
+
+  it("publishes both when both sides post at the same moment", async () => {
+    const { host, renter, stayId } = await endedStay();
+    const results = await Promise.all([review(renter.cookie, stayId, 5), review(host.cookie, stayId, 5)]);
+    expect(results.map((r) => r.status)).toEqual([201, 201]);
+    expect((await getStay(renter.cookie, stayId)).body.data.theirReview).not.toBeNull();
+    expect((await getStay(host.cookie, stayId)).body.data.theirReview).not.toBeNull();
+  });
+
+  it("allows one review per side, only after the stay ends, and only for its two people", async () => {
+    const { host, renter, other, room, stayId } = await endedStay();
+    expect((await review(other.cookie, stayId, 5)).status).toBe(404);
+    expect((await review(renter.cookie, stayId, 6)).status).toBe(400);
+    expect((await review(renter.cookie, stayId, 5)).status).toBe(201);
+    expect((await review(renter.cookie, stayId, 5)).status).toBe(409);
+
+    const open = await ask(renter.cookie, room.id, day(5), day(7));
+    await act(host.cookie, open.body.data.id, "accept");
+    const early = await review(renter.cookie, open.body.data.id, 5);
+    expect(early.status).toBe(409);
+    expect(early.body.message).toMatch(/once the host has ended it/);
+  });
+
+  it("shows other hosts what was said about a renter", async () => {
+    const { host, renter, stayId } = await endedStay();
+    await review(host.cookie, stayId, 5, "Left it spotless.");
+    await review(renter.cookie, stayId, 4);
+
+    const secondHost = await signUp(app, "CUSTOMER", "Sam Second");
+    await becomeHost(secondHost.cookie);
+    const otherRoom = await listRoom(secondHost.cookie, { title: "Attic room with skylight" });
+    const asked = await ask(renter.cookie, otherRoom.id, day(3), day(5));
+
+    const forHost = await getStay(secondHost.cookie, asked.body.data.id);
+    expect(forHost.body.data.renterReputation).toMatchObject({
+      rating: 5,
+      reviewsCount: 1,
+      staysCount: 1,
+      recent: [{ rating: 5, comment: "Left it spotless.", hostName: "Hana H." }],
+    });
+    // The renter doesn't get the reputation block on their own view.
+    expect((await getStay(renter.cookie, asked.body.data.id)).body.data.renterReputation).toBeUndefined();
   });
 });

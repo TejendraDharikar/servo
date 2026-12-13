@@ -14,6 +14,7 @@ import type {
   HostRepository,
   ListingRepository,
   RentalRepository,
+  StayReviewRepository,
 } from "./application/ports/rental-repositories.port.js";
 import type { RentalQueryService } from "./application/ports/rental-query.port.js";
 import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
@@ -45,12 +46,13 @@ import {
   UpdateListing,
   UpsertMyHostProfile,
 } from "./application/use-cases/rentals/hosting.use-cases.js";
-import { GetListing, SearchListings } from "./application/use-cases/rentals/rooms.use-cases.js";
+import { GetListing, ListRoomReviews, SearchListings } from "./application/use-cases/rentals/rooms.use-cases.js";
 import {
   GetRental,
   ListMyRentals,
   PerformRentalAction,
   RequestStay,
+  ReviewStay,
 } from "./application/use-cases/rentals/rentals.use-cases.js";
 import { UserRole } from "./domain/enums/user-role.enum.js";
 import { HealthController } from "./presentation/controllers/health.controller.js";
@@ -90,6 +92,7 @@ export interface AppDependencies {
   hostRepository: HostRepository;
   listingRepository: ListingRepository;
   rentalRepository: RentalRepository;
+  stayReviewRepository: StayReviewRepository;
   rentalQueries: RentalQueryService;
   auth: {
     cookieName: string;
@@ -122,6 +125,7 @@ export function createApp(deps: AppDependencies): Express {
     hostRepository,
     listingRepository,
     rentalRepository,
+    stayReviewRepository,
     rentalQueries,
   } = deps;
 
@@ -177,6 +181,8 @@ export function createApp(deps: AppDependencies): Express {
     listMyRentals: new ListMyRentals(hostRepository, rentalQueries),
     getRental: new GetRental(rentalQueries),
     performRentalAction: new PerformRentalAction(rentalRepository, rentalQueries),
+    reviewStay: new ReviewStay(rentalRepository, stayReviewRepository, rentalQueries),
+    listRoomReviews: new ListRoomReviews(rentalQueries),
   });
   const rentalRouteDeps = {
     controller: rentalController,

@@ -8,15 +8,18 @@ import type {
   UpdateListing,
   UpsertMyHostProfile,
 } from "../../application/use-cases/rentals/hosting.use-cases.js";
-import type { GetListing, SearchListings } from "../../application/use-cases/rentals/rooms.use-cases.js";
+import type { GetListing, ListRoomReviews, SearchListings } from "../../application/use-cases/rentals/rooms.use-cases.js";
 import type {
   GetRental,
   ListMyRentals,
   PerformRentalAction,
   RequestStay,
+  ReviewStay,
 } from "../../application/use-cases/rentals/rentals.use-cases.js";
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
 import { sendSuccess } from "../responses/api-response.helper.js";
+import { createReviewSchema } from "../validators/booking.validators.js";
+import { listProviderReviewsQuerySchema } from "../validators/catalog.validators.js";
 import {
   createListingSchema,
   createRentalSchema,
@@ -41,6 +44,8 @@ export interface RentalControllerDependencies {
   listMyRentals: ListMyRentals;
   getRental: GetRental;
   performRentalAction: PerformRentalAction;
+  reviewStay: ReviewStay;
+  listRoomReviews: ListRoomReviews;
 }
 
 function userId(req: Request): string {
@@ -119,6 +124,12 @@ export class RentalController {
     sendSuccess(res, { data });
   });
 
+  listRoomReviews = handle(async (req, res) => {
+    const { page, limit } = listProviderReviewsQuerySchema.parse(req.query);
+    const data = await this.deps.listRoomReviews.execute({ listingId: String(req.params.id), page, limit });
+    sendSuccess(res, { data });
+  });
+
   // ----- Stays -----
 
   requestStay = handle(async (req, res) => {
@@ -145,5 +156,14 @@ export class RentalController {
       action,
     });
     sendSuccess(res, { message: RENTAL_MESSAGES[action], data });
+  });
+
+  reviewStay = handle(async (req, res) => {
+    const input = createReviewSchema.parse(req.body);
+    const data = await this.deps.reviewStay.execute({ userId: userId(req), rentalId: String(req.params.id), ...input });
+    const message = data.theirReview
+      ? "Thanks for your review. You can now both see each other's."
+      : "Thanks for your review. It stays hidden until the other side reviews too, or the review window closes.";
+    sendSuccess(res, { statusCode: 201, message, data });
   });
 }
