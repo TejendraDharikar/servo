@@ -60,7 +60,8 @@ export const ModelName = {
   HostProfile: 'HostProfile',
   RoomListing: 'RoomListing',
   RentalRequest: 'RentalRequest',
-  StayReview: 'StayReview'
+  StayReview: 'StayReview',
+  ListingReport: 'ListingReport'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -246,6 +247,20 @@ export const StayReviewScalarFieldEnum = {
 } as const
 
 export type StayReviewScalarFieldEnum = (typeof StayReviewScalarFieldEnum)[keyof typeof StayReviewScalarFieldEnum]
+
+
+export const ListingReportScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  reporterId: 'reporterId',
+  reason: 'reason',
+  details: 'details',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ListingReportScalarFieldEnum = (typeof ListingReportScalarFieldEnum)[keyof typeof ListingReportScalarFieldEnum]
 
 
 export const SortOrder = {

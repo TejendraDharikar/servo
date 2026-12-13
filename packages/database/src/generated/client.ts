@@ -90,3 +90,8 @@ export type RentalRequest = Prisma.RentalRequestModel
  * the moment both sides have reviewed, or when the review window closes.
  */
 export type StayReview = Prisma.StayReviewModel
+/**
+ * Model ListingReport
+ * A signed-in user flagging a room for review. The host is never told who reported it.
+ */
+export type ListingReport = Prisma.ListingReportModel

@@ -30,14 +30,15 @@ model User {
   phone        String?
   role         UserRole @default(CUSTOMER)
 
-  provider    Provider?
-  bookings    Booking[]
-  reviews     Review[]
+  provider       Provider?
+  bookings       Booking[]
+  reviews        Review[]
   /// Any account can host rooms (Phase 6); this profile exists once they opt in.
-  host        HostProfile?
-  rentals     RentalRequest[]
+  host           HostProfile?
+  rentals        RentalRequest[]
   /// Reviews of this user's stays as a renter, from both sides
-  stayReviews StayReview[]
+  stayReviews    StayReview[]
+  listingReports ListingReport[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -221,6 +222,7 @@ model RoomListing {
 
   rentals RentalRequest[]
   reviews StayReview[]
+  reports ListingReport[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -295,4 +297,48 @@ model StayReview {
   @@index([listingId, author, publishedAt])
   @@index([hostId, author, publishedAt])
   @@index([renterId, author, publishedAt])
+}
+
+enum ReportReason {
+  /// Asks for money up front, fake room, phishing
+  SCAM
+  /// Photos, price or details don't match the room
+  MISLEADING
+  /// The room or the host feels unsafe
+  UNSAFE
+  /// Turns people away because of who they are
+  DISCRIMINATION
+  /// Offensive or inappropriate content
+  INAPPROPRIATE
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  /// Looked at and acted on (e.g. the room was taken down)
+  RESOLVED
+  /// Looked at; nothing wrong
+  DISMISSED
+}
+
+/// A signed-in user flagging a room for review. The host is never told who reported it.
+model ListingReport {
+  id         String @id @default(uuid())
+  listingId  String
+  reporterId String
+
+  listing  RoomListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporter User        @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  reason  ReportReason
+  details String?
+  status  ReportStatus @default(OPEN)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// One report per person per room
+  @@unique([listingId, reporterId])
+  @@index([status, createdAt])
+  @@index([listingId, status])
 }
