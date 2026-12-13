@@ -87,9 +87,9 @@ The core transaction.
 
 **Done when:** a customer can review a finished job and see it on the provider's profile.
 
-## Phase 5 — Quality and hardening 🚧
+## Phase 5 — Quality and hardening ✅
 
-Can start alongside Phases 2–4; the testing item should not wait until the end.
+Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
 
 - ✅ Automated tests (`apps/api/test`): 36 unit tests for the booking and review rules and
   the auth, booking and review use cases (in-memory fakes); 21 integration tests that drive
@@ -109,7 +109,9 @@ Can start alongside Phases 2–4; the testing item should not wait until the end
   the image optimizer)
 - ✅ `npm audit` is clean: lockfile regenerated, Prisma 7.10.1, zod 4 in the web app, and
   an override for `effect` (pinned by Prisma's config package)
-- ⬜ CI: typecheck, lint, test on every push
+- ✅ CI (`.github/workflows/ci.yml`), on every push and pull request: lint and typecheck,
+  generated Prisma client in sync, unit tests, integration tests against a Postgres service,
+  builds, `npm audit`; then the browser smoke test against the Docker stack
 - ✅ Request logging: one JSON line per request (pino) with a request id, also sent back as
   `X-Request-Id`; cookies and auth headers are redacted; health checks aren't logged.
   Readable single-line logs in development. `LOG_LEVEL` sets the detail
