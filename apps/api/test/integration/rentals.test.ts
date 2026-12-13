@@ -172,6 +172,25 @@ describe("stays", () => {
     expect(hostList.body.data.items.map((r: { id: string }) => r.id)).toEqual([asked.body.data.id]);
   });
 
+  it("keeps the price, deposit and house rules the renter saw, even if the host edits the room", async () => {
+    const { host, renter, room } = await rentals();
+    await request(app)
+      .patch(`/api/hosting/listings/${room.id}`)
+      .set("Cookie", host.cookie)
+      .send({ houseRules: "No parties." });
+    const asked = await ask(renter.cookie, room.id, day(5), day(8));
+    expect(asked.status).toBe(201);
+
+    const edit = await request(app)
+      .patch(`/api/hosting/listings/${room.id}`)
+      .set("Cookie", host.cookie)
+      .send({ price: 60, deposit: 500, houseRules: "No guests at all." });
+    expect(edit.status).toBe(200);
+
+    const stay = await request(app).get(`/api/rentals/${asked.body.data.id}`).set("Cookie", renter.cookie);
+    expect(stay.body.data).toMatchObject({ price: 45, total: 135, deposit: 100, houseRules: "No parties." });
+  });
+
   it("refuses your own room, and hides stays from everyone else", async () => {
     const { host, renter, other, room } = await rentals();
     expect((await ask(host.cookie, room.id, day(3), day(6))).status).toBe(403);

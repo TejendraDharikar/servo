@@ -52,6 +52,10 @@ host accepts some dates, nobody else can be accepted for the same nights.
   renter. Neither sees the other's review until both have written one (or 14 days pass),
   so reviews stay honest. Rooms show their ratings; hosts see a renter's past reviews from
   other hosts before accepting.
+- **Deposits and agreements:** a guide at `/rooms/guide`. Each stay keeps the price, deposit and
+  house rules the renter saw when asking. Once accepted, both sides get a printable agreement
+  summary (`/stays/:id/agreement`) and next steps on the stay page. Servo doesn't take
+  payments or hold deposits.
 - **Report a room:** signed-in users can flag a room as a scam, misleading, unsafe,
   discriminatory or inappropriate. The host never learns who reported it.
 - **Admin area (`/admin`):** a queue of reported rooms, most reported first. Admins take a

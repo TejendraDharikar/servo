@@ -29,11 +29,13 @@ export type AggregateRentalRequest = {
 export type RentalRequestAvgAggregateOutputType = {
   price: runtime.Decimal | null
   total: runtime.Decimal | null
+  deposit: runtime.Decimal | null
 }
 
 export type RentalRequestSumAggregateOutputType = {
   price: runtime.Decimal | null
   total: runtime.Decimal | null
+  deposit: runtime.Decimal | null
 }
 
 export type RentalRequestMinAggregateOutputType = {
@@ -46,6 +48,8 @@ export type RentalRequestMinAggregateOutputType = {
   stayType: $Enums.StayType | null
   price: runtime.Decimal | null
   total: runtime.Decimal | null
+  deposit: runtime.Decimal | null
+  houseRules: string | null
   message: string | null
   status: $Enums.RentalStatus | null
   endedAt: Date | null
@@ -63,6 +67,8 @@ export type RentalRequestMaxAggregateOutputType = {
   stayType: $Enums.StayType | null
   price: runtime.Decimal | null
   total: runtime.Decimal | null
+  deposit: runtime.Decimal | null
+  houseRules: string | null
   message: string | null
   status: $Enums.RentalStatus | null
   endedAt: Date | null
@@ -80,6 +86,8 @@ export type RentalRequestCountAggregateOutputType = {
   stayType: number
   price: number
   total: number
+  deposit: number
+  houseRules: number
   message: number
   status: number
   endedAt: number
@@ -92,11 +100,13 @@ export type RentalRequestCountAggregateOutputType = {
 export type RentalRequestAvgAggregateInputType = {
   price?: true
   total?: true
+  deposit?: true
 }
 
 export type RentalRequestSumAggregateInputType = {
   price?: true
   total?: true
+  deposit?: true
 }
 
 export type RentalRequestMinAggregateInputType = {
@@ -109,6 +119,8 @@ export type RentalRequestMinAggregateInputType = {
   stayType?: true
   price?: true
   total?: true
+  deposit?: true
+  houseRules?: true
   message?: true
   status?: true
   endedAt?: true
@@ -126,6 +138,8 @@ export type RentalRequestMaxAggregateInputType = {
   stayType?: true
   price?: true
   total?: true
+  deposit?: true
+  houseRules?: true
   message?: true
   status?: true
   endedAt?: true
@@ -143,6 +157,8 @@ export type RentalRequestCountAggregateInputType = {
   stayType?: true
   price?: true
   total?: true
+  deposit?: true
+  houseRules?: true
   message?: true
   status?: true
   endedAt?: true
@@ -247,6 +263,8 @@ export type RentalRequestGroupByOutputType = {
   stayType: $Enums.StayType
   price: runtime.Decimal
   total: runtime.Decimal
+  deposit: runtime.Decimal | null
+  houseRules: string | null
   message: string | null
   status: $Enums.RentalStatus
   endedAt: Date | null
@@ -287,6 +305,8 @@ export type RentalRequestWhereInput = {
   stayType?: Prisma.EnumStayTypeFilter<"RentalRequest"> | $Enums.StayType
   price?: Prisma.DecimalFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.DecimalNullableFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   message?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   status?: Prisma.EnumRentalStatusFilter<"RentalRequest"> | $Enums.RentalStatus
   endedAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
@@ -308,6 +328,8 @@ export type RentalRequestOrderByWithRelationInput = {
   stayType?: Prisma.SortOrder
   price?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  deposit?: Prisma.SortOrderInput | Prisma.SortOrder
+  houseRules?: Prisma.SortOrderInput | Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -332,6 +354,8 @@ export type RentalRequestWhereUniqueInput = Prisma.AtLeast<{
   stayType?: Prisma.EnumStayTypeFilter<"RentalRequest"> | $Enums.StayType
   price?: Prisma.DecimalFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.DecimalNullableFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   message?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   status?: Prisma.EnumRentalStatusFilter<"RentalRequest"> | $Enums.RentalStatus
   endedAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
@@ -353,6 +377,8 @@ export type RentalRequestOrderByWithAggregationInput = {
   stayType?: Prisma.SortOrder
   price?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  deposit?: Prisma.SortOrderInput | Prisma.SortOrder
+  houseRules?: Prisma.SortOrderInput | Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -378,6 +404,8 @@ export type RentalRequestScalarWhereWithAggregatesInput = {
   stayType?: Prisma.EnumStayTypeWithAggregatesFilter<"RentalRequest"> | $Enums.StayType
   price?: Prisma.DecimalWithAggregatesFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalWithAggregatesFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.DecimalNullableWithAggregatesFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.StringNullableWithAggregatesFilter<"RentalRequest"> | string | null
   message?: Prisma.StringNullableWithAggregatesFilter<"RentalRequest"> | string | null
   status?: Prisma.EnumRentalStatusWithAggregatesFilter<"RentalRequest"> | $Enums.RentalStatus
   endedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RentalRequest"> | Date | string | null
@@ -392,6 +420,8 @@ export type RentalRequestCreateInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -413,6 +443,8 @@ export type RentalRequestUncheckedCreateInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -428,6 +460,8 @@ export type RentalRequestUpdateInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -449,6 +483,8 @@ export type RentalRequestUncheckedUpdateInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -467,6 +503,8 @@ export type RentalRequestCreateManyInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -481,6 +519,8 @@ export type RentalRequestUpdateManyMutationInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -498,6 +538,8 @@ export type RentalRequestUncheckedUpdateManyInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -525,6 +567,8 @@ export type RentalRequestCountOrderByAggregateInput = {
   stayType?: Prisma.SortOrder
   price?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  deposit?: Prisma.SortOrder
+  houseRules?: Prisma.SortOrder
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -535,6 +579,7 @@ export type RentalRequestCountOrderByAggregateInput = {
 export type RentalRequestAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  deposit?: Prisma.SortOrder
 }
 
 export type RentalRequestMaxOrderByAggregateInput = {
@@ -547,6 +592,8 @@ export type RentalRequestMaxOrderByAggregateInput = {
   stayType?: Prisma.SortOrder
   price?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  deposit?: Prisma.SortOrder
+  houseRules?: Prisma.SortOrder
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -564,6 +611,8 @@ export type RentalRequestMinOrderByAggregateInput = {
   stayType?: Prisma.SortOrder
   price?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  deposit?: Prisma.SortOrder
+  houseRules?: Prisma.SortOrder
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -574,6 +623,7 @@ export type RentalRequestMinOrderByAggregateInput = {
 export type RentalRequestSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  deposit?: Prisma.SortOrder
 }
 
 export type RentalRequestScalarRelationFilter = {
@@ -732,6 +782,8 @@ export type RentalRequestCreateWithoutRenterInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -751,6 +803,8 @@ export type RentalRequestUncheckedCreateWithoutRenterInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -798,6 +852,8 @@ export type RentalRequestScalarWhereInput = {
   stayType?: Prisma.EnumStayTypeFilter<"RentalRequest"> | $Enums.StayType
   price?: Prisma.DecimalFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.DecimalNullableFilter<"RentalRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   message?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   status?: Prisma.EnumRentalStatusFilter<"RentalRequest"> | $Enums.RentalStatus
   endedAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
@@ -812,6 +868,8 @@ export type RentalRequestCreateWithoutHostInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -831,6 +889,8 @@ export type RentalRequestUncheckedCreateWithoutHostInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -872,6 +932,8 @@ export type RentalRequestCreateWithoutListingInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -891,6 +953,8 @@ export type RentalRequestUncheckedCreateWithoutListingInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -932,6 +996,8 @@ export type RentalRequestCreateWithoutReviewsInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -952,6 +1018,8 @@ export type RentalRequestUncheckedCreateWithoutReviewsInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -982,6 +1050,8 @@ export type RentalRequestUpdateWithoutReviewsInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1002,6 +1072,8 @@ export type RentalRequestUncheckedUpdateWithoutReviewsInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1018,6 +1090,8 @@ export type RentalRequestCreateManyRenterInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -1032,6 +1106,8 @@ export type RentalRequestUpdateWithoutRenterInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1051,6 +1127,8 @@ export type RentalRequestUncheckedUpdateWithoutRenterInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1068,6 +1146,8 @@ export type RentalRequestUncheckedUpdateManyWithoutRenterInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1084,6 +1164,8 @@ export type RentalRequestCreateManyHostInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -1098,6 +1180,8 @@ export type RentalRequestUpdateWithoutHostInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1117,6 +1201,8 @@ export type RentalRequestUncheckedUpdateWithoutHostInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1134,6 +1220,8 @@ export type RentalRequestUncheckedUpdateManyWithoutHostInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1150,6 +1238,8 @@ export type RentalRequestCreateManyListingInput = {
   stayType: $Enums.StayType
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
@@ -1164,6 +1254,8 @@ export type RentalRequestUpdateWithoutListingInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1183,6 +1275,8 @@ export type RentalRequestUncheckedUpdateWithoutListingInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1200,6 +1294,8 @@ export type RentalRequestUncheckedUpdateManyWithoutListingInput = {
   stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1248,6 +1344,8 @@ export type RentalRequestSelect<ExtArgs extends runtime.Types.Extensions.Interna
   stayType?: boolean
   price?: boolean
   total?: boolean
+  deposit?: boolean
+  houseRules?: boolean
   message?: boolean
   status?: boolean
   endedAt?: boolean
@@ -1270,6 +1368,8 @@ export type RentalRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   stayType?: boolean
   price?: boolean
   total?: boolean
+  deposit?: boolean
+  houseRules?: boolean
   message?: boolean
   status?: boolean
   endedAt?: boolean
@@ -1290,6 +1390,8 @@ export type RentalRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   stayType?: boolean
   price?: boolean
   total?: boolean
+  deposit?: boolean
+  houseRules?: boolean
   message?: boolean
   status?: boolean
   endedAt?: boolean
@@ -1310,6 +1412,8 @@ export type RentalRequestSelectScalar = {
   stayType?: boolean
   price?: boolean
   total?: boolean
+  deposit?: boolean
+  houseRules?: boolean
   message?: boolean
   status?: boolean
   endedAt?: boolean
@@ -1317,7 +1421,7 @@ export type RentalRequestSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RentalRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "renterId" | "hostId" | "startDate" | "endDate" | "stayType" | "price" | "total" | "message" | "status" | "endedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["rentalRequest"]>
+export type RentalRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "renterId" | "hostId" | "startDate" | "endDate" | "stayType" | "price" | "total" | "deposit" | "houseRules" | "message" | "status" | "endedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["rentalRequest"]>
 export type RentalRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
   renter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1363,6 +1467,14 @@ export type $RentalRequestPayload<ExtArgs extends runtime.Types.Extensions.Inter
      */
     price: runtime.Decimal
     total: runtime.Decimal
+    /**
+     * Listing deposit when the request was made; what the two sides agree on
+     */
+    deposit: runtime.Decimal | null
+    /**
+     * Listing house rules when the request was made
+     */
+    houseRules: string | null
     message: string | null
     status: $Enums.RentalStatus
     /**
@@ -1807,6 +1919,8 @@ export interface RentalRequestFieldRefs {
   readonly stayType: Prisma.FieldRef<"RentalRequest", 'StayType'>
   readonly price: Prisma.FieldRef<"RentalRequest", 'Decimal'>
   readonly total: Prisma.FieldRef<"RentalRequest", 'Decimal'>
+  readonly deposit: Prisma.FieldRef<"RentalRequest", 'Decimal'>
+  readonly houseRules: Prisma.FieldRef<"RentalRequest", 'String'>
   readonly message: Prisma.FieldRef<"RentalRequest", 'String'>
   readonly status: Prisma.FieldRef<"RentalRequest", 'RentalStatus'>
   readonly endedAt: Prisma.FieldRef<"RentalRequest", 'DateTime'>

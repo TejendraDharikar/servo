@@ -27,6 +27,8 @@ const monthly: RequestableListing = {
   price: 650,
   minStay: 3,
   availableFrom: day("2026-06-15"),
+  deposit: 650,
+  houseRules: "No smoking.",
   isActive: true,
   takenDown: false,
 };
@@ -63,7 +65,14 @@ describe("RentalRequest.request", () => {
   it("prices a monthly stay by whole months and trims the message", () => {
     const rental = request(monthly, "2026-06-15", "2026-09-15");
     expect(rental.status).toBe(RentalStatus.PENDING);
-    expect(rental.toJSON()).toMatchObject({ total: 1950, price: 650, message: "Quiet, non-smoking", hostId: "h1" });
+    expect(rental.toJSON()).toMatchObject({
+      total: 1950,
+      price: 650,
+      deposit: 650,
+      houseRules: "No smoking.",
+      message: "Quiet, non-smoking",
+      hostId: "h1",
+    });
   });
 
   it("prices a nightly stay by nights", () => {

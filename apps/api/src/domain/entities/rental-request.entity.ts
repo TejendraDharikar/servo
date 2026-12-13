@@ -66,6 +66,9 @@ export interface RentalRequestProps {
   /** Per month or night, from the listing at request time. */
   price: number;
   total: number;
+  /** The listing's deposit and house rules at request time: the terms both sides saw. */
+  deposit: number | null;
+  houseRules: string | null;
   message: string | null;
   status: RentalStatus;
   /** Set when the host ends the stay. */
@@ -92,6 +95,8 @@ export interface RequestableListing {
   price: number;
   minStay: number;
   availableFrom: Date;
+  deposit: number | null;
+  houseRules: string | null;
   isActive: boolean;
   /** An admin took the room down, or suspended the host's hosting. */
   takenDown: boolean;
@@ -165,6 +170,8 @@ export class RentalRequest {
       stayType: listing.stayType,
       price: listing.price,
       total: Math.round(listing.price * units * 100) / 100,
+      deposit: listing.deposit,
+      houseRules: listing.houseRules,
       message: input.message?.trim() || null,
       status: RentalStatus.PENDING,
       endedAt: null,
