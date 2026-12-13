@@ -253,17 +253,21 @@ model RentalRequest {
   host    HostProfile @relation(fields: [hostId], references: [id])
 
   /// Move-in day
-  startDate DateTime     @db.Date
+  startDate  DateTime     @db.Date
   /// Move-out day (the room is free again that day)
-  endDate   DateTime     @db.Date
-  stayType  StayType
+  endDate    DateTime     @db.Date
+  stayType   StayType
   /// Listing price per month or night when the request was made
-  price     Decimal      @db.Decimal(10, 2)
-  total     Decimal      @db.Decimal(12, 2)
-  message   String?
-  status    RentalStatus @default(PENDING)
+  price      Decimal      @db.Decimal(10, 2)
+  total      Decimal      @db.Decimal(12, 2)
+  /// Listing deposit when the request was made; what the two sides agree on
+  deposit    Decimal?     @db.Decimal(10, 2)
+  /// Listing house rules when the request was made
+  houseRules String?
+  message    String?
+  status     RentalStatus @default(PENDING)
   /// When the host ended the stay; the review window runs from here
-  endedAt   DateTime?
+  endedAt    DateTime?
 
   reviews StayReview[]
 
