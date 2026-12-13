@@ -92,6 +92,7 @@ import {
 import { createOptionalAuth, createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import type { AccountRepository } from "./application/ports/account-repository.port.js";
 import type { SessionStore } from "./application/ports/session-store.port.js";
+import { noNotifications, type Notifications } from "./application/notifications/notifier.js";
 import { ChangePassword, DeleteAccount, UpdateAccount } from "./application/use-cases/account/account.use-cases.js";
 import { createExpressApp } from "./infrastructure/http/create-express-app.js";
 import type { RateLimiters } from "./presentation/middleware/rate-limit.middleware.js";
@@ -132,6 +133,8 @@ export interface AppDependencies {
   logger: Logger;
   /** Defaults to writing unexpected errors to the log. */
   errorReporter?: ErrorReporter;
+  /** Emails about bookings, stays and moderation. Defaults to sending none. */
+  notifications?: Notifications;
 }
 
 export function createApp(deps: AppDependencies): Express {
@@ -157,6 +160,7 @@ export function createApp(deps: AppDependencies): Express {
     moderationRepository,
     adminQueries,
   } = deps;
+  const notifications = deps.notifications ?? noNotifications;
 
   // Presentation controllers & middleware
   const healthController = new HealthController({
@@ -195,10 +199,10 @@ export function createApp(deps: AppDependencies): Express {
     deleteService: new DeleteService(providerRepository, serviceRepository),
   });
   const bookingController = new BookingController({
-    createBooking: new CreateBooking(serviceRepository, bookingRepository, bookingQueries),
+    createBooking: new CreateBooking(serviceRepository, bookingRepository, bookingQueries, notifications),
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
     getBooking: new GetBooking(providerRepository, bookingQueries),
-    performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries),
+    performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries, notifications),
     createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries),
   });
   const rentalController = new RentalController({
@@ -211,10 +215,10 @@ export function createApp(deps: AppDependencies): Express {
     deleteListing: new DeleteListing(hostRepository, listingRepository),
     searchListings: new SearchListings(rentalQueries),
     getListing: new GetListing(hostRepository, rentalQueries, listingReportRepository),
-    requestStay: new RequestStay(listingRepository, rentalRepository, rentalQueries),
+    requestStay: new RequestStay(listingRepository, rentalRepository, rentalQueries, notifications),
     listMyRentals: new ListMyRentals(hostRepository, rentalQueries),
     getRental: new GetRental(rentalQueries),
-    performRentalAction: new PerformRentalAction(rentalRepository, listingRepository, rentalQueries),
+    performRentalAction: new PerformRentalAction(rentalRepository, listingRepository, rentalQueries, notifications),
     reviewStay: new ReviewStay(rentalRepository, stayReviewRepository, rentalQueries),
     listRoomReviews: new ListRoomReviews(rentalQueries),
     reportListing: new ReportListing(listingRepository, listingReportRepository),
@@ -223,10 +227,10 @@ export function createApp(deps: AppDependencies): Express {
     getSummary: new GetAdminSummary(adminQueries),
     listReportedRooms: new ListReportedRooms(adminQueries),
     getRoom: new GetAdminRoom(adminQueries),
-    moderateRoom: new ModerateRoom(moderationRepository, adminQueries),
+    moderateRoom: new ModerateRoom(moderationRepository, adminQueries, notifications),
     listHosts: new ListHosts(adminQueries),
     getHost: new GetAdminHost(adminQueries),
-    moderateHost: new ModerateHost(moderationRepository, adminQueries),
+    moderateHost: new ModerateHost(moderationRepository, adminQueries, notifications),
     listProviders: new ListAdminProviders(adminQueries),
     getProvider: new GetAdminProvider(adminQueries),
     moderateProvider: new ModerateProvider(moderationRepository, adminQueries),

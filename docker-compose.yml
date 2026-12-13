@@ -67,6 +67,11 @@ services:
       # One proxy (Caddy) in front: trust its X-Forwarded-For for the client IP.
       TRUST_PROXY: "1"
       RATE_LIMIT: ${RATE_LIMIT:-true}
+      # Without a Resend key, emails are written to the API log instead of sent.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      APP_URL: ${PUBLIC_URL:-http://localhost:8080}
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-UTC}
     depends_on:
       migrate:
         condition: service_completed_successfully

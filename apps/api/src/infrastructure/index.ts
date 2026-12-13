@@ -12,3 +12,7 @@ export * from "./repositories/prisma-category.repository.js";
 export * from "./repositories/prisma-catalog-query.service.js";
 export * from "./repositories/prisma-booking.repository.js";
 export * from "./repositories/prisma-booking-query.service.js";
+export * from "./email/resend-email-sender.js";
+export * from "./email/log-email-sender.js";
+export * from "./email/memory-email-sender.js";
+export * from "./repositories/prisma-recipient-directory.js";

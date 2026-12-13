@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { BookingDto, CreateBookingRequest } from "@servo/contracts";
+import { noNotifications, type Notifications } from "../../notifications/notifier.js";
 import type { UseCase } from "../../common/use-case.interface.js";
 import type { BookingRepository } from "../../ports/booking-repository.port.js";
 import type { BookingQueryService } from "../../ports/booking-query.port.js";
@@ -21,6 +22,7 @@ export class CreateBooking implements CreateBookingUseCase {
     private readonly services: ServiceRepository,
     private readonly bookings: BookingRepository,
     private readonly bookingQueries: BookingQueryService,
+    private readonly notifications: Notifications = noNotifications,
   ) {}
 
   async execute({ userId, serviceId, scheduledAt, address, details }: CreateBookingInput): Promise<BookingDto> {
@@ -44,6 +46,7 @@ export class CreateBooking implements CreateBookingUseCase {
 
     const view = await this.bookingQueries.getById(booking.id);
     if (!view) throw new NotFoundError("Booking");
+    this.notifications.bookingRequested(view);
     return withAllowedActions(view, "customer");
   }
 }

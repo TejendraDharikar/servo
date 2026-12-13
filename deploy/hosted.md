@@ -72,6 +72,10 @@ not to `dev`.
 | `TRUST_PROXY` | `1` to start; check it in step 6 |
 | `PORT` | `3001` |
 | `LOG_LEVEL` | `info` |
+| `APP_URL` | `https://servo.tejendradharikar.com.np` (links in emails) |
+| `APP_TIME_ZONE` | `Asia/Kathmandu` (booking times in emails) |
+| `RESEND_API_KEY` | from Resend, see below; leave it out and emails only go to the log |
+| `EMAIL_FROM` | `Servo <notifications@servo.tejendradharikar.com.np>` |
 
 `NODE_ENV=production` comes from the image, which makes the sign-in cookie `Secure`.
 
@@ -85,6 +89,26 @@ with it can trigger deploys.
 On the free plan the API sleeps after 15 minutes without traffic, and the first request after
 that takes up to a minute. Rate-limit counters are in memory, so they reset on each deploy or
 restart.
+
+### Emails (Resend)
+
+Servo emails people about booking and stay requests, accepts, declines, cancellations and
+finished jobs, and hosts when an admin takes down a room or suspends hosting.
+
+1. Sign up at [resend.com](https://resend.com). The free plan sends 3,000 emails a month,
+   100 a day.
+2. **Domains > Add domain**: `servo.tejendradharikar.com.np`. Resend lists a few DNS records
+   (DKIM `TXT`, an `MX` and an SPF `TXT` on a `send.` subdomain).
+3. In Cloudflare, add each record exactly as shown, proxy status **DNS only**. Back in Resend,
+   click **Verify**; it usually takes a few minutes.
+4. **API Keys > Create**: permission **Sending access**, domain `servo.tejendradharikar.com.np`.
+   Copy it into Render as `RESEND_API_KEY` (it's shown once), set `EMAIL_FROM`, and save;
+   Render redeploys.
+5. Check: make a booking with a second account. The pro should get "New booking request".
+   Resend's **Emails** page shows each email and whether it was delivered. If nothing
+   arrives, the Render logs show `Email failed to send` with Resend's reason.
+
+A failed email never fails the request: the booking still goes through.
 
 ## 3. Vercel (web)
 

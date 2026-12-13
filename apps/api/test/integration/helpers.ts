@@ -26,6 +26,9 @@ import { PrismaAdminQueryService } from "../../src/infrastructure/repositories/p
 import { PrismaAccountRepository } from "../../src/infrastructure/repositories/prisma-account.repository.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
+import { EmailNotifications } from "../../src/application/notifications/notifier.js";
+import { MemoryEmailSender } from "../../src/infrastructure/email/memory-email-sender.js";
+import { PrismaRecipientDirectory } from "../../src/infrastructure/repositories/prisma-recipient-directory.js";
 import {
   createRateLimiters,
   noRateLimits,
@@ -71,6 +74,36 @@ export function buildApp(
 }
 
 export { createRateLimiters };
+
+/** An app that keeps its emails in memory. Await `mail.settled()` before checking `mail.sent`. */
+export function buildMailingApp() {
+  const sender = new MemoryEmailSender();
+  const notifications = new EmailNotifications(
+    sender,
+    new PrismaRecipientDirectory(),
+    { appUrl: "https://servo.test", timeZone: "UTC" },
+    (error) => {
+      throw error;
+    },
+  );
+  const app = buildApp({ overrides: { notifications } });
+  const mail = {
+    /** Waits for emails still on their way, then forgets everything sent so far. */
+    async reset() {
+      await notifications.idle();
+      sender.clear();
+    },
+    async settled() {
+      await notifications.idle();
+      return sender.sent;
+    },
+    async to(address: string) {
+      await notifications.idle();
+      return sender.to(address);
+    },
+  };
+  return { app, mail };
+}
 
 /** Empties every table (the guard in global-setup makes sure this is a test database). */
 export async function resetDatabase(): Promise<void> {

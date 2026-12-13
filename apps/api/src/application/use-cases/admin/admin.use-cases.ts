@@ -12,6 +12,7 @@ import type {
   ReportedRoomDto,
 } from "@servo/contracts";
 import type { AdminQueryService, ModerationRepository } from "../../ports/admin.port.js";
+import { noNotifications, type Notifications } from "../../notifications/notifier.js";
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 
@@ -61,6 +62,7 @@ export class ModerateRoom {
   constructor(
     private readonly moderation: ModerationRepository,
     private readonly queries: AdminQueryService,
+    private readonly notifications: Notifications = noNotifications,
   ) {}
 
   async execute(
@@ -89,7 +91,11 @@ export class ModerateRoom {
         break;
     }
     if (!applied) throw new ConflictError(STALE);
-    return roomView(this.queries, listingId);
+    const view = await roomView(this.queries, listingId);
+    if (input.action === "suspend") {
+      this.notifications.roomTakenDown({ hostUserId: room.hostUserId, title: view.room.title, reason: input.reason });
+    }
+    return view;
   }
 }
 
@@ -116,6 +122,7 @@ export class ModerateHost {
   constructor(
     private readonly moderation: ModerationRepository,
     private readonly queries: AdminQueryService,
+    private readonly notifications: Notifications = noNotifications,
   ) {}
 
   async execute(
@@ -149,6 +156,9 @@ export class ModerateHost {
         break;
     }
     if (!applied) throw new ConflictError(STALE);
+    if (input.action === "suspend") {
+      this.notifications.hostingSuspended({ hostUserId: host.userId, reason: input.reason });
+    }
     return hostView(this.queries, hostId);
   }
 }
