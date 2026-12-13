@@ -89,7 +89,7 @@ export function ServicesDiscoveryView() {
           Find the right service for your needs.
         </h1>
         <p className="text-sm sm:text-base text-brand-muted max-w-2xl">
-          Browse verified local home services with transparent flat rates, guaranteed workmanship, and fast scheduling.
+          Browse local home services, with prices shown up front and reviews from real customers.
         </p>
       </div>
 

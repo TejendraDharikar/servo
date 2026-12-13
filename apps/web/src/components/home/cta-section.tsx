@@ -17,7 +17,7 @@ export function CtaSection() {
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
-              Get your home services completed today.
+              Find the right person for the job.
             </h2>
 
             <p className="text-base sm:text-lg text-white/80 mb-8 leading-relaxed">
@@ -34,7 +34,7 @@ export function CtaSection() {
               </Link>
 
               <Link
-                href="/providers"
+                href="/register"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-transparent px-7 text-sm font-semibold text-white hover:bg-white/10 active:scale-95 transition-all"
               >
                 <Wrench className="h-4 w-4" />

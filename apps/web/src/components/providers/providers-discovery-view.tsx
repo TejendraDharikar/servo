@@ -86,7 +86,7 @@ export function ProvidersDiscoveryView() {
           Find trusted professionals near you.
         </h1>
         <p className="text-sm sm:text-base text-brand-muted max-w-2xl">
-          Connect directly with certified technicians, electricians, plumbers, and home care specialists. Compare reviews, experience, and upfront starting rates.
+          Find electricians, plumbers, cleaners and other local pros. Compare their reviews, jobs done and starting prices.
         </p>
       </div>
 
