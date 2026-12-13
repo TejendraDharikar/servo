@@ -1,3 +1,4 @@
+import type { GetHighlightsUseCase } from "../../application/use-cases/catalog/get-highlights.use-case.js";
 import type { Request, Response, NextFunction } from "express";
 import type { ListCategoriesUseCase } from "../../application/use-cases/catalog/list-categories.use-case.js";
 import type { ListServicesUseCase } from "../../application/use-cases/catalog/list-services.use-case.js";
@@ -19,6 +20,7 @@ interface CatalogControllerDependencies {
   listProviders: ListProvidersUseCase;
   getProvider: GetProviderUseCase;
   listProviderReviews: ListProviderReviewsUseCase;
+  getHighlights: GetHighlightsUseCase;
 }
 
 /** Public, read-only endpoints for browsing categories, services and providers. */
@@ -62,6 +64,14 @@ export class CatalogController {
   getProvider = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       sendSuccess(res, { data: await this.deps.getProvider.execute({ id: String(req.params.id) }) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getHighlights = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      sendSuccess(res, { data: await this.deps.getHighlights.execute() });
     } catch (error) {
       next(error);
     }

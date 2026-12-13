@@ -1,5 +1,6 @@
 import type {
   CategoryDto,
+  HighlightsDto,
   ListProvidersQuery,
   ListServicesQuery,
   Paginated,
@@ -33,4 +34,6 @@ export interface CatalogQueryService {
     providerId: string,
     page: { page: number; limit: number },
   ): Promise<Paginated<ProviderReviewDto> | null>;
+  /** Platform-wide numbers and a few recent good reviews, all from real rows. */
+  getHighlights(reviewsLimit: number): Promise<HighlightsDto>;
 }

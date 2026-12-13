@@ -1,5 +1,7 @@
 import { prisma, type Prisma } from "@servo/database";
+import { publicListingWhere } from "./prisma-rental-query.service.js";
 import type {
+  HighlightsDto,
   CategoryDto,
   Paginated,
   ProviderDetailDto,
@@ -99,6 +101,13 @@ function toProviderReviewDto(
     serviceName: record.booking.service.name,
     createdAt: record.createdAt.toISOString(),
   };
+}
+
+/** "Priya Raman" -> "Priya R.": enough for a public quote, without the full name. */
+function shortName(name: string): string {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  const last = rest.at(-1);
+  return last ? `${first} ${last[0].toUpperCase()}.` : first;
 }
 
 function paginate<T>(items: T[], total: number, page: number, limit: number): Paginated<T> {
@@ -243,6 +252,35 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
       services: services.map(toServiceDto),
       recentReviews: record.reviews.map(toProviderReviewDto),
       memberSince: record.user.createdAt.toISOString(),
+    };
+  }
+
+  async getHighlights(reviewsLimit: number): Promise<HighlightsDto> {
+    const [summary, jobs, providersCount, roomsCount, recent] = await Promise.all([
+      prisma.review.aggregate({ _avg: { rating: true }, _count: { _all: true } }),
+      prisma.booking.count({ where: { status: "COMPLETED" } }),
+      prisma.provider.count({ where: { services: { some: { isActive: true } } } }),
+      prisma.roomListing.count({ where: publicListingWhere }),
+      prisma.review.findMany({
+        where: { rating: { gte: 4 }, comment: { not: null } },
+        include: { ...reviewInclude, provider: { select: { id: true, user: { select: { name: true } } } } },
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        take: reviewsLimit,
+      }),
+    ]);
+    const average = summary._avg.rating;
+    return {
+      averageRating: average === null ? 0 : Math.round(average * 10) / 10,
+      reviewsCount: summary._count._all,
+      completedJobs: jobs,
+      providersCount,
+      roomsCount,
+      recentReviews: recent.map((r) => ({
+        ...toProviderReviewDto(r),
+        customerName: shortName(r.customer.name),
+        providerId: r.provider.id,
+        providerName: r.provider.user.name,
+      })),
     };
   }
 
