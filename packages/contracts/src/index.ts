@@ -291,6 +291,9 @@ export type HostProfileDto = {
   phone: string;
   isVerified: boolean;
   listingsCount: number;
+  /** Set when an admin has suspended this person's hosting. */
+  suspendedAt: string | null;
+  suspensionReason: string | null;
   createdAt: string;
 };
 
@@ -338,12 +341,16 @@ export type RoomListingDto = {
   createdAt: string;
   /** On a single room, for a signed-in viewer: whether they have already reported it. */
   reportedByMe?: boolean;
+  /** Taken down by an admin (the room or the host's hosting). Only its host ever sees it then. */
+  takenDown: boolean;
 };
 
 /** A listing as its host sees it. */
 export type HostListingDto = RoomListingDto & {
   address: string;
   pendingRequests: number;
+  /** Why an admin took the room down, shown to its host. */
+  takenDownReason: string | null;
 };
 
 export type CreateListingRequest = {
@@ -501,3 +508,104 @@ export type ReportListingRequest = {
   /** Required when the reason is OTHER. */
   details?: string | null;
 };
+
+// ---------- Admin ----------
+
+export const ReportStatus = {
+  OPEN: "OPEN",
+  RESOLVED: "RESOLVED",
+  DISMISSED: "DISMISSED",
+} as const;
+export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus];
+
+export type AdminActionType =
+  | "SUSPEND_ROOM"
+  | "RESTORE_ROOM"
+  | "DISMISS_REPORTS"
+  | "VERIFY_HOST"
+  | "UNVERIFY_HOST"
+  | "SUSPEND_HOST"
+  | "RESTORE_HOST";
+
+export type AdminSummaryDto = {
+  openReports: number;
+  roomsWithOpenReports: number;
+  unverifiedHosts: number;
+  takenDownRooms: number;
+  suspendedHosts: number;
+};
+
+/** A room in the reports queue. */
+export type ReportedRoomDto = {
+  room: { id: string; title: string; area: string; photoUrl: string | null; isActive: boolean; takenDownAt: string | null };
+  host: { id: string; name: string; isVerified: boolean; suspendedAt: string | null };
+  openReports: number;
+  totalReports: number;
+  /** Open reports by reason. */
+  reasons: Partial<Record<ReportReason, number>>;
+  lastReportedAt: string;
+};
+
+export type ReportQueueFilter = "open" | "all";
+
+export type AdminReportDto = {
+  id: string;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
+  reporter: { id: string; name: string; email: string };
+  createdAt: string;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+};
+
+export type AdminActionDto = {
+  id: string;
+  type: AdminActionType;
+  adminName: string;
+  note: string | null;
+  createdAt: string;
+};
+
+export type AdminHostDto = {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  about: string;
+  isVerified: boolean;
+  verifiedAt: string | null;
+  suspendedAt: string | null;
+  suspensionReason: string | null;
+  /** When the account was created. */
+  memberSince: string;
+  /** When they became a host. */
+  hostSince: string;
+  listingsCount: number;
+  endedStays: number;
+  rating: number;
+  reviewsCount: number;
+  /** Open reports across all their rooms. */
+  openReports: number;
+};
+
+export type AdminHostFilter = "unverified" | "verified" | "suspended" | "all";
+
+export type AdminRoomDto = {
+  room: HostListingDto & { takenDownAt: string | null };
+  host: AdminHostDto;
+  reports: AdminReportDto[];
+  history: AdminActionDto[];
+};
+
+export type AdminHostDetailDto = {
+  host: AdminHostDto;
+  rooms: { id: string; title: string; area: string; isActive: boolean; takenDownAt: string | null; openReports: number }[];
+  history: AdminActionDto[];
+};
+
+/** Taking down a room or suspending hosting: the reason is shown to the host. */
+export type ModerationReasonRequest = { reason: string };
+/** Restoring, dismissing, verifying: an optional note for the audit trail. */
+export type ModerationNoteRequest = { note?: string | null };

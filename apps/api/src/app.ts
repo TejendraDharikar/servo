@@ -18,6 +18,18 @@ import type {
   ListingReportRepository,
 } from "./application/ports/rental-repositories.port.js";
 import type { RentalQueryService } from "./application/ports/rental-query.port.js";
+import type { AdminQueryService, ModerationRepository } from "./application/ports/admin.port.js";
+import {
+  GetAdminHost,
+  GetAdminRoom,
+  GetAdminSummary,
+  ListHosts,
+  ListReportedRooms,
+  ModerateHost,
+  ModerateRoom,
+} from "./application/use-cases/admin/admin.use-cases.js";
+import { AdminController } from "./presentation/controllers/admin.controller.js";
+import { createAdminRoutes } from "./presentation/routes/admin.routes.js";
 import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
 import { RegisterUser } from "./application/use-cases/auth/register-user.use-case.js";
 import { LoginUser } from "./application/use-cases/auth/login-user.use-case.js";
@@ -96,6 +108,8 @@ export interface AppDependencies {
   stayReviewRepository: StayReviewRepository;
   listingReportRepository: ListingReportRepository;
   rentalQueries: RentalQueryService;
+  moderationRepository: ModerationRepository;
+  adminQueries: AdminQueryService;
   auth: {
     cookieName: string;
     cookieMaxAgeMs: number;
@@ -130,6 +144,8 @@ export function createApp(deps: AppDependencies): Express {
     stayReviewRepository,
     listingReportRepository,
     rentalQueries,
+    moderationRepository,
+    adminQueries,
   } = deps;
 
   // Presentation controllers & middleware
@@ -183,10 +199,19 @@ export function createApp(deps: AppDependencies): Express {
     requestStay: new RequestStay(listingRepository, rentalRepository, rentalQueries),
     listMyRentals: new ListMyRentals(hostRepository, rentalQueries),
     getRental: new GetRental(rentalQueries),
-    performRentalAction: new PerformRentalAction(rentalRepository, rentalQueries),
+    performRentalAction: new PerformRentalAction(rentalRepository, listingRepository, rentalQueries),
     reviewStay: new ReviewStay(rentalRepository, stayReviewRepository, rentalQueries),
     listRoomReviews: new ListRoomReviews(rentalQueries),
     reportListing: new ReportListing(listingRepository, listingReportRepository),
+  });
+  const adminController = new AdminController({
+    getSummary: new GetAdminSummary(adminQueries),
+    listReportedRooms: new ListReportedRooms(adminQueries),
+    getRoom: new GetAdminRoom(adminQueries),
+    moderateRoom: new ModerateRoom(moderationRepository, adminQueries),
+    listHosts: new ListHosts(adminQueries),
+    getHost: new GetAdminHost(adminQueries),
+    moderateHost: new ModerateHost(moderationRepository, adminQueries),
   });
   const rentalRouteDeps = {
     controller: rentalController,
@@ -214,6 +239,7 @@ export function createApp(deps: AppDependencies): Express {
     hostingRoutes: createHostingRoutes(rentalRouteDeps),
     roomRoutes: createRoomRoutes(rentalRouteDeps),
     rentalRoutes: createRentalRoutes(rentalRouteDeps),
+    adminRoutes: createAdminRoutes({ controller: adminController, adminOnly: [requireAuth, requireRole(UserRole.ADMIN)] }),
   });
 
   // Infrastructure Express application

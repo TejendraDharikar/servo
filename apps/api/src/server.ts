@@ -18,6 +18,8 @@ import {
   PrismaListingReportRepository,
 } from "./infrastructure/repositories/prisma-rental.repositories.js";
 import { PrismaRentalQueryService } from "./infrastructure/repositories/prisma-rental-query.service.js";
+import { PrismaModerationRepository } from "./infrastructure/repositories/prisma-moderation.repository.js";
+import { PrismaAdminQueryService } from "./infrastructure/repositories/prisma-admin-query.service.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
@@ -51,6 +53,8 @@ const app = createApp({
   stayReviewRepository: new PrismaStayReviewRepository(),
   listingReportRepository: new PrismaListingReportRepository(),
   rentalQueries: new PrismaRentalQueryService(),
+  moderationRepository: new PrismaModerationRepository(),
+  adminQueries: new PrismaAdminQueryService(),
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,
     cookieMaxAgeMs: tokenTtlMs,

@@ -20,7 +20,7 @@ import {
   type StayType,
 } from "../../domain/enums/rental.enum.js";
 
-const hostSelect = { id: true, userId: true, about: true, isVerified: true } satisfies Prisma.HostProfileSelect;
+const hostSelect = { id: true, userId: true, about: true, isVerified: true, suspendedAt: true } satisfies Prisma.HostProfileSelect;
 
 export class PrismaHostRepository implements HostRepository {
   findByUserId(userId: string): Promise<HostProfileRecord | null> {
@@ -75,7 +75,7 @@ export class PrismaListingRepository implements ListingRepository {
   async findRequestable(id: string): Promise<RequestableListing | null> {
     const record = await prisma.roomListing.findUnique({
       where: { id },
-      include: { host: { select: { userId: true } } },
+      include: { host: { select: { userId: true, suspendedAt: true } } },
     });
     if (!record) return null;
     return {
@@ -87,6 +87,7 @@ export class PrismaListingRepository implements ListingRepository {
       minStay: record.minStay,
       availableFrom: record.availableFrom,
       isActive: record.isActive,
+      takenDown: record.suspendedAt !== null || record.host.suspendedAt !== null,
     };
   }
 

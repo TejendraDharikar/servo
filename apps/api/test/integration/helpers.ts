@@ -21,6 +21,8 @@ import {
   PrismaListingReportRepository,
 } from "../../src/infrastructure/repositories/prisma-rental.repositories.js";
 import { PrismaRentalQueryService } from "../../src/infrastructure/repositories/prisma-rental-query.service.js";
+import { PrismaModerationRepository } from "../../src/infrastructure/repositories/prisma-moderation.repository.js";
+import { PrismaAdminQueryService } from "../../src/infrastructure/repositories/prisma-admin-query.service.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
 import {
@@ -53,6 +55,8 @@ export function buildApp(
     stayReviewRepository: new PrismaStayReviewRepository(),
     listingReportRepository: new PrismaListingReportRepository(),
     rentalQueries: new PrismaRentalQueryService(),
+    moderationRepository: new PrismaModerationRepository(),
+    adminQueries: new PrismaAdminQueryService(),
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",
     trustProxy: options.trustProxy ?? 0,

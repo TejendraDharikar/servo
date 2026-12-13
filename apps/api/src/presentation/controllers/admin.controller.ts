@@ -1,0 +1,100 @@
+import type { Request, Response, NextFunction, RequestHandler } from "express";
+import type {
+  GetAdminHost,
+  GetAdminRoom,
+  GetAdminSummary,
+  HostModerationAction,
+  ListHosts,
+  ListReportedRooms,
+  ModerateHost,
+  ModerateRoom,
+  RoomModerationAction,
+} from "../../application/use-cases/admin/admin.use-cases.js";
+import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
+import { sendSuccess } from "../responses/api-response.helper.js";
+import {
+  hostListQuerySchema,
+  moderationNoteSchema,
+  moderationReasonSchema,
+  reportQueueQuerySchema,
+} from "../validators/admin.validators.js";
+
+export interface AdminControllerDependencies {
+  getSummary: GetAdminSummary;
+  listReportedRooms: ListReportedRooms;
+  getRoom: GetAdminRoom;
+  moderateRoom: ModerateRoom;
+  listHosts: ListHosts;
+  getHost: GetAdminHost;
+  moderateHost: ModerateHost;
+}
+
+function adminId(req: Request): string {
+  if (!req.auth) throw new UnauthorizedError();
+  return req.auth.sub;
+}
+
+const handle =
+  (fn: (req: Request, res: Response) => Promise<void>): RequestHandler =>
+  (req: Request, res: Response, next: NextFunction) => {
+    fn(req, res).catch(next);
+  };
+
+const ROOM_MESSAGES: Record<RoomModerationAction, string> = {
+  suspend: "Room taken down. Its open reports are resolved and pending requests cancelled.",
+  restore: "Room restored. It's visible again if its host has it switched on.",
+  "dismiss-reports": "Reports dismissed.",
+};
+
+const HOST_MESSAGES: Record<HostModerationAction, string> = {
+  verify: "Host verified.",
+  unverify: "Verification removed.",
+  suspend: "Hosting suspended. Their rooms are hidden and pending requests cancelled.",
+  restore: "Hosting restored.",
+};
+
+export class AdminController {
+  constructor(private readonly deps: AdminControllerDependencies) {}
+
+  getSummary = handle(async (_req, res) => {
+    sendSuccess(res, { data: await this.deps.getSummary.execute() });
+  });
+
+  listReportedRooms = handle(async (req, res) => {
+    sendSuccess(res, { data: await this.deps.listReportedRooms.execute(reportQueueQuerySchema.parse(req.query)) });
+  });
+
+  getRoom = handle(async (req, res) => {
+    sendSuccess(res, { data: await this.deps.getRoom.execute({ listingId: String(req.params.id) }) });
+  });
+
+  moderateRoom = (action: RoomModerationAction) =>
+    handle(async (req, res) => {
+      const base = { adminId: adminId(req), listingId: String(req.params.id) };
+      const data =
+        action === "suspend"
+          ? await this.deps.moderateRoom.execute({ ...base, action, ...moderationReasonSchema.parse(req.body) })
+          : await this.deps.moderateRoom.execute({ ...base, action, ...moderationNoteSchema.parse(req.body) });
+      req.log.info({ adminAction: action, listingId: base.listingId }, "Admin moderated a room");
+      sendSuccess(res, { message: ROOM_MESSAGES[action], data });
+    });
+
+  listHosts = handle(async (req, res) => {
+    sendSuccess(res, { data: await this.deps.listHosts.execute(hostListQuerySchema.parse(req.query)) });
+  });
+
+  getHost = handle(async (req, res) => {
+    sendSuccess(res, { data: await this.deps.getHost.execute({ hostId: String(req.params.id) }) });
+  });
+
+  moderateHost = (action: HostModerationAction) =>
+    handle(async (req, res) => {
+      const base = { adminId: adminId(req), hostId: String(req.params.id) };
+      const data =
+        action === "suspend"
+          ? await this.deps.moderateHost.execute({ ...base, action, ...moderationReasonSchema.parse(req.body) })
+          : await this.deps.moderateHost.execute({ ...base, action, ...moderationNoteSchema.parse(req.body) });
+      req.log.info({ adminAction: action, hostId: base.hostId }, "Admin moderated a host");
+      sendSuccess(res, { message: HOST_MESSAGES[action], data });
+    });
+}

@@ -22,9 +22,23 @@ const CLOSED_STATUSES = [RentalStatus.DECLINED, RentalStatus.ENDED, RentalStatus
 
 const listingInclude = {
   host: {
-    select: { id: true, about: true, isVerified: true, user: { select: { name: true, createdAt: true } } },
+    select: {
+      id: true,
+      about: true,
+      isVerified: true,
+      suspendedAt: true,
+      suspensionReason: true,
+      user: { select: { name: true, createdAt: true } },
+    },
   },
 } satisfies Prisma.RoomListingInclude;
+
+/** Rooms anyone can find: shown by the host, and not taken down by an admin. */
+export const publicListingWhere = {
+  isActive: true,
+  suspendedAt: null,
+  host: { suspendedAt: null },
+} satisfies Prisma.RoomListingWhereInput;
 
 type ListingRecord = Prisma.RoomListingGetPayload<{ include: typeof listingInclude }>;
 
@@ -32,15 +46,15 @@ type RatingStats = { rating: number; reviewsCount: number };
 const NO_REVIEWS: RatingStats = { rating: 0, reviewsCount: 0 };
 
 /** Renter reviews that anyone can see now. */
-const publishedRoomReviews = (): Prisma.StayReviewWhereInput => ({ author: "RENTER", publishedAt: { lte: new Date() } });
+export const publishedRoomReviews = (): Prisma.StayReviewWhereInput => ({ author: "RENTER", publishedAt: { lte: new Date() } });
 
-const roundRating = (average: number | null) => (average === null ? 0 : Math.round(average * 100) / 100);
+export const roundRating = (average: number | null) => (average === null ? 0 : Math.round(average * 100) / 100);
 
 /**
  * Ratings for these rooms and their hosts, from published renter reviews. Computed when read
  * (not stored), because reviews become public on a timer when the window closes.
  */
-async function ratingsFor(records: { id: string; hostId: string }[]) {
+export async function ratingsFor(records: { id: string; hostId: string }[]) {
   if (records.length === 0) return { rooms: new Map<string, RatingStats>(), hosts: new Map<string, RatingStats>() };
   const [rooms, hosts] = await Promise.all([
     prisma.stayReview.groupBy({
@@ -68,7 +82,7 @@ async function ratingsFor(records: { id: string; hostId: string }[]) {
 
 type Ratings = Awaited<ReturnType<typeof ratingsFor>>;
 
-function toListingDto(record: ListingRecord, ratings: Ratings): RoomListingDto {
+export function toListingDto(record: ListingRecord, ratings: Ratings): RoomListingDto {
   const room = ratings.rooms.get(record.id) ?? NO_REVIEWS;
   const host = ratings.hosts.get(record.hostId) ?? NO_REVIEWS;
   return {
@@ -86,6 +100,7 @@ function toListingDto(record: ListingRecord, ratings: Ratings): RoomListingDto {
     houseRules: record.houseRules,
     photoUrl: record.photoUrl,
     isActive: record.isActive,
+    takenDown: record.suspendedAt !== null || record.host.suspendedAt !== null,
     rating: room.rating,
     reviewsCount: room.reviewsCount,
     host: {
@@ -101,15 +116,25 @@ function toListingDto(record: ListingRecord, ratings: Ratings): RoomListingDto {
   };
 }
 
-const hostListingInclude = {
+export const hostListingInclude = {
   ...listingInclude,
   _count: { select: { rentals: { where: { status: RentalStatus.PENDING } } } },
 } satisfies Prisma.RoomListingInclude;
 
-type HostListingRecord = Prisma.RoomListingGetPayload<{ include: typeof hostListingInclude }>;
+export type HostListingRecord = Prisma.RoomListingGetPayload<{ include: typeof hostListingInclude }>;
 
-function toHostListingDto(record: HostListingRecord, ratings: Ratings): HostListingDto {
-  return { ...toListingDto(record, ratings), address: record.address, pendingRequests: record._count.rentals };
+export function toHostListingDto(record: HostListingRecord, ratings: Ratings): HostListingDto {
+  return {
+    ...toListingDto(record, ratings),
+    address: record.address,
+    pendingRequests: record._count.rentals,
+    // The room's own takedown reason first; otherwise the host's suspension covers it.
+    takenDownReason: record.suspendedAt
+      ? record.suspensionReason
+      : record.host.suspendedAt
+        ? record.host.suspensionReason
+        : null,
+  };
 }
 
 const rentalInclude = {
@@ -136,7 +161,7 @@ function toStayReviewDto(review: {
 }
 
 /** "Priya Raman" -> "Priya R." */
-function shortName(name: string): string {
+export function shortName(name: string): string {
   const [first, ...rest] = name.trim().split(/\s+/);
   const last = rest.at(-1);
   return last ? `${first} ${last[0].toUpperCase()}.` : first;
@@ -197,7 +222,7 @@ function toRentalView(record: RentalRecord): RentalView {
  * (a pg deprecation warning today, an error in pg 9). A count that's off by a row for a
  * moment is harmless here.
  */
-function paginate<T>(items: T[], total: number, page: number, limit: number): Paginated<T> {
+export function paginate<T>(items: T[], total: number, page: number, limit: number): Paginated<T> {
   return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
 }
 
@@ -214,6 +239,8 @@ export class PrismaRentalQueryService implements RentalQueryService {
       phone: record.user.phone ?? "",
       isVerified: record.isVerified,
       listingsCount: record._count.listings,
+      suspendedAt: record.suspendedAt?.toISOString() ?? null,
+      suspensionReason: record.suspensionReason,
       createdAt: record.createdAt.toISOString(),
     };
   }
@@ -222,7 +249,7 @@ export class PrismaRentalQueryService implements RentalQueryService {
     const { area, stayType, roomType, minPrice, maxPrice, moveIn, furnished, sort, page, limit } = filters;
     const moveInDate = moveIn ? parseCalendarDate(moveIn) : null;
     const where: Prisma.RoomListingWhereInput = {
-      isActive: true,
+      ...publicListingWhere,
       ...(area ? { area: { contains: area, mode: "insensitive" } } : {}),
       ...(stayType ? { stayType } : {}),
       ...(roomType ? { roomType } : {}),
@@ -289,8 +316,8 @@ export class PrismaRentalQueryService implements RentalQueryService {
     listingId: string,
     { page, limit }: { page: number; limit: number },
   ): Promise<Paginated<RoomReviewDto> | null> {
-    const room = await prisma.roomListing.findUnique({ where: { id: listingId }, select: { isActive: true } });
-    if (!room?.isActive) return null;
+    const room = await prisma.roomListing.findFirst({ where: { id: listingId, ...publicListingWhere }, select: { id: true } });
+    if (!room) return null;
     const where: Prisma.StayReviewWhereInput = { ...publishedRoomReviews(), listingId };
     const [records, total] = await Promise.all([
       prisma.stayReview.findMany({

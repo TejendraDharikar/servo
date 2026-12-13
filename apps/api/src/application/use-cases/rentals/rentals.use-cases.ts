@@ -38,7 +38,8 @@ export class RequestStay {
 
   async execute({ userId, listingId, startDate, endDate, message }: RequestStayInput): Promise<RentalDto> {
     const listing = await this.listings.findRequestable(listingId);
-    if (!listing) throw new NotFoundError("Room");
+    // Taken-down rooms don't exist as far as renters are concerned.
+    if (!listing || listing.takenDown) throw new NotFoundError("Room");
 
     const rental = RentalRequest.request({ id: randomUUID(), listing, renterId: userId, startDate, endDate, message });
     if ((await this.rentals.create(rental)) === "unavailable") throw new ConflictError(TAKEN_MESSAGE);
@@ -115,6 +116,7 @@ export class ReviewStay {
 export class PerformRentalAction {
   constructor(
     private readonly rentals: RentalRepository,
+    private readonly listings: ListingRepository,
     private readonly queries: RentalQueryService,
   ) {}
 
@@ -134,6 +136,12 @@ export class PerformRentalAction {
     if (!rental) throw new NotFoundError("Stay");
     const previousStatus = rental.status;
     rental.perform(action, actor);
+    if (action === "accept") {
+      const listing = await this.listings.findRequestable(rental.listingId);
+      if (listing?.takenDown) {
+        throw new ConflictError("This room has been taken down or your hosting is suspended, so you can't accept stays.");
+      }
+    }
 
     const result = await this.rentals.saveStatusChange(rental, previousStatus);
     if (result === "stale") {
