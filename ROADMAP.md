@@ -207,6 +207,9 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Only claims the app backs up: no background checks, licences, guarantees or support hours
   it doesn't have; the trust section now covers verified hosts, prices kept on the booking,
   reviews only from real bookings and room reports; dead footer links removed
+- ✅ Privacy policy (`/privacy`) and terms of service (`/terms`) in plain language, matching
+  what the app actually collects, shows and does; linked from the footer and sign-up.
+  `CONTACT_EMAIL` sets the address they give for data and account requests
 
 ## Later / ideas
 
