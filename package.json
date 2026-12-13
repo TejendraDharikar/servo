@@ -10,16 +10,21 @@
     "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\"",
     "dev:web": "npm run dev -w apps/web",
     "dev:api": "npm run dev -w apps/api",
-    "build": "npm run build -ws",
-    "lint": "npm run lint -ws",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
     "db:generate": "npm run generate -w packages/database",
     "db:migrate": "npm run migrate -w packages/database",
-    "db:studio": "npm run studio -w packages/database"
+    "db:studio": "npm run studio -w packages/database",
+    "db:seed": "npm run seed -w apps/api"
   },
   "engines": {
     "node": ">=22.0.0"
   },
   "devDependencies": {
     "concurrently": "^10.0.6"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23"
   }
 }

@@ -1,0 +1,330 @@
+// Demo data for the seed script. Ratings, review counts and completed jobs are not stored here:
+// the seed creates completed bookings and reviews from `customers` and `reviews`, then computes them.
+
+export const seedData = {
+  "categories": [
+    {
+      "name": "Cleaning",
+      "slug": "cleaning",
+      "description": "Deep house cleaning, sanitization & move-out services",
+      "iconName": "Sparkles"
+    },
+    {
+      "name": "Plumbing",
+      "slug": "plumbing",
+      "description": "Leak detection, pipe repairs, drainage & fixtures",
+      "iconName": "Wrench"
+    },
+    {
+      "name": "Electrical",
+      "slug": "electrical",
+      "description": "Lighting, circuit repairs, installations & EV chargers",
+      "iconName": "Zap"
+    },
+    {
+      "name": "Painting",
+      "slug": "painting",
+      "description": "Interior & exterior residential wall finishing",
+      "iconName": "Paintbrush"
+    },
+    {
+      "name": "Appliance Repair",
+      "slug": "appliance-repair",
+      "description": "Washers, refrigerators, dryers & ovens serviced",
+      "iconName": "Tv"
+    },
+    {
+      "name": "Moving",
+      "slug": "moving",
+      "description": "Local moves, heavy lifting, packing & furniture transport",
+      "iconName": "Truck"
+    }
+  ],
+  "providers": [
+    {
+      "key": "prov-1",
+      "name": "Clara Vance",
+      "email": "clara.vance@servo.demo",
+      "profession": "Residential & Deep Cleaning Specialist",
+      "bio": "Over 8 years running sanitization teams across Metro City. Known for meticulous checklists, non-toxic botanicals, and punctuality.",
+      "location": "Central District",
+      "avatarUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
+      "isVerified": true
+    },
+    {
+      "key": "prov-2",
+      "name": "Mateo Silva",
+      "email": "mateo.silva@servo.demo",
+      "profession": "Licensed Master Plumber",
+      "bio": "Commercial and residential plumbing technician with emergency response certification. Specializes in leak isolation and tankless water heaters.",
+      "location": "Northside & Downtown",
+      "avatarUrl": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80",
+      "isVerified": true
+    },
+    {
+      "key": "prov-3",
+      "name": "David Sterling",
+      "email": "david.sterling@servo.demo",
+      "profession": "Certified Electrical Contractor",
+      "bio": "12 years experience handling high-voltage panels, home EV charging stations, and smart home lighting installations with guaranteed code compliance.",
+      "location": "Metro West",
+      "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+      "isVerified": true
+    },
+    {
+      "key": "prov-4",
+      "name": "Hannah Kim",
+      "email": "hannah.kim@servo.demo",
+      "profession": "Interior Architectural Painter",
+      "bio": "Specializing in modern color consultations, dustless drywall prep, cabinet refinishing, and crisp geometric accent walls.",
+      "location": "East Hills",
+      "avatarUrl": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80",
+      "isVerified": true
+    },
+    {
+      "key": "prov-5",
+      "name": "Robert Kovacs",
+      "email": "robert.kovacs@servo.demo",
+      "profession": "Senior Appliance Technician",
+      "bio": "Factory-trained on Bosch, LG, Samsung, Whirlpool, and Sub-Zero appliances. Carries genuine OEM replacement components on truck.",
+      "location": "South River",
+      "avatarUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
+      "isVerified": true
+    },
+    {
+      "key": "prov-6",
+      "name": "Maya Patel",
+      "email": "maya.patel@servo.demo",
+      "profession": "Logistics Lead & Moving Specialist",
+      "bio": "Provides transparent, stress-free moving coordination with clean padded trucks, floor runners, and white-glove assembly services.",
+      "location": "Metro Area Wide",
+      "avatarUrl": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=600&q=80",
+      "isVerified": true
+    }
+  ],
+  "services": [
+    {
+      "providerKey": "prov-1",
+      "categorySlug": "cleaning",
+      "name": "Deep Home Cleaning & Sanitization",
+      "description": "Thorough top-to-bottom scrub down of kitchens, bathrooms, floors, and baseboards using hospital-grade eco products.",
+      "price": 139,
+      "durationEstimate": "3 - 4 hours",
+      "imageUrl": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "providerKey": "prov-2",
+      "categorySlug": "plumbing",
+      "name": "Emergency Plumbing & Drain Clearing",
+      "description": "Fast-dispatch diagnosis for active burst pipes, clogged sewer mains, high-pressure snaking, and fixture leaks.",
+      "price": 95,
+      "durationEstimate": "1 - 2 hours",
+      "imageUrl": "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "providerKey": "prov-3",
+      "categorySlug": "electrical",
+      "name": "Electrical Safety Audit & Panel Upgrade",
+      "description": "Certified inspection of breakers, wiring integrity, grounding check, GFCI upgrades, and high-load appliance safety.",
+      "price": 120,
+      "durationEstimate": "2 hours",
+      "imageUrl": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "providerKey": "prov-4",
+      "categorySlug": "painting",
+      "name": "Interior Accent Wall & Room Painting",
+      "description": "Meticulous surface prep, patching, sanding, taping, and two coats of premium low-VOC architectural paint.",
+      "price": 180,
+      "durationEstimate": "1 day",
+      "imageUrl": "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "providerKey": "prov-5",
+      "categorySlug": "appliance-repair",
+      "name": "Washer, Dryer & Kitchen Appliance Repair",
+      "description": "Diagnostic scan and precision component replacement for refrigerators, dishwashers, dryers, and cooktops.",
+      "price": 85,
+      "durationEstimate": "1 - 2 hours",
+      "imageUrl": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "providerKey": "prov-6",
+      "categorySlug": "moving",
+      "name": "Apartment & Home Moving Assistance",
+      "description": "Heavy lifting, blanket wrapping, careful loading, and secure transit with a dedicated 2-person moving crew.",
+      "price": 150,
+      "durationEstimate": "3 - 5 hours",
+      "imageUrl": "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "providerKey": "prov-1",
+      "categorySlug": "cleaning",
+      "name": "Bathroom Tile & Grout Deep Restoration",
+      "description": "High-temperature steam extraction, mold removal, anti-microbial treatment, and waterproof silicone re-sealing.",
+      "price": 110,
+      "durationEstimate": "2 - 3 hours",
+      "imageUrl": "https://images.unsplash.com/photo-1584622781564-1d987f7333c1?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "providerKey": "prov-3",
+      "categorySlug": "electrical",
+      "name": "Smart Thermostat & Smart Lighting Install",
+      "description": "Setup of Google Nest, Ecobee, Philips Hue, or Lutron Caseta systems with smartphone and voice integration.",
+      "price": 99,
+      "durationEstimate": "1 - 2 hours",
+      "imageUrl": "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "customers": [
+    {
+      "key": "cust-1",
+      "name": "Priya Raman",
+      "email": "priya.raman@servo.demo",
+      "address": "14 Linden Avenue, Central District",
+      "phone": "555-0141"
+    },
+    {
+      "key": "cust-2",
+      "name": "James O'Connor",
+      "email": "james.oconnor@servo.demo",
+      "address": "220 Harbor Street, Apt 5B, Eastside",
+      "phone": "555-0187"
+    },
+    {
+      "key": "cust-3",
+      "name": "Sofia Martinez",
+      "email": "sofia.martinez@servo.demo",
+      "address": "8 Willow Court, Northgate",
+      "phone": null
+    },
+    {
+      "key": "cust-4",
+      "name": "Daniel Okafor",
+      "email": "daniel.okafor@servo.demo",
+      "address": "41 Station Road, Westbrook",
+      "phone": "555-0123"
+    },
+    {
+      "key": "cust-5",
+      "name": "Emily Chen",
+      "email": "emily.chen@servo.demo",
+      "address": "97 Maple Lane, Riverside",
+      "phone": null
+    }
+  ],
+  "reviews": [
+    {
+      "customerKey": "cust-1",
+      "serviceName": "Deep Home Cleaning & Sanitization",
+      "scheduledAt": "2026-07-11T09:00:00.000Z",
+      "rating": 5,
+      "comment": "Clara's team was on time and worked through every room with a checklist. The kitchen hasn't looked this good since we moved in."
+    },
+    {
+      "customerKey": "cust-3",
+      "serviceName": "Deep Home Cleaning & Sanitization",
+      "scheduledAt": "2026-09-02T13:00:00.000Z",
+      "rating": 5,
+      "comment": "Booked a move-out clean and got our full deposit back. Friendly and very thorough."
+    },
+    {
+      "customerKey": "cust-5",
+      "serviceName": "Deep Home Cleaning & Sanitization",
+      "scheduledAt": "2026-11-04T10:00:00.000Z",
+      "rating": 4,
+      "comment": "Great job overall. They ran about 30 minutes over, but nothing was missed."
+    },
+    {
+      "customerKey": "cust-2",
+      "serviceName": "Bathroom Tile & Grout Deep Restoration",
+      "scheduledAt": "2026-08-19T10:00:00.000Z",
+      "rating": 5,
+      "comment": "The grout went from grey back to white. I didn't think that was possible."
+    },
+    {
+      "customerKey": "cust-4",
+      "serviceName": "Emergency Plumbing & Drain Clearing",
+      "scheduledAt": "2026-06-28T18:30:00.000Z",
+      "rating": 5,
+      "comment": "Came out the same evening for a blocked main drain and explained exactly what caused it."
+    },
+    {
+      "customerKey": "cust-1",
+      "serviceName": "Emergency Plumbing & Drain Clearing",
+      "scheduledAt": "2026-10-15T08:00:00.000Z",
+      "rating": 4,
+      "comment": "Fixed the leak quickly. Pricing was exactly as quoted."
+    },
+    {
+      "customerKey": "cust-5",
+      "serviceName": "Emergency Plumbing & Drain Clearing",
+      "scheduledAt": "2026-11-21T16:00:00.000Z",
+      "rating": 5,
+      "comment": null
+    },
+    {
+      "customerKey": "cust-2",
+      "serviceName": "Electrical Safety Audit & Panel Upgrade",
+      "scheduledAt": "2026-07-30T11:00:00.000Z",
+      "rating": 5,
+      "comment": "David found two loose connections in the panel and walked me through the report afterwards. Very reassuring."
+    },
+    {
+      "customerKey": "cust-3",
+      "serviceName": "Smart Thermostat & Smart Lighting Install",
+      "scheduledAt": "2026-10-03T14:00:00.000Z",
+      "rating": 5,
+      "comment": "Installed the thermostat and six smart switches, then set them all up in the app with me."
+    },
+    {
+      "customerKey": "cust-4",
+      "serviceName": "Smart Thermostat & Smart Lighting Install",
+      "scheduledAt": "2026-11-12T09:30:00.000Z",
+      "rating": 4,
+      "comment": "Tidy, careful work. One switch needed a second visit, which he did at no charge."
+    },
+    {
+      "customerKey": "cust-5",
+      "serviceName": "Interior Accent Wall & Room Painting",
+      "scheduledAt": "2026-08-08T08:00:00.000Z",
+      "rating": 5,
+      "comment": "Hannah helped us pick the colour and the edges are perfectly crisp. Our living room feels brand new."
+    },
+    {
+      "customerKey": "cust-1",
+      "serviceName": "Interior Accent Wall & Room Painting",
+      "scheduledAt": "2026-10-24T08:00:00.000Z",
+      "rating": 4,
+      "comment": "Lovely finish. It took a day longer than planned because of drying time, but she kept us updated."
+    },
+    {
+      "customerKey": "cust-2",
+      "serviceName": "Washer, Dryer & Kitchen Appliance Repair",
+      "scheduledAt": "2026-09-17T15:00:00.000Z",
+      "rating": 5,
+      "comment": "Diagnosed the washer fault in ten minutes and had the part with him."
+    },
+    {
+      "customerKey": "cust-3",
+      "serviceName": "Washer, Dryer & Kitchen Appliance Repair",
+      "scheduledAt": "2026-11-28T12:00:00.000Z",
+      "rating": 3,
+      "comment": "The fridge works again, but I had to wait two weeks for the part to arrive."
+    },
+    {
+      "customerKey": "cust-4",
+      "serviceName": "Apartment & Home Moving Assistance",
+      "scheduledAt": "2026-07-05T07:30:00.000Z",
+      "rating": 5,
+      "comment": "Maya's crew moved our two-bedroom flat in under four hours without a single scratch."
+    },
+    {
+      "customerKey": "cust-5",
+      "serviceName": "Apartment & Home Moving Assistance",
+      "scheduledAt": "2026-09-26T08:00:00.000Z",
+      "rating": 5,
+      "comment": "Careful with the piano and great at packing the van. Would book again."
+    }
+  ]
+} as const;

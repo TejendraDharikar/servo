@@ -1,0 +1,44 @@
+import { Router, type RequestHandler } from "express";
+import type { CatalogController } from "../controllers/catalog.controller.js";
+import type { ProviderWorkspaceController } from "../controllers/provider-workspace.controller.js";
+
+interface CatalogRoutesDependencies {
+  catalog: CatalogController;
+  workspace: ProviderWorkspaceController;
+  /** requireAuth followed by requireRole(PROVIDER) */
+  providerOnly: RequestHandler[];
+}
+
+export function createCategoryRoutes({ catalog }: CatalogRoutesDependencies): Router {
+  const router = Router();
+  router.get("/", catalog.listCategories);
+  return router;
+}
+
+export function createServiceRoutes({ catalog, workspace, providerOnly }: CatalogRoutesDependencies): Router {
+  const router = Router();
+
+  router.get("/", catalog.listServices);
+  router.get("/:id", catalog.getService);
+
+  router.post("/", ...providerOnly, workspace.createService);
+  router.patch("/:id", ...providerOnly, workspace.updateService);
+  router.delete("/:id", ...providerOnly, workspace.deleteService);
+
+  return router;
+}
+
+export function createProviderRoutes({ catalog, workspace, providerOnly }: CatalogRoutesDependencies): Router {
+  const router = Router();
+
+  router.get("/", catalog.listProviders);
+
+  // Registered before "/:id" so "me" isn't treated as an id.
+  router.get("/me", ...providerOnly, workspace.getMyProfile);
+  router.patch("/me", ...providerOnly, workspace.updateMyProfile);
+
+  router.get("/:id", catalog.getProvider);
+  router.get("/:id/reviews", catalog.listProviderReviews);
+
+  return router;
+}

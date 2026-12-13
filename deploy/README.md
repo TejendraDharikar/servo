@@ -1,0 +1,62 @@
+# Running Servo in containers
+
+Two images plus Postgres, behind one proxy:
+
+```
+browser ──> proxy (Caddy, :8080) ──┬── /       ──> web  (Next.js standalone, :3000)
+                                   └── /api/*  ──> api  (Express bundle, :3001) ──> db (Postgres)
+```
+
+Serving both from one origin keeps the httpOnly login cookie first-party and means the
+browser never needs CORS. The web server calls the API directly over the private network
+(`API_INTERNAL_URL`), so one web image works in every environment.
+
+## Quick start (local, production-like)
+
+```bash
+cp .env.example .env          # set POSTGRES_PASSWORD and JWT_SECRET (openssl rand -hex 32)
+docker compose up --build -d  # builds images, migrates the database, starts everything
+docker compose --profile seed run --build --rm seed   # optional: demo providers, customers, bookings and reviews
+open http://localhost:8080
+node e2e/smoke.mjs            # optional: browser smoke test (needs Chrome)
+```
+
+`docker compose down` stops everything and keeps the data (volume `servo_db-data`);
+`docker compose down -v` also deletes the database.
+
+## What runs
+
+| Service   | Image / target                          | Notes |
+|-----------|-----------------------------------------|-------|
+| `db`      | `postgres:16-alpine`                    | Not published on the host. Use a managed database in production. |
+| `migrate` | `apps/api/Dockerfile`, target `tools`   | `prisma migrate deploy`, then exits. The API waits for it. |
+| `seed`    | same `tools` image                      | Only with `--profile seed`; `up --build` skips it, so pass `--build` to `run`. Never in production. |
+| `api`     | `apps/api/Dockerfile` (`runtime`)       | esbuild bundle + production dependencies, runs as `node`, health check on `/api/health`. |
+| `web`     | `apps/web/Dockerfile`                   | Next.js standalone output, runs as `node`. |
+| `proxy`   | `caddy:2-alpine` + `deploy/Caddyfile`   | The only published port (`HTTP_PORT`, default 8080). |
+
+## Configuration
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `DATABASE_URL` | api, migrate, seed | Built by compose from `POSTGRES_PASSWORD`. |
+| `JWT_SECRET` | api | At least 32 characters. Changing it signs everyone out. |
+| `CORS_ORIGIN` | api | Set from `PUBLIC_URL`. Only matters if the API is called cross-origin. |
+| `API_INTERNAL_URL` | web (runtime) | How the Next.js server reaches the API, e.g. `http://api:3001/api`. |
+| `NEXT_PUBLIC_API_URL` | web (**build arg**) | Compiled into browser code. Default `/api` (same origin via the proxy). |
+
+Secrets come from the environment at runtime. Nothing secret is baked into an image
+(`.dockerignore` excludes every `.env`).
+
+## Going to production
+
+1. **HTTPS is required.** With `NODE_ENV=production` the session cookie is `Secure`, so
+   browsers only send it over HTTPS (plain `http://localhost` is the one exception).
+   With Caddy, replace `:80` in the Caddyfile with your domain and publish ports 80 and
+   443; it obtains certificates automatically. On a platform with its own load balancer,
+   route `/api/*` to the API and everything else to the web app instead.
+2. **Run migrations on every deploy**, before the new API starts (the `tools` image's
+   default command). They are idempotent.
+3. **Use a managed Postgres** with backups, or at least back up the `db-data` volume.
+4. Health checks: API `GET /api/health` (process) and `GET /api/health/db` (database).
+   The API shuts down gracefully on `SIGTERM`, so rolling deploys are safe.

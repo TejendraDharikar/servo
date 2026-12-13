@@ -1,13 +1,15 @@
 {
   "name": "@servo/contracts",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Shared contracts and types for Servo",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc",
+    "lint": "tsc --noEmit"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
 }

@@ -1,43 +1,149 @@
-import express from "express";
-import cors from "cors";
-import cookieParser from "cookie-parser";
-import { prisma } from "@servo/database";
+import type { Express } from "express";
+import type { CheckDatabaseHealthUseCase } from "./application/use-cases/health/check-database-health.use-case.js";
+import type { UserRepository } from "./application/ports/user-repository.port.js";
+import type { PasswordHasher } from "./application/ports/password-hasher.port.js";
+import type { TokenService } from "./application/ports/token-service.port.js";
+import type { ProviderRepository } from "./application/ports/provider-repository.port.js";
+import type { ServiceRepository } from "./application/ports/service-repository.port.js";
+import type { CategoryRepository } from "./application/ports/category-repository.port.js";
+import type { CatalogQueryService } from "./application/ports/catalog-query.port.js";
+import type { BookingRepository } from "./application/ports/booking-repository.port.js";
+import type { BookingQueryService } from "./application/ports/booking-query.port.js";
+import type { ReviewRepository } from "./application/ports/review-repository.port.js";
+import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
+import { RegisterUser } from "./application/use-cases/auth/register-user.use-case.js";
+import { LoginUser } from "./application/use-cases/auth/login-user.use-case.js";
+import { GetCurrentUser } from "./application/use-cases/auth/get-current-user.use-case.js";
+import { ListCategories } from "./application/use-cases/catalog/list-categories.use-case.js";
+import { ListServices } from "./application/use-cases/catalog/list-services.use-case.js";
+import { GetService } from "./application/use-cases/catalog/get-service.use-case.js";
+import { ListProviders } from "./application/use-cases/catalog/list-providers.use-case.js";
+import { GetProvider } from "./application/use-cases/catalog/get-provider.use-case.js";
+import { GetMyProviderProfile } from "./application/use-cases/providers/get-my-provider-profile.use-case.js";
+import { UpdateMyProviderProfile } from "./application/use-cases/providers/update-my-provider-profile.use-case.js";
+import { CreateService } from "./application/use-cases/services/create-service.use-case.js";
+import { UpdateService } from "./application/use-cases/services/update-service.use-case.js";
+import { DeleteService } from "./application/use-cases/services/delete-service.use-case.js";
+import { CreateBooking } from "./application/use-cases/bookings/create-booking.use-case.js";
+import { ListMyBookings } from "./application/use-cases/bookings/list-my-bookings.use-case.js";
+import { GetBooking } from "./application/use-cases/bookings/get-booking.use-case.js";
+import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
+import { CreateReview } from "./application/use-cases/reviews/create-review.use-case.js";
+import { ListProviderReviews } from "./application/use-cases/reviews/list-provider-reviews.use-case.js";
+import { UserRole } from "./domain/enums/user-role.enum.js";
+import { HealthController } from "./presentation/controllers/health.controller.js";
+import { AuthController } from "./presentation/controllers/auth.controller.js";
+import { CatalogController } from "./presentation/controllers/catalog.controller.js";
+import { ProviderWorkspaceController } from "./presentation/controllers/provider-workspace.controller.js";
+import { BookingController } from "./presentation/controllers/booking.controller.js";
+import { createBookingRoutes } from "./presentation/routes/booking.routes.js";
+import { createHealthRoutes } from "./presentation/routes/health.routes.js";
+import { createAuthRoutes } from "./presentation/routes/auth.routes.js";
+import { createApiRouter } from "./presentation/routes/api.router.js";
+import {
+  createCategoryRoutes,
+  createProviderRoutes,
+  createServiceRoutes,
+} from "./presentation/routes/catalog.routes.js";
+import { createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
+import { createExpressApp } from "./infrastructure/http/create-express-app.js";
 
-const app = express();
+export interface AppDependencies {
+  checkDatabaseHealth: CheckDatabaseHealthUseCase;
+  userRepository: UserRepository;
+  passwordHasher: PasswordHasher;
+  tokenService: TokenService;
+  providerRepository: ProviderRepository;
+  serviceRepository: ServiceRepository;
+  categoryRepository: CategoryRepository;
+  catalogQueries: CatalogQueryService;
+  bookingRepository: BookingRepository;
+  bookingQueries: BookingQueryService;
+  reviewRepository: ReviewRepository;
+  auth: {
+    cookieName: string;
+    cookieMaxAgeMs: number;
+    secureCookies: boolean;
+  };
+  corsOrigin?: string;
+}
 
-app.use(
-  cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-  }),
-);
+export function createApp(deps: AppDependencies): Express {
+  // Application use cases
+  const getSystemHealth = new GetSystemHealth();
+  const registerUser = new RegisterUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
+  const loginUser = new LoginUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
+  const getCurrentUser = new GetCurrentUser(deps.userRepository);
+  const {
+    providerRepository,
+    serviceRepository,
+    categoryRepository,
+    catalogQueries,
+    bookingRepository,
+    bookingQueries,
+    reviewRepository,
+  } = deps;
 
-app.use(express.json());
-app.use(cookieParser());
-
-app.get("/api/health", (_req, res) => {
-  res.json({
-    success: true,
-    message: "Servo API is running",
+  // Presentation controllers & middleware
+  const healthController = new HealthController({
+    checkDatabaseHealth: deps.checkDatabaseHealth,
+    getSystemHealth,
   });
-});
+  const authController = new AuthController({
+    registerUser,
+    loginUser,
+    getCurrentUser,
+    ...deps.auth,
+  });
+  const requireAuth = createRequireAuth({
+    tokenService: deps.tokenService,
+    cookieName: deps.auth.cookieName,
+  });
 
-app.get("/api/health/db", async (_req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
+  const catalogController = new CatalogController({
+    listCategories: new ListCategories(catalogQueries),
+    listServices: new ListServices(catalogQueries),
+    getService: new GetService(catalogQueries),
+    listProviders: new ListProviders(catalogQueries),
+    getProvider: new GetProvider(catalogQueries),
+    listProviderReviews: new ListProviderReviews(catalogQueries),
+  });
+  const workspaceController = new ProviderWorkspaceController({
+    getMyProviderProfile: new GetMyProviderProfile(providerRepository, catalogQueries),
+    updateMyProviderProfile: new UpdateMyProviderProfile(providerRepository, catalogQueries),
+    createService: new CreateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
+    updateService: new UpdateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
+    deleteService: new DeleteService(providerRepository, serviceRepository),
+  });
+  const bookingController = new BookingController({
+    createBooking: new CreateBooking(serviceRepository, bookingRepository, bookingQueries),
+    listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
+    getBooking: new GetBooking(providerRepository, bookingQueries),
+    performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries),
+    createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries),
+  });
+  const catalogRouteDeps = {
+    catalog: catalogController,
+    workspace: workspaceController,
+    providerOnly: [requireAuth, requireRole(UserRole.PROVIDER)],
+  };
 
-    res.json({
-      success: true,
-      message: "Database connection is working",
-    });
-  } catch (error) {
-    console.error("Database health check failed:", error);
+  // Presentation routes
+  const apiRouter = createApiRouter({
+    healthRoutes: createHealthRoutes(healthController),
+    authRoutes: createAuthRoutes(authController, requireAuth),
+    categoryRoutes: createCategoryRoutes(catalogRouteDeps),
+    serviceRoutes: createServiceRoutes(catalogRouteDeps),
+    providerRoutes: createProviderRoutes(catalogRouteDeps),
+    bookingRoutes: createBookingRoutes({
+      controller: bookingController,
+      requireAuth,
+      customerOnly: requireRole(UserRole.CUSTOMER),
+    }),
+  });
 
-    res.status(500).json({
-      success: false,
-      message: "Database connection failed",
-    });
-  }
-});
+  // Infrastructure Express application
+  return createExpressApp({ apiRouter, corsOrigin: deps.corsOrigin });
+}
 
-export default app;
+export default createApp;

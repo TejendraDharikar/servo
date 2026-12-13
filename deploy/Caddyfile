@@ -1,0 +1,13 @@
+# One origin for the browser: the web app at /, the API at /api.
+# Same-origin keeps the httpOnly session cookie first-party and removes the need for CORS.
+:80 {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:3001
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
