@@ -30,6 +30,8 @@ const ACTION_LABEL: Record<AdminActionType, string> = {
   UNVERIFY_HOST: "Removed verification",
   SUSPEND_HOST: "Suspended hosting",
   RESTORE_HOST: "Restored hosting",
+  VERIFY_PROVIDER: "Verified the pro",
+  UNVERIFY_PROVIDER: "Removed verification",
 };
 
 export function ModerationHistory({ items }: { items: AdminActionDto[] }) {

@@ -541,7 +541,9 @@ export type AdminActionType =
   | "VERIFY_HOST"
   | "UNVERIFY_HOST"
   | "SUSPEND_HOST"
-  | "RESTORE_HOST";
+  | "RESTORE_HOST"
+  | "VERIFY_PROVIDER"
+  | "UNVERIFY_PROVIDER";
 
 export type AdminSummaryDto = {
   openReports: number;
@@ -549,6 +551,8 @@ export type AdminSummaryDto = {
   unverifiedHosts: number;
   takenDownRooms: number;
   suspendedHosts: number;
+  /** Pros offering at least one service who aren't verified yet. */
+  unverifiedProviders: number;
 };
 
 /** A room in the reports queue. */
@@ -618,6 +622,36 @@ export type AdminRoomDto = {
 export type AdminHostDetailDto = {
   host: AdminHostDto;
   rooms: { id: string; title: string; area: string; isActive: boolean; takenDownAt: string | null; openReports: number }[];
+  history: AdminActionDto[];
+};
+
+export type AdminProviderDto = {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  profession: string | null;
+  bio: string | null;
+  location: string | null;
+  avatarUrl: string | null;
+  isVerified: boolean;
+  verifiedAt: string | null;
+  /** When the account was created. */
+  memberSince: string;
+  servicesCount: number;
+  activeServicesCount: number;
+  completedJobs: number;
+  rating: number;
+  reviewsCount: number;
+};
+
+/** "unverified": not verified and offering at least one service, so there's something to check. */
+export type AdminProviderFilter = "unverified" | "verified" | "all";
+
+export type AdminProviderDetailDto = {
+  provider: AdminProviderDto;
+  services: { id: string; name: string; category: string; price: number; isActive: boolean }[];
   history: AdminActionDto[];
 };
 

@@ -75,7 +75,7 @@ export type StayReview = Prisma.StayReviewModel
 export type ListingReport = Prisma.ListingReportModel
 /**
  * Model AdminAction
- * Audit trail of moderation: who did what, to which room or host, and why.
+ * Audit trail of moderation: who did what, to which room, host or provider, and why.
  * Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
  */
 export type AdminAction = Prisma.AdminActionModel

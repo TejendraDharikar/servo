@@ -103,6 +103,7 @@ export const ProviderScalarFieldEnum = {
   location: 'location',
   avatarUrl: 'avatarUrl',
   isVerified: 'isVerified',
+  verifiedAt: 'verifiedAt',
   rating: 'rating',
   reviewsCount: 'reviewsCount',
   completedJobs: 'completedJobs',
@@ -279,6 +280,7 @@ export const AdminActionScalarFieldEnum = {
   type: 'type',
   listingId: 'listingId',
   hostId: 'hostId',
+  providerId: 'providerId',
   note: 'note',
   createdAt: 'createdAt'
 } as const

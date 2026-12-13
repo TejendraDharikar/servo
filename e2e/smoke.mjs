@@ -573,6 +573,19 @@ async function moderation({ hostToken, customerToken, roomId }) {
   check("host is verified", (await waitFor("Verified the host")) && (await waitFor("Remove verification")));
   const room = await getJson(`/rooms/${roomId}`);
   check("renters see the verified host", room.data?.host?.isVerified === true);
+
+  const pros = await apiAs(adminToken, "GET", `/admin/providers?filter=all&query=${encodeURIComponent(providerEmail)}`);
+  const proId = pros.items[0]?.id;
+  check("admin finds the pro", Boolean(proId));
+  await goto(`/admin/providers/${proId}`);
+  await waitFor("Verify pro");
+  await clickButton("Verify pro");
+  await waitFor("Verify this pro?");
+  await fill("#moderation-text", "Smoke test: checked ID and licence.");
+  await clickButton("Verify pro", '[data-slot="dialog-content"]');
+  check("pro is verified", (await waitFor("Verified the pro")) && (await waitFor("Remove verification")));
+  const pro = await getJson(`/providers/${proId}`);
+  check("customers see the verified pro", pro.data?.isVerified === true);
 }
 
 // ---------- run ----------
