@@ -29,7 +29,7 @@ export default function Footer() {
             <div className="flex items-center gap-4 text-xs font-medium text-brand-text pt-2">
               <span className="inline-flex items-center gap-1.5 text-zinc-700">
                 <ShieldCheck className="h-4 w-4 text-brand-primary" />
-                100% Verified Pros
+                Real Reviews Only
               </span>
               <span className="inline-flex items-center gap-1.5 text-zinc-700">
                 <CheckCircle2 className="h-4 w-4 text-brand-primary" />

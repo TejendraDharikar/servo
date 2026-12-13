@@ -21,7 +21,7 @@ export function CtaSection() {
             </h2>
 
             <p className="text-base sm:text-lg text-white/80 mb-8 leading-relaxed">
-              Join thousands of local homeowners who trust Servo for quick, reliable, and guaranteed work. Find. Book. Done.
+              Compare local pros, see their real reviews and upfront prices, and book in a few minutes. Find. Book. Done.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
