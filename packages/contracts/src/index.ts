@@ -257,3 +257,176 @@ export type ListBookingsQuery = {
 export type UpdateBookingRequest = {
   action: BookingAction;
 };
+
+// ---------- Room rentals ----------
+
+export const StayType = {
+  MONTHLY: "MONTHLY",
+  NIGHTLY: "NIGHTLY",
+} as const;
+export type StayType = (typeof StayType)[keyof typeof StayType];
+
+export const RoomType = {
+  PRIVATE_ROOM: "PRIVATE_ROOM",
+  SHARED_ROOM: "SHARED_ROOM",
+  ENTIRE_PLACE: "ENTIRE_PLACE",
+} as const;
+export type RoomType = (typeof RoomType)[keyof typeof RoomType];
+
+export const RentalStatus = {
+  PENDING: "PENDING",
+  ACCEPTED: "ACCEPTED",
+  DECLINED: "DECLINED",
+  ACTIVE: "ACTIVE",
+  ENDED: "ENDED",
+  CANCELLED: "CANCELLED",
+} as const;
+export type RentalStatus = (typeof RentalStatus)[keyof typeof RentalStatus];
+
+/** The signed-in user's host profile. Any account can become a host. */
+export type HostProfileDto = {
+  id: string;
+  about: string;
+  /** The account's phone number; shared with renters once their request is accepted. */
+  phone: string;
+  isVerified: boolean;
+  listingsCount: number;
+  createdAt: string;
+};
+
+export type UpsertHostProfileRequest = {
+  about: string;
+  phone: string;
+};
+
+/** A host as renters see them before a request is accepted (no contact details). */
+export type PublicHostDto = {
+  id: string;
+  name: string;
+  about: string;
+  isVerified: boolean;
+  /** When the host's Servo account was created. */
+  memberSince: string;
+};
+
+/** A listing as anyone can see it. The exact address is left out. */
+export type RoomListingDto = {
+  id: string;
+  title: string;
+  description: string;
+  area: string;
+  roomType: RoomType;
+  stayType: StayType;
+  /** Per month (MONTHLY) or per night (NIGHTLY). */
+  price: number;
+  deposit: number | null;
+  /** "YYYY-MM-DD" */
+  availableFrom: string;
+  /** Months (MONTHLY) or nights (NIGHTLY). */
+  minStay: number;
+  furnished: boolean;
+  houseRules: string | null;
+  photoUrl: string | null;
+  isActive: boolean;
+  host: PublicHostDto;
+  createdAt: string;
+};
+
+/** A listing as its host sees it. */
+export type HostListingDto = RoomListingDto & {
+  address: string;
+  pendingRequests: number;
+};
+
+export type CreateListingRequest = {
+  title: string;
+  description: string;
+  area: string;
+  address: string;
+  roomType: RoomType;
+  stayType: StayType;
+  price: number;
+  deposit?: number | null;
+  /** "YYYY-MM-DD" */
+  availableFrom: string;
+  minStay: number;
+  furnished?: boolean;
+  houseRules?: string | null;
+  photoUrl?: string | null;
+};
+
+export type UpdateListingRequest = Partial<CreateListingRequest> & { isActive?: boolean };
+
+export type ListingSort = "newest" | "price-asc" | "price-desc";
+
+export type SearchListingsQuery = {
+  area?: string;
+  stayType?: StayType;
+  roomType?: RoomType;
+  minPrice?: number;
+  maxPrice?: number;
+  /** "YYYY-MM-DD": only rooms available by this day. */
+  moveIn?: string;
+  furnished?: boolean;
+  sort?: ListingSort;
+  page?: number;
+  limit?: number;
+};
+
+export type RentalAction = "accept" | "decline" | "start" | "end" | "cancel";
+
+export type RentalDto = {
+  id: string;
+  status: RentalStatus;
+  stayType: StayType;
+  /** "YYYY-MM-DD" move-in day */
+  startDate: string;
+  /** "YYYY-MM-DD" move-out day */
+  endDate: string;
+  /** Number of months (MONTHLY) or nights (NIGHTLY). */
+  units: number;
+  /** Price per month or night when requested. */
+  price: number;
+  total: number;
+  message: string | null;
+  listing: {
+    id: string;
+    title: string;
+    area: string;
+    roomType: RoomType;
+    photoUrl: string | null;
+    deposit: number | null;
+  };
+  /** Shown to the renter only once the host accepts; always shown to the host. */
+  address: string | null;
+  host: { id: string; name: string; phone: string | null };
+  renter: { id: string; name: string; phone: string | null };
+  /** Which side the signed-in user is on. */
+  viewerRole: "renter" | "host";
+  allowedActions: RentalAction[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateRentalRequest = {
+  listingId: string;
+  /** "YYYY-MM-DD" */
+  startDate: string;
+  /** "YYYY-MM-DD"; for monthly rooms, a whole number of months after startDate. */
+  endDate: string;
+  message?: string | null;
+};
+
+export type RentalScope = "upcoming" | "past" | "all";
+
+export type ListRentalsQuery = {
+  /** renter: stays I asked for (default). host: requests for my rooms. */
+  as?: "renter" | "host";
+  scope?: RentalScope;
+  page?: number;
+  limit?: number;
+};
+
+export type UpdateRentalRequest = {
+  action: RentalAction;
+};

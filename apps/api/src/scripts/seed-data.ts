@@ -328,3 +328,141 @@ export const seedData = {
     }
   ]
 } as const;
+
+const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
+
+/**
+ * Room rentals (Phase 6). Hosts are existing demo accounts: hosting is something any account
+ * can turn on, so a provider (Clara) and two customers host here.
+ */
+export const rentalSeedData = {
+  hosts: [
+    {
+      email: "clara.vance@servo.demo",
+      phone: "555-0110",
+      isVerified: true,
+      about:
+        "I run a cleaning business from home and rent out the garden studio behind my house. Quiet street, easy parking, and I'm around if anything needs fixing.",
+    },
+    {
+      email: "emily.chen@servo.demo",
+      phone: "555-0199",
+      isVerified: false,
+      about:
+        "Nurse working day shifts. I share a calm two-bedroom flat and I'm looking for a tidy flatmate who doesn't mind the odd early start.",
+    },
+    {
+      email: "daniel.okafor@servo.demo",
+      phone: "555-0123",
+      isVerified: true,
+      about:
+        "I own a small house near the university and let rooms to students and people starting new jobs in the city. Bills are included in every room.",
+    },
+  ],
+  listings: [
+    {
+      hostEmail: "clara.vance@servo.demo",
+      title: "Garden studio with private entrance",
+      description:
+        "A self-contained studio at the back of my garden: double bed, small kitchen, shower room and a desk by the window. Ideal for a short work trip or a few nights between homes.",
+      area: "Central District",
+      address: "27 Orchard Row (studio at the back)",
+      roomType: "ENTIRE_PLACE",
+      stayType: "NIGHTLY",
+      price: 68,
+      deposit: null,
+      availableFrom: "2026-11-01",
+      minStay: 2,
+      furnished: true,
+      houseRules: "No smoking. Quiet after 10 pm. Check-in from 3 pm.",
+      photoUrl: photo("1522708323590-d24dbb6b0267"),
+    },
+    {
+      hostEmail: "emily.chen@servo.demo",
+      title: "Bright double room in a calm two-bed flat",
+      description:
+        "Your own double room with a big wardrobe in a second-floor flat. You share the kitchen, living room and bathroom with me. Ten minutes' walk to the tram.",
+      area: "East Hills",
+      address: "Flat 4, 112 Larch Avenue",
+      roomType: "PRIVATE_ROOM",
+      stayType: "MONTHLY",
+      price: 720,
+      deposit: 720,
+      availableFrom: "2027-01-01",
+      minStay: 6,
+      furnished: true,
+      houseRules: "No pets. Guests overnight by arrangement. We split cleaning weekly.",
+      photoUrl: photo("1505693416388-ac5ce068fe85"),
+    },
+    {
+      hostEmail: "daniel.okafor@servo.demo",
+      title: "Student room near the university, bills included",
+      description:
+        "Single room with a desk and fast Wi-Fi in a quiet four-bedroom house. Shared kitchen and two bathrooms. Rent covers heating, electricity, water and internet.",
+      area: "Northside",
+      address: "9 College Lane, Room 2",
+      roomType: "PRIVATE_ROOM",
+      stayType: "MONTHLY",
+      price: 540,
+      deposit: 540,
+      availableFrom: "2026-12-01",
+      minStay: 3,
+      furnished: true,
+      houseRules: "Quiet hours 11 pm to 7 am during term. No parties.",
+      photoUrl: photo("1540518614846-7eded433c457"),
+    },
+    {
+      hostEmail: "daniel.okafor@servo.demo",
+      title: "Shared twin room for short stays",
+      description:
+        "A bed in a twin room for people who need somewhere simple for a few nights: job interviews, exams, moving week. Lockers, fresh linen and a shared kitchen.",
+      area: "Northside",
+      address: "9 College Lane, Room 4",
+      roomType: "SHARED_ROOM",
+      stayType: "NIGHTLY",
+      price: 29,
+      deposit: null,
+      availableFrom: "2026-12-01",
+      minStay: 1,
+      furnished: true,
+      houseRules: "Same-gender rooms. No smoking anywhere in the house.",
+      photoUrl: photo("1586023492125-27b2c045efd7"),
+    },
+    {
+      hostEmail: "daniel.okafor@servo.demo",
+      title: "Unfurnished room with its own bathroom",
+      description:
+        "A large ground-floor room with an en-suite shower, for someone staying a while who wants to bring their own furniture. Shared kitchen and garden.",
+      area: "Northside",
+      address: "9 College Lane, Room 1",
+      roomType: "PRIVATE_ROOM",
+      stayType: "MONTHLY",
+      price: 610,
+      deposit: 1220,
+      availableFrom: "2027-02-01",
+      minStay: 12,
+      furnished: false,
+      houseRules: null,
+      photoUrl: photo("1560448204-e02f11c3d0e2"),
+    },
+  ],
+  /** Fixed dates; the seed matches on renter, room and move-in day so it can run again. */
+  stays: [
+    {
+      renterEmail: "james.oconnor@servo.demo",
+      listingTitle: "Garden studio with private entrance",
+      startDate: "2026-11-06",
+      endDate: "2026-11-09",
+      status: "ENDED",
+      message: "In town for a conference, arriving around 6 pm.",
+    },
+    {
+      renterEmail: "priya.raman@servo.demo",
+      listingTitle: "Bright double room in a calm two-bed flat",
+      startDate: "2027-01-01",
+      endDate: "2027-07-01",
+      status: "PENDING",
+      message: "Hi Emily, I'm starting a job at the hospital in January. I'm tidy and quiet.",
+    },
+  ],
+} as const;

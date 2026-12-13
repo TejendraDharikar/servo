@@ -1,0 +1,176 @@
+import { prisma, type Prisma, type RoomListing as PrismaRoomListing, type RentalRequest as PrismaRental } from "@servo/database";
+import type {
+  HostProfileRecord,
+  HostRepository,
+  ListingRepository,
+  RentalCreateResult,
+  RentalRepository,
+  RentalSaveResult,
+} from "../../application/ports/rental-repositories.port.js";
+import { RoomListing } from "../../domain/entities/room-listing.entity.js";
+import { RentalRequest, type RequestableListing } from "../../domain/entities/rental-request.entity.js";
+import {
+  ROOM_HELD_STATUSES,
+  RentalStatus,
+  type RoomType,
+  type StayType,
+} from "../../domain/enums/rental.enum.js";
+
+const hostSelect = { id: true, userId: true, about: true, isVerified: true } satisfies Prisma.HostProfileSelect;
+
+export class PrismaHostRepository implements HostRepository {
+  findByUserId(userId: string): Promise<HostProfileRecord | null> {
+    return prisma.hostProfile.findUnique({ where: { userId }, select: hostSelect });
+  }
+
+  upsert(userId: string, { about, phone }: { about: string; phone: string }): Promise<HostProfileRecord> {
+    return prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: userId }, data: { phone } });
+      return tx.hostProfile.upsert({
+        where: { userId },
+        create: { userId, about },
+        update: { about },
+        select: hostSelect,
+      });
+    });
+  }
+}
+
+function toListing(record: PrismaRoomListing): RoomListing {
+  return new RoomListing({
+    id: record.id,
+    hostId: record.hostId,
+    title: record.title,
+    description: record.description,
+    area: record.area,
+    address: record.address,
+    roomType: record.roomType as RoomType,
+    stayType: record.stayType as StayType,
+    price: Number(record.price),
+    deposit: record.deposit === null ? null : Number(record.deposit),
+    availableFrom: record.availableFrom,
+    minStay: record.minStay,
+    furnished: record.furnished,
+    houseRules: record.houseRules,
+    photoUrl: record.photoUrl,
+    isActive: record.isActive,
+  });
+}
+
+function listingData(listing: RoomListing) {
+  const { id: _id, hostId: _hostId, ...data } = listing.toJSON();
+  return data;
+}
+
+export class PrismaListingRepository implements ListingRepository {
+  async findById(id: string): Promise<RoomListing | null> {
+    const record = await prisma.roomListing.findUnique({ where: { id } });
+    return record ? toListing(record) : null;
+  }
+
+  async findRequestable(id: string): Promise<RequestableListing | null> {
+    const record = await prisma.roomListing.findUnique({
+      where: { id },
+      include: { host: { select: { userId: true } } },
+    });
+    if (!record) return null;
+    return {
+      id: record.id,
+      hostId: record.hostId,
+      hostUserId: record.host.userId,
+      stayType: record.stayType as StayType,
+      price: Number(record.price),
+      minStay: record.minStay,
+      availableFrom: record.availableFrom,
+      isActive: record.isActive,
+    };
+  }
+
+  async create(listing: RoomListing): Promise<void> {
+    await prisma.roomListing.create({ data: { id: listing.id, hostId: listing.hostId, ...listingData(listing) } });
+  }
+
+  async save(listing: RoomListing): Promise<void> {
+    await prisma.roomListing.update({ where: { id: listing.id }, data: listingData(listing) });
+  }
+
+  async hasRentals(id: string): Promise<boolean> {
+    return (await prisma.rentalRequest.count({ where: { listingId: id } })) > 0;
+  }
+
+  async delete(id: string): Promise<void> {
+    await prisma.roomListing.delete({ where: { id } });
+  }
+}
+
+function toRental(record: PrismaRental): RentalRequest {
+  return new RentalRequest({
+    id: record.id,
+    listingId: record.listingId,
+    renterId: record.renterId,
+    hostId: record.hostId,
+    startDate: record.startDate,
+    endDate: record.endDate,
+    stayType: record.stayType as StayType,
+    price: Number(record.price),
+    total: Number(record.total),
+    message: record.message,
+    status: record.status as RentalStatus,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  });
+}
+
+/**
+ * Locks the listing row, then looks for a held stay (accepted or active) sharing a night with
+ * these dates. Holding the lock until the transaction ends serialises requests and accepts
+ * for one room, so two overlapping stays can never both be held.
+ */
+async function datesTaken(
+  tx: Prisma.TransactionClient,
+  rental: RentalRequest,
+): Promise<boolean> {
+  await tx.$queryRaw`SELECT id FROM "RoomListing" WHERE id = ${rental.listingId} FOR UPDATE`;
+  const clash = await tx.rentalRequest.findFirst({
+    where: {
+      listingId: rental.listingId,
+      id: { not: rental.id },
+      status: { in: [...ROOM_HELD_STATUSES] },
+      startDate: { lt: rental.endDate },
+      endDate: { gt: rental.startDate },
+    },
+    select: { id: true },
+  });
+  return clash !== null;
+}
+
+export class PrismaRentalRepository implements RentalRepository {
+  async findById(id: string): Promise<RentalRequest | null> {
+    const record = await prisma.rentalRequest.findUnique({ where: { id } });
+    return record ? toRental(record) : null;
+  }
+
+  create(rental: RentalRequest): Promise<RentalCreateResult> {
+    return prisma.$transaction(async (tx) => {
+      if (await datesTaken(tx, rental)) return "unavailable";
+      const { id, listingId, renterId, hostId, startDate, endDate, stayType, price, total, message, status } =
+        rental.toJSON();
+      await tx.rentalRequest.create({
+        data: { id, listingId, renterId, hostId, startDate, endDate, stayType, price, total, message, status },
+      });
+      return "saved";
+    });
+  }
+
+  saveStatusChange(rental: RentalRequest, expectedStatus: RentalStatus): Promise<RentalSaveResult> {
+    return prisma.$transaction(async (tx) => {
+      if (rental.status === RentalStatus.ACCEPTED && (await datesTaken(tx, rental))) return "unavailable";
+      // Conditional update: only applies if nobody changed the status in the meantime.
+      const { count } = await tx.rentalRequest.updateMany({
+        where: { id: rental.id, status: expectedStatus },
+        data: { status: rental.status },
+      });
+      return count === 0 ? "stale" : "saved";
+    });
+  }
+}

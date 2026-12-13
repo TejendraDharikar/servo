@@ -10,6 +10,12 @@ import type { CatalogQueryService } from "./application/ports/catalog-query.port
 import type { BookingRepository } from "./application/ports/booking-repository.port.js";
 import type { BookingQueryService } from "./application/ports/booking-query.port.js";
 import type { ReviewRepository } from "./application/ports/review-repository.port.js";
+import type {
+  HostRepository,
+  ListingRepository,
+  RentalRepository,
+} from "./application/ports/rental-repositories.port.js";
+import type { RentalQueryService } from "./application/ports/rental-query.port.js";
 import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
 import { RegisterUser } from "./application/use-cases/auth/register-user.use-case.js";
 import { LoginUser } from "./application/use-cases/auth/login-user.use-case.js";
@@ -30,13 +36,31 @@ import { GetBooking } from "./application/use-cases/bookings/get-booking.use-cas
 import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
 import { CreateReview } from "./application/use-cases/reviews/create-review.use-case.js";
 import { ListProviderReviews } from "./application/use-cases/reviews/list-provider-reviews.use-case.js";
+import {
+  CreateListing,
+  DeleteListing,
+  GetMyHostProfile,
+  GetMyListing,
+  ListMyListings,
+  UpdateListing,
+  UpsertMyHostProfile,
+} from "./application/use-cases/rentals/hosting.use-cases.js";
+import { GetListing, SearchListings } from "./application/use-cases/rentals/rooms.use-cases.js";
+import {
+  GetRental,
+  ListMyRentals,
+  PerformRentalAction,
+  RequestStay,
+} from "./application/use-cases/rentals/rentals.use-cases.js";
 import { UserRole } from "./domain/enums/user-role.enum.js";
 import { HealthController } from "./presentation/controllers/health.controller.js";
 import { AuthController } from "./presentation/controllers/auth.controller.js";
 import { CatalogController } from "./presentation/controllers/catalog.controller.js";
 import { ProviderWorkspaceController } from "./presentation/controllers/provider-workspace.controller.js";
 import { BookingController } from "./presentation/controllers/booking.controller.js";
+import { RentalController } from "./presentation/controllers/rental.controller.js";
 import { createBookingRoutes } from "./presentation/routes/booking.routes.js";
+import { createHostingRoutes, createRentalRoutes, createRoomRoutes } from "./presentation/routes/rental.routes.js";
 import { createHealthRoutes } from "./presentation/routes/health.routes.js";
 import { createAuthRoutes } from "./presentation/routes/auth.routes.js";
 import { createApiRouter } from "./presentation/routes/api.router.js";
@@ -45,7 +69,7 @@ import {
   createProviderRoutes,
   createServiceRoutes,
 } from "./presentation/routes/catalog.routes.js";
-import { createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
+import { createOptionalAuth, createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import { createExpressApp } from "./infrastructure/http/create-express-app.js";
 import type { RateLimiters } from "./presentation/middleware/rate-limit.middleware.js";
 import type { Logger } from "./infrastructure/observability/logger.js";
@@ -63,6 +87,10 @@ export interface AppDependencies {
   bookingRepository: BookingRepository;
   bookingQueries: BookingQueryService;
   reviewRepository: ReviewRepository;
+  hostRepository: HostRepository;
+  listingRepository: ListingRepository;
+  rentalRepository: RentalRepository;
+  rentalQueries: RentalQueryService;
   auth: {
     cookieName: string;
     cookieMaxAgeMs: number;
@@ -91,6 +119,10 @@ export function createApp(deps: AppDependencies): Express {
     bookingRepository,
     bookingQueries,
     reviewRepository,
+    hostRepository,
+    listingRepository,
+    rentalRepository,
+    rentalQueries,
   } = deps;
 
   // Presentation controllers & middleware
@@ -131,6 +163,26 @@ export function createApp(deps: AppDependencies): Express {
     performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries),
     createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries),
   });
+  const rentalController = new RentalController({
+    getMyHostProfile: new GetMyHostProfile(rentalQueries),
+    upsertMyHostProfile: new UpsertMyHostProfile(hostRepository, rentalQueries),
+    listMyListings: new ListMyListings(hostRepository, rentalQueries),
+    getMyListing: new GetMyListing(hostRepository, listingRepository, rentalQueries),
+    createListing: new CreateListing(hostRepository, listingRepository, rentalQueries),
+    updateListing: new UpdateListing(hostRepository, listingRepository, rentalQueries),
+    deleteListing: new DeleteListing(hostRepository, listingRepository),
+    searchListings: new SearchListings(rentalQueries),
+    getListing: new GetListing(hostRepository, rentalQueries),
+    requestStay: new RequestStay(listingRepository, rentalRepository, rentalQueries),
+    listMyRentals: new ListMyRentals(hostRepository, rentalQueries),
+    getRental: new GetRental(rentalQueries),
+    performRentalAction: new PerformRentalAction(rentalRepository, rentalQueries),
+  });
+  const rentalRouteDeps = {
+    controller: rentalController,
+    requireAuth,
+    optionalAuth: createOptionalAuth({ tokenService: deps.tokenService, cookieName: deps.auth.cookieName }),
+  };
   const catalogRouteDeps = {
     catalog: catalogController,
     workspace: workspaceController,
@@ -149,6 +201,9 @@ export function createApp(deps: AppDependencies): Express {
       requireAuth,
       customerOnly: requireRole(UserRole.CUSTOMER),
     }),
+    hostingRoutes: createHostingRoutes(rentalRouteDeps),
+    roomRoutes: createRoomRoutes(rentalRouteDeps),
+    rentalRoutes: createRentalRoutes(rentalRouteDeps),
   });
 
   // Infrastructure Express application
