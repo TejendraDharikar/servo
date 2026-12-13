@@ -1,5 +1,5 @@
 import { prisma, type Prisma } from "@servo/database";
-import type { ModeratedHost, ModeratedRoom, ModerationRepository } from "../../application/ports/admin.port.js";
+import type { ModeratedHost, ModeratedProvider, ModeratedRoom, ModerationRepository } from "../../application/ports/admin.port.js";
 import { RentalStatus } from "../../domain/enums/rental.enum.js";
 
 type Tx = Prisma.TransactionClient;
@@ -107,6 +107,37 @@ export class PrismaModerationRepository implements ModerationRepository {
       if (count === 0) return false;
       await tx.adminAction.create({
         data: { adminId, type: verified ? "VERIFY_HOST" : "UNVERIFY_HOST", hostId, note },
+      });
+      return true;
+    });
+  }
+
+  async findProvider(providerId: string): Promise<ModeratedProvider | null> {
+    return prisma.provider.findUnique({
+      where: { id: providerId },
+      select: { id: true, userId: true, isVerified: true },
+    });
+  }
+
+  setProviderVerified({
+    providerId,
+    adminId,
+    verified,
+    note,
+  }: {
+    providerId: string;
+    adminId: string;
+    verified: boolean;
+    note: string | null;
+  }) {
+    return prisma.$transaction(async (tx) => {
+      const { count } = await tx.provider.updateMany({
+        where: { id: providerId, isVerified: !verified },
+        data: { isVerified: verified, verifiedAt: verified ? new Date() : null },
+      });
+      if (count === 0) return false;
+      await tx.adminAction.create({
+        data: { adminId, type: verified ? "VERIFY_PROVIDER" : "UNVERIFY_PROVIDER", providerId, note },
       });
       return true;
     });

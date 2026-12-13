@@ -16,6 +16,13 @@ export const hostListQuerySchema = z.object({
   limit,
 });
 
+export const providerListQuerySchema = z.object({
+  filter: z.enum(["unverified", "verified", "all"]).default("unverified"),
+  query: z.string().trim().max(100).optional(),
+  page,
+  limit,
+});
+
 /** Shown to the host, so it has to say something useful. */
 export const moderationReasonSchema = z.object({
   reason: z

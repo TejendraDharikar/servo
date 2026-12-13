@@ -2,6 +2,9 @@ import type {
   AdminHostDetailDto,
   AdminHostDto,
   AdminHostFilter,
+  AdminProviderDetailDto,
+  AdminProviderDto,
+  AdminProviderFilter,
   AdminRoomDto,
   AdminSummaryDto,
   Paginated,
@@ -147,5 +150,65 @@ export class ModerateHost {
     }
     if (!applied) throw new ConflictError(STALE);
     return hostView(this.queries, hostId);
+  }
+}
+
+export class ListAdminProviders {
+  constructor(private readonly queries: AdminQueryService) {}
+
+  execute({
+    filter,
+    query,
+    ...page
+  }: Page & { filter: AdminProviderFilter; query?: string }): Promise<Paginated<AdminProviderDto>> {
+    return this.queries.listProviders(filter, query, page);
+  }
+}
+
+async function providerView(queries: AdminQueryService, providerId: string): Promise<AdminProviderDetailDto> {
+  const provider = await queries.getProvider(providerId);
+  if (!provider) throw new NotFoundError("Provider");
+  return provider;
+}
+
+export class GetAdminProvider {
+  constructor(private readonly queries: AdminQueryService) {}
+
+  execute({ providerId }: { providerId: string }): Promise<AdminProviderDetailDto> {
+    return providerView(this.queries, providerId);
+  }
+}
+
+export type ProviderModerationAction = "verify" | "unverify";
+
+/** Give a pro the verified badge once their identity and qualifications are checked, or take it away. */
+export class ModerateProvider {
+  constructor(
+    private readonly moderation: ModerationRepository,
+    private readonly queries: AdminQueryService,
+  ) {}
+
+  async execute({
+    adminId,
+    providerId,
+    action,
+    note,
+  }: {
+    adminId: string;
+    providerId: string;
+    action: ProviderModerationAction;
+    note: string | null;
+  }): Promise<AdminProviderDetailDto> {
+    const provider = await this.moderation.findProvider(providerId);
+    if (!provider) throw new NotFoundError("Provider");
+    if (provider.userId === adminId) throw new ConflictError("You can't verify yourself. Ask another admin.");
+
+    const verified = action === "verify";
+    if (verified && provider.isVerified) throw new ConflictError("This pro is already verified.");
+    if (!verified && !provider.isVerified) throw new ConflictError("This pro isn't verified.");
+
+    const applied = await this.moderation.setProviderVerified({ providerId, adminId, verified, note });
+    if (!applied) throw new ConflictError(STALE);
+    return providerView(this.queries, providerId);
   }
 }

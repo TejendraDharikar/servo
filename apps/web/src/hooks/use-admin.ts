@@ -5,6 +5,9 @@ import type {
   AdminHostDetailDto,
   AdminHostDto,
   AdminHostFilter,
+  AdminProviderDetailDto,
+  AdminProviderDto,
+  AdminProviderFilter,
   AdminRoomDto,
   AdminSummaryDto,
   Paginated,
@@ -20,6 +23,8 @@ const keys = {
   room: (id: string) => ["admin", "rooms", id] as const,
   hosts: (filter: AdminHostFilter, query: string, page: number) => ["admin", "hosts", filter, query, page] as const,
   host: (id: string) => ["admin", "hosts", "detail", id] as const,
+  providers: (filter: AdminProviderFilter, query: string, page: number) => ["admin", "providers", filter, query, page] as const,
+  provider: (id: string) => ["admin", "providers", "detail", id] as const,
 };
 
 export function useAdminSummary(enabled = true) {
@@ -61,8 +66,29 @@ export function useAdminHost(id: string, enabled = true) {
   });
 }
 
+export function useAdminProviders(filter: AdminProviderFilter, query: string, page: number, enabled = true) {
+  return useQuery({
+    queryKey: keys.providers(filter, query, page),
+    queryFn: () =>
+      apiFetch<Paginated<AdminProviderDto>>(
+        `/admin/providers${toQueryString({ filter, query: query || undefined, page, limit: 20 })}`,
+      ),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useAdminProvider(id: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.provider(id),
+    queryFn: () => apiFetch<AdminProviderDetailDto>(`/admin/providers/${encodeURIComponent(id)}`),
+    enabled,
+  });
+}
+
 export type RoomModeration = "suspend" | "restore" | "dismiss-reports";
 export type HostModeration = "verify" | "unverify" | "suspend" | "restore";
+export type ProviderModeration = "verify" | "unverify";
 /** `text` is the reason for suspend (shown to the host), otherwise an optional note. */
 type ModerationInput<A> = { action: A; text: string };
 
@@ -93,6 +119,24 @@ export function useModerateHost(id: string) {
       queryClient.setQueryData(keys.host(id), host);
       void queryClient.invalidateQueries({ queryKey: keys.all });
       void queryClient.invalidateQueries({ queryKey: ["rooms"] });
+    },
+  });
+}
+
+export function useModerateProvider(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ action, text }: ModerationInput<ProviderModeration>) =>
+      apiFetch<AdminProviderDetailDto>(`/admin/providers/${encodeURIComponent(id)}/${action}`, {
+        method: "POST",
+        body: body(action, text),
+      }),
+    onSuccess: (provider) => {
+      queryClient.setQueryData(keys.provider(id), provider);
+      void queryClient.invalidateQueries({ queryKey: keys.all });
+      // The badge shows on public provider and service pages.
+      void queryClient.invalidateQueries({ queryKey: ["providers"] });
+      void queryClient.invalidateQueries({ queryKey: ["services"] });
     },
   });
 }

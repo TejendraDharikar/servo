@@ -164,6 +164,9 @@ one person keeps one history across services and rooms. **Both monthly and night
     are resolved and pending requests cancelled; restore it later; or dismiss the reports
   - hosts list (to verify, verified, suspended, search): verify or unverify; suspend hosting,
     which hides all their rooms and stops them listing rooms or accepting stays, until restored
+  - pros list (to verify, verified, all, search): "to verify" holds pros with at least one
+    service up, waiting longest first; a pro's page shows their services, jobs done and rating,
+    with verify or unverify and a note; the badge shows on their public profile and services
   - accepted and current stays are never cancelled automatically: the people in them are
     contacted instead
   - every decision is stored with who made it and why, and shown as a history; admins can't
@@ -207,7 +210,7 @@ one person keeps one history across services and rooms. **Both monthly and night
 
 ## Later / ideas
 
-- Admin area: verify providers, manage categories
+- Admin area: manage categories
 - Image uploads instead of pasted URLs
 - Provider availability calendar
 - Email notifications for booking changes

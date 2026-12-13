@@ -23,5 +23,9 @@ export function createAdminRoutes({ controller, adminOnly }: AdminRoutesDependen
   router.post("/hosts/:id/unverify", controller.moderateHost("unverify"));
   router.post("/hosts/:id/suspend", controller.moderateHost("suspend"));
   router.post("/hosts/:id/restore", controller.moderateHost("restore"));
+  router.get("/providers", controller.listProviders);
+  router.get("/providers/:id", controller.getProvider);
+  router.post("/providers/:id/verify", controller.moderateProvider("verify"));
+  router.post("/providers/:id/unverify", controller.moderateProvider("unverify"));
   return router;
 }

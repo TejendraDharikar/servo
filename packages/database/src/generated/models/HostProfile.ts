@@ -458,10 +458,6 @@ export type HostProfileUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.HostProfileUpdateToOneWithWhereWithoutUserInput, Prisma.HostProfileUpdateWithoutUserInput>, Prisma.HostProfileUncheckedUpdateWithoutUserInput>
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type HostProfileCreateNestedOneWithoutListingsInput = {
   create?: Prisma.XOR<Prisma.HostProfileCreateWithoutListingsInput, Prisma.HostProfileUncheckedCreateWithoutListingsInput>
   connectOrCreate?: Prisma.HostProfileCreateOrConnectWithoutListingsInput

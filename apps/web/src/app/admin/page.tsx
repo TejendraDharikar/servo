@@ -24,6 +24,7 @@ function ReportsQueue() {
         { label: "Open reports", value: summary.data.openReports, href: null },
         { label: "Rooms reported", value: summary.data.roomsWithOpenReports, href: null },
         { label: "Hosts to verify", value: summary.data.unverifiedHosts, href: "/admin/hosts" },
+        { label: "Pros to verify", value: summary.data.unverifiedProviders, href: "/admin/providers" },
         { label: "Rooms taken down", value: summary.data.takenDownRooms, href: null },
         { label: "Hosting suspended", value: summary.data.suspendedHosts, href: "/admin/hosts?filter=suspended" },
       ]
@@ -41,7 +42,7 @@ function ReportsQueue() {
       {summary.isError ? (
         <p role="alert" className="text-sm text-red-700">{summary.error.message}</p>
       ) : (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {tiles.map((tile) => {
             const inner = (
               <>

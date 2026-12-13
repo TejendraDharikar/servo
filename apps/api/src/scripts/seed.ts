@@ -31,10 +31,13 @@ async function main(): Promise<void> {
 
   const providerIds = new Map<string, string>();
   for (const { key, name, email, ...profile } of seedData.providers) {
+    // Verified on first seed; re-seeding keeps the original date unless the badge was removed.
+    const created = { ...profile, verifiedAt: profile.isVerified ? new Date() : null };
+    const updated = profile.isVerified ? profile : { ...profile, verifiedAt: null };
     const user = await prisma.user.upsert({
       where: { email },
-      create: { name, email, passwordHash, role: "PROVIDER", provider: { create: profile } },
-      update: { name, role: "PROVIDER", provider: { upsert: { create: profile, update: profile } } },
+      create: { name, email, passwordHash, role: "PROVIDER", provider: { create: created } },
+      update: { name, role: "PROVIDER", provider: { upsert: { create: created, update: updated } } },
       include: { provider: true },
     });
     providerIds.set(key, user.provider!.id);
@@ -146,8 +149,8 @@ async function seedRentals() {
     await prisma.user.update({ where: { id: userId }, data: { phone } });
     const host = await prisma.hostProfile.upsert({
       where: { userId },
-      create: { userId, about, isVerified },
-      update: { about, isVerified },
+      create: { userId, about, isVerified, verifiedAt: isVerified ? new Date() : null },
+      update: { about, isVerified, ...(isVerified ? {} : { verifiedAt: null }) },
     });
     hostIds.set(email, host.id);
   }

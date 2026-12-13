@@ -5,6 +5,9 @@ import type {
   AdminHostDetailDto,
   AdminHostDto,
   AdminHostFilter,
+  AdminProviderDetailDto,
+  AdminProviderDto,
+  AdminProviderFilter,
   AdminReportDto,
   AdminRoomDto,
   AdminSummaryDto,
@@ -133,16 +136,70 @@ function hostWhere(filter: AdminHostFilter, query: string | undefined): Prisma.H
     : byFilter;
 }
 
+const adminProviderInclude = {
+  user: { select: { name: true, email: true, phone: true, createdAt: true } },
+  _count: { select: { services: true } },
+} satisfies Prisma.ProviderInclude;
+
+type AdminProviderRecord = Prisma.ProviderGetPayload<{ include: typeof adminProviderInclude }>;
+
+/** Offering at least one service: a pro with nothing on offer has nothing to verify yet. */
+const OFFERING: Prisma.ProviderWhereInput = { services: { some: { isActive: true } } };
+
+async function toAdminProviders(records: AdminProviderRecord[]): Promise<AdminProviderDto[]> {
+  if (records.length === 0) return [];
+  const active = await prisma.service.groupBy({
+    by: ["providerId"],
+    where: { providerId: { in: records.map((r) => r.id) }, isActive: true },
+    _count: { _all: true },
+  });
+  const activeBy = new Map(active.map((g) => [g.providerId, g._count._all]));
+  return records.map((r) => ({
+    id: r.id,
+    userId: r.userId,
+    name: r.user.name,
+    email: r.user.email,
+    phone: r.user.phone,
+    profession: r.profession,
+    bio: r.bio,
+    location: r.location,
+    avatarUrl: r.avatarUrl,
+    isVerified: r.isVerified,
+    verifiedAt: r.verifiedAt?.toISOString() ?? null,
+    memberSince: r.user.createdAt.toISOString(),
+    servicesCount: r._count.services,
+    activeServicesCount: activeBy.get(r.id) ?? 0,
+    completedJobs: r.completedJobs,
+    rating: roundRating(r.reviewsCount > 0 ? r.rating : null),
+    reviewsCount: r.reviewsCount,
+  }));
+}
+
+function providerWhere(filter: AdminProviderFilter, query: string | undefined): Prisma.ProviderWhereInput {
+  const byFilter: Prisma.ProviderWhereInput =
+    filter === "unverified" ? { isVerified: false, ...OFFERING } : filter === "verified" ? { isVerified: true } : {};
+  const text = query?.trim();
+  return text
+    ? {
+        ...byFilter,
+        user: {
+          OR: [{ name: { contains: text, mode: "insensitive" } }, { email: { contains: text, mode: "insensitive" } }],
+        },
+      }
+    : byFilter;
+}
+
 export class PrismaAdminQueryService implements AdminQueryService {
   async getSummary(): Promise<AdminSummaryDto> {
-    const [openReports, roomsWithOpenReports, unverifiedHosts, takenDownRooms, suspendedHosts] = await Promise.all([
+    const [openReports, roomsWithOpenReports, unverifiedHosts, takenDownRooms, suspendedHosts, unverifiedProviders] = await Promise.all([
       prisma.listingReport.count({ where: { status: OPEN } }),
       prisma.roomListing.count({ where: { reports: { some: { status: OPEN } } } }),
       prisma.hostProfile.count({ where: { isVerified: false, suspendedAt: null } }),
       prisma.roomListing.count({ where: { suspendedAt: { not: null } } }),
       prisma.hostProfile.count({ where: { suspendedAt: { not: null } } }),
+      prisma.provider.count({ where: { isVerified: false, ...OFFERING } }),
     ]);
-    return { openReports, roomsWithOpenReports, unverifiedHosts, takenDownRooms, suspendedHosts };
+    return { openReports, roomsWithOpenReports, unverifiedHosts, takenDownRooms, suspendedHosts, unverifiedProviders };
   }
 
   async listReportedRooms(
@@ -319,6 +376,52 @@ export class PrismaAdminQueryService implements AdminQueryService {
         isActive: r.isActive,
         takenDownAt: r.suspendedAt?.toISOString() ?? null,
         openReports: r._count.reports,
+      })),
+      history: actions,
+    };
+  }
+
+  async listProviders(
+    filter: AdminProviderFilter,
+    query: string | undefined,
+    { page, limit }: { page: number; limit: number },
+  ): Promise<Paginated<AdminProviderDto>> {
+    const where = providerWhere(filter, query);
+    // Pros waiting longest for verification come first; otherwise newest first.
+    const direction = filter === "unverified" ? "asc" : "desc";
+    const [records, total] = await Promise.all([
+      prisma.provider.findMany({
+        where,
+        include: adminProviderInclude,
+        orderBy: [{ createdAt: direction }, { id: "asc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.provider.count({ where }),
+    ]);
+    return paginate(await toAdminProviders(records), total, page, limit);
+  }
+
+  async getProvider(providerId: string): Promise<AdminProviderDetailDto | null> {
+    const record = await prisma.provider.findUnique({ where: { id: providerId }, include: adminProviderInclude });
+    if (!record) return null;
+    const [[provider], services, actions] = await Promise.all([
+      toAdminProviders([record]),
+      prisma.service.findMany({
+        where: { providerId },
+        select: { id: true, name: true, price: true, isActive: true, category: { select: { name: true } } },
+        orderBy: [{ isActive: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+      }),
+      history({ providerId }),
+    ]);
+    return {
+      provider,
+      services: services.map((s) => ({
+        id: s.id,
+        name: s.name,
+        category: s.category.name,
+        price: Number(s.price),
+        isActive: s.isActive,
       })),
       history: actions,
     };

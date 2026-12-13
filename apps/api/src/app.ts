@@ -21,11 +21,14 @@ import type { RentalQueryService } from "./application/ports/rental-query.port.j
 import type { AdminQueryService, ModerationRepository } from "./application/ports/admin.port.js";
 import {
   GetAdminHost,
+  GetAdminProvider,
   GetAdminRoom,
   GetAdminSummary,
+  ListAdminProviders,
   ListHosts,
   ListReportedRooms,
   ModerateHost,
+  ModerateProvider,
   ModerateRoom,
 } from "./application/use-cases/admin/admin.use-cases.js";
 import { AdminController } from "./presentation/controllers/admin.controller.js";
@@ -215,6 +218,9 @@ export function createApp(deps: AppDependencies): Express {
     listHosts: new ListHosts(adminQueries),
     getHost: new GetAdminHost(adminQueries),
     moderateHost: new ModerateHost(moderationRepository, adminQueries),
+    listProviders: new ListAdminProviders(adminQueries),
+    getProvider: new GetAdminProvider(adminQueries),
+    moderateProvider: new ModerateProvider(moderationRepository, adminQueries),
   });
   const rentalRouteDeps = {
     controller: rentalController,
