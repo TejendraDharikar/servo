@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { RequestStayForm } from "@/components/rentals/request-stay-form";
+import { ReportRoom } from "@/components/rentals/report-room";
 import { RoomReviews } from "@/components/rentals/room-reviews";
 import { RoomRating } from "@/components/rentals/stay-reviews";
 import { RemoteImage } from "@/components/ui/remote-image";
@@ -195,6 +196,11 @@ function Room({ id }: { id: string }) {
               Never pay a deposit before you&apos;ve seen the room and met the host.
             </li>
           </ul>
+          {!isOwnRoom && room.isActive && !userPending && (
+            <div className="mt-4 px-1">
+              <ReportRoom roomId={room.id} signedIn={Boolean(user)} alreadyReported={room.reportedByMe ?? false} />
+            </div>
+          )}
         </aside>
       </div>
     </div>

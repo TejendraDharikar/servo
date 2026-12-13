@@ -52,6 +52,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
   renter. Neither sees the other's review until both have written one (or 14 days pass),
   so reviews stay honest. Rooms show their ratings; hosts see a renter's past reviews from
   other hosts before accepting.
+- **Report a room:** signed-in users can flag a room as a scam, misleading, unsafe,
+  discriminatory or inappropriate. The host never learns who reported it.
 - **Hosting:** any account can become a host (a short profile and a phone number), list
   rooms (monthly or nightly), hide or edit them, and answer requests.
 - **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.

@@ -4,7 +4,8 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
-// Covers provider onboarding, the booking lifecycle, reviews, room rentals and stay reviews.
+// Covers provider onboarding, the booking lifecycle, reviews, room rentals, stay reviews
+// and reporting a room.
 // It creates its own provider, service and customer (unique emails), so it needs no seed
 // data. Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
@@ -463,6 +464,27 @@ async function stayReviews({ hostToken, customerToken, roomId }) {
     "the host's review of the guest isn't on the room page",
     !(await evaluate(`document.body.innerText.includes("Friendly and tidy guest.")`)),
   );
+
+  check("signed-out visitors are asked to sign in to report", await waitFor("Sign in to report this room"));
+
+  await signInAs(hostToken);
+  await goto(`/rooms/${roomId}`);
+  await waitFor("This is your room.");
+  check("hosts can't report their own room", !(await evaluate(`document.body.innerText.includes("Report this room")`)));
+
+  await signInAs(customerToken);
+  await goto(`/rooms/${roomId}`);
+  await waitFor("Report this room");
+  await clickButton("Report this room");
+  check("report dialog opens", await waitFor("The host won't see who reported it."));
+  await clickButton("Send report", '[data-slot="dialog-content"]');
+  check("a reason is required", await waitFor("Choose a reason."));
+  await evaluate(`document.querySelector('input[name="report-reason"][value="MISLEADING"]').click()`);
+  await fill("#report-details", "The photos look like a different flat.");
+  await clickButton("Send report", '[data-slot="dialog-content"]');
+  check("room is reported", await waitFor("You reported this room."));
+  await goto(`/rooms/${roomId}`);
+  check("the report is remembered", await waitFor("You reported this room."));
 }
 
 // ---------- run ----------
