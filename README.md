@@ -97,11 +97,13 @@ docker compose --profile seed run --build --rm seed
 | --- | --- |
 | `npm run dev` | Web app and API with live reload |
 | `npm run build` | Production builds of every workspace |
-| `npm run lint` | Lint and type checks |
+| `npm run lint` | Lint and type checks (also run in CI on every push) |
 | `npm run db:migrate` | Apply schema changes in development (creates migrations) |
 | `npm run db:seed` | Load or refresh the demo data (safe to repeat) |
 | `npm run db:studio` | Browse the database in Prisma Studio |
-| `node e2e/smoke.mjs` | Browser smoke test of the main flows (needs Chrome; defaults to the Docker stack) |
+| `npm test` | API unit tests (no database needed) |
+| `npm run test:integration` | API integration tests against a throwaway Postgres (see [apps/api/test/README.md](apps/api/test/README.md)) |
+| `npm run test:e2e` | Browser smoke test of the main flows (needs Chrome; defaults to the Docker stack) |
 
 ## Project layout
 
