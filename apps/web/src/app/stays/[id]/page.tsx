@@ -3,11 +3,12 @@
 import { Suspense, use } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, CalendarDays, CheckCircle2, Lock, MapPin, Phone, StickyNote, UserRound, Wallet } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, Lock, MapPin, Phone, ScrollText, StickyNote, UserRound, Wallet } from "lucide-react";
 import type { RentalDto } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { RentalActions } from "@/components/rentals/rental-actions";
 import { RentalStatusBadge } from "@/components/rentals/rental-status-badge";
+import { StayGuidance } from "@/components/rentals/stay-guidance";
 import { RenterReputation, StayReviews } from "@/components/rentals/stay-reviews";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useRental } from "@/hooks/use-rentals";
@@ -154,11 +155,20 @@ function StayDetail({ id }: { id: string }) {
               </span>
             )}
           </Detail>
-          {rental.listing.deposit !== null && (
+          {rental.deposit !== null && rental.deposit > 0 && (
             <Detail icon={Wallet} label="Deposit">
-              {formatPrice(rental.listing.deposit)}
-              <span className="block text-xs font-normal text-brand-muted">Paid to the host, not through Servo</span>
+              {formatPrice(rental.deposit)}
+              <span className="block text-xs font-normal text-brand-muted">
+                Paid to the host directly, not through Servo
+              </span>
             </Detail>
+          )}
+          {rental.houseRules && (
+            <div className="sm:col-span-2">
+              <Detail icon={ScrollText} label="House rules">
+                <span className="whitespace-pre-line font-normal">{rental.houseRules}</span>
+              </Detail>
+            </div>
           )}
           {rental.message && (
             <div className="sm:col-span-2">
@@ -175,6 +185,8 @@ function StayDetail({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      <StayGuidance rental={rental} />
 
       {asHost && rental.renterReputation && (
         <RenterReputation name={rental.renter.name} reputation={rental.renterReputation} />

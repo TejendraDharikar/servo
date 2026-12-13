@@ -136,7 +136,7 @@ export function RequestStayForm({ room }: { room: RoomListingDto }) {
           )}
           {room.deposit !== null && (
             <div className="flex justify-between text-xs text-brand-muted">
-              <dt>Deposit (to the host)</dt>
+              <dt>Deposit (paid to the host once you&apos;ve seen the room)</dt>
               <dd>{formatPrice(room.deposit)}</dd>
             </div>
           )}

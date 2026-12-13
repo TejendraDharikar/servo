@@ -58,3 +58,16 @@ export function nightsBetween(start: string, end: string): number {
 export function laterDay(a: string, b: string): string {
   return a > b ? a : b;
 }
+
+/** The deposit in rent terms: "1 month's rent", "2.5 months' rent", "3 nights". Null when it isn't a clean ratio. */
+export function depositInRent(deposit: number, price: number, stayType: StayType): string | null {
+  if (deposit <= 0 || price <= 0) return null;
+  const ratio = Math.round((deposit / price) * 10) / 10;
+  if (ratio < 0.5) return null;
+  const amount = Number.isInteger(ratio) ? String(ratio) : ratio.toFixed(1);
+  if (stayType === "NIGHTLY") return `${amount} ${ratio === 1 ? "night" : "nights"}`;
+  return `${amount} ${ratio === 1 ? "month's" : "months'"} rent`;
+}
+
+/** The page explaining deposits and agreements. */
+export const RENTING_GUIDE_HREF = "/rooms/guide";

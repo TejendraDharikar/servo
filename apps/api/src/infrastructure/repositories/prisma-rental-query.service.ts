@@ -138,7 +138,7 @@ export function toHostListingDto(record: HostListingRecord, ratings: Ratings): H
 }
 
 const rentalInclude = {
-  listing: { select: { id: true, title: true, area: true, address: true, roomType: true, photoUrl: true, deposit: true } },
+  listing: { select: { id: true, title: true, area: true, address: true, roomType: true, photoUrl: true } },
   host: { select: { id: true, userId: true, user: { select: { name: true, phone: true } } } },
   renter: { select: { id: true, name: true, phone: true } },
   reviews: { select: { id: true, author: true, rating: true, comment: true, createdAt: true, publishedAt: true } },
@@ -195,8 +195,9 @@ function toRentalView(record: RentalRecord): RentalView {
       area: listing.area,
       roomType: listing.roomType as RoomType,
       photoUrl: listing.photoUrl,
-      deposit: listing.deposit === null ? null : Number(listing.deposit),
     },
+    deposit: record.deposit === null ? null : Number(record.deposit),
+    houseRules: record.houseRules,
     address: listing.address,
     host: { id: record.host.id, userId: record.host.userId, name: record.host.user.name, phone: record.host.user.phone },
     renter: record.renter,

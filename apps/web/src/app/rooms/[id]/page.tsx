@@ -4,6 +4,7 @@ import { use } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  FileText,
   ArrowLeft,
   BadgeCheck,
   BedDouble,
@@ -25,7 +26,16 @@ import { useCurrentUser } from "@/hooks/use-auth";
 import { useHostProfile, useRoom } from "@/hooks/use-rentals";
 import { ApiError } from "@/lib/api-client";
 import { formatMonthYear, formatPrice } from "@/lib/format";
-import { ROOM_TYPE_LABEL, STAY_TYPE_LABEL, formatDay, perUnit, stayLength, todayLocal } from "@/lib/rentals";
+import {
+  RENTING_GUIDE_HREF,
+  ROOM_TYPE_LABEL,
+  STAY_TYPE_LABEL,
+  depositInRent,
+  formatDay,
+  perUnit,
+  stayLength,
+  todayLocal,
+} from "@/lib/rentals";
 
 export default function RoomPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -116,7 +126,12 @@ function Room({ id }: { id: string }) {
               {stayLength(room.stayType, room.minStay)}
             </Fact>
             <Fact icon={Wallet} label="Deposit">
-              {room.deposit === null ? "None" : formatPrice(room.deposit)}
+              {room.deposit === null || room.deposit === 0 ? "None" : formatPrice(room.deposit)}
+              {room.deposit !== null && depositInRent(room.deposit, room.price, room.stayType) && (
+                <span className="block text-xs font-normal text-brand-muted">
+                  {depositInRent(room.deposit, room.price, room.stayType)}, paid to the host
+                </span>
+              )}
             </Fact>
             <Fact icon={Sofa} label="Furnishing">
               {room.furnished ? "Furnished" : "Unfurnished"}
@@ -203,6 +218,15 @@ function Room({ id }: { id: string }) {
             <li className="flex gap-2">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               Never pay a deposit before you&apos;ve seen the room and met the host.
+            </li>
+            <li className="flex gap-2">
+              <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                Put the terms in writing before you pay.{" "}
+                <Link href={RENTING_GUIDE_HREF} className="font-semibold text-brand-primary hover:underline">
+                  Deposits and agreements
+                </Link>
+              </span>
             </li>
           </ul>
           {!isOwnRoom && room.isActive && !userPending && (

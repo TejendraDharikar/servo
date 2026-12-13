@@ -403,6 +403,9 @@ export type RentalDto = {
   /** Price per month or night when requested. */
   price: number;
   total: number;
+  /** Deposit and house rules as listed when the stay was requested; later edits to the room don't change them. */
+  deposit: number | null;
+  houseRules: string | null;
   message: string | null;
   listing: {
     id: string;
@@ -410,7 +413,6 @@ export type RentalDto = {
     area: string;
     roomType: RoomType;
     photoUrl: string | null;
-    deposit: number | null;
   };
   /** Shown to the renter only once the host accepts; always shown to the host. */
   address: string | null;
