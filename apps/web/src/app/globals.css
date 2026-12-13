@@ -394,3 +394,19 @@ h2 {
 html {
   scroll-behavior: smooth;
 }
+
+/* ---------- Logo ---------- */
+
+.logo-dot,
+.logo-roof {
+  transform-box: fill-box;
+  transition: transform 300ms var(--ease-out-soft);
+}
+
+.group:hover .logo-dot { transform: translate(1px, -2px) scale(1.15); }
+.group:hover .logo-roof { transform: translateY(-1.5px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .logo-dot,
+  .group:hover .logo-roof { transform: none; }
+}

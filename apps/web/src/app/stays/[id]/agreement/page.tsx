@@ -4,6 +4,7 @@ import { Suspense, use } from "react";
 import Link from "next/link";
 import { ArrowLeft, Printer } from "lucide-react";
 import type { RentalDto } from "@servo/contracts";
+import { Logo } from "@/components/brand/logo";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { useRental } from "@/hooks/use-rentals";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
@@ -100,7 +101,10 @@ function Summary({ rental, address, back }: { rental: RentalDto; address: string
 
       <article className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs sm:p-10 print:border-0 print:p-0 print:shadow-none">
         <header className="mb-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">Servo · stay {rental.id.slice(0, 8)}</p>
+          <div className="mb-5 flex items-center justify-between gap-4">
+            <Logo markClassName="h-9 w-9 print:[print-color-adjust:exact]" />
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">Stay {rental.id.slice(0, 8)}</p>
+          </div>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Room agreement summary</h1>
           <p className="mt-2 text-sm text-brand-muted">
             What the host and renter agreed on Servo, with space for the rest. Fill in the gaps, both sign, and each keep
