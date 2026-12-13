@@ -78,6 +78,7 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: /api
+        NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
     environment:
       API_INTERNAL_URL: http://api:3001/api
     depends_on:

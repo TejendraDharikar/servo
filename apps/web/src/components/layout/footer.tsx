@@ -107,6 +107,14 @@ export default function Footer() {
         {/* Bottom copyright row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-muted">
           <p>&copy; {new Date().getFullYear()} Servo. Find. Book. Done.</p>
+          <div className="flex items-center gap-6">
+            <Link href="/privacy" className="hover:text-brand-text transition-colors">
+              Privacy policy
+            </Link>
+            <Link href="/terms" className="hover:text-brand-text transition-colors">
+              Terms of service
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
