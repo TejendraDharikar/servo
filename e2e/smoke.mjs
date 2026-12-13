@@ -4,7 +4,8 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
-// Covers provider onboarding, the booking lifecycle, reviews, room rentals, stay reviews,
+// Covers provider onboarding, the booking lifecycle, reviews, room rentals (with the agreement
+// summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host.
 // It creates its own provider, service and customer (unique emails), so it needs no seed
@@ -354,6 +355,7 @@ async function roomRentals({ customerToken }) {
   await fill("#description", "A quiet room facing the garden, with a desk and a big wardrobe.");
   await fill("#stayType", "NIGHTLY");
   await fill("#price", "40");
+  await fill("#deposit", "80");
   await fill("#minStay", "2");
   await fill("#area", "Harbor District");
   await fill("#address", roomAddress);
@@ -408,6 +410,22 @@ async function roomRentals({ customerToken }) {
     "renter now sees the address and phone",
     (await waitFor(roomAddress)) && (await waitFor("+1 555 0199")),
   );
+  check(
+    "renter gets deposit and agreement steps",
+    (await waitFor("Deposit and agreement")) && (await waitFor("Pay the deposit in a traceable way")),
+  );
+
+  await goto(`/stays/${stayId}/agreement`);
+  check(
+    "agreement summary has the agreed terms",
+    (await waitFor("Room agreement summary")) &&
+      (await waitFor(roomAddress)) &&
+      (await waitFor("$80, returned at the end of the stay")) &&
+      (await waitFor("Still to agree")),
+  );
+
+  await goto("/rooms/guide");
+  check("deposit and agreement guide loads", await waitFor("Put the agreement in writing"));
 
   return { hostToken, customerToken, roomId };
 }
