@@ -1,0 +1,118 @@
+# Servo
+
+**Trusted local help, booked in minutes.**
+
+Servo is a marketplace for local services. Customers find cleaners, plumbers, electricians,
+painters, appliance technicians and movers near them, see clear prices and honest reviews,
+and book a time. Providers get a simple place to be found and to run their jobs.
+
+## Why we're building Servo
+
+Finding someone reliable to fix a leak or deep-clean a flat still mostly runs on word of
+mouth. You ask around, call a few numbers, can't compare prices, and have no real idea
+whether the person who turns up is any good. On the other side, skilled independent
+workers struggle to get found without paying for ads or giving a big cut to an agency.
+
+Servo exists to close that gap:
+
+- **Trust you can check.** A review can only be written by a customer whose booking was
+  actually completed, one per job. Ratings and job counts come from real records, never
+  typed-in numbers.
+- **Clear prices up front.** Every service shows its price, and the price agreed at booking
+  is the price kept.
+- **Fair to providers.** Independent professionals run their own listing, accept the jobs
+  they want, and build a reputation that belongs to them.
+- **Simple for everyone.** Search, book, track and review in a few steps, on any device.
+
+## What's next: room rentals
+
+The next big idea is a second side to the marketplace: **rooms for rent**. People with a
+spare room list it, and people who need somewhere to live find it and rent it: students,
+people who moved city for work, anyone between homes. It's about putting unused space to
+work and making it easier, and safer, to find a place to stay.
+
+It builds on what Servo already does well: verified accounts, searchable listings, requests
+the owner accepts or declines, and reviews after a stay, in both directions. The plan is in
+[ROADMAP.md](ROADMAP.md) (Phase 6).
+
+## What works today
+
+- **Discover:** browse and search services and providers by category, area, price and rating.
+- **Book:** request a date and time; the provider accepts or declines, starts and completes
+  the job; either side can cancel early on.
+- **Review:** after a completed job, the customer rates it from 1 to 5 stars and can add a
+  comment. Reviews appear on the provider's public profile.
+- **Provider dashboard:** profile, services (create, edit, hide, delete), and incoming
+  bookings.
+- **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.
+
+Progress and next steps are tracked phase by phase in [ROADMAP.md](ROADMAP.md).
+
+## Tech stack
+
+| Part | Technology |
+| --- | --- |
+| Web app (`apps/web`) | Next.js 16 (App Router), React 19, Tailwind CSS 4, TanStack Query |
+| API (`apps/api`) | Express 5, TypeScript, clean architecture (domain / application / infrastructure / presentation), Zod |
+| Database (`packages/database`) | PostgreSQL with Prisma 7 (local Postgres, Docker, or Neon) |
+| Shared types (`packages/contracts`) | Request and response types used by both apps |
+| Deployment (`deploy/`) | Docker images and a Docker Compose stack behind Caddy |
+
+## Run it locally
+
+Requirements: Node.js 22+, and PostgreSQL 16 (local, Docker, or a [Neon](https://neon.com) branch).
+
+```bash
+npm install
+
+# 1. Configure the API and the database package
+cp apps/api/.env.example apps/api/.env                   # set DATABASE_URL and JWT_SECRET
+cp packages/database/.env.example packages/database/.env # same database, direct connection
+
+# 2. Create the tables and load demo data
+npm run db:migrate
+npm run db:seed
+
+# 3. Start the web app (http://localhost:3000) and the API (http://localhost:3001)
+npm run dev
+```
+
+Demo accounts (password `password123`):
+
+- Provider: `clara.vance@servo.demo`
+- Customer: `priya.raman@servo.demo`
+
+To run everything in containers instead (database, API, web app and proxy on
+http://localhost:8080), see [deploy/README.md](deploy/README.md):
+
+```bash
+cp .env.example .env   # set POSTGRES_PASSWORD and JWT_SECRET
+docker compose up --build -d
+docker compose --profile seed run --build --rm seed
+```
+
+## Useful commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Web app and API with live reload |
+| `npm run build` | Production builds of every workspace |
+| `npm run lint` | Lint and type checks |
+| `npm run db:migrate` | Apply schema changes in development (creates migrations) |
+| `npm run db:seed` | Load or refresh the demo data (safe to repeat) |
+| `npm run db:studio` | Browse the database in Prisma Studio |
+| `node e2e/smoke.mjs` | Browser smoke test of the main flows (needs Chrome; defaults to the Docker stack) |
+
+## Project layout
+
+```
+apps/
+  api/          Express API: domain rules, use cases, Prisma repositories, HTTP layer
+  web/          Next.js web app
+packages/
+  contracts/    Shared API types
+  database/     Prisma schema, migrations and generated client
+deploy/         Caddy config and deployment notes
+e2e/            Browser smoke test
+ROADMAP.md      What's built and what's next
+```
