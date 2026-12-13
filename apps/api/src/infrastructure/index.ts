@@ -10,3 +10,5 @@ export * from "./repositories/prisma-service.repository.js";
 export * from "./repositories/prisma-provider.repository.js";
 export * from "./repositories/prisma-category.repository.js";
 export * from "./repositories/prisma-catalog-query.service.js";
+export * from "./repositories/prisma-booking.repository.js";
+export * from "./repositories/prisma-booking-query.service.js";

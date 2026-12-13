@@ -192,3 +192,45 @@ export type UpdateProviderProfileRequest = {
   location?: string | null;
   avatarUrl?: string | null;
 };
+
+// ---------- Bookings ----------
+
+export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel";
+
+export type BookingDto = {
+  id: string;
+  status: BookingStatus;
+  scheduledAt: string;
+  address: string;
+  details: string | null;
+  /** Price agreed when the booking was made. */
+  price: number;
+  service: { id: string; name: string; imageUrl: string | null; category: CategoryRef };
+  provider: { id: string; name: string; avatarUrl: string | null; location: string | null };
+  customer: { id: string; name: string; phone: string | null };
+  /** What the signed-in user may do next. */
+  allowedActions: BookingAction[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateBookingRequest = {
+  serviceId: string;
+  /** ISO 8601 date-time; must be in the future. */
+  scheduledAt: string;
+  address: string;
+  details?: string | null;
+};
+
+export type BookingScope = "upcoming" | "past" | "all";
+
+export type ListBookingsQuery = {
+  status?: BookingStatus;
+  scope?: BookingScope;
+  page?: number;
+  limit?: number;
+};
+
+export type UpdateBookingRequest = {
+  action: BookingAction;
+};

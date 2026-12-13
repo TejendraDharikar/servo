@@ -48,16 +48,23 @@ Let providers run their own listing without touching the database.
 
 **Done when:** a new provider can sign up and publish a service that appears on `/services`.
 
-## Phase 3 — Bookings ⬜
+## Phase 3 — Bookings ✅
 
 The core transaction.
 
-- ⬜ API: customer creates a booking (service, date/time, address, details)
-- ⬜ API: provider accepts / rejects; moves it to in progress / completed; either side cancels
-  (enforce valid status transitions in the `Booking` domain entity)
-- ⬜ API: list "my bookings" for customers and for providers
-- ⬜ Keep `Provider.completedJobs` in sync when a booking completes
-- ⬜ Web: "Book" flow from a service, booking pages for customers and providers
+- ✅ API: customer creates a booking (service, date/time, address, details); the price is
+  captured at booking time
+- ✅ API: provider accepts / rejects / starts / completes; either side cancels while pending
+  or accepted. One transition table in the `Booking` entity drives both the checks and the
+  actions offered in the UI; simultaneous actions can't both succeed
+- ✅ API: "my bookings" for customers and for providers (upcoming / past, paginated)
+- ✅ `Provider.completedJobs` goes up when a booking completes
+- ✅ Web: booking form from any service, "My bookings" and booking detail pages, provider
+  dashboard tab with new-request count
+- ⬜ No double-booking protection yet: a provider can accept two jobs at the same time
+  (needs the availability calendar under "Later")
+- ⬜ Nobody is notified of changes; people see them next time they open the app
+  (see email notifications under "Later")
 
 **Done when:** a customer can book a seeded service and the provider can complete it.
 

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Circle, Eye, Plus } from "lucide-react";
+import { AlertTriangle, BellRing, CheckCircle2, Circle, Eye, Plus } from "lucide-react";
 import { Panel, ProfileGate } from "@/components/dashboard/dashboard-shell";
 import { RatingStars } from "@/components/ui/rating-stars";
+import { useBookings } from "@/hooks/use-bookings";
 import { useMyProviderProfile } from "@/hooks/use-provider-workspace";
 import { formatPrice } from "@/lib/format";
 
@@ -33,6 +34,8 @@ function Overview({ profile }: { profile: NonNullable<ReturnType<typeof useMyPro
 
   return (
     <div className="space-y-6">
+      <PendingRequestsNotice />
+
       {/* Directory visibility */}
       {isListed ? (
         <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
@@ -103,6 +106,25 @@ function Overview({ profile }: { profile: NonNullable<ReturnType<typeof useMyPro
         </Panel>
       )}
     </div>
+  );
+}
+
+function PendingRequestsNotice() {
+  const pending = useBookings({ status: "PENDING", limit: 1 }).data?.total ?? 0;
+  if (pending === 0) return null;
+  return (
+    <Link
+      href="/dashboard/bookings"
+      className="flex items-center gap-3 rounded-2xl border border-brand-lavender-border bg-brand-lavender p-5 text-sm text-brand-primary transition-colors hover:bg-brand-lavender/70"
+    >
+      <BellRing className="h-5 w-5 shrink-0" />
+      <span>
+        <span className="font-semibold">
+          {pending} new booking {pending === 1 ? "request" : "requests"}
+        </span>{" "}
+        waiting for your answer.
+      </span>
+    </Link>
   );
 }
 

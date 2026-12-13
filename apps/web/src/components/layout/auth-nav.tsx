@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, LayoutDashboard, LogOut, UserCircle2 } from "lucide-react";
+import { ArrowRight, CalendarDays, LayoutDashboard, LogOut, UserCircle2 } from "lucide-react";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
 
 interface AuthNavProps {
@@ -35,6 +35,15 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
     if (variant === "desktop") {
       return (
         <>
+          {!isProvider && (
+            <Link
+              href="/bookings"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text"
+            >
+              <CalendarDays className="h-4 w-4" />
+              My bookings
+            </Link>
+          )}
           {isProvider && (
             <Link
               href="/dashboard"
@@ -71,6 +80,15 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
         <p className="px-3 text-sm text-zinc-500">
           Signed in as <span className="font-semibold text-brand-text">{user.name}</span>
         </p>
+        {!isProvider && (
+          <Link
+            href="/bookings"
+            onClick={onNavigate}
+            className="w-full text-center rounded-lg bg-brand-primary py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover shadow-sm"
+          >
+            My bookings
+          </Link>
+        )}
         {isProvider && (
           <Link
             href="/dashboard"

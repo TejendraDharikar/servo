@@ -149,6 +149,7 @@ export const BookingScalarFieldEnum = {
   address: 'address',
   details: 'details',
   status: 'status',
+  price: 'price',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

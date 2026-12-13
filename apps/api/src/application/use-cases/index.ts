@@ -15,3 +15,8 @@ export * from "./providers/update-my-provider-profile.use-case.js";
 export * from "./services/create-service.use-case.js";
 export * from "./services/update-service.use-case.js";
 export * from "./services/delete-service.use-case.js";
+export * from "./bookings/booking-access.js";
+export * from "./bookings/create-booking.use-case.js";
+export * from "./bookings/list-my-bookings.use-case.js";
+export * from "./bookings/get-booking.use-case.js";
+export * from "./bookings/perform-booking-action.use-case.js";

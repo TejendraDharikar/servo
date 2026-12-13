@@ -7,6 +7,8 @@ import type { ProviderRepository } from "./application/ports/provider-repository
 import type { ServiceRepository } from "./application/ports/service-repository.port.js";
 import type { CategoryRepository } from "./application/ports/category-repository.port.js";
 import type { CatalogQueryService } from "./application/ports/catalog-query.port.js";
+import type { BookingRepository } from "./application/ports/booking-repository.port.js";
+import type { BookingQueryService } from "./application/ports/booking-query.port.js";
 import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
 import { RegisterUser } from "./application/use-cases/auth/register-user.use-case.js";
 import { LoginUser } from "./application/use-cases/auth/login-user.use-case.js";
@@ -21,11 +23,17 @@ import { UpdateMyProviderProfile } from "./application/use-cases/providers/updat
 import { CreateService } from "./application/use-cases/services/create-service.use-case.js";
 import { UpdateService } from "./application/use-cases/services/update-service.use-case.js";
 import { DeleteService } from "./application/use-cases/services/delete-service.use-case.js";
+import { CreateBooking } from "./application/use-cases/bookings/create-booking.use-case.js";
+import { ListMyBookings } from "./application/use-cases/bookings/list-my-bookings.use-case.js";
+import { GetBooking } from "./application/use-cases/bookings/get-booking.use-case.js";
+import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
 import { UserRole } from "./domain/enums/user-role.enum.js";
 import { HealthController } from "./presentation/controllers/health.controller.js";
 import { AuthController } from "./presentation/controllers/auth.controller.js";
 import { CatalogController } from "./presentation/controllers/catalog.controller.js";
 import { ProviderWorkspaceController } from "./presentation/controllers/provider-workspace.controller.js";
+import { BookingController } from "./presentation/controllers/booking.controller.js";
+import { createBookingRoutes } from "./presentation/routes/booking.routes.js";
 import { createHealthRoutes } from "./presentation/routes/health.routes.js";
 import { createAuthRoutes } from "./presentation/routes/auth.routes.js";
 import { createApiRouter } from "./presentation/routes/api.router.js";
@@ -46,6 +54,8 @@ export interface AppDependencies {
   serviceRepository: ServiceRepository;
   categoryRepository: CategoryRepository;
   catalogQueries: CatalogQueryService;
+  bookingRepository: BookingRepository;
+  bookingQueries: BookingQueryService;
   auth: {
     cookieName: string;
     cookieMaxAgeMs: number;
@@ -60,7 +70,8 @@ export function createApp(deps: AppDependencies): Express {
   const registerUser = new RegisterUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
   const loginUser = new LoginUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
   const getCurrentUser = new GetCurrentUser(deps.userRepository);
-  const { providerRepository, serviceRepository, categoryRepository, catalogQueries } = deps;
+  const { providerRepository, serviceRepository, categoryRepository, catalogQueries, bookingRepository, bookingQueries } =
+    deps;
 
   // Presentation controllers & middleware
   const healthController = new HealthController({
@@ -92,6 +103,12 @@ export function createApp(deps: AppDependencies): Express {
     updateService: new UpdateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
     deleteService: new DeleteService(providerRepository, serviceRepository),
   });
+  const bookingController = new BookingController({
+    createBooking: new CreateBooking(serviceRepository, bookingRepository, bookingQueries),
+    listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
+    getBooking: new GetBooking(providerRepository, bookingQueries),
+    performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries),
+  });
   const catalogRouteDeps = {
     catalog: catalogController,
     workspace: workspaceController,
@@ -105,6 +122,11 @@ export function createApp(deps: AppDependencies): Express {
     categoryRoutes: createCategoryRoutes(catalogRouteDeps),
     serviceRoutes: createServiceRoutes(catalogRouteDeps),
     providerRoutes: createProviderRoutes(catalogRouteDeps),
+    bookingRoutes: createBookingRoutes({
+      controller: bookingController,
+      requireAuth,
+      customerOnly: requireRole(UserRole.CUSTOMER),
+    }),
   });
 
   // Infrastructure Express application

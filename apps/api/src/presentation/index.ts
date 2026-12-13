@@ -10,3 +10,5 @@ export * from "./middleware/auth.middleware.js";
 export * from "./controllers/catalog.controller.js";
 export * from "./controllers/provider-workspace.controller.js";
 export * from "./routes/catalog.routes.js";
+export * from "./controllers/booking.controller.js";
+export * from "./routes/booking.routes.js";
