@@ -1,13 +1,17 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import type {
   GetAdminHost,
+  GetAdminProvider,
   GetAdminRoom,
   GetAdminSummary,
   HostModerationAction,
   ListHosts,
+  ListAdminProviders,
   ListReportedRooms,
   ModerateHost,
+  ModerateProvider,
   ModerateRoom,
+  ProviderModerationAction,
   RoomModerationAction,
 } from "../../application/use-cases/admin/admin.use-cases.js";
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
@@ -16,6 +20,7 @@ import {
   hostListQuerySchema,
   moderationNoteSchema,
   moderationReasonSchema,
+  providerListQuerySchema,
   reportQueueQuerySchema,
 } from "../validators/admin.validators.js";
 
@@ -27,6 +32,9 @@ export interface AdminControllerDependencies {
   listHosts: ListHosts;
   getHost: GetAdminHost;
   moderateHost: ModerateHost;
+  listProviders: ListAdminProviders;
+  getProvider: GetAdminProvider;
+  moderateProvider: ModerateProvider;
 }
 
 function adminId(req: Request): string {
@@ -51,6 +59,11 @@ const HOST_MESSAGES: Record<HostModerationAction, string> = {
   unverify: "Verification removed.",
   suspend: "Hosting suspended. Their rooms are hidden and pending requests cancelled.",
   restore: "Hosting restored.",
+};
+
+const PROVIDER_MESSAGES: Record<ProviderModerationAction, string> = {
+  verify: "Pro verified.",
+  unverify: "Verification removed.",
 };
 
 export class AdminController {
@@ -96,5 +109,26 @@ export class AdminController {
           : await this.deps.moderateHost.execute({ ...base, action, ...moderationNoteSchema.parse(req.body) });
       req.log.info({ adminAction: action, hostId: base.hostId }, "Admin moderated a host");
       sendSuccess(res, { message: HOST_MESSAGES[action], data });
+    });
+
+  listProviders = handle(async (req, res) => {
+    sendSuccess(res, { data: await this.deps.listProviders.execute(providerListQuerySchema.parse(req.query)) });
+  });
+
+  getProvider = handle(async (req, res) => {
+    sendSuccess(res, { data: await this.deps.getProvider.execute({ providerId: String(req.params.id) }) });
+  });
+
+  moderateProvider = (action: ProviderModerationAction) =>
+    handle(async (req, res) => {
+      const providerId = String(req.params.id);
+      const data = await this.deps.moderateProvider.execute({
+        adminId: adminId(req),
+        providerId,
+        action,
+        ...moderationNoteSchema.parse(req.body),
+      });
+      req.log.info({ adminAction: action, providerId }, "Admin moderated a provider");
+      sendSuccess(res, { message: PROVIDER_MESSAGES[action], data });
     });
 }

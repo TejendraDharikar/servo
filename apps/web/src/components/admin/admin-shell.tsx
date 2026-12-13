@@ -11,6 +11,7 @@ import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 const TABS = [
   { href: "/admin", label: "Reports" },
   { href: "/admin/hosts", label: "Hosts" },
+  { href: "/admin/providers", label: "Pros" },
 ];
 
 /** Admin pages: signed-in admins only. Others see a short refusal (the API refuses them too). */
