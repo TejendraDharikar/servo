@@ -86,6 +86,8 @@ export class PrismaListingRepository implements ListingRepository {
       price: Number(record.price),
       minStay: record.minStay,
       availableFrom: record.availableFrom,
+      deposit: record.deposit === null ? null : Number(record.deposit),
+      houseRules: record.houseRules,
       isActive: record.isActive,
       takenDown: record.suspendedAt !== null || record.host.suspendedAt !== null,
     };
@@ -119,6 +121,8 @@ function toRental(record: PrismaRental): RentalRequest {
     stayType: record.stayType as StayType,
     price: Number(record.price),
     total: Number(record.total),
+    deposit: record.deposit === null ? null : Number(record.deposit),
+    houseRules: record.houseRules,
     message: record.message,
     status: record.status as RentalStatus,
     endedAt: record.endedAt,
@@ -159,11 +163,8 @@ export class PrismaRentalRepository implements RentalRepository {
   create(rental: RentalRequest): Promise<RentalCreateResult> {
     return prisma.$transaction(async (tx) => {
       if (await datesTaken(tx, rental)) return "unavailable";
-      const { id, listingId, renterId, hostId, startDate, endDate, stayType, price, total, message, status } =
-        rental.toJSON();
-      await tx.rentalRequest.create({
-        data: { id, listingId, renterId, hostId, startDate, endDate, stayType, price, total, message, status },
-      });
+      const { endedAt: _endedAt, createdAt: _createdAt, updatedAt: _updatedAt, ...data } = rental.toJSON();
+      await tx.rentalRequest.create({ data });
       return "saved";
     });
   }
