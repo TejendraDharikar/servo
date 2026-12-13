@@ -5,19 +5,19 @@ export function HowItWorksSection() {
     {
       step: "01",
       title: "Discover",
-      description: "Search by service or trade. Review transparent upfront pricing, customer ratings, and verified credentials.",
+      description: "Search by service or trade. Compare prices, ratings and what past customers said.",
       icon: Search,
     },
     {
       step: "02",
       title: "Book",
-      description: "Select your preferred appointment window. Receive instant confirmation without endless phone calls or estimates.",
+      description: "Pick a date and time and send the request. The pro accepts it, and the price you saw stays on the booking.",
       icon: CalendarCheck,
     },
     {
       step: "03",
       title: "Get It Done",
-      description: "Your specialist arrives equipped and completes the job. Enjoy peace of mind backed by the Servo Quality Guarantee.",
+      description: "The pro does the job and marks it done. Your review then helps the next person choose.",
       icon: CheckCircle2,
     },
   ];
