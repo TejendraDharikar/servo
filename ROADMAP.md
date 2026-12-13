@@ -217,6 +217,9 @@ one person keeps one history across services and rooms. **Both monthly and night
   accepted or under way, and admins can't delete themselves
 - ✅ Sessions are checked against the account on every request: a password change or deletion
   ends old sessions at once, and role changes apply straight away
+- ✅ Hosted setup documented in `deploy/hosted.md` (Vercel web, Render API on
+  `api.servo.` subdomain, Neon), with a Deploy workflow: after CI passes on `main` it migrates
+  Neon, deploys the API through a Render deploy hook, then the web app through a Vercel hook
 
 ## Later / ideas
 

@@ -1,0 +1,163 @@
+# Running Servo on Vercel, Render and Neon
+
+```
+browser ──> servo.tejendradharikar.com.np       (Vercel: Next.js web app)
+        └─> api.servo.tejendradharikar.com.np   (Render: Express API, Docker) ──> Neon (Postgres)
+```
+
+The API gets its own subdomain under the same site, so the sign-in cookie stays first-party:
+browsers send it from `servo.` to `api.servo.` without third-party cookie rules getting in
+the way.
+
+Every push to `main` runs CI. When CI passes, the **Deploy** workflow
+(`.github/workflows/deploy.yml`) migrates Neon, then deploys the API on Render, then the web
+app on Vercel.
+
+## 1. Neon (database)
+
+Use the project you already have, with two branches:
+
+| Branch | Used by |
+|---|---|
+| `main` (production) | Render and the Deploy workflow |
+| `dev` | your machine (`apps/api/.env`) |
+
+From **Connect** on the `main` branch, copy two connection strings (Neon shows the password
+once; keep them in a password manager):
+
+- **Pooled** (host contains `-pooler`): for the running API on Render.
+- **Direct** (no `-pooler`; turn pooling off in the Connect dialog): for migrations, which
+  need a session. This one goes in GitHub.
+
+Both end in `?sslmode=require`.
+
+Bring production up to date once now (the Deploy workflow does it from then on):
+
+```bash
+DATABASE_URL='<main, direct>' npm run migrate:deploy -w packages/database
+```
+
+Don't run the seed against production: it creates demo accounts whose password is
+`password123`. Create your admin instead:
+
+```bash
+DATABASE_URL='<main, direct>' ADMIN_PASSWORD='a long passphrase' \
+  npm run admin:create -w apps/api -- --email you@example.com --name "Your Name"
+```
+
+A variable set on the command line wins over `apps/api/.env`, so this writes to production,
+not to `dev`.
+
+## 2. Render (API)
+
+**New > Web Service**, connect the GitHub repo, then:
+
+| Setting | Value |
+|---|---|
+| Language | Docker |
+| Branch | `main` |
+| Root Directory | *(empty)* |
+| Dockerfile Path | `./apps/api/Dockerfile` |
+| Docker Build Context Directory | `.` |
+| Health Check Path | `/api/health` |
+| Auto-Deploy | **Off** (the Deploy workflow triggers it after migrating) |
+
+**Environment** (secrets as plain env vars; Render keeps them out of the build logs):
+
+| Key | Value |
+|---|---|
+| `DATABASE_URL` | Neon `main`, **pooled** |
+| `JWT_SECRET` | `openssl rand -hex 32`; not the one you use locally |
+| `CORS_ORIGIN` | `https://servo.tejendradharikar.com.np` |
+| `TRUST_PROXY` | `1` to start; check it in step 6 |
+| `PORT` | `3001` |
+| `LOG_LEVEL` | `info` |
+
+`NODE_ENV=production` comes from the image, which makes the sign-in cookie `Secure`.
+
+**Settings > Custom Domains**: add `api.servo.tejendradharikar.com.np`. At your DNS provider
+add the record Render shows (a `CNAME` from `api.servo` to `<your-service>.onrender.com`).
+Render issues the certificate once DNS resolves.
+
+**Settings > Deploy Hook**: copy the URL for GitHub (step 4). Treat it as a secret: anyone
+with it can trigger deploys.
+
+On the free plan the API sleeps after 15 minutes without traffic, and the first request after
+that takes up to a minute. Rate-limit counters are in memory, so they reset on each deploy or
+restart.
+
+## 3. Vercel (web)
+
+In the project you already have, **Settings > Environment Variables** (Production):
+
+| Key | Value |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | `https://api.servo.tejendradharikar.com.np/api` |
+| `API_INTERNAL_URL` | `https://api.servo.tejendradharikar.com.np/api` |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | the address for data and account requests |
+
+`NEXT_PUBLIC_*` values are compiled in at build time, so redeploy after changing them.
+
+Preview deployments (`*.vercel.app`) can't sign in against the production API: CORS only
+allows the real domain. That's intended.
+
+To have production deploys wait for the API (recommended), **Settings > Git > Deploy Hooks**:
+create a hook for `main` and save it in GitHub as `VERCEL_DEPLOY_HOOK_URL`. Then stop Vercel's
+automatic production deploys by adding `apps/web/vercel.json` (or `vercel.json` in whatever
+Root Directory the project uses):
+
+```json
+{ "git": { "deploymentEnabled": { "main": false } } }
+```
+
+Pull request previews keep working. Without the hook, Vercel keeps deploying `main` itself,
+usually a few minutes before the API is live.
+
+## 4. GitHub (pipeline)
+
+**Settings > Environments > New environment** `production`:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `NEON_DATABASE_URL_UNPOOLED` | Neon `main`, **direct** |
+| Secret | `RENDER_DEPLOY_HOOK_URL` | from Render |
+| Secret | `VERCEL_DEPLOY_HOOK_URL` | optional, from Vercel |
+| Variable | `API_HEALTH_URL` | `https://api.servo.tejendradharikar.com.np/api/health` |
+
+In the same screen you can add yourself under **Required reviewers**, so every production
+deploy waits for your approval.
+
+**Settings > Branches > Add rule** for `main`: require a pull request and require the CI
+check ("Lint, types, unit and integration tests, build") to pass.
+
+The Deploy workflow only starts from the copy of `deploy.yml` on `main`, so it runs after this
+file is merged. To deploy without a new commit, open **Actions > Deploy > Run workflow**.
+
+## 5. Order of the first deploy
+
+1. Neon: migrate `main` and create your admin (step 1).
+2. Render: create the service with the settings above and deploy once by hand.
+   `https://<service>.onrender.com/api/health` should answer `{"success":true,...}`.
+3. DNS and Render custom domain; wait for the certificate.
+4. Vercel: set the variables and redeploy.
+5. GitHub: environment, secrets, branch rule. Merge to `main` and watch **Actions**.
+
+## 6. Check it works
+
+- Open the site, sign up, sign out, sign in. If sign-in "works" but you're signed out again on
+  the next page, the cookie isn't reaching the API: check `CORS_ORIGIN` (exact origin, no
+  trailing slash) and that the API is on the `api.servo.` subdomain, not `onrender.com`.
+- `/admin` with your admin account.
+- **`TRUST_PROXY`.** Rate limits count per visitor IP, so the API must see the visitor's
+  address, not Render's proxy. Each response says how many requests are left:
+
+  ```bash
+  curl -sI https://api.servo.tejendradharikar.com.np/api/categories | grep -i '^ratelimit:'
+  # RateLimit: "300-in-1min"; r=299; t=60
+  ```
+
+  - Run it twice from your laptop, then once from another network (say, a phone hotspot).
+    The other network should start again near `r=299`. If it carries on counting down from
+    your laptop's number, everyone shares one limit: raise `TRUST_PROXY` by one and redeploy.
+  - Then send a made-up address: `curl -sI -H 'X-Forwarded-For: 203.0.113.9' <same URL>`. If
+    that starts a fresh count, visitors can dodge the limits: lower `TRUST_PROXY` by one.
