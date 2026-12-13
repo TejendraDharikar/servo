@@ -4,6 +4,7 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
+// Covers provider onboarding, the booking lifecycle and reviews.
 // It creates its own provider, service and customer (unique emails), so it needs no seed
 // data. Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
@@ -262,6 +263,42 @@ async function bookingLifecycle({ providerToken, service }) {
   await waitFor("No upcoming bookings");
   await clickButton("Past");
   check("customer sees it under Past", await waitFor("Completed"));
+  check("past booking offers a review", await waitFor("Leave a review"));
+
+  // Load the public profile first, so it is cached before the review is posted.
+  await goto(`/providers/${service.provider.id}`);
+  await waitFor("No reviews yet.");
+
+  await goto(`/bookings/${bookingId}`);
+  check("review form is shown", await waitFor("How did Smoke Provider do?"));
+  await clickButton("Post review");
+  check("a rating is required", await waitFor("Choose a rating from 1 to 5 stars."));
+  await evaluate(`document.querySelector('input[name="rating"][value="4"]').click()`);
+  await fill("#comment", `Spotless windows ${stamp}`);
+  await clickButton("Post review");
+  // The saved review replaces the form (whose hint text also mentions "your review").
+  check(
+    "customer posts a review",
+    await waitFor(
+      `!!document.querySelector("#review-heading") && !document.querySelector("form textarea#comment") && document.body.innerText.includes(${JSON.stringify(`Spotless windows ${stamp}`)})`,
+      { expression: true },
+    ),
+  );
+
+  await signInAs(null);
+  await goto(`/providers/${service.provider.id}`);
+  const reviewShown = (await waitFor(`Spotless windows ${stamp}`)) && (await waitFor("Reviews (1)"));
+  check(
+    "review shows on the public profile",
+    reviewShown,
+    reviewShown ? "" : await evaluate(`document.querySelector('[aria-labelledby="reviews-heading"]')?.innerText.slice(0, 160)`),
+  );
+
+  await signInAs(providerToken);
+  await goto(`/bookings/${bookingId}`);
+  check("provider sees the customer's review", await waitFor("Smoke Customer's review"));
+
+  await signInAs(customerToken);
 
   await goto(`/services/${service.id}/book`);
   await waitFor(`!!document.querySelector("#date")`, { expression: true });

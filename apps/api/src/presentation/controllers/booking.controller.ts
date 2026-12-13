@@ -3,9 +3,11 @@ import type { CreateBookingUseCase } from "../../application/use-cases/bookings/
 import type { ListMyBookingsUseCase } from "../../application/use-cases/bookings/list-my-bookings.use-case.js";
 import type { GetBookingUseCase } from "../../application/use-cases/bookings/get-booking.use-case.js";
 import type { PerformBookingActionUseCase } from "../../application/use-cases/bookings/perform-booking-action.use-case.js";
+import type { CreateReviewUseCase } from "../../application/use-cases/reviews/create-review.use-case.js";
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
 import {
   createBookingSchema,
+  createReviewSchema,
   listBookingsQuerySchema,
   updateBookingSchema,
 } from "../validators/booking.validators.js";
@@ -16,6 +18,7 @@ interface BookingControllerDependencies {
   listMyBookings: ListMyBookingsUseCase;
   getBooking: GetBookingUseCase;
   performBookingAction: PerformBookingActionUseCase;
+  createReview: CreateReviewUseCase;
 }
 
 function requireAuth(req: Request) {
@@ -76,6 +79,20 @@ export class BookingController {
         action,
       });
       sendSuccess(res, { message: SUCCESS_MESSAGES[action], data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  review = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const input = createReviewSchema.parse(req.body);
+      const data = await this.deps.createReview.execute({
+        userId: requireAuth(req).sub,
+        bookingId: String(req.params.id),
+        ...input,
+      });
+      sendSuccess(res, { statusCode: 201, message: "Thanks for your review.", data });
     } catch (error) {
       next(error);
     }

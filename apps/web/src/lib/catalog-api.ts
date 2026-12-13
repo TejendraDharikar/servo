@@ -1,9 +1,11 @@
 import type {
   CategoryDto,
+  ListProviderReviewsQuery,
   ListProvidersQuery,
   ListServicesQuery,
   Paginated,
   ProviderDetailDto,
+  ProviderReviewDto,
   ProviderSummaryDto,
   ServiceDto,
 } from "@servo/contracts";
@@ -26,4 +28,7 @@ export const catalogApi = {
 
   getProvider: (id: string, init?: FetchOptions) =>
     apiFetch<ProviderDetailDto>(`/providers/${encodeURIComponent(id)}`, init),
+
+  listProviderReviews: (id: string, query: ListProviderReviewsQuery = {}, init?: FetchOptions) =>
+    apiFetch<Paginated<ProviderReviewDto>>(`/providers/${encodeURIComponent(id)}/reviews${toQueryString(query)}`, init),
 };

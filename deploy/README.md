@@ -16,7 +16,7 @@ browser never needs CORS. The web server calls the API directly over the private
 ```bash
 cp .env.example .env          # set POSTGRES_PASSWORD and JWT_SECRET (openssl rand -hex 32)
 docker compose up --build -d  # builds images, migrates the database, starts everything
-docker compose --profile seed run --rm seed   # optional: demo categories, providers, services
+docker compose --profile seed run --build --rm seed   # optional: demo providers, customers, bookings and reviews
 open http://localhost:8080
 node e2e/smoke.mjs            # optional: browser smoke test (needs Chrome)
 ```
@@ -30,7 +30,7 @@ node e2e/smoke.mjs            # optional: browser smoke test (needs Chrome)
 |-----------|-----------------------------------------|-------|
 | `db`      | `postgres:16-alpine`                    | Not published on the host. Use a managed database in production. |
 | `migrate` | `apps/api/Dockerfile`, target `tools`   | `prisma migrate deploy`, then exits. The API waits for it. |
-| `seed`    | same `tools` image                      | Only with `--profile seed`. Never in production. |
+| `seed`    | same `tools` image                      | Only with `--profile seed`; `up --build` skips it, so pass `--build` to `run`. Never in production. |
 | `api`     | `apps/api/Dockerfile` (`runtime`)       | esbuild bundle + production dependencies, runs as `node`, health check on `/api/health`. |
 | `web`     | `apps/web/Dockerfile`                   | Next.js standalone output, runs as `node`. |
 | `proxy`   | `caddy:2-alpine` + `deploy/Caddyfile`   | The only published port (`HTTP_PORT`, default 8080). |

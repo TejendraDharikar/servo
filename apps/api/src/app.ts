@@ -9,6 +9,7 @@ import type { CategoryRepository } from "./application/ports/category-repository
 import type { CatalogQueryService } from "./application/ports/catalog-query.port.js";
 import type { BookingRepository } from "./application/ports/booking-repository.port.js";
 import type { BookingQueryService } from "./application/ports/booking-query.port.js";
+import type { ReviewRepository } from "./application/ports/review-repository.port.js";
 import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
 import { RegisterUser } from "./application/use-cases/auth/register-user.use-case.js";
 import { LoginUser } from "./application/use-cases/auth/login-user.use-case.js";
@@ -27,6 +28,8 @@ import { CreateBooking } from "./application/use-cases/bookings/create-booking.u
 import { ListMyBookings } from "./application/use-cases/bookings/list-my-bookings.use-case.js";
 import { GetBooking } from "./application/use-cases/bookings/get-booking.use-case.js";
 import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
+import { CreateReview } from "./application/use-cases/reviews/create-review.use-case.js";
+import { ListProviderReviews } from "./application/use-cases/reviews/list-provider-reviews.use-case.js";
 import { UserRole } from "./domain/enums/user-role.enum.js";
 import { HealthController } from "./presentation/controllers/health.controller.js";
 import { AuthController } from "./presentation/controllers/auth.controller.js";
@@ -56,6 +59,7 @@ export interface AppDependencies {
   catalogQueries: CatalogQueryService;
   bookingRepository: BookingRepository;
   bookingQueries: BookingQueryService;
+  reviewRepository: ReviewRepository;
   auth: {
     cookieName: string;
     cookieMaxAgeMs: number;
@@ -70,8 +74,15 @@ export function createApp(deps: AppDependencies): Express {
   const registerUser = new RegisterUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
   const loginUser = new LoginUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
   const getCurrentUser = new GetCurrentUser(deps.userRepository);
-  const { providerRepository, serviceRepository, categoryRepository, catalogQueries, bookingRepository, bookingQueries } =
-    deps;
+  const {
+    providerRepository,
+    serviceRepository,
+    categoryRepository,
+    catalogQueries,
+    bookingRepository,
+    bookingQueries,
+    reviewRepository,
+  } = deps;
 
   // Presentation controllers & middleware
   const healthController = new HealthController({
@@ -95,6 +106,7 @@ export function createApp(deps: AppDependencies): Express {
     getService: new GetService(catalogQueries),
     listProviders: new ListProviders(catalogQueries),
     getProvider: new GetProvider(catalogQueries),
+    listProviderReviews: new ListProviderReviews(catalogQueries),
   });
   const workspaceController = new ProviderWorkspaceController({
     getMyProviderProfile: new GetMyProviderProfile(providerRepository, catalogQueries),
@@ -108,6 +120,7 @@ export function createApp(deps: AppDependencies): Express {
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
     getBooking: new GetBooking(providerRepository, bookingQueries),
     performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries),
+    createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries),
   });
   const catalogRouteDeps = {
     catalog: catalogController,

@@ -7,10 +7,16 @@ import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { ServiceCard } from "@/components/cards/service-card";
 import { RatingStars } from "@/components/ui/rating-stars";
+import { MoreProviderReviews } from "@/components/reviews/more-provider-reviews";
+import { ReviewItem } from "@/components/reviews/review-item";
 import { InitialsFallback, RemoteImage } from "@/components/ui/remote-image";
 import { ApiError } from "@/lib/api-client";
 import { catalogApi } from "@/lib/catalog-api";
+import { providerTag } from "@/lib/cache-tags";
 import { formatMonthYear, formatPrice } from "@/lib/format";
+
+/** The API includes this many recent reviews with the profile. */
+const RECENT_REVIEWS = 5;
 
 interface ProviderDetailsPageProps {
   params: Promise<{ id: string }>;
@@ -19,7 +25,8 @@ interface ProviderDetailsPageProps {
 /** Shared by generateMetadata and the page, so the provider is fetched once per request. */
 const loadProvider = cache(async (id: string) => {
   try {
-    return await catalogApi.getProvider(id, { next: { revalidate: 60 } });
+    // Tagged so a review or an edit can refresh it at once (lib/catalog-cache.ts).
+    return await catalogApi.getProvider(id, { next: { revalidate: 60, tags: [providerTag(id)] } });
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
@@ -180,25 +187,29 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
         </section>
 
         {/* Reviews */}
-        <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-sm">
-          <h2 className="text-lg font-bold text-brand-text mb-4">Recent reviews</h2>
+        <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-sm" aria-labelledby="reviews-heading">
+          <h2 id="reviews-heading" className="text-lg font-bold text-brand-text mb-4">
+            Reviews{provider.reviewsCount > 0 && <span className="text-brand-muted font-semibold"> ({provider.reviewsCount})</span>}
+          </h2>
           {provider.recentReviews.length > 0 ? (
-            <ul className="divide-y divide-zinc-100">
-              {provider.recentReviews.map((review) => (
-                <li key={review.id} className="py-4 first:pt-0 last:pb-0">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-sm font-semibold text-brand-text">{review.customerName}</span>
-                    <span className="text-xs text-brand-muted">{formatMonthYear(review.createdAt)}</span>
-                  </div>
-                  <RatingStars rating={review.rating} showScore={false} />
-                  {review.comment && <p className="mt-2 text-sm text-zinc-700 leading-relaxed">{review.comment}</p>}
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="divide-y divide-zinc-100">
+                {provider.recentReviews.map((review) => (
+                  <li key={review.id} className="py-4 first:pt-0 last:pb-0">
+                    <ReviewItem {...review} author={review.customerName} />
+                  </li>
+                ))}
+              </ul>
+              <MoreProviderReviews
+                providerId={provider.id}
+                pageSize={RECENT_REVIEWS}
+                total={provider.reviewsCount}
+              />
+            </>
           ) : (
             <div className="flex items-center gap-3 text-sm text-brand-muted">
               <MessageSquareQuote className="h-5 w-5 text-zinc-300" />
-              <span>No written reviews yet.</span>
+              <span>No reviews yet.</span>
             </div>
           )}
         </section>

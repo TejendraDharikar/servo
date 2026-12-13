@@ -4,6 +4,7 @@ import type {
   ListServicesQuery,
   Paginated,
   ProviderDetailDto,
+  ProviderReviewDto,
   ProviderSummaryDto,
   ServiceDto,
 } from "@servo/contracts";
@@ -27,4 +28,9 @@ export interface CatalogQueryService {
   listProviders(filters: ProviderFilters): Promise<Paginated<ProviderSummaryDto>>;
   /** includeInactive also lists the provider's deactivated services (for their own dashboard). */
   getProvider(id: string, options?: { includeInactive?: boolean }): Promise<ProviderDetailDto | null>;
+  /** Newest first. Null if the provider doesn't exist. */
+  listProviderReviews(
+    providerId: string,
+    page: { page: number; limit: number },
+  ): Promise<Paginated<ProviderReviewDto> | null>;
 }

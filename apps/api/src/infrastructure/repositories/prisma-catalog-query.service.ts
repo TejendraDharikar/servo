@@ -3,6 +3,7 @@ import type {
   CategoryDto,
   Paginated,
   ProviderDetailDto,
+  ProviderReviewDto,
   ProviderSummaryDto,
   ServiceDto,
 } from "@servo/contracts";
@@ -79,6 +80,24 @@ function toProviderSummaryDto(record: ProviderSummaryRecord): ProviderSummaryDto
     startingPrice: record.startingPrice === null ? null : Number(record.startingPrice),
     servicesOffered: record.services.map((s) => s.name),
     categories: [...categories.values()],
+  };
+}
+
+const reviewInclude = {
+  customer: { select: { name: true } },
+  booking: { select: { service: { select: { name: true } } } },
+} satisfies Prisma.ReviewInclude;
+
+function toProviderReviewDto(
+  record: Prisma.ReviewGetPayload<{ include: typeof reviewInclude }>,
+): ProviderReviewDto {
+  return {
+    id: record.id,
+    rating: record.rating,
+    comment: record.comment,
+    customerName: record.customer.name,
+    serviceName: record.booking.service.name,
+    createdAt: record.createdAt.toISOString(),
   };
 }
 
@@ -208,11 +227,7 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
       where: { id },
       include: {
         ...providerSummaryInclude,
-        reviews: {
-          orderBy: { createdAt: "desc" },
-          take: 5,
-          include: { customer: { select: { name: true } } },
-        },
+        reviews: { orderBy: [{ createdAt: "desc" }, { id: "asc" }], take: 5, include: reviewInclude },
       },
     });
     if (!record) return null;
@@ -226,14 +241,28 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
     return {
       ...toProviderSummaryDto(record),
       services: services.map(toServiceDto),
-      recentReviews: record.reviews.map((r) => ({
-        id: r.id,
-        rating: r.rating,
-        comment: r.comment,
-        customerName: r.customer.name,
-        createdAt: r.createdAt.toISOString(),
-      })),
+      recentReviews: record.reviews.map(toProviderReviewDto),
       memberSince: record.user.createdAt.toISOString(),
     };
+  }
+
+  async listProviderReviews(
+    providerId: string,
+    { page, limit }: { page: number; limit: number },
+  ): Promise<Paginated<ProviderReviewDto> | null> {
+    const exists = await prisma.provider.count({ where: { id: providerId } });
+    if (!exists) return null;
+
+    const [records, total] = await prisma.$transaction([
+      prisma.review.findMany({
+        where: { providerId },
+        include: reviewInclude,
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.review.count({ where: { providerId } }),
+    ]);
+    return paginate(records.map(toProviderReviewDto), total, page, limit);
   }
 }

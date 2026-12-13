@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, UserRound } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Star, UserRound } from "lucide-react";
 import type { BookingDto, Paginated } from "@servo/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { RemoteImage } from "@/components/ui/remote-image";
@@ -49,6 +49,21 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
         </div>
         <div className="pt-1.5">
           <BookingActions booking={booking} size="sm" />
+          {booking.canReview && (
+            <Link
+              href={`/bookings/${booking.id}#review`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+            >
+              <Star className="h-3.5 w-3.5" />
+              Leave a review
+            </Link>
+          )}
+          {booking.review && (
+            <span className="inline-flex items-center gap-1 text-xs text-brand-muted">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              {viewer === "customer" ? "You rated" : "Rated"} {booking.review.rating}/5
+            </span>
+          )}
         </div>
       </div>
     </li>
