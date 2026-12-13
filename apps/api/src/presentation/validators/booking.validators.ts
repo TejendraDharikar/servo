@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { REVIEW_COMMENT_MAX_LENGTH } from "../../domain/entities/review.entity.js";
 
 export const createBookingSchema = z.object({
   serviceId: z.string().trim().min(1, "Service is required."),
@@ -24,4 +25,19 @@ export const listBookingsQuerySchema = z.object({
 
 export const updateBookingSchema = z.object({
   action: z.enum(["accept", "reject", "start", "complete", "cancel"]),
+});
+
+export const createReviewSchema = z.object({
+  rating: z
+    .number({ message: "Choose a rating from 1 to 5 stars." })
+    .int("Choose a rating from 1 to 5 stars.")
+    .min(1, "Choose a rating from 1 to 5 stars.")
+    .max(5, "Choose a rating from 1 to 5 stars."),
+  comment: z
+    .string()
+    .trim()
+    .max(REVIEW_COMMENT_MAX_LENGTH, `Keep the review under ${REVIEW_COMMENT_MAX_LENGTH} characters.`)
+    .transform((v) => (v === "" ? null : v))
+    .nullable()
+    .optional(),
 });

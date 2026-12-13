@@ -107,6 +107,11 @@ export class Booking {
     });
   }
 
+  /** Only the customer reviews, and only once the job is completed. One review per booking is enforced on save. */
+  static canBeReviewed(status: BookingStatus, actor: BookingActor): boolean {
+    return status === BookingStatus.COMPLETED && actor === "customer";
+  }
+
   get id(): string {
     return this.props.id;
   }

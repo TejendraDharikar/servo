@@ -8,6 +8,8 @@ import type { BookingDto, BookingStatus } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { BookingActions } from "@/components/bookings/booking-actions";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
+import { ReviewForm } from "@/components/reviews/review-form";
+import { ReviewItem } from "@/components/reviews/review-item";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useBooking } from "@/hooks/use-bookings";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
@@ -149,6 +151,21 @@ function BookingDetail({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      {booking.review ? (
+        <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs" aria-labelledby="review-heading">
+          <h2 id="review-heading" className="mb-3 text-base font-bold text-brand-text">
+            {viewer === "customer" ? "Your review" : `${booking.customer.name}'s review`}
+          </h2>
+          <ReviewItem rating={booking.review.rating} comment={booking.review.comment} createdAt={booking.review.createdAt} />
+        </section>
+      ) : (
+        booking.canReview && (
+          <section id="review" className="scroll-mt-24 rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
+            <ReviewForm bookingId={booking.id} providerName={booking.provider.name} />
+          </section>
+        )
+      )}
 
       <p className="text-xs text-brand-muted">Requested {formatDateTime(booking.createdAt)}</p>
     </div>

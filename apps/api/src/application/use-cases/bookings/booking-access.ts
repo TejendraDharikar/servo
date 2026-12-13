@@ -20,5 +20,9 @@ export async function resolveBookingActor(
 }
 
 export function withAllowedActions(view: BookingView, actor: BookingActor): BookingDto {
-  return { ...view, allowedActions: Booking.allowedActions(view.status, actor) };
+  return {
+    ...view,
+    allowedActions: Booking.allowedActions(view.status, actor),
+    canReview: view.review === null && Booking.canBeReviewed(view.status, actor),
+  };
 }

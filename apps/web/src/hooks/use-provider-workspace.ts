@@ -9,12 +9,16 @@ import type {
   UpdateServiceRequest,
 } from "@servo/contracts";
 import { apiFetch } from "@/lib/api-client";
+import { refreshProviderPage } from "@/lib/catalog-cache";
 
 export const myProviderProfileKey = ["provider", "me"] as const;
 
 /** Public catalog data that changes when a provider edits their listing. */
-function invalidateCatalog(queryClient: QueryClient) {
+function invalidateCatalog(queryClient: QueryClient, providerId?: string) {
+  providerId ??= queryClient.getQueryData<ProviderDetailDto>(myProviderProfileKey)?.id;
   return Promise.all([
+    // A failed refresh only means the public page catches up within 60 s.
+    providerId ? refreshProviderPage(providerId).catch(() => undefined) : undefined,
     queryClient.invalidateQueries({ queryKey: myProviderProfileKey }),
     queryClient.invalidateQueries({ queryKey: ["services"] }),
     queryClient.invalidateQueries({ queryKey: ["providers"] }),
@@ -38,7 +42,7 @@ export function useUpdateMyProfile() {
       apiFetch<ProviderDetailDto>("/providers/me", { method: "PATCH", body: JSON.stringify(changes) }),
     onSuccess: (profile) => {
       queryClient.setQueryData(myProviderProfileKey, profile);
-      return invalidateCatalog(queryClient);
+      return invalidateCatalog(queryClient, profile.id);
     },
   });
 }
@@ -48,7 +52,7 @@ export function useCreateService() {
   return useMutation({
     mutationFn: (input: CreateServiceRequest) =>
       apiFetch<ServiceDto>("/services", { method: "POST", body: JSON.stringify(input) }),
-    onSuccess: () => invalidateCatalog(queryClient),
+    onSuccess: (service) => invalidateCatalog(queryClient, service.provider.id),
   });
 }
 
@@ -60,7 +64,7 @@ export function useUpdateService() {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
-    onSuccess: () => invalidateCatalog(queryClient),
+    onSuccess: (service) => invalidateCatalog(queryClient, service.provider.id),
   });
 }
 

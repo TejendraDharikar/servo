@@ -136,7 +136,13 @@ export type ProviderReviewDto = {
   rating: number;
   comment: string | null;
   customerName: string;
+  serviceName: string;
   createdAt: string;
+};
+
+export type ListProviderReviewsQuery = {
+  page?: number;
+  limit?: number;
 };
 
 export type ProviderDetailDto = ProviderSummaryDto & {
@@ -210,8 +216,25 @@ export type BookingDto = {
   customer: { id: string; name: string; phone: string | null };
   /** What the signed-in user may do next. */
   allowedActions: BookingAction[];
+  /** The customer's review, once they have left one. */
+  review: BookingReviewDto | null;
+  /** True when the signed-in user is the customer and may review this booking now. */
+  canReview: boolean;
   createdAt: string;
   updatedAt: string;
+};
+
+export type BookingReviewDto = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+};
+
+export type CreateReviewRequest = {
+  /** Whole stars, 1 to 5. */
+  rating: number;
+  comment?: string | null;
 };
 
 export type CreateBookingRequest = {

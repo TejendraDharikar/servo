@@ -4,7 +4,12 @@ import type { ListServicesUseCase } from "../../application/use-cases/catalog/li
 import type { GetServiceUseCase } from "../../application/use-cases/catalog/get-service.use-case.js";
 import type { ListProvidersUseCase } from "../../application/use-cases/catalog/list-providers.use-case.js";
 import type { GetProviderUseCase } from "../../application/use-cases/catalog/get-provider.use-case.js";
-import { listProvidersQuerySchema, listServicesQuerySchema } from "../validators/catalog.validators.js";
+import type { ListProviderReviewsUseCase } from "../../application/use-cases/reviews/list-provider-reviews.use-case.js";
+import {
+  listProviderReviewsQuerySchema,
+  listProvidersQuerySchema,
+  listServicesQuerySchema,
+} from "../validators/catalog.validators.js";
 import { sendSuccess } from "../responses/api-response.helper.js";
 
 interface CatalogControllerDependencies {
@@ -13,6 +18,7 @@ interface CatalogControllerDependencies {
   getService: GetServiceUseCase;
   listProviders: ListProvidersUseCase;
   getProvider: GetProviderUseCase;
+  listProviderReviews: ListProviderReviewsUseCase;
 }
 
 /** Public, read-only endpoints for browsing categories, services and providers. */
@@ -56,6 +62,16 @@ export class CatalogController {
   getProvider = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       sendSuccess(res, { data: await this.deps.getProvider.execute({ id: String(req.params.id) }) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  listProviderReviews = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const page = listProviderReviewsQuerySchema.parse(req.query);
+      const data = await this.deps.listProviderReviews.execute({ providerId: String(req.params.id), ...page });
+      sendSuccess(res, { data });
     } catch (error) {
       next(error);
     }

@@ -38,6 +38,7 @@ export function createProviderRoutes({ catalog, workspace, providerOnly }: Catal
   router.patch("/me", ...providerOnly, workspace.updateMyProfile);
 
   router.get("/:id", catalog.getProvider);
+  router.get("/:id/reviews", catalog.listProviderReviews);
 
   return router;
 }

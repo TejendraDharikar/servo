@@ -23,6 +23,7 @@ const bookingInclude = {
     select: { id: true, avatarUrl: true, location: true, user: { select: { name: true } } },
   },
   customer: { select: { id: true, name: true, phone: true } },
+  review: { select: { id: true, rating: true, comment: true, createdAt: true } },
 } satisfies Prisma.BookingInclude;
 
 type BookingRecord = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
@@ -43,6 +44,7 @@ function toView(record: BookingRecord): BookingView {
       location: record.provider.location,
     },
     customer: record.customer,
+    review: record.review ? { ...record.review, createdAt: record.review.createdAt.toISOString() } : null,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

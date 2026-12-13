@@ -8,3 +8,4 @@ export * from "./provider-repository.port.js";
 export * from "./category-repository.port.js";
 export * from "./catalog-query.port.js";
 export * from "./booking-query.port.js";
+export * from "./review-repository.port.js";

@@ -84,3 +84,8 @@ export const updateProviderProfileSchema = z
   .refine((body) => Object.values(body).some((v) => v !== undefined), {
     message: "Provide at least one field to update.",
   });
+
+export const listProviderReviewsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});

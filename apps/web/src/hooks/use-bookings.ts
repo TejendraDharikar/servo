@@ -5,10 +5,12 @@ import type {
   BookingAction,
   BookingDto,
   CreateBookingRequest,
+  CreateReviewRequest,
   ListBookingsQuery,
   Paginated,
 } from "@servo/contracts";
 import { apiFetch, toQueryString } from "@/lib/api-client";
+import { refreshProviderPage } from "@/lib/catalog-cache";
 
 const bookingsKey = ["bookings"] as const;
 
@@ -63,5 +65,31 @@ export function useBookingAction() {
     },
     // Someone else may have changed it first: show the latest state.
     onError: (_error, { id }) => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", id] }),
+  });
+}
+
+export function useCreateReview(bookingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateReviewRequest) =>
+      apiFetch<BookingDto>(`/bookings/${encodeURIComponent(bookingId)}/review`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: async (booking) => {
+      // Refresh the provider's public page before showing the review as posted, so
+      // leaving this page right away can't cancel the refresh. A failure only means
+      // the page catches up within 60 s.
+      await refreshProviderPage(booking.provider.id).catch(() => undefined);
+      queryClient.setQueryData([...bookingsKey, "detail", booking.id], booking);
+      // The provider's rating and review count changed too.
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: [...bookingsKey, "list"] }),
+        queryClient.invalidateQueries({ queryKey: ["providers"] }),
+        queryClient.invalidateQueries({ queryKey: ["services"] }),
+      ]);
+    },
+    // Already reviewed (e.g. in another tab): show what was saved.
+    onError: () => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", bookingId] }),
   });
 }
