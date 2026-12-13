@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CalendarDays, LayoutDashboard, LogOut, UserCircle2 } from "lucide-react";
+import { ArrowRight, BedDouble, CalendarDays, Home, LayoutDashboard, LogOut, UserCircle2 } from "lucide-react";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
 
 interface AuthNavProps {
@@ -53,6 +53,15 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
               Dashboard
             </Link>
           )}
+          {/* Any account can rent a room or host one. */}
+          <Link href="/stays" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text">
+            <BedDouble className="h-4 w-4" />
+            Stays
+          </Link>
+          <Link href="/hosting" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text">
+            <Home className="h-4 w-4" />
+            Hosting
+          </Link>
           <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-text">
             <UserCircle2 className="h-5 w-5 text-brand-primary" />
             {user.name.split(" ")[0]}
@@ -98,6 +107,22 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             Dashboard
           </Link>
         )}
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href="/stays"
+            onClick={onNavigate}
+            className="text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+          >
+            My stays
+          </Link>
+          <Link
+            href="/hosting"
+            onClick={onNavigate}
+            className="text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+          >
+            Hosting
+          </Link>
+        </div>
         <button
           type="button"
           onClick={handleLogout}

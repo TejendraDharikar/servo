@@ -13,6 +13,7 @@ export default function Navbar() {
   const navLinks = [
     { name: "Services", href: "/services" },
     { name: "Providers", href: "/providers" },
+    { name: "Rooms", href: "/rooms" },
   ];
 
   const isActive = (href: string) => {
@@ -40,7 +41,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1 pl-4" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-1 pl-4" aria-label="Main Navigation">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
@@ -58,12 +59,12 @@ export default function Navbar() {
         </div>
 
         {/* Right CTA / Auth Buttons */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           <AuthNav variant="desktop" />
         </div>
 
         {/* Mobile Hamburger Toggle */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -78,7 +79,7 @@ export default function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-zinc-200 bg-white px-4 pt-2 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2">
+        <div className="lg:hidden border-b border-zinc-200 bg-white px-4 pt-2 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2">
           <nav className="flex flex-col space-y-1">
             <Link
               href="/"
