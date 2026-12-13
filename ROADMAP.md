@@ -152,8 +152,13 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Room and host ratings from published renter reviews (`GET /api/rooms/:id/reviews`, shown
   on room pages and cards); hosts see what other hosts said about a renter, and how many
   stays they've finished, when looking at a request
-- ⬜ Report a listing, and let an admin verify hosts or switch off someone's hosting (needs
-  the admin area)
+- ✅ Report a room (`POST /api/rooms/:id/report`): signed-in users pick a reason (scam,
+  misleading, unsafe, discrimination, inappropriate, other with details), once per room.
+  The host is never told who reported it. A room with open reports from 3 people is logged
+  as a warning so it can be found before the admin area exists
+- ⬜ Admin review of reports: take a room down, dismiss a report, verify hosts, or switch off
+  someone's hosting (needs the admin area; reports don't hide rooms on their own, so a few
+  bad-faith reports can't take a room down)
 - ⬜ Clear guidance on deposits and agreements. Payments and contracts stay outside Servo
 
 **Done when:** a host can list a room and a renter can find it, request it, and get an answer. ✅

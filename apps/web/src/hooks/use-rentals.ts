@@ -11,6 +11,7 @@ import type {
   Paginated,
   RentalAction,
   RentalDto,
+  ReportListingRequest,
   RoomListingDto,
   RoomReviewDto,
   SearchListingsQuery,
@@ -58,6 +59,22 @@ export function useRoomReviews(id: string, enabled = true) {
     initialPageParam: 1,
     getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
     enabled,
+  });
+}
+
+export function useReportRoom(id: string) {
+  const queryClient = useQueryClient();
+  const markReported = () =>
+    queryClient.setQueryData<RoomListingDto>([...keys.rooms, "detail", id], (room) =>
+      room ? { ...room, reportedByMe: true } : room,
+    );
+  return useMutation({
+    mutationFn: (input: ReportListingRequest) =>
+      apiFetch<{ reported: true }>(`/rooms/${encodeURIComponent(id)}/report`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: markReported,
   });
 }
 
