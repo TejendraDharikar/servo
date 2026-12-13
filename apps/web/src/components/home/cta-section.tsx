@@ -4,7 +4,7 @@ import { ArrowRight, Wrench, ShieldCheck } from "lucide-react";
 export function CtaSection() {
   return (
     <section className="py-20 bg-white">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
+      <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         <div className="relative overflow-hidden rounded-3xl bg-brand-primary px-8 py-14 sm:px-16 sm:py-20 text-white shadow-xl">
           {/* Subtle background decoration */}
           <div className="absolute -right-12 -bottom-12 h-64 w-64 rounded-full bg-white/5 pointer-events-none" />

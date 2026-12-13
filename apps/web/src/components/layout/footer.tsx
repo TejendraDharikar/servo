@@ -16,7 +16,7 @@ export default function Footer() {
                 <span className="text-xl font-bold tracking-tight text-brand-text">
                   Servo
                 </span>
-                <span className="text-[11px] font-medium tracking-wide text-brand-primary -mt-1">
+                <span className="text-[12px] font-medium tracking-wide text-brand-primary -mt-1">
                   Find. Book. Done.
                 </span>
               </div>

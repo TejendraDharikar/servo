@@ -130,8 +130,9 @@ export function HeroSection() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-brand-text/50 via-transparent to-transparent" />
 
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-lavender block">
+                {/* Bottom right, clear of the rating badge that overlaps the bottom left. */}
+                <div className="absolute bottom-4 right-4 max-w-[60%] text-right text-white">
+                  <span className="text-[12px] font-semibold uppercase tracking-wider text-brand-lavender block">
                     Certified Professional
                   </span>
                   <p className="text-sm font-semibold">
@@ -141,7 +142,7 @@ export function HeroSection() {
               </div>
 
               {/* Floating Social Proof Badge */}
-              <div className="absolute -bottom-6 -left-4 sm:-left-6 rounded-xl border border-zinc-200/80 bg-white p-3.5 shadow-lg flex items-center gap-3">
+              <div className="float-slow absolute -bottom-6 -left-4 sm:-left-6 rounded-xl border border-zinc-200/80 bg-white p-3.5 shadow-lg flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-500">
                   <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
                 </div>
@@ -155,7 +156,7 @@ export function HeroSection() {
               </div>
 
               {/* Floating Speed Badge */}
-              <div className="absolute -top-4 -right-4 hidden sm:flex items-center gap-2 rounded-xl border border-brand-lavender-border bg-brand-lavender px-3 py-2 text-xs font-semibold text-brand-primary shadow-md">
+              <div className="float-slow [animation-delay:-3s] absolute -top-4 -right-4 hidden sm:flex items-center gap-2 rounded-xl border border-brand-lavender-border bg-brand-lavender px-3 py-2 text-xs font-semibold text-brand-primary shadow-md">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Servo Protection Plan</span>
               </div>

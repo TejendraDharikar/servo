@@ -12,7 +12,7 @@ const STYLES: Record<RentalStatus, { label: string; className: string }> = {
 export function RentalStatusBadge({ status }: { status: RentalStatus }) {
   const { label, className } = STYLES[status];
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${className}`}>
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${className}`}>
       {label}
     </span>
   );

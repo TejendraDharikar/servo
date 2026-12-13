@@ -4,19 +4,35 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* A slightly larger type scale than Tailwind's default: easier to read at every size. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.75rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.8rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.9rem;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @theme inline {
   --color-brand-primary: #6041A5;
   --color-brand-primary-hover: #50348D;
   --color-brand-lavender: #F3EEFC;
   --color-brand-lavender-border: #E2D6F7;
-  --color-brand-bg: #F8F9FC;
-  --color-brand-text: #22212A;
-  --color-brand-muted: #64748B;
+  --color-brand-bg: #FBF9F6;
+  --color-brand-text: #1F1B2D;
+  --color-brand-muted: #5E5A6B;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-display), Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -134,4 +150,155 @@
   html {
     @apply font-sans;
   }
+}
+
+/*
+ * Headings use the display serif. Kept outside @layer so it wins over the weight and tracking
+ * utilities on individual headings, keeping every page's headings consistent.
+ */
+h1,
+h2 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variation-settings: "SOFT" 50;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-brand-primary) 22%, transparent);
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@layer base {
+  /* Every page eases in when it opens. */
+  main {
+    animation: page-in 520ms var(--ease-out-soft) both;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out-soft);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+@layer utilities {
+  /* Children of a grid or list rise in one after another. */
+  .stagger > * {
+    animation: rise-in 560ms var(--ease-out-soft) both;
+  }
+  .stagger > :nth-child(2) { animation-delay: 60ms; }
+  .stagger > :nth-child(3) { animation-delay: 120ms; }
+  .stagger > :nth-child(4) { animation-delay: 180ms; }
+  .stagger > :nth-child(5) { animation-delay: 240ms; }
+  .stagger > :nth-child(6) { animation-delay: 300ms; }
+  .stagger > :nth-child(n + 7) { animation-delay: 340ms; }
+
+  /* A slow bob for floating badges. */
+  .float-slow {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  /* Cards lift towards the pointer. */
+  .lift {
+    transition:
+      transform 260ms var(--ease-out-soft),
+      box-shadow 260ms var(--ease-out-soft),
+      border-color 200ms ease;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--color-brand-primary) 35%, transparent);
+  }
+
+  /* Images inside a card zoom gently on hover. */
+  .zoom-on-hover img {
+    transition: transform 700ms var(--ease-out-soft);
+  }
+  .group:hover .zoom-on-hover img {
+    transform: scale(1.05);
+  }
+
+  /* Underline that draws in from the left. */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1.5px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 300ms var(--ease-out-soft), color 180ms ease;
+  }
+  .link-underline:hover,
+  .link-underline[aria-current="page"] {
+    background-size: 100% 1.5px;
+  }
+}
+
+/* Sections fade up as they scroll into view, where the browser supports scroll-driven animation. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .lift:hover,
+  .group:hover .zoom-on-hover img {
+    transform: none;
+  }
+  .reveal,
+  .float-slow {
+    animation: none !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
 }

@@ -76,7 +76,7 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             <UserCircle2 className="h-5 w-5 text-brand-primary" />
             {user.name.split(" ")[0]}
             {isProvider && (
-              <span className="rounded-full bg-brand-lavender px-2 py-0.5 text-[10px] font-semibold text-brand-primary">
+              <span className="rounded-full bg-brand-lavender px-2 py-0.5 text-[12px] font-semibold text-brand-primary">
                 Provider
               </span>
             )}

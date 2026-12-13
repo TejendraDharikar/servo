@@ -12,7 +12,7 @@ export async function RecommendedProvidersSection() {
 
   return (
     <section className="py-16 md:py-20 bg-white border-b border-zinc-200/60">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
+      <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -41,7 +41,7 @@ export async function RecommendedProvidersSection() {
         {result === null ? (
           <SectionUnavailable what="Recommended providers" />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {recommendedProviders.map((provider) => (
               <ProviderCard key={provider.id} provider={provider} />
             ))}
