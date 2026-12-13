@@ -11,7 +11,7 @@
 import "dotenv/config";
 import { prisma } from "@servo/database";
 import { BcryptPasswordHasher } from "../infrastructure/security/bcrypt-password-hasher.js";
-import { seedData } from "./seed-data.js";
+import { rentalSeedData, seedData } from "./seed-data.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -122,12 +122,109 @@ async function main(): Promise<void> {
     });
   }
 
+  const rentals = await seedRentals();
+
   console.log(
     `Seeded ${seedData.categories.length} categories, ${seedData.providers.length} providers, ` +
       `${seedData.services.length} services, ${seedData.customers.length} customers, ${seedData.reviews.length} reviews.`,
   );
+  console.log(`Seeded ${rentals.hosts} hosts, ${rentals.listings} rooms, ${rentals.stays} stays.`);
   console.log(`Demo provider login: ${seedData.providers[0].email} / ${password}`);
   console.log(`Demo customer login: ${seedData.customers[0].email} / ${password}`);
+}
+
+/** Hosts (existing demo accounts), their rooms, and a couple of stays. */
+async function seedRentals() {
+  const findUserId = async (email: string) => {
+    const user = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } });
+    return user.id;
+  };
+
+  const hostIds = new Map<string, string>();
+  for (const { email, phone, about, isVerified } of rentalSeedData.hosts) {
+    const userId = await findUserId(email);
+    await prisma.user.update({ where: { id: userId }, data: { phone } });
+    const host = await prisma.hostProfile.upsert({
+      where: { userId },
+      create: { userId, about, isVerified },
+      update: { about, isVerified },
+    });
+    hostIds.set(email, host.id);
+  }
+
+  const listings = new Map<string, { id: string; hostId: string; price: number; stayType: string }>();
+  for (const { hostEmail, availableFrom, ...listing } of rentalSeedData.listings) {
+    const hostId = hostIds.get(hostEmail)!;
+    const data = { ...listing, availableFrom: day(availableFrom), isActive: true };
+    const existing = await prisma.roomListing.findFirst({ where: { hostId, title: listing.title } });
+    const record = existing
+      ? await prisma.roomListing.update({ where: { id: existing.id }, data })
+      : await prisma.roomListing.create({ data: { ...data, hostId } });
+    listings.set(listing.title, { id: record.id, hostId, price: listing.price, stayType: listing.stayType });
+  }
+
+  for (const stay of rentalSeedData.stays) {
+    const { renterEmail, listingTitle, startDate, endDate, status, message } = stay;
+    const listing = listings.get(listingTitle)!;
+    const renterId = await findUserId(renterEmail);
+    const start = day(startDate);
+    const end = day(endDate);
+    const units =
+      listing.stayType === "NIGHTLY"
+        ? Math.round((end.getTime() - start.getTime()) / DAY_MS)
+        : (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + (end.getUTCMonth() - start.getUTCMonth());
+    const match = { renterId, listingId: listing.id, startDate: start };
+    const data = {
+      ...match,
+      hostId: listing.hostId,
+      endDate: end,
+      stayType: listing.stayType as "MONTHLY" | "NIGHTLY",
+      price: listing.price,
+      total: listing.price * units,
+      message,
+      status,
+      // Ended stays end on their move-out day.
+      endedAt: status === "ENDED" ? end : null,
+    };
+    const existing = await prisma.rentalRequest.findFirst({ where: match });
+    const rental = existing
+      ? await prisma.rentalRequest.update({ where: { id: existing.id }, data })
+      : await prisma.rentalRequest.create({ data });
+
+    // Both sides reviewed the day after, so both reviews are published.
+    if ("reviews" in stay) {
+      const publishedAt = new Date(end.getTime() + DAY_MS);
+      for (const [author, review] of [
+        ["RENTER", stay.reviews.renter],
+        ["HOST", stay.reviews.host],
+      ] as const) {
+        const fields = { rating: review.rating, comment: review.comment, publishedAt };
+        await prisma.stayReview.upsert({
+          where: { rentalId_author: { rentalId: rental.id, author } },
+          create: {
+            ...fields,
+            rentalId: rental.id,
+            author,
+            listingId: listing.id,
+            hostId: listing.hostId,
+            renterId,
+            createdAt: publishedAt,
+          },
+          update: fields,
+        });
+      }
+    }
+  }
+
+  return {
+    hosts: rentalSeedData.hosts.length,
+    listings: rentalSeedData.listings.length,
+    stays: rentalSeedData.stays.length,
+  };
+}
+
+function day(value: string): Date {
+  return new Date(`${value}T00:00:00.000Z`);
 }
 
 function roundRating(average: number | null): number {

@@ -40,14 +40,14 @@ export class HealthController {
     }
   };
 
-  getDatabaseHealth = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+  getDatabaseHealth = async (req: Request, res: Response, _next: NextFunction): Promise<void> => {
     try {
       await this.checkDatabaseHealthUseCase.execute();
       sendSuccess(res, {
         message: "Database connection is working",
       });
     } catch (error) {
-      console.error("Database health check failed:", error);
+      req.log.error({ err: error }, "Database health check failed");
       sendError(res, {
         statusCode: 500,
         message: "Database connection failed",

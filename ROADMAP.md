@@ -1,7 +1,7 @@
 # Servo roadmap
 
 Servo is a marketplace where customers find local service providers (cleaning, plumbing,
-electrical, …) and book them, and later, rooms to rent (Phase 6). See `README.md` for the
+electrical, …) and book them, and rent rooms from local hosts (Phase 6). See `README.md` for the
 why. This roadmap lists what is built, what is next, and in what order. Each phase should
 leave the app working end to end before the next one starts.
 
@@ -87,43 +87,92 @@ The core transaction.
 
 **Done when:** a customer can review a finished job and see it on the provider's profile.
 
-## Phase 5 — Quality and hardening ⬜
+## Phase 5 — Quality and hardening ✅
 
-Can start alongside Phases 2–4; the testing item should not wait until the end.
+Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
 
-- ⬜ Automated tests: use-case unit tests (ports are already mockable) and API integration
-  tests against a test database
-- ⬜ Rate limiting on auth endpoints; security headers (helmet)
+- ✅ Automated tests (`apps/api/test`): 36 unit tests for the booking and review rules and
+  the auth, booking and review use cases (in-memory fakes); 21 integration tests that drive
+  the real app against a throwaway Postgres, including races (double submits, simultaneous
+  actions and reviews), rate limits and HTTP hardening. See `apps/api/test/README.md`
+- ✅ Rate limits per client IP: 10 failed sign-ins per 15 min, 30 sign-ups per hour,
+  300 requests per minute. `TRUST_PROXY` makes the IP come from the proxy (Caddy) without
+  letting clients fake it. Counters are in memory, so one API instance only for now
+- ✅ Security headers: helmet on the API; nosniff, frame denial, referrer and permissions
+  policies and HSTS on the web app. JSON bodies capped at 32 KB; malformed JSON is a 400
+- ⬜ Content Security Policy for the web app (needs nonces for Next.js inline scripts)
 - ✅ Stop committing build output (`dist/` is ignored)
 - ✅ Containers: API and web images, docker compose stack with Postgres, migrations and a
   proxy (see `deploy/README.md`)
 - ✅ Browser smoke test for the main flows (`node e2e/smoke.mjs`)
 - ✅ Upgrade Next.js to 16.4.6 (fixes the critical 16.4.0 advisories, including RCE in
   the image optimizer)
-- ⬜ Clear the remaining `npm audit` advisories: prisma 7.10.1 (dev tooling), body-parser
-  and qs (API runtime), shadcn CLI, zod in the web app (major bump)
-- ⬜ CI: typecheck, lint, test on every push
-- ⬜ Error tracking and request logging
+- ✅ `npm audit` is clean: lockfile regenerated, Prisma 7.10.1, zod 4 in the web app, and
+  an override for `effect` (pinned by Prisma's config package)
+- ✅ CI (`.github/workflows/ci.yml`), on every push and pull request: lint and typecheck,
+  generated Prisma client in sync, unit tests, integration tests against a Postgres service,
+  builds, `npm audit`; then the browser smoke test against the Docker stack
+- ✅ Request logging: one JSON line per request (pino) with a request id, also sent back as
+  `X-Request-Id`; cookies and auth headers are redacted; health checks aren't logged.
+  Readable single-line logs in development. `LOG_LEVEL` sets the detail
+- ✅ Unexpected errors go through one `ErrorReporter` (logs them with the request id; the 500
+  response quotes the id); crashes are logged before the process exits
+- ⬜ Send unexpected errors to a hosted tracker (e.g. Sentry): implement `ErrorReporter` and
+  pass it to `createApp` in `server.ts`; needs an account and DSN
 
-## Phase 6 — Room rentals ⬜ (idea)
+## Phase 6 — Room rentals 🚧
 
 A second side of the marketplace: people with a spare room list it, and people who need a
 place to stay (students, workers who moved city, people between homes) find and rent it.
-It reuses what Servo already has: accounts, listings, search, requests with a status
-lifecycle, and reviews.
 
-- ⬜ Listings: a host lists a room (title, description, area, monthly or nightly price,
-  deposit, available from / minimum stay, furnished, house rules, photos)
-- ⬜ Search: area, price range, move-in date, room type; listing detail page
-- ⬜ Rental requests: the renter asks for dates; the host accepts or declines; the same
-  status-table approach as bookings (pending → accepted → active → ended / cancelled)
-- ⬜ Reviews both ways after a stay ends (renter reviews the room, host reviews the renter)
-- ⬜ Safety before launch: verified hosts, report a listing, clear rules on deposits.
-  Payments and contracts stay outside Servo at first
-- Open questions: one account type with "host" as a capability, or a third role?
-  Short stays, long stays, or both?
+Decided: **any account can host** (a host profile added to the account, not a new role), so
+one person keeps one history across services and rooms. **Both monthly and nightly** stays.
 
-**Done when:** a host can list a room and a renter can find it, request it, and get an answer.
+- ✅ Hosting: any signed-in user becomes a host with a short "about" and a phone number
+  (`PUT /api/hosting/profile`); listings with title, description, public area, private
+  address, room type, monthly or nightly price, deposit, available-from date, minimum stay,
+  furnished, house rules and a photo link; edit, hide, and delete while it has no requests
+- ✅ Search (`GET /api/rooms`): area, stay type, room type, price range, move-in date,
+  furnished, sorting; room page with the host's profile and verified badge
+- ✅ Stay requests (`/api/rentals`): the renter asks for dates with a message; one status table
+  drives checks and buttons (pending → accepted → active → ended; declined; cancelled by
+  either side before the stay starts). Monthly stays run in whole months; minimum and
+  maximum stays are enforced; the price is captured at request time
+- ✅ Privacy: the exact address and both phone numbers are shared only once the host accepts
+- ✅ No double letting: accepting locks the room and refuses dates that overlap a stay that's
+  already accepted; requests for those nights are refused too
+- ✅ Web: rooms search and room page, "My stays", a hosting page (become a host, requests,
+  rooms), listing forms; navbar links. Seeded demo hosts, rooms and stays
+- ✅ Tests: unit tests for the stay rules and dates; integration tests for privacy, overlap
+  races, ownership and dates; the browser smoke test covers hosting, requesting and accepting
+- ✅ Reviews both ways after a stay ends (`POST /api/rentals/:id/review`): the renter reviews
+  the room and host, the host reviews the renter, within 14 days of the host ending the stay.
+  Reviews are blind: each stays hidden from the other side until both have reviewed or the
+  window closes, so neither can answer a bad review with a revenge one
+- ✅ Room and host ratings from published renter reviews (`GET /api/rooms/:id/reviews`, shown
+  on room pages and cards); hosts see what other hosts said about a renter, and how many
+  stays they've finished, when looking at a request
+- ✅ Report a room (`POST /api/rooms/:id/report`): signed-in users pick a reason (scam,
+  misleading, unsafe, discrimination, inappropriate, other with details), once per room.
+  The host is never told who reported it. A room with open reports from 3 people is also
+  logged as a warning, for alerting
+- ✅ Admin area (`/api/admin`, `/admin`, admin accounts only). Admins are made with
+  `npm run admin:create` (no sign-up, no seeded admin). Reports never hide a room on their own,
+  so a few bad-faith reports can't take one down; an admin decides:
+  - reports queue ranked by open reports, with each report's reason, details and reporter
+  - take a room down with a reason the host sees: it leaves search and its page, open reports
+    are resolved and pending requests cancelled; restore it later; or dismiss the reports
+  - hosts list (to verify, verified, suspended, search): verify or unverify; suspend hosting,
+    which hides all their rooms and stops them listing rooms or accepting stays, until restored
+  - accepted and current stays are never cancelled automatically: the people in them are
+    contacted instead
+  - every decision is stored with who made it and why, and shown as a history; admins can't
+    moderate their own rooms
+  - tests: unit tests for the decisions, integration tests for access, visibility and
+    side effects, and admin steps in the smoke test (CI creates a throwaway admin)
+- ⬜ Clear guidance on deposits and agreements. Payments and contracts stay outside Servo
+
+**Done when:** a host can list a room and a renter can find it, request it, and get an answer. ✅
 
 ## Later / ideas
 

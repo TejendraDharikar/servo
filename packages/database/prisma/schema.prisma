@@ -30,9 +30,18 @@ model User {
   phone        String?
   role         UserRole @default(CUSTOMER)
 
-  provider Provider?
-  bookings Booking[]
-  reviews  Review[]
+  provider        Provider?
+  bookings        Booking[]
+  reviews         Review[]
+  /// Any account can host rooms (Phase 6); this profile exists once they opt in.
+  host            HostProfile?
+  rentals         RentalRequest[]
+  /// Reviews of this user's stays as a renter, from both sides
+  stayReviews     StayReview[]
+  listingReports  ListingReport[] @relation("ReportReporter")
+  /// Admins only: reports they reviewed and moderation actions they took
+  reviewedReports ListingReport[] @relation("ReportReviewer")
+  adminActions    AdminAction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -47,7 +56,7 @@ model Provider {
   bio        String?
   location   String?
   avatarUrl  String?
-  isVerified Boolean   @default(false)
+  isVerified Boolean @default(false)
 
   // Denormalized stats, kept in sync by the API's write paths
   rating        Float    @default(0)
@@ -147,4 +156,232 @@ model Review {
   updatedAt DateTime @updatedAt
 
   @@index([providerId])
+}
+
+// ---------- Room rentals ----------
+
+enum StayType {
+  /// Priced per month; stays run in whole months
+  MONTHLY
+  /// Priced per night
+  NIGHTLY
+}
+
+enum RoomType {
+  PRIVATE_ROOM
+  SHARED_ROOM
+  ENTIRE_PLACE
+}
+
+enum RentalStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  ACTIVE
+  ENDED
+  CANCELLED
+}
+
+/// Created when a user opts in to hosting. Hosting is a capability of an account, not a role.
+model HostProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  about            String
+  isVerified       Boolean   @default(false)
+  verifiedAt       DateTime?
+  /// Set by an admin: the host's rooms are hidden and they can't list or accept stays
+  suspendedAt      DateTime?
+  suspensionReason String?
+
+  listings RoomListing[]
+  rentals  RentalRequest[]
+  reviews  StayReview[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RoomListing {
+  id     String      @id @default(uuid())
+  hostId String
+  host   HostProfile @relation(fields: [hostId], references: [id], onDelete: Cascade)
+
+  title            String
+  description      String
+  /// Public neighbourhood / city, shown to everyone
+  area             String
+  /// Exact address, shown to a renter only once the host accepts their request
+  address          String
+  roomType         RoomType
+  stayType         StayType
+  /// Per month or per night, depending on stayType
+  price            Decimal   @db.Decimal(10, 2)
+  deposit          Decimal?  @db.Decimal(10, 2)
+  availableFrom    DateTime  @db.Date
+  /// In months (MONTHLY) or nights (NIGHTLY)
+  minStay          Int
+  furnished        Boolean   @default(false)
+  houseRules       String?
+  photoUrl         String?
+  /// The host's own on/off switch
+  isActive         Boolean   @default(true)
+  /// Set by an admin ("taken down"); the host can't switch the room back on
+  suspendedAt      DateTime?
+  suspensionReason String?
+
+  rentals RentalRequest[]
+  reviews StayReview[]
+  reports ListingReport[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hostId])
+  @@index([isActive, availableFrom])
+}
+
+model RentalRequest {
+  id        String @id @default(uuid())
+  listingId String
+  renterId  String
+  hostId    String
+
+  listing RoomListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  renter  User        @relation(fields: [renterId], references: [id])
+  host    HostProfile @relation(fields: [hostId], references: [id])
+
+  /// Move-in day
+  startDate DateTime     @db.Date
+  /// Move-out day (the room is free again that day)
+  endDate   DateTime     @db.Date
+  stayType  StayType
+  /// Listing price per month or night when the request was made
+  price     Decimal      @db.Decimal(10, 2)
+  total     Decimal      @db.Decimal(12, 2)
+  message   String?
+  status    RentalStatus @default(PENDING)
+  /// When the host ended the stay; the review window runs from here
+  endedAt   DateTime?
+
+  reviews StayReview[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([renterId, startDate])
+  @@index([hostId, startDate])
+  @@index([listingId, status])
+}
+
+enum ReviewAuthor {
+  /// The renter reviewing the room and host
+  RENTER
+  /// The host reviewing the renter
+  HOST
+}
+
+/// One review per side per stay. Hidden from everyone but its author until publishedAt:
+/// the moment both sides have reviewed, or when the review window closes.
+model StayReview {
+  id        String       @id @default(uuid())
+  rentalId  String
+  listingId String
+  hostId    String
+  renterId  String
+  author    ReviewAuthor
+
+  rental  RentalRequest @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  listing RoomListing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  host    HostProfile   @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  renter  User          @relation(fields: [renterId], references: [id], onDelete: Cascade)
+
+  rating      Int
+  comment     String?
+  publishedAt DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([rentalId, author])
+  @@index([listingId, author, publishedAt])
+  @@index([hostId, author, publishedAt])
+  @@index([renterId, author, publishedAt])
+}
+
+enum ReportReason {
+  /// Asks for money up front, fake room, phishing
+  SCAM
+  /// Photos, price or details don't match the room
+  MISLEADING
+  /// The room or the host feels unsafe
+  UNSAFE
+  /// Turns people away because of who they are
+  DISCRIMINATION
+  /// Offensive or inappropriate content
+  INAPPROPRIATE
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  /// Looked at and acted on (e.g. the room was taken down)
+  RESOLVED
+  /// Looked at; nothing wrong
+  DISMISSED
+}
+
+/// A signed-in user flagging a room for review. The host is never told who reported it.
+model ListingReport {
+  id         String @id @default(uuid())
+  listingId  String
+  reporterId String
+
+  listing  RoomListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporter User        @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  reason  ReportReason
+  details String?
+  status  ReportStatus @default(OPEN)
+
+  /// The admin who resolved or dismissed it
+  reviewedById String?
+  reviewedBy   User?     @relation("ReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// One report per person per room
+  @@unique([listingId, reporterId])
+  @@index([status, createdAt])
+  @@index([listingId, status])
+}
+
+enum AdminActionType {
+  SUSPEND_ROOM
+  RESTORE_ROOM
+  DISMISS_REPORTS
+  VERIFY_HOST
+  UNVERIFY_HOST
+  SUSPEND_HOST
+  RESTORE_HOST
+}
+
+/// Audit trail of moderation: who did what, to which room or host, and why.
+/// Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
+model AdminAction {
+  id        String          @id @default(uuid())
+  adminId   String
+  admin     User            @relation(fields: [adminId], references: [id])
+  type      AdminActionType
+  listingId String?
+  hostId    String?
+  note      String?
+
+  createdAt DateTime @default(now())
+
+  @@index([listingId, createdAt])
+  @@index([hostId, createdAt])
 }

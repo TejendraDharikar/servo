@@ -21,6 +21,14 @@ open http://localhost:8080
 node e2e/smoke.mjs            # optional: browser smoke test (needs Chrome)
 ```
 
+To create an admin account (there's no sign-up or seeded admin), run the CLI in the `tools`
+image with the password in the environment:
+
+```bash
+ADMIN_PASSWORD='a long passphrase' docker compose --profile seed run --build --rm -e ADMIN_PASSWORD seed \
+  npm run admin:create -w apps/api -- --email you@example.com --name "Your Name"
+```
+
 `docker compose down` stops everything and keeps the data (volume `servo_db-data`);
 `docker compose down -v` also deletes the database.
 

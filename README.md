@@ -24,16 +24,17 @@ Servo exists to close that gap:
   they want, and build a reputation that belongs to them.
 - **Simple for everyone.** Search, book, track and review in a few steps, on any device.
 
-## What's next: room rentals
+## Rooms for rent
 
-The next big idea is a second side to the marketplace: **rooms for rent**. People with a
-spare room list it, and people who need somewhere to live find it and rent it: students,
-people who moved city for work, anyone between homes. It's about putting unused space to
-work and making it easier, and safer, to find a place to stay.
+Servo's second side: **rooms for rent**. People with a spare room list it, and people who
+need somewhere to live find it and rent it: students, people who moved city for work,
+anyone between homes. It's about putting unused space to work and making it easier, and
+safer, to find a place to stay.
 
-It builds on what Servo already does well: verified accounts, searchable listings, requests
-the owner accepts or declines, and reviews after a stay, in both directions. The plan is in
-[ROADMAP.md](ROADMAP.md) (Phase 6).
+Any Servo account can host, so a renter's or host's history stays with one person instead
+of starting fresh on a new account. Rooms are rented by the month or by the night. The exact
+address and both phone numbers stay private until the host accepts a request, and once a
+host accepts some dates, nobody else can be accepted for the same nights.
 
 ## What works today
 
@@ -44,6 +45,20 @@ the owner accepts or declines, and reviews after a stay, in both directions. The
   comment. Reviews appear on the provider's public profile.
 - **Provider dashboard:** profile, services (create, edit, hide, delete), and incoming
   bookings.
+- **Rooms:** search rooms by area, price, stay type, room type and move-in date. Ask a host
+  for your dates with a short introduction; they accept or decline, then mark the stay
+  started and ended. Either side can cancel before it starts.
+- **Stay reviews:** after a stay ends, the renter reviews the room and the host reviews the
+  renter. Neither sees the other's review until both have written one (or 14 days pass),
+  so reviews stay honest. Rooms show their ratings; hosts see a renter's past reviews from
+  other hosts before accepting.
+- **Report a room:** signed-in users can flag a room as a scam, misleading, unsafe,
+  discriminatory or inappropriate. The host never learns who reported it.
+- **Admin area (`/admin`):** a queue of reported rooms, most reported first. Admins take a
+  room down (the host sees why), restore it, or dismiss the reports; verify hosts; and
+  suspend or restore someone's hosting. Every decision is kept in a history.
+- **Hosting:** any account can become a host (a short profile and a phone number), list
+  rooms (monthly or nightly), hide or edit them, and answer requests.
 - **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.
 
 Progress and next steps are tracked phase by phase in [ROADMAP.md](ROADMAP.md).
@@ -79,8 +94,16 @@ npm run dev
 
 Demo accounts (password `password123`):
 
-- Provider: `clara.vance@servo.demo`
-- Customer: `priya.raman@servo.demo`
+- Provider: `clara.vance@servo.demo` (also hosts a garden studio)
+- Customer: `priya.raman@servo.demo` (has asked Emily for a room)
+- Host: `emily.chen@servo.demo` (a customer who hosts; has a request waiting)
+
+There is no demo admin, so a deployed stack never has an admin with a known password.
+Create one with the CLI (the password comes from the environment, at least 12 characters):
+
+```bash
+ADMIN_PASSWORD='a long passphrase' npm run admin:create -- --email you@example.com --name "Your Name"
+```
 
 To run everything in containers instead (database, API, web app and proxy on
 http://localhost:8080), see [deploy/README.md](deploy/README.md):
@@ -97,11 +120,14 @@ docker compose --profile seed run --build --rm seed
 | --- | --- |
 | `npm run dev` | Web app and API with live reload |
 | `npm run build` | Production builds of every workspace |
-| `npm run lint` | Lint and type checks |
+| `npm run lint` | Lint and type checks (also run in CI on every push) |
 | `npm run db:migrate` | Apply schema changes in development (creates migrations) |
 | `npm run db:seed` | Load or refresh the demo data (safe to repeat) |
+| `npm run admin:create` | Create an admin account (`--email`, `--name`, password in `ADMIN_PASSWORD`) |
 | `npm run db:studio` | Browse the database in Prisma Studio |
-| `node e2e/smoke.mjs` | Browser smoke test of the main flows (needs Chrome; defaults to the Docker stack) |
+| `npm test` | API unit tests (no database needed) |
+| `npm run test:integration` | API integration tests against a throwaway Postgres (see [apps/api/test/README.md](apps/api/test/README.md)) |
+| `npm run test:e2e` | Browser smoke test of the main flows (needs Chrome; defaults to the Docker stack; set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to include the admin area) |
 
 ## Project layout
 

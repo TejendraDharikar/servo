@@ -1,0 +1,98 @@
+import request from "supertest";
+import type { Express } from "express";
+import { prisma } from "@servo/database";
+import { createApp, type AppDependencies } from "../../src/app.js";
+import { silentLogger } from "../../src/infrastructure/observability/logger.js";
+import { CheckDatabaseHealth } from "../../src/application/use-cases/health/check-database-health.use-case.js";
+import { PrismaDatabaseHealthChecker } from "../../src/infrastructure/database/prisma-database-health-checker.js";
+import { PrismaUserRepository } from "../../src/infrastructure/repositories/prisma-user.repository.js";
+import { PrismaProviderRepository } from "../../src/infrastructure/repositories/prisma-provider.repository.js";
+import { PrismaServiceRepository } from "../../src/infrastructure/repositories/prisma-service.repository.js";
+import { PrismaCategoryRepository } from "../../src/infrastructure/repositories/prisma-category.repository.js";
+import { PrismaCatalogQueryService } from "../../src/infrastructure/repositories/prisma-catalog-query.service.js";
+import { PrismaBookingRepository } from "../../src/infrastructure/repositories/prisma-booking.repository.js";
+import { PrismaBookingQueryService } from "../../src/infrastructure/repositories/prisma-booking-query.service.js";
+import { PrismaReviewRepository } from "../../src/infrastructure/repositories/prisma-review.repository.js";
+import {
+  PrismaHostRepository,
+  PrismaListingRepository,
+  PrismaRentalRepository,
+  PrismaStayReviewRepository,
+  PrismaListingReportRepository,
+} from "../../src/infrastructure/repositories/prisma-rental.repositories.js";
+import { PrismaRentalQueryService } from "../../src/infrastructure/repositories/prisma-rental-query.service.js";
+import { PrismaModerationRepository } from "../../src/infrastructure/repositories/prisma-moderation.repository.js";
+import { PrismaAdminQueryService } from "../../src/infrastructure/repositories/prisma-admin-query.service.js";
+import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
+import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
+import {
+  createRateLimiters,
+  noRateLimits,
+  type RateLimiters,
+} from "../../src/presentation/middleware/rate-limit.middleware.js";
+
+export const COOKIE = "servo_token";
+
+export function buildApp(
+  options: { rateLimiters?: RateLimiters; trustProxy?: number; overrides?: Partial<AppDependencies> } = {},
+): Express {
+  return createApp({
+    checkDatabaseHealth: new CheckDatabaseHealth(new PrismaDatabaseHealthChecker()),
+    userRepository: new PrismaUserRepository(),
+    // Cost 4 instead of 12: same behaviour, much faster tests.
+    passwordHasher: new BcryptPasswordHasher(4),
+    tokenService: new JwtTokenService(process.env.JWT_SECRET!, 3600),
+    providerRepository: new PrismaProviderRepository(),
+    serviceRepository: new PrismaServiceRepository(),
+    categoryRepository: new PrismaCategoryRepository(),
+    catalogQueries: new PrismaCatalogQueryService(),
+    bookingRepository: new PrismaBookingRepository(),
+    bookingQueries: new PrismaBookingQueryService(),
+    reviewRepository: new PrismaReviewRepository(),
+    hostRepository: new PrismaHostRepository(),
+    listingRepository: new PrismaListingRepository(),
+    rentalRepository: new PrismaRentalRepository(),
+    stayReviewRepository: new PrismaStayReviewRepository(),
+    listingReportRepository: new PrismaListingReportRepository(),
+    rentalQueries: new PrismaRentalQueryService(),
+    moderationRepository: new PrismaModerationRepository(),
+    adminQueries: new PrismaAdminQueryService(),
+    auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
+    corsOrigin: "http://localhost:3000",
+    trustProxy: options.trustProxy ?? 0,
+    rateLimiters: options.rateLimiters ?? noRateLimits,
+    logger: silentLogger,
+    ...options.overrides,
+  });
+}
+
+export { createRateLimiters };
+
+/** Empties every table (the guard in global-setup makes sure this is a test database). */
+export async function resetDatabase(): Promise<void> {
+  const tables = await prisma.$queryRaw<{ tablename: string }[]>`
+    SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+  if (tables.length === 0) return;
+  const list = tables.map((t) => `"public"."${t.tablename}"`).join(", ");
+  await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`);
+}
+
+let counter = 0;
+
+/** Registers a user and returns their session cookie ("servo_token=..."). */
+export async function signUp(app: Express, role: "CUSTOMER" | "PROVIDER", name = `${role} ${++counter}`) {
+  const email = `${role.toLowerCase()}-${Date.now()}-${++counter}@example.com`;
+  const res = await request(app).post("/api/auth/register").send({ name, email, password: "password123", role });
+  if (res.status !== 201) throw new Error(`sign-up failed: ${res.status} ${JSON.stringify(res.body)}`);
+  const cookie = res.headers["set-cookie"]?.[0]?.split(";")[0];
+  if (!cookie) throw new Error("no session cookie");
+  return { cookie, email, user: res.body.data };
+}
+
+export async function createCategory(slug = "cleaning") {
+  return prisma.category.create({ data: { name: slug[0].toUpperCase() + slug.slice(1), slug } });
+}
+
+export const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+
+export { prisma, request };
