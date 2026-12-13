@@ -228,6 +228,8 @@ export const RentalRequestScalarFieldEnum = {
   stayType: 'stayType',
   price: 'price',
   total: 'total',
+  deposit: 'deposit',
+  houseRules: 'houseRules',
   message: 'message',
   status: 'status',
   endedAt: 'endedAt',
