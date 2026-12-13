@@ -81,6 +81,17 @@ export function errorHandlerMiddleware(
     return;
   }
 
+  // Malformed or oversized request bodies, rejected by express.json().
+  const httpError = error as { status?: number; type?: string } | null;
+  if (httpError?.type === "entity.parse.failed") {
+    sendError(res, { statusCode: 400, message: "The request body is not valid JSON.", code: "INVALID_JSON" });
+    return;
+  }
+  if (httpError?.type === "entity.too.large") {
+    sendError(res, { statusCode: 413, message: "The request body is too large.", code: "PAYLOAD_TOO_LARGE" });
+    return;
+  }
+
   console.error("Unhandled application error:", error);
 
   sendError(res, {

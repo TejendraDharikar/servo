@@ -87,21 +87,28 @@ The core transaction.
 
 **Done when:** a customer can review a finished job and see it on the provider's profile.
 
-## Phase 5 — Quality and hardening ⬜
+## Phase 5 — Quality and hardening 🚧
 
 Can start alongside Phases 2–4; the testing item should not wait until the end.
 
-- ⬜ Automated tests: use-case unit tests (ports are already mockable) and API integration
-  tests against a test database
-- ⬜ Rate limiting on auth endpoints; security headers (helmet)
+- ✅ Automated tests (`apps/api/test`): 36 unit tests for the booking and review rules and
+  the auth, booking and review use cases (in-memory fakes); 21 integration tests that drive
+  the real app against a throwaway Postgres, including races (double submits, simultaneous
+  actions and reviews), rate limits and HTTP hardening. See `apps/api/test/README.md`
+- ✅ Rate limits per client IP: 10 failed sign-ins per 15 min, 30 sign-ups per hour,
+  300 requests per minute. `TRUST_PROXY` makes the IP come from the proxy (Caddy) without
+  letting clients fake it. Counters are in memory, so one API instance only for now
+- ✅ Security headers: helmet on the API; nosniff, frame denial, referrer and permissions
+  policies and HSTS on the web app. JSON bodies capped at 32 KB; malformed JSON is a 400
+- ⬜ Content Security Policy for the web app (needs nonces for Next.js inline scripts)
 - ✅ Stop committing build output (`dist/` is ignored)
 - ✅ Containers: API and web images, docker compose stack with Postgres, migrations and a
   proxy (see `deploy/README.md`)
 - ✅ Browser smoke test for the main flows (`node e2e/smoke.mjs`)
 - ✅ Upgrade Next.js to 16.4.6 (fixes the critical 16.4.0 advisories, including RCE in
   the image optimizer)
-- ⬜ Clear the remaining `npm audit` advisories: prisma 7.10.1 (dev tooling), body-parser
-  and qs (API runtime), shadcn CLI, zod in the web app (major bump)
+- ✅ `npm audit` is clean: lockfile regenerated, Prisma 7.10.1, zod 4 in the web app, and
+  an override for `effect` (pinned by Prisma's config package)
 - ⬜ CI: typecheck, lint, test on every push
 - ⬜ Error tracking and request logging
 
