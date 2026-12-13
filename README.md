@@ -24,16 +24,17 @@ Servo exists to close that gap:
   they want, and build a reputation that belongs to them.
 - **Simple for everyone.** Search, book, track and review in a few steps, on any device.
 
-## What's next: room rentals
+## Rooms for rent
 
-The next big idea is a second side to the marketplace: **rooms for rent**. People with a
-spare room list it, and people who need somewhere to live find it and rent it: students,
-people who moved city for work, anyone between homes. It's about putting unused space to
-work and making it easier, and safer, to find a place to stay.
+Servo's second side: **rooms for rent**. People with a spare room list it, and people who
+need somewhere to live find it and rent it: students, people who moved city for work,
+anyone between homes. It's about putting unused space to work and making it easier, and
+safer, to find a place to stay.
 
-It builds on what Servo already does well: verified accounts, searchable listings, requests
-the owner accepts or declines, and reviews after a stay, in both directions. The plan is in
-[ROADMAP.md](ROADMAP.md) (Phase 6).
+Any Servo account can host, so a renter's or host's history stays with one person instead
+of starting fresh on a new account. Rooms are rented by the month or by the night. The exact
+address and both phone numbers stay private until the host accepts a request, and once a
+host accepts some dates, nobody else can be accepted for the same nights.
 
 ## What works today
 
@@ -44,6 +45,11 @@ the owner accepts or declines, and reviews after a stay, in both directions. The
   comment. Reviews appear on the provider's public profile.
 - **Provider dashboard:** profile, services (create, edit, hide, delete), and incoming
   bookings.
+- **Rooms:** search rooms by area, price, stay type, room type and move-in date. Ask a host
+  for your dates with a short introduction; they accept or decline, then mark the stay
+  started and ended. Either side can cancel before it starts.
+- **Hosting:** any account can become a host (a short profile and a phone number), list
+  rooms (monthly or nightly), hide or edit them, and answer requests.
 - **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.
 
 Progress and next steps are tracked phase by phase in [ROADMAP.md](ROADMAP.md).
@@ -79,8 +85,9 @@ npm run dev
 
 Demo accounts (password `password123`):
 
-- Provider: `clara.vance@servo.demo`
-- Customer: `priya.raman@servo.demo`
+- Provider: `clara.vance@servo.demo` (also hosts a garden studio)
+- Customer: `priya.raman@servo.demo` (has asked Emily for a room)
+- Host: `emily.chen@servo.demo` (a customer who hosts; has a request waiting)
 
 To run everything in containers instead (database, API, web app and proxy on
 http://localhost:8080), see [deploy/README.md](deploy/README.md):
