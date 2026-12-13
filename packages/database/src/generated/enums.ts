@@ -95,7 +95,9 @@ export const AdminActionType = {
   VERIFY_HOST: 'VERIFY_HOST',
   UNVERIFY_HOST: 'UNVERIFY_HOST',
   SUSPEND_HOST: 'SUSPEND_HOST',
-  RESTORE_HOST: 'RESTORE_HOST'
+  RESTORE_HOST: 'RESTORE_HOST',
+  VERIFY_PROVIDER: 'VERIFY_PROVIDER',
+  UNVERIFY_PROVIDER: 'UNVERIFY_PROVIDER'
 } as const
 
 export type AdminActionType = (typeof AdminActionType)[keyof typeof AdminActionType]

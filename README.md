@@ -59,8 +59,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
 - **Report a room:** signed-in users can flag a room as a scam, misleading, unsafe,
   discriminatory or inappropriate. The host never learns who reported it.
 - **Admin area (`/admin`):** a queue of reported rooms, most reported first. Admins take a
-  room down (the host sees why), restore it, or dismiss the reports; verify hosts; and
-  suspend or restore someone's hosting. Every decision is kept in a history.
+  room down (the host sees why), restore it, or dismiss the reports; verify hosts and pros;
+  and suspend or restore someone's hosting. Every decision is kept in a history.
 - **Hosting:** any account can become a host (a short profile and a phone number), list
   rooms (monthly or nightly), hide or edit them, and answer requests.
 - **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.

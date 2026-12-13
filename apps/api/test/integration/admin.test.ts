@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildApp, prisma, request, resetDatabase, signUp } from "./helpers.js";
+import { buildApp, createCategory, prisma, request, resetDatabase, signUp } from "./helpers.js";
 
 const app = buildApp();
 
@@ -71,6 +71,7 @@ describe("admin access", () => {
       unverifiedHosts: 0,
       takenDownRooms: 0,
       suspendedHosts: 0,
+      unverifiedProviders: 0,
     });
   });
 
@@ -320,5 +321,79 @@ describe("hosts", () => {
     expect(restored.body.data.history.map((h: { type: string }) => h.type)).toEqual(["RESTORE_HOST", "SUSPEND_HOST"]);
     expect((await request(app).get("/api/rooms")).body.data.total).toBe(2);
     expect((await request(app).patch(`/api/hosting/listings/${second.id}`).set("Cookie", host.cookie).send({ price: 50 })).status).toBe(200);
+  });
+});
+
+describe("pros", () => {
+  async function proWithService(name: string, categoryId: string) {
+    const pro = await signUp(app, "PROVIDER", name);
+    const created = await request(app)
+      .post("/api/services")
+      .set("Cookie", pro.cookie)
+      .send({ name: `${name}'s deep clean`, categoryId, price: 80 });
+    expect(created.status).toBe(201);
+    return { ...pro, providerId: created.body.data.provider.id as string };
+  }
+
+  it("lists pros offering services, and verifying shows on their public profile", async () => {
+    const admin = await signUpAdmin();
+    const category = await createCategory();
+    const pat = await proWithService("Pat Pro", category.id);
+    await signUp(app, "PROVIDER", "Idle Ida"); // no services yet: nothing to verify
+
+    expect((await request(app).get("/api/admin/providers").set("Cookie", pat.cookie)).status).toBe(403);
+
+    const waiting = await request(app).get("/api/admin/providers").set("Cookie", admin.cookie);
+    expect(waiting.status).toBe(200);
+    expect(waiting.body.data.items).toHaveLength(1);
+    expect(waiting.body.data.items[0]).toMatchObject({
+      id: pat.providerId,
+      email: pat.email,
+      isVerified: false,
+      servicesCount: 1,
+      activeServicesCount: 1,
+    });
+    expect((await request(app).get("/api/admin/summary").set("Cookie", admin.cookie)).body.data.unverifiedProviders).toBe(1);
+
+    const all = await request(app).get("/api/admin/providers?filter=all&query=ida").set("Cookie", admin.cookie);
+    expect(all.body.data.items.map((p: { name: string }) => p.name)).toEqual(["Idle Ida"]);
+
+    const detail = await request(app).get(`/api/admin/providers/${pat.providerId}`).set("Cookie", admin.cookie);
+    expect(detail.body.data.services).toEqual([
+      expect.objectContaining({ name: "Pat Pro's deep clean", price: 80, isActive: true, category: category.name }),
+    ]);
+
+    const verified = await request(app)
+      .post(`/api/admin/providers/${pat.providerId}/verify`)
+      .set("Cookie", admin.cookie)
+      .send({ note: "Checked ID and trade licence." });
+    expect(verified.status).toBe(200);
+    expect(verified.body.data.provider).toMatchObject({ isVerified: true, verifiedAt: expect.any(String) });
+    expect(verified.body.data.history[0]).toMatchObject({ type: "VERIFY_PROVIDER", note: "Checked ID and trade licence." });
+
+    expect((await request(app).get(`/api/providers/${pat.providerId}`)).body.data.isVerified).toBe(true);
+    const publicVerified = await request(app).get("/api/providers?verified=true");
+    expect(publicVerified.body.data.items.map((p: { id: string }) => p.id)).toEqual([pat.providerId]);
+
+    expect((await request(app).post(`/api/admin/providers/${pat.providerId}/verify`).set("Cookie", admin.cookie)).status).toBe(409);
+    expect((await request(app).get("/api/admin/providers").set("Cookie", admin.cookie)).body.data.items).toHaveLength(0);
+    expect(
+      (await request(app).get("/api/admin/providers?filter=verified").set("Cookie", admin.cookie)).body.data.items,
+    ).toHaveLength(1);
+
+    const unverified = await request(app).post(`/api/admin/providers/${pat.providerId}/unverify`).set("Cookie", admin.cookie);
+    expect(unverified.body.data.provider).toMatchObject({ isVerified: false, verifiedAt: null });
+    expect(unverified.body.data.history.map((h: { type: string }) => h.type)).toEqual(["UNVERIFY_PROVIDER", "VERIFY_PROVIDER"]);
+  });
+
+  it("won't let an admin verify their own pro profile", async () => {
+    const category = await createCategory();
+    const pro = await proWithService("Pat Pro", category.id);
+    await prisma.user.update({ where: { email: pro.email }, data: { role: "ADMIN" } });
+    const login = await request(app).post("/api/auth/login").send({ email: pro.email, password: "password123" });
+    const cookie = login.headers["set-cookie"]?.[0]?.split(";")[0] as string;
+    const res = await request(app).post(`/api/admin/providers/${pro.providerId}/verify`).set("Cookie", cookie);
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/verify yourself/);
   });
 });
