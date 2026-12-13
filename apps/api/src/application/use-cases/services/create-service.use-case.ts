@@ -1,0 +1,53 @@
+import { randomUUID } from "node:crypto";
+import type { CreateServiceRequest, ServiceDto } from "@servo/contracts";
+import type { UseCase } from "../../common/use-case.interface.js";
+import type { CatalogQueryService } from "../../ports/catalog-query.port.js";
+import type { CategoryRepository } from "../../ports/category-repository.port.js";
+import type { ProviderRepository } from "../../ports/provider-repository.port.js";
+import type { ServiceRepository } from "../../ports/service-repository.port.js";
+import { Service } from "../../../domain/entities/service.entity.js";
+import { NotFoundError } from "../../../domain/errors/not-found.error.js";
+import { ValidationError } from "../../../domain/errors/validation.error.js";
+import { requireProviderForUser } from "../providers/require-provider.js";
+
+export type CreateServiceInput = CreateServiceRequest & { userId: string };
+
+export interface CreateServiceUseCase extends UseCase<CreateServiceInput, ServiceDto> {}
+
+export class CreateService implements CreateServiceUseCase {
+  constructor(
+    private readonly providers: ProviderRepository,
+    private readonly services: ServiceRepository,
+    private readonly categories: CategoryRepository,
+    private readonly catalog: CatalogQueryService,
+  ) {}
+
+  async execute({ userId, ...input }: CreateServiceInput): Promise<ServiceDto> {
+    const provider = await requireProviderForUser(this.providers, userId);
+
+    if (!(await this.categories.exists(input.categoryId))) {
+      throw new ValidationError("Unknown category.");
+    }
+
+    const now = new Date();
+    const service = new Service({
+      id: randomUUID(),
+      providerId: provider.id,
+      categoryId: input.categoryId,
+      name: input.name,
+      description: input.description ?? null,
+      price: input.price,
+      durationEstimate: input.durationEstimate ?? null,
+      imageUrl: input.imageUrl ?? null,
+      isActive: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await this.services.create(service);
+
+    const dto = await this.catalog.getService(service.id, { includeInactive: true });
+    if (!dto) throw new NotFoundError("Service");
+    return dto;
+  }
+}

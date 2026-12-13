@@ -1,0 +1,134 @@
+# Servo roadmap
+
+Servo is a marketplace where customers find local service providers (cleaning, plumbing,
+electrical, …) and book them, and later, rooms to rent (Phase 6). See `README.md` for the
+why. This roadmap lists what is built, what is next, and in what order. Each phase should
+leave the app working end to end before the next one starts.
+
+Status: ✅ done · 🚧 in progress · ⬜ not started
+
+---
+
+## Phase 0 — Foundations ✅
+
+- ✅ Monorepo: `apps/api` (Express 5, clean architecture), `apps/web` (Next.js 16),
+  `packages/database` (Prisma 7 + Postgres), `packages/contracts` (shared API types)
+- ✅ Health endpoints (`/api/health`, `/api/health/db`)
+- ✅ Auth: register / login / logout / me, bcrypt + JWT in an httpOnly cookie,
+  `requireAuth` and `requireRole` middleware
+- ✅ Web: login and register forms, session-aware navbar
+- ✅ Catalog API: categories, services and providers (search, filters, sorting, pagination),
+  provider profile and service management for providers
+- ✅ Seed script with demo data (`npm run db:seed`)
+
+## Phase 1 — Real data in the web app ✅
+
+Replace mock data with the API so everything a visitor sees is real.
+
+- ✅ Services page: search, category, area, price, rating, sorting, "Load more"
+- ✅ Providers page: same, plus a "verified only" filter
+- ✅ Provider profile page: real services, reviews and stats (invented stats removed)
+- ✅ Home page: categories, featured services and top providers from the API
+- ✅ Loading, empty and error states everywhere data is fetched; app-level error page
+- ✅ Removed the unused mock catalog data
+
+**Done when:** no page imports from `src/data` except testimonials, and the app works with
+the API stopped (shows errors instead of crashing).
+
+## Phase 2 — Provider dashboard ✅
+
+Let providers run their own listing without touching the database.
+
+- ✅ Protected `/dashboard` area (redirect to login when signed out; providers only)
+- ✅ Overview: directory visibility, stats, profile checklist
+- ✅ Edit profile: profession, bio, location, avatar URL
+- ✅ Manage services: create, edit, activate/deactivate, delete
+- ✅ Navbar link to the dashboard for providers; new providers land on the dashboard
+- ✅ A provider's public profile refreshes as soon as they save a change (cache tag cleared by
+  a server action). The services and providers lists and the home page still catch up
+  within 60 s.
+
+**Done when:** a new provider can sign up and publish a service that appears on `/services`.
+
+## Phase 3 — Bookings ✅
+
+The core transaction.
+
+- ✅ API: customer creates a booking (service, date/time, address, details); the price is
+  captured at booking time
+- ✅ API: provider accepts / rejects / starts / completes; either side cancels while pending
+  or accepted. One transition table in the `Booking` entity drives both the checks and the
+  actions offered in the UI; simultaneous actions can't both succeed
+- ✅ API: "my bookings" for customers and for providers (upcoming / past, paginated)
+- ✅ `Provider.completedJobs` goes up when a booking completes
+- ✅ Web: booking form from any service, "My bookings" and booking detail pages, provider
+  dashboard tab with new-request count
+- ⬜ No double-booking protection yet: a provider can accept two jobs at the same time
+  (needs the availability calendar under "Later")
+- ⬜ Nobody is notified of changes; people see them next time they open the app
+  (see email notifications under "Later")
+
+**Done when:** a customer can book a seeded service and the provider can complete it.
+
+## Phase 4 — Reviews ✅
+
+- ✅ API: the customer reviews a completed booking (`POST /api/bookings/:id/review`, 1–5 stars
+  and an optional comment); one review per booking, a double submit gets 409
+- ✅ `rating` / `reviewsCount` on `Provider` and `Service` are recomputed from the review rows
+  in the same transaction (the provider row is locked, so simultaneous reviews can't miscount)
+- ✅ API: paginated public reviews (`GET /api/providers/:id/reviews`); bookings carry their
+  review and a `canReview` flag
+- ✅ Web: "Leave a review" on past bookings, star-rating form on the booking page, the review
+  shown to both sides, reviews with the service name and "Show more" on provider profiles;
+  the profile updates immediately after a review
+- ✅ Seed: demo customers with completed bookings and 16 real reviews; ratings, review counts
+  and completed jobs are computed from rows (no display-only numbers left)
+- ⬜ Reviews can't be edited or deleted, and providers can't reply yet
+
+**Done when:** a customer can review a finished job and see it on the provider's profile.
+
+## Phase 5 — Quality and hardening ⬜
+
+Can start alongside Phases 2–4; the testing item should not wait until the end.
+
+- ⬜ Automated tests: use-case unit tests (ports are already mockable) and API integration
+  tests against a test database
+- ⬜ Rate limiting on auth endpoints; security headers (helmet)
+- ✅ Stop committing build output (`dist/` is ignored)
+- ✅ Containers: API and web images, docker compose stack with Postgres, migrations and a
+  proxy (see `deploy/README.md`)
+- ✅ Browser smoke test for the main flows (`node e2e/smoke.mjs`)
+- ✅ Upgrade Next.js to 16.4.6 (fixes the critical 16.4.0 advisories, including RCE in
+  the image optimizer)
+- ⬜ Clear the remaining `npm audit` advisories: prisma 7.10.1 (dev tooling), body-parser
+  and qs (API runtime), shadcn CLI, zod in the web app (major bump)
+- ⬜ CI: typecheck, lint, test on every push
+- ⬜ Error tracking and request logging
+
+## Phase 6 — Room rentals ⬜ (idea)
+
+A second side of the marketplace: people with a spare room list it, and people who need a
+place to stay (students, workers who moved city, people between homes) find and rent it.
+It reuses what Servo already has: accounts, listings, search, requests with a status
+lifecycle, and reviews.
+
+- ⬜ Listings: a host lists a room (title, description, area, monthly or nightly price,
+  deposit, available from / minimum stay, furnished, house rules, photos)
+- ⬜ Search: area, price range, move-in date, room type; listing detail page
+- ⬜ Rental requests: the renter asks for dates; the host accepts or declines; the same
+  status-table approach as bookings (pending → accepted → active → ended / cancelled)
+- ⬜ Reviews both ways after a stay ends (renter reviews the room, host reviews the renter)
+- ⬜ Safety before launch: verified hosts, report a listing, clear rules on deposits.
+  Payments and contracts stay outside Servo at first
+- Open questions: one account type with "host" as a capability, or a third role?
+  Short stays, long stays, or both?
+
+**Done when:** a host can list a room and a renter can find it, request it, and get an answer.
+
+## Later / ideas
+
+- Admin area: verify providers, manage categories
+- Image uploads instead of pasted URLs
+- Provider availability calendar
+- Email notifications for booking changes
+- Payments

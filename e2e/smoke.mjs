@@ -1,0 +1,348 @@
+#!/usr/bin/env node
+// End-to-end smoke test: drives a real (headless) Chrome through the main flows.
+//
+//   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
+//   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
+//
+// Covers provider onboarding, the booking lifecycle and reviews.
+// It creates its own provider, service and customer (unique emails), so it needs no seed
+// data. Those accounts stay in the database: run it against local or test stacks only.
+// Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
+
+import { spawn } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const WEB = (process.env.WEB_URL ?? "http://localhost:8080").replace(/\/$/, "");
+const API = (process.env.API_URL ?? `${WEB}/api`).replace(/\/$/, "");
+const CHROME = process.env.CHROME_BIN ?? "google-chrome";
+const DEBUG_PORT = Number(process.env.CHROME_DEBUG_PORT ?? 9335);
+const COOKIE_DOMAIN = new URL(WEB).hostname;
+
+const stamp = Date.now();
+const providerEmail = `smoke-provider-${stamp}@example.com`;
+const customerEmail = `smoke-customer-${stamp}@example.com`;
+const serviceName = `Smoke Window Washing ${stamp}`;
+
+// ---------- reporting ----------
+const results = [];
+function check(name, ok, detail = "") {
+  results.push(ok);
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
+}
+
+// ---------- API helpers ----------
+async function register(email, name, role) {
+  const res = await fetch(`${API}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password: "password123", role }),
+  });
+  if (!res.ok) throw new Error(`register ${email}: ${res.status}`);
+  return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
+}
+const getJson = async (path) => (await fetch(API + path)).json();
+
+// ---------- minimal Chrome DevTools Protocol client ----------
+let ws;
+let nextId = 1;
+const pending = new Map();
+
+function send(method, params = {}) {
+  const id = nextId++;
+  ws.send(JSON.stringify({ id, method, params }));
+  return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+}
+
+async function connect() {
+  for (let i = 0; i < 75; i++) {
+    try {
+      const targets = await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json`)).json();
+      const page = targets.find((t) => t.type === "page");
+      if (page) {
+        ws = new WebSocket(page.webSocketDebuggerUrl);
+        await new Promise((resolve) => ws.addEventListener("open", resolve, { once: true }));
+        ws.addEventListener("message", (event) => {
+          const msg = JSON.parse(event.data);
+          const entry = msg.id && pending.get(msg.id);
+          if (!entry) return;
+          pending.delete(msg.id);
+          msg.error ? entry.reject(new Error(msg.error.message)) : entry.resolve(msg.result);
+        });
+        return;
+      }
+    } catch {
+      // Chrome not listening yet
+    }
+    await sleep(200);
+  }
+  throw new Error(`Chrome did not start (CHROME_BIN=${CHROME})`);
+}
+
+async function evaluate(expression) {
+  const { result, exceptionDetails } = await send("Runtime.evaluate", {
+    expression,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+  return result.value;
+}
+
+async function goto(path) {
+  await send("Page.navigate", { url: WEB + path });
+  await sleep(400);
+}
+
+/** Waits until the page text contains `text`, or until a JS expression is truthy. */
+async function waitFor(textOrExpression, { expression = false, timeout = 30_000 } = {}) {
+  const js = expression
+    ? textOrExpression
+    : `!!document.body && document.body.innerText.includes(${JSON.stringify(textOrExpression)})`;
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    try {
+      if (await evaluate(js)) return true;
+    } catch {
+      // page navigating
+    }
+    await sleep(250);
+  }
+  return false;
+}
+
+async function signInAs(token) {
+  await send("Network.clearBrowserCookies");
+  if (token) {
+    await send("Network.setCookie", {
+      name: "servo_token",
+      value: token,
+      domain: COOKIE_DOMAIN,
+      path: "/",
+      httpOnly: true,
+    });
+  }
+}
+
+/** Sets a react-hook-form field the way typing would. */
+function fill(selector, value) {
+  return evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) throw new Error("missing field " + ${JSON.stringify(selector)});
+    const proto = el.tagName === "SELECT" ? HTMLSelectElement : el.tagName === "TEXTAREA" ? HTMLTextAreaElement : HTMLInputElement;
+    Object.getOwnPropertyDescriptor(proto.prototype, "value").set.call(el, ${JSON.stringify(value)});
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  })()`);
+}
+
+/** Clicks the first button whose text is exactly `text` (optionally inside `scope`). */
+function clickButton(text, scope = "") {
+  return evaluate(`(() => {
+    const el = [...document.querySelectorAll(${JSON.stringify(`${scope} button`.trim())})]
+      .find((b) => b.innerText.trim() === ${JSON.stringify(text)});
+    if (!el) throw new Error("no button " + ${JSON.stringify(text)});
+    el.click();
+    return true;
+  })()`);
+}
+
+const location = () => evaluate("location.pathname + location.search");
+const buttonTexts = () => evaluate(`[...document.querySelectorAll("button")].map((b) => b.innerText.trim())`);
+
+/** Local "YYYY-MM-DD", `days` from today. */
+function localDate(days) {
+  const d = new Date(Date.now() + days * 86_400_000);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+// ---------- the flows ----------
+async function providerOnboarding() {
+  await signInAs(null);
+  await goto("/dashboard");
+  check("signed-out visitor is sent to login", await waitFor(`location.pathname === "/login"`, { expression: true }));
+  check("login keeps the return path", (await location()).includes("next=%2Fdashboard"));
+
+  const providerToken = await register(providerEmail, "Smoke Provider", "PROVIDER");
+  await signInAs(providerToken);
+  await goto("/dashboard");
+  check("new provider sees the dashboard", await waitFor("Welcome, Smoke"));
+  check("unlisted warning is shown", await waitFor("You're not listed yet"));
+
+  await goto("/dashboard/profile");
+  await waitFor(`!!document.querySelector("#profession")`, { expression: true });
+  await fill("#profession", "Window Specialist");
+  await fill("#location", "Harbor District");
+  await fill("#avatarUrl", "not a link");
+  await clickButton("Save profile");
+  check("invalid photo link is rejected", await waitFor("Enter a full link starting with https://"));
+  await fill("#avatarUrl", "");
+  await fill("#bio", "Streak-free windows since 2015.");
+  await clickButton("Save profile");
+  check("profile saves", await waitFor("Profile saved."));
+
+  await goto("/dashboard/services/new");
+  await waitFor(`document.querySelectorAll("#categoryId option").length > 1`, { expression: true });
+  await clickButton("Publish service");
+  check("empty service form shows errors", (await waitFor("Choose a category.")) && (await waitFor("Enter a price.")));
+  const categoryId = await evaluate(
+    `[...document.querySelectorAll("#categoryId option")].find((o) => o.value)?.value`,
+  );
+  await fill("#categoryId", categoryId);
+  await fill("#name", serviceName);
+  await fill("#description", "Inside and out, up to 3 floors.");
+  await fill("#price", "49.5");
+  await fill("#durationEstimate", "2 hours");
+  await clickButton("Publish service");
+  check("service is published", (await waitFor(serviceName)) && (await waitFor("$49.50")));
+
+  const listed = await getJson(`/providers?query=${encodeURIComponent("Smoke Provider")}`);
+  check("provider appears in the public directory", listed.data.items.some((p) => p.name === "Smoke Provider"));
+
+  await clickButton("Deactivate");
+  check("service can be hidden", await waitFor("Hidden"));
+  await clickButton("Activate");
+  check("service can be shown again", await waitFor("Active"));
+
+  const service = (await getJson(`/services?query=${encodeURIComponent(serviceName)}`)).data.items[0];
+  return { providerToken, service };
+}
+
+async function bookingLifecycle({ providerToken, service }) {
+  await signInAs(null);
+  await goto("/services");
+  await waitFor("Book Now");
+  const bookHref = await evaluate(
+    `[...document.querySelectorAll("a")].find((a) => a.innerText.includes("Book Now"))?.getAttribute("href")`,
+  );
+  check("Book Now opens the booking page", /^\/services\/[^/]+\/book$/.test(bookHref ?? ""), bookHref);
+
+  await signInAs(providerToken);
+  await goto(`/services/${service.id}/book`);
+  check("providers can't book", await waitFor("Bookings are made from customer accounts"));
+
+  const customerToken = await register(customerEmail, "Smoke Customer", "CUSTOMER");
+  await signInAs(customerToken);
+  await goto(`/services/${service.id}/book`);
+  check("booking form shows the service", (await waitFor("Request a booking")) && (await waitFor(serviceName)));
+  await fill("#date", localDate(0));
+  await fill("#time", "00:00");
+  await fill("#address", "12 Harbor Lane, Apt 3");
+  await clickButton("Send booking request");
+  check("a past time is refused", await waitFor("Choose a time in the future."));
+  await fill("#date", localDate(3));
+  await fill("#time", "10:30");
+  await fill("#details", "Two floors. Dog is friendly.");
+  await clickButton("Send booking request");
+  check("customer sends the request", (await waitFor("Request sent.")) && (await waitFor("Awaiting response")));
+  const bookingId = (await location()).split("/")[2].split("?")[0];
+  check(
+    "customer can only cancel",
+    (await buttonTexts()).filter((t) => ["Accept", "Decline", "Cancel booking"].includes(t)).join() === "Cancel booking",
+  );
+
+  await signInAs(providerToken);
+  await goto("/dashboard");
+  check("provider sees the new-request notice", await waitFor("1 new booking request"));
+  await goto("/dashboard/bookings");
+  check("request is listed for the provider", await waitFor("for Smoke Customer"));
+  await clickButton("Accept");
+  check("provider accepts", await waitFor("No new requests."));
+  await goto(`/bookings/${bookingId}`);
+  check("provider sees the details", await waitFor("Two floors. Dog is friendly."));
+  await clickButton("Start job");
+  check("provider starts the job", await waitFor("In progress"));
+  await clickButton("Mark completed");
+  check("provider completes the job", await waitFor("This job is done."));
+
+  await signInAs(customerToken);
+  await goto("/bookings");
+  await waitFor("No upcoming bookings");
+  await clickButton("Past");
+  check("customer sees it under Past", await waitFor("Completed"));
+  check("past booking offers a review", await waitFor("Leave a review"));
+
+  // Load the public profile first, so it is cached before the review is posted.
+  await goto(`/providers/${service.provider.id}`);
+  await waitFor("No reviews yet.");
+
+  await goto(`/bookings/${bookingId}`);
+  check("review form is shown", await waitFor("How did Smoke Provider do?"));
+  await clickButton("Post review");
+  check("a rating is required", await waitFor("Choose a rating from 1 to 5 stars."));
+  await evaluate(`document.querySelector('input[name="rating"][value="4"]').click()`);
+  await fill("#comment", `Spotless windows ${stamp}`);
+  await clickButton("Post review");
+  // The saved review replaces the form (whose hint text also mentions "your review").
+  check(
+    "customer posts a review",
+    await waitFor(
+      `!!document.querySelector("#review-heading") && !document.querySelector("form textarea#comment") && document.body.innerText.includes(${JSON.stringify(`Spotless windows ${stamp}`)})`,
+      { expression: true },
+    ),
+  );
+
+  await signInAs(null);
+  await goto(`/providers/${service.provider.id}`);
+  const reviewShown = (await waitFor(`Spotless windows ${stamp}`)) && (await waitFor("Reviews (1)"));
+  check(
+    "review shows on the public profile",
+    reviewShown,
+    reviewShown ? "" : await evaluate(`document.querySelector('[aria-labelledby="reviews-heading"]')?.innerText.slice(0, 160)`),
+  );
+
+  await signInAs(providerToken);
+  await goto(`/bookings/${bookingId}`);
+  check("provider sees the customer's review", await waitFor("Smoke Customer's review"));
+
+  await signInAs(customerToken);
+
+  await goto(`/services/${service.id}/book`);
+  await waitFor(`!!document.querySelector("#date")`, { expression: true });
+  await fill("#date", localDate(5));
+  await fill("#time", "14:00");
+  await fill("#address", "12 Harbor Lane, Apt 3");
+  await clickButton("Send booking request");
+  await waitFor("Request sent.");
+  await clickButton("Cancel booking");
+  check("cancelling asks for confirmation", await waitFor("Cancel this booking?"));
+  await clickButton("Cancel booking", '[data-slot="dialog-content"]');
+  check("booking is cancelled", await waitFor("This booking was cancelled."));
+
+  await signInAs(await register(`smoke-other-${stamp}@example.com`, "Smoke Other", "CUSTOMER"));
+  await goto(`/bookings/${bookingId}`);
+  check("other customers get 'not found'", await waitFor("Booking not found"));
+}
+
+// ---------- run ----------
+const profileDir = await mkdtemp(join(tmpdir(), "servo-smoke-"));
+const chrome = spawn(
+  CHROME,
+  ["--headless=new", "--disable-gpu", "--no-sandbox", `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profileDir}`, "about:blank"],
+  { stdio: "ignore" },
+);
+
+console.log(`Smoke test against ${WEB} (API ${API})\n`);
+try {
+  const health = await fetch(`${API}/health/db`).catch(() => null);
+  check("API and database are reachable", Boolean(health?.ok));
+  await connect();
+  await send("Page.enable");
+  await send("Network.enable");
+  const fixture = await providerOnboarding();
+  await bookingLifecycle(fixture);
+} catch (error) {
+  check("smoke test ran to the end", false, error.message);
+} finally {
+  ws?.close();
+  chrome.kill();
+  await sleep(300);
+  await rm(profileDir, { recursive: true, force: true });
+  const passed = results.filter(Boolean).length;
+  console.log(`\n${passed}/${results.length} checks passed`);
+  console.log(`Accounts created: ${providerEmail}, ${customerEmail}, smoke-other-${stamp}@example.com`);
+  process.exitCode = passed === results.length ? 0 : 1;
+}

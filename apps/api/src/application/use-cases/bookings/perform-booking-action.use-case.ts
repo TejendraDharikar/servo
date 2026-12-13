@@ -1,0 +1,43 @@
+import type { BookingAction, BookingDto } from "@servo/contracts";
+import type { UseCase } from "../../common/use-case.interface.js";
+import type { BookingRepository } from "../../ports/booking-repository.port.js";
+import type { BookingQueryService } from "../../ports/booking-query.port.js";
+import type { ProviderRepository } from "../../ports/provider-repository.port.js";
+import { ConflictError } from "../../../domain/errors/conflict.error.js";
+import { NotFoundError } from "../../../domain/errors/not-found.error.js";
+import { resolveBookingActor, withAllowedActions } from "./booking-access.js";
+
+export interface PerformBookingActionInput {
+  userId: string;
+  bookingId: string;
+  action: BookingAction;
+}
+
+export interface PerformBookingActionUseCase extends UseCase<PerformBookingActionInput, BookingDto> {}
+
+/** accept / reject / start / complete / cancel — rules live in the Booking entity. */
+export class PerformBookingAction implements PerformBookingActionUseCase {
+  constructor(
+    private readonly providers: ProviderRepository,
+    private readonly bookings: BookingRepository,
+    private readonly bookingQueries: BookingQueryService,
+  ) {}
+
+  async execute({ userId, bookingId, action }: PerformBookingActionInput): Promise<BookingDto> {
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking) throw new NotFoundError("Booking");
+
+    const actor = await resolveBookingActor(this.providers, userId, booking);
+    const previousStatus = booking.status;
+    booking.perform(action, actor);
+
+    const saved = await this.bookings.saveStatusChange(booking, previousStatus);
+    if (!saved) {
+      throw new ConflictError("This booking was just updated by someone else. Refresh and try again.");
+    }
+
+    const view = await this.bookingQueries.getById(booking.id);
+    if (!view) throw new NotFoundError("Booking");
+    return withAllowedActions(view, actor);
+  }
+}

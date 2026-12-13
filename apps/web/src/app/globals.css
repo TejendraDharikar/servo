@@ -5,6 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-brand-primary: #6041A5;
+  --color-brand-primary-hover: #50348D;
+  --color-brand-lavender: #F3EEFC;
+  --color-brand-lavender-border: #E2D6F7;
+  --color-brand-bg: #F8F9FC;
+  --color-brand-text: #22212A;
+  --color-brand-muted: #64748B;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
