@@ -64,6 +64,9 @@ services:
       DATABASE_URL: *database-url
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       CORS_ORIGIN: ${PUBLIC_URL:-http://localhost:8080}
+      # One proxy (Caddy) in front: trust its X-Forwarded-For for the client IP.
+      TRUST_PROXY: "1"
+      RATE_LIMIT: ${RATE_LIMIT:-true}
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -13,6 +13,7 @@ import { PrismaReviewRepository } from "./infrastructure/repositories/prisma-rev
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
+import { createRateLimiters, noRateLimits } from "./presentation/middleware/rate-limit.middleware.js";
 
 // Composition Root: Wire dependencies
 const databaseHealthChecker = new PrismaDatabaseHealthChecker();
@@ -38,6 +39,8 @@ const app = createApp({
     secureCookies: env.NODE_ENV === "production",
   },
   corsOrigin: env.CORS_ORIGIN,
+  trustProxy: env.TRUST_PROXY,
+  rateLimiters: env.RATE_LIMIT === "true" ? createRateLimiters() : noRateLimits,
 });
 
 const server = app.listen(env.PORT, () => {

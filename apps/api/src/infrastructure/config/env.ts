@@ -15,6 +15,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters long."),
   JWT_EXPIRES_IN: z.string().default("7d"),
   AUTH_COOKIE_NAME: z.string().default("servo_token"),
+  /** Number of reverse proxies in front of the API (1 behind Caddy). 0 = connect directly. */
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  /** Set to "false" only for load tests; rate limits are on by default. */
+  RATE_LIMIT: z.enum(["true", "false"]).default("true"),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

@@ -47,6 +47,7 @@ import {
 } from "./presentation/routes/catalog.routes.js";
 import { createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import { createExpressApp } from "./infrastructure/http/create-express-app.js";
+import type { RateLimiters } from "./presentation/middleware/rate-limit.middleware.js";
 
 export interface AppDependencies {
   checkDatabaseHealth: CheckDatabaseHealthUseCase;
@@ -66,6 +67,9 @@ export interface AppDependencies {
     secureCookies: boolean;
   };
   corsOrigin?: string;
+  /** Hops of trusted reverse proxy in front of the API (Express "trust proxy"). */
+  trustProxy?: number;
+  rateLimiters: RateLimiters;
 }
 
 export function createApp(deps: AppDependencies): Express {
@@ -131,7 +135,7 @@ export function createApp(deps: AppDependencies): Express {
   // Presentation routes
   const apiRouter = createApiRouter({
     healthRoutes: createHealthRoutes(healthController),
-    authRoutes: createAuthRoutes(authController, requireAuth),
+    authRoutes: createAuthRoutes(authController, requireAuth, deps.rateLimiters),
     categoryRoutes: createCategoryRoutes(catalogRouteDeps),
     serviceRoutes: createServiceRoutes(catalogRouteDeps),
     providerRoutes: createProviderRoutes(catalogRouteDeps),
@@ -143,7 +147,12 @@ export function createApp(deps: AppDependencies): Express {
   });
 
   // Infrastructure Express application
-  return createExpressApp({ apiRouter, corsOrigin: deps.corsOrigin });
+  return createExpressApp({
+    apiRouter,
+    corsOrigin: deps.corsOrigin,
+    trustProxy: deps.trustProxy,
+    apiRateLimit: deps.rateLimiters.api,
+  });
 }
 
 export default createApp;
