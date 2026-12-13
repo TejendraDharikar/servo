@@ -110,7 +110,13 @@ Can start alongside Phases 2–4; the testing item should not wait until the end
 - ✅ `npm audit` is clean: lockfile regenerated, Prisma 7.10.1, zod 4 in the web app, and
   an override for `effect` (pinned by Prisma's config package)
 - ⬜ CI: typecheck, lint, test on every push
-- ⬜ Error tracking and request logging
+- ✅ Request logging: one JSON line per request (pino) with a request id, also sent back as
+  `X-Request-Id`; cookies and auth headers are redacted; health checks aren't logged.
+  Readable single-line logs in development. `LOG_LEVEL` sets the detail
+- ✅ Unexpected errors go through one `ErrorReporter` (logs them with the request id; the 500
+  response quotes the id); crashes are logged before the process exits
+- ⬜ Send unexpected errors to a hosted tracker (e.g. Sentry): implement `ErrorReporter` and
+  pass it to `createApp` in `server.ts`; needs an account and DSN
 
 ## Phase 6 — Room rentals ⬜ (idea)
 
