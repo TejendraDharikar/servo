@@ -1,9 +1,10 @@
 "use client";
 
+import { Logo } from "@/components/brand/logo";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Wrench, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import AuthNav from "./auth-nav";
 
 export default function Navbar() {
@@ -26,18 +27,8 @@ export default function Navbar() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-8 max-w-7xl">
         {/* Brand Logo & Tagline */}
         <div className="flex items-center gap-6">
-          <Link href="/" className="group flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
-              <Wrench className="h-5 w-5" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-brand-text">
-                Servo
-              </span>
-              <span className="text-[10px] font-medium tracking-wide text-brand-muted -mt-1 hidden sm:block">
-                Find. Book. Done.
-              </span>
-            </div>
+          <Link href="/" aria-label="Servo home" className="group">
+            <Logo taglineClassName="hidden sm:block" />
           </Link>
 
           {/* Desktop Nav */}
@@ -46,10 +37,9 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  isActive(link.href)
-                    ? "bg-brand-lavender text-brand-primary font-semibold"
-                    : "text-zinc-600 hover:bg-zinc-100 hover:text-brand-text"
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={`link-underline mx-2.5 py-1 text-[0.97rem] font-medium ${
+                  isActive(link.href) ? "text-brand-primary" : "text-zinc-600 hover:text-brand-text"
                 }`}
               >
                 {link.name}

@@ -1,5 +1,6 @@
 import type {
   CategoryDto,
+  HighlightsDto,
   ListProviderReviewsQuery,
   ListProvidersQuery,
   ListServicesQuery,
@@ -16,6 +17,8 @@ type FetchOptions = RequestInit & { next?: { revalidate?: number | false; tags?:
 
 export const catalogApi = {
   listCategories: (init?: FetchOptions) => apiFetch<CategoryDto[]>("/categories", init),
+
+  getHighlights: (init?: FetchOptions) => apiFetch<HighlightsDto>("/highlights", init),
 
   listServices: (query: ListServicesQuery = {}, init?: FetchOptions) =>
     apiFetch<Paginated<ServiceDto>>(`/services${toQueryString(query)}`, init),

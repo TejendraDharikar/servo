@@ -128,7 +128,7 @@ export function ServicesDiscoveryView() {
             <SlidersHorizontal className="h-4 w-4 text-brand-primary" />
             <span>Filters</span>
             {hasActiveFilters && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-primary text-[10px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-primary text-[12px] font-bold text-white">
                 !
               </span>
             )}
@@ -277,7 +277,7 @@ export function ServicesDiscoveryView() {
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full accent-brand-primary cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-brand-muted">
+            <div className="flex justify-between text-[12px] text-brand-muted">
               <span>$50</span>
               <span>$150</span>
               <span>$250+</span>
@@ -355,7 +355,7 @@ export function ServicesDiscoveryView() {
             <ErrorState message={servicesQuery.error.message} onRetry={() => servicesQuery.refetch()} />
           ) : services.length > 0 ? (
             <div className={servicesQuery.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {services.map((service) => (
                   <ServiceCard key={service.id} service={service} />
                 ))}

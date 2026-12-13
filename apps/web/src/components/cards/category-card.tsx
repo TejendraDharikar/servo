@@ -34,7 +34,7 @@ export function CategoryCard({ category, isActive = false, onClick }: CategoryCa
       className={`group relative flex flex-col justify-between rounded-xl border p-5 transition-all duration-200 cursor-pointer ${
         isActive
           ? "border-brand-primary bg-brand-lavender/40 shadow-sm ring-1 ring-brand-primary"
-          : "border-zinc-200/80 bg-white hover:border-brand-primary/40 hover:bg-brand-lavender/10 hover:shadow-md"
+          : "border-zinc-200/80 bg-white lift hover:border-brand-primary/40 hover:bg-brand-lavender/10"
       }`}
     >
       <div className="flex items-start justify-between mb-4">

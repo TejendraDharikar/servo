@@ -1,5 +1,6 @@
+import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
-import { Wrench, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, CheckCircle2 } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -8,18 +9,8 @@ export default function Footer() {
         {/* Brand & Value Row */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-10 pb-12 border-b border-zinc-100">
           <div className="md:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-primary text-white shadow-sm">
-                <Wrench className="h-5 w-5" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-bold tracking-tight text-brand-text">
-                  Servo
-                </span>
-                <span className="text-[11px] font-medium tracking-wide text-brand-primary -mt-1">
-                  Find. Book. Done.
-                </span>
-              </div>
+            <Link href="/" aria-label="Servo home" className="group inline-flex">
+              <Logo markClassName="h-9 w-9" taglineClassName="text-brand-primary" />
             </Link>
 
             <p className="text-sm text-brand-muted max-w-sm leading-relaxed">
@@ -29,7 +20,7 @@ export default function Footer() {
             <div className="flex items-center gap-4 text-xs font-medium text-brand-text pt-2">
               <span className="inline-flex items-center gap-1.5 text-zinc-700">
                 <ShieldCheck className="h-4 w-4 text-brand-primary" />
-                100% Verified Pros
+                Real Reviews Only
               </span>
               <span className="inline-flex items-center gap-1.5 text-zinc-700">
                 <CheckCircle2 className="h-4 w-4 text-brand-primary" />

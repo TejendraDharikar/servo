@@ -214,10 +214,10 @@ function ListingRow({ listing }: { listing: HostListingDto }) {
             {listing.title}
           </Link>
           {listing.takenDown ? (
-            <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">Taken down</span>
+            <span className="rounded-full bg-red-50 px-2 py-0.5 text-[12px] font-semibold text-red-700">Taken down</span>
           ) : (
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${
                 listing.isActive ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600"
               }`}
             >
@@ -225,7 +225,7 @@ function ListingRow({ listing }: { listing: HostListingDto }) {
             </span>
           )}
           {listing.pendingRequests > 0 && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[12px] font-semibold text-amber-800">
               {listing.pendingRequests} new {listing.pendingRequests === 1 ? "request" : "requests"}
             </span>
           )}

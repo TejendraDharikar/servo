@@ -13,9 +13,9 @@ interface ServiceCardProps {
 
 export function ServiceCard({ service, showProvider = true }: ServiceCardProps) {
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-sm transition-all duration-200 hover:border-brand-primary/40 hover:shadow-md">
+    <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-sm lift hover:border-brand-primary/40">
       {/* Top Image & Category Tag */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
+      <div className="zoom-on-hover relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
         <RemoteImage
           src={service.imageUrl}
           alt={service.name}
@@ -77,7 +77,7 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
         {/* Footer: Price & Action */}
         <div className="flex items-center justify-between border-t border-zinc-100 pt-3">
           <div>
-            <span className="text-[11px] text-brand-muted block uppercase tracking-wider">Starts at</span>
+            <span className="text-[12px] text-brand-muted block uppercase tracking-wider">Starts at</span>
             <span className="text-lg font-bold text-brand-text">{formatPrice(service.price)}</span>
           </div>
 

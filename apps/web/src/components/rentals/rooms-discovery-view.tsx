@@ -29,7 +29,10 @@ const controlClass =
 export function RoomsDiscoveryView() {
   const searchParams = useSearchParams();
   const [area, setArea] = useState(searchParams.get("area") ?? "");
-  const [stayType, setStayType] = useState<StayType | "all">("all");
+  const [stayType, setStayType] = useState<StayType | "all">(() => {
+    const fromUrl = searchParams.get("stayType");
+    return fromUrl === "MONTHLY" || fromUrl === "NIGHTLY" ? fromUrl : "all";
+  });
   const [roomType, setRoomType] = useState<RoomType | "all">("all");
   const [maxPrice, setMaxPrice] = useState("");
   const [moveIn, setMoveIn] = useState("");
@@ -190,7 +193,7 @@ export function RoomsDiscoveryView() {
             {total} {total === 1 ? "room" : "rooms"}
           </p>
           <div
-            className={`grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 ${
+            className={`stagger grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 ${
               roomsQuery.isPlaceholderData ? "opacity-60 transition-opacity" : ""
             }`}
           >
