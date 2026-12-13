@@ -336,6 +336,8 @@ export type RoomListingDto = {
   reviewsCount: number;
   host: PublicHostDto;
   createdAt: string;
+  /** On a single room, for a signed-in viewer: whether they have already reported it. */
+  reportedByMe?: boolean;
 };
 
 /** A listing as its host sees it. */
@@ -482,4 +484,20 @@ export type ListRentalsQuery = {
 
 export type UpdateRentalRequest = {
   action: RentalAction;
+};
+
+export const ReportReason = {
+  SCAM: "SCAM",
+  MISLEADING: "MISLEADING",
+  UNSAFE: "UNSAFE",
+  DISCRIMINATION: "DISCRIMINATION",
+  INAPPROPRIATE: "INAPPROPRIATE",
+  OTHER: "OTHER",
+} as const;
+export type ReportReason = (typeof ReportReason)[keyof typeof ReportReason];
+
+export type ReportListingRequest = {
+  reason: ReportReason;
+  /** Required when the reason is OTHER. */
+  details?: string | null;
 };

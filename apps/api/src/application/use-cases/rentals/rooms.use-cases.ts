@@ -1,7 +1,18 @@
 import type { Paginated, RoomListingDto, RoomReviewDto } from "@servo/contracts";
-import type { HostRepository } from "../../ports/rental-repositories.port.js";
+import { randomUUID } from "node:crypto";
+import type {
+  HostRepository,
+  ListingReportRepository,
+  ListingRepository,
+} from "../../ports/rental-repositories.port.js";
 import type { ListingFilters, RentalQueryService } from "../../ports/rental-query.port.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
+import { ConflictError } from "../../../domain/errors/conflict.error.js";
+import {
+  ListingReport,
+  REPORTS_NEEDING_ATTENTION,
+  type ReportReason,
+} from "../../../domain/entities/listing-report.entity.js";
 
 export class SearchListings {
   constructor(private readonly queries: RentalQueryService) {}
@@ -15,6 +26,7 @@ export class GetListing {
   constructor(
     private readonly hosts: HostRepository,
     private readonly queries: RentalQueryService,
+    private readonly reports: ListingReportRepository,
   ) {}
 
   /** Hidden rooms are visible only to their host. */
@@ -25,7 +37,8 @@ export class GetListing {
       const host = userId ? await this.hosts.findByUserId(userId) : null;
       if (host?.id !== listing.host.id) throw new NotFoundError("Room");
     }
-    return listing;
+    if (!userId) return listing;
+    return { ...listing, reportedByMe: await this.reports.hasReported(listing.id, userId) };
   }
 }
 
@@ -36,5 +49,34 @@ export class ListRoomReviews {
     const reviews = await this.queries.listRoomReviews(listingId, { page, limit });
     if (!reviews) throw new NotFoundError("Room");
     return reviews;
+  }
+}
+
+export class ReportListing {
+  constructor(
+    private readonly listings: ListingRepository,
+    private readonly reports: ListingReportRepository,
+  ) {}
+
+  /** `needsAttention` is true once several people have open reports on the room. */
+  async execute({
+    userId,
+    listingId,
+    reason,
+    details,
+  }: {
+    userId: string;
+    listingId: string;
+    reason: ReportReason;
+    details?: string | null;
+  }): Promise<{ openReports: number; needsAttention: boolean }> {
+    const listing = await this.listings.findRequestable(listingId);
+    // Hidden rooms are "not found" to everyone but their host, who can't report them anyway.
+    if (!listing || !listing.isActive) throw new NotFoundError("Room");
+
+    const report = ListingReport.file({ id: randomUUID(), listing, reporterId: userId, reason, details });
+    const { created, openReports } = await this.reports.create(report);
+    if (!created) throw new ConflictError("You've already reported this room. We'll look into it.");
+    return { openReports, needsAttention: openReports >= REPORTS_NEEDING_ATTENTION };
   }
 }

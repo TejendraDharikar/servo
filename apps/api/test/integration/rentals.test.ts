@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { pino } from "pino";
 import { buildApp, prisma, request, resetDatabase, signUp } from "./helpers.js";
 
 const app = buildApp();
@@ -337,5 +338,68 @@ describe("stay reviews", () => {
     });
     // The renter doesn't get the reputation block on their own view.
     expect((await getStay(renter.cookie, asked.body.data.id)).body.data.renterReputation).toBeUndefined();
+  });
+});
+
+describe("reporting a room", () => {
+  const report = (cookie: string | null, roomId: string, body: Record<string, unknown>) => {
+    const req = request(app).post(`/api/rooms/${roomId}/report`);
+    return (cookie ? req.set("Cookie", cookie) : req).send(body);
+  };
+
+  it("lets signed-in people report a room once, without telling the host who", async () => {
+    const { host, renter, room } = await rentals();
+    expect((await report(null, room.id, { reason: "SCAM" })).status).toBe(401);
+
+    const before = await request(app).get(`/api/rooms/${room.id}`).set("Cookie", renter.cookie);
+    expect(before.body.data.reportedByMe).toBe(false);
+
+    const filed = await report(renter.cookie, room.id, { reason: "SCAM", details: "Asked me to pay by gift card." });
+    expect(filed.status).toBe(201);
+    expect((await report(renter.cookie, room.id, { reason: "UNSAFE" })).status).toBe(409);
+
+    const after = await request(app).get(`/api/rooms/${room.id}`).set("Cookie", renter.cookie);
+    expect(after.body.data.reportedByMe).toBe(true);
+    expect((await request(app).get(`/api/rooms/${room.id}`)).body.data.reportedByMe).toBeUndefined();
+
+    // Nothing about reports reaches the host.
+    const hostViews = await Promise.all([
+      request(app).get("/api/hosting/listings").set("Cookie", host.cookie),
+      request(app).get(`/api/rooms/${room.id}`).set("Cookie", host.cookie),
+    ]);
+    for (const res of hostViews) expect(JSON.stringify(res.body)).not.toMatch(/gift card|Remy|SCAM/);
+    expect(hostViews[1].body.data.reportedByMe).toBe(false);
+    expect(await prisma.listingReport.count({ where: { listingId: room.id, status: "OPEN" } })).toBe(1);
+  });
+
+  it("checks the reason, and refuses your own room and hidden rooms", async () => {
+    const { host, renter, room } = await rentals();
+    expect((await report(renter.cookie, room.id, { reason: "BORING" })).status).toBe(400);
+    const other = await report(renter.cookie, room.id, { reason: "OTHER" });
+    expect(other.status).toBe(400);
+    expect(other.body.message).toMatch(/Tell us what's wrong/);
+    expect((await report(host.cookie, room.id, { reason: "SCAM" })).status).toBe(403);
+
+    await request(app).patch(`/api/hosting/listings/${room.id}`).set("Cookie", host.cookie).send({ isActive: false });
+    expect((await report(renter.cookie, room.id, { reason: "SCAM" })).status).toBe(404);
+  });
+
+  it("flags a room in the logs once three people have reported it", async () => {
+    const lines: string[] = [];
+    const logger = pino({ level: "warn" }, { write: (line: string) => lines.push(line) });
+    const loggedApp = buildApp({ overrides: { logger } });
+    const { room } = await rentals();
+    const flagged = () => lines.filter((l) => l.includes("Room has several open reports"));
+
+    for (let i = 1; i <= 3; i++) {
+      const reporter = await signUp(app, "CUSTOMER", `Reporter ${i}`);
+      const res = await request(loggedApp)
+        .post(`/api/rooms/${room.id}/report`)
+        .set("Cookie", reporter.cookie)
+        .send({ reason: "MISLEADING" });
+      expect(res.status).toBe(201);
+      expect(flagged()).toHaveLength(i < 3 ? 0 : 1);
+    }
+    expect(JSON.parse(flagged()[0])).toMatchObject({ listingId: room.id, openReports: 3 });
   });
 });

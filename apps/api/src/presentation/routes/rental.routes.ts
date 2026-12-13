@@ -22,12 +22,13 @@ export function createHostingRoutes({ controller, requireAuth }: RentalRoutesDep
   return router;
 }
 
-/** /api/rooms: public search and room pages. */
-export function createRoomRoutes({ controller, optionalAuth }: RentalRoutesDependencies): Router {
+/** /api/rooms: public search and room pages; signed-in users can report a room. */
+export function createRoomRoutes({ controller, optionalAuth, requireAuth }: RentalRoutesDependencies): Router {
   const router = Router();
   router.get("/", controller.searchListings);
   router.get("/:id", optionalAuth, controller.getListing);
   router.get("/:id/reviews", controller.listRoomReviews);
+  router.post("/:id/report", requireAuth, controller.reportListing);
   return router;
 }
 

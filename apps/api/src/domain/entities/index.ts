@@ -6,3 +6,4 @@ export * from "./review.entity.js";
 export * from "./room-listing.entity.js";
 export * from "./rental-request.entity.js";
 export * from "./stay-review.entity.js";
+export * from "./listing-report.entity.js";

@@ -15,6 +15,7 @@ import {
   PrismaListingRepository,
   PrismaRentalRepository,
   PrismaStayReviewRepository,
+  PrismaListingReportRepository,
 } from "./infrastructure/repositories/prisma-rental.repositories.js";
 import { PrismaRentalQueryService } from "./infrastructure/repositories/prisma-rental-query.service.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
@@ -48,6 +49,7 @@ const app = createApp({
   listingRepository: new PrismaListingRepository(),
   rentalRepository: new PrismaRentalRepository(),
   stayReviewRepository: new PrismaStayReviewRepository(),
+  listingReportRepository: new PrismaListingReportRepository(),
   rentalQueries: new PrismaRentalQueryService(),
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,

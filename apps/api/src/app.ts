@@ -15,6 +15,7 @@ import type {
   ListingRepository,
   RentalRepository,
   StayReviewRepository,
+  ListingReportRepository,
 } from "./application/ports/rental-repositories.port.js";
 import type { RentalQueryService } from "./application/ports/rental-query.port.js";
 import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
@@ -46,7 +47,7 @@ import {
   UpdateListing,
   UpsertMyHostProfile,
 } from "./application/use-cases/rentals/hosting.use-cases.js";
-import { GetListing, ListRoomReviews, SearchListings } from "./application/use-cases/rentals/rooms.use-cases.js";
+import { GetListing, ListRoomReviews, ReportListing, SearchListings } from "./application/use-cases/rentals/rooms.use-cases.js";
 import {
   GetRental,
   ListMyRentals,
@@ -93,6 +94,7 @@ export interface AppDependencies {
   listingRepository: ListingRepository;
   rentalRepository: RentalRepository;
   stayReviewRepository: StayReviewRepository;
+  listingReportRepository: ListingReportRepository;
   rentalQueries: RentalQueryService;
   auth: {
     cookieName: string;
@@ -126,6 +128,7 @@ export function createApp(deps: AppDependencies): Express {
     listingRepository,
     rentalRepository,
     stayReviewRepository,
+    listingReportRepository,
     rentalQueries,
   } = deps;
 
@@ -176,13 +179,14 @@ export function createApp(deps: AppDependencies): Express {
     updateListing: new UpdateListing(hostRepository, listingRepository, rentalQueries),
     deleteListing: new DeleteListing(hostRepository, listingRepository),
     searchListings: new SearchListings(rentalQueries),
-    getListing: new GetListing(hostRepository, rentalQueries),
+    getListing: new GetListing(hostRepository, rentalQueries, listingReportRepository),
     requestStay: new RequestStay(listingRepository, rentalRepository, rentalQueries),
     listMyRentals: new ListMyRentals(hostRepository, rentalQueries),
     getRental: new GetRental(rentalQueries),
     performRentalAction: new PerformRentalAction(rentalRepository, rentalQueries),
     reviewStay: new ReviewStay(rentalRepository, stayReviewRepository, rentalQueries),
     listRoomReviews: new ListRoomReviews(rentalQueries),
+    reportListing: new ReportListing(listingRepository, listingReportRepository),
   });
   const rentalRouteDeps = {
     controller: rentalController,

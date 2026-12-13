@@ -2,6 +2,7 @@ import type { RoomListing } from "../../domain/entities/room-listing.entity.js";
 import type { RentalRequest, RequestableListing } from "../../domain/entities/rental-request.entity.js";
 import type { RentalStatus } from "../../domain/enums/rental.enum.js";
 import type { StayReview } from "../../domain/entities/stay-review.entity.js";
+import type { ListingReport } from "../../domain/entities/listing-report.entity.js";
 
 export interface HostProfileRecord {
   id: string;
@@ -49,4 +50,13 @@ export interface StayReviewRepository {
    * Returns false if this side already reviewed the stay.
    */
   create(review: StayReview): Promise<boolean>;
+}
+
+export interface ListingReportRepository {
+  /**
+   * Saves a report. `created` is false if this person already reported the room.
+   * `openReports` counts the room's open reports, including this one.
+   */
+  create(report: ListingReport): Promise<{ created: boolean; openReports: number }>;
+  hasReported(listingId: string, reporterId: string): Promise<boolean>;
 }
