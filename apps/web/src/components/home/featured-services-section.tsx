@@ -13,7 +13,7 @@ export async function FeaturedServicesSection() {
 
   return (
     <section className="py-16 md:py-20 bg-brand-bg border-b border-zinc-200/60">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
+      <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -41,7 +41,7 @@ export async function FeaturedServicesSection() {
         {result === null ? (
           <SectionUnavailable what="Featured services" />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredServices.map((service) => (
               <ServiceCard key={service.id} service={service} />
             ))}

@@ -11,7 +11,7 @@ interface ProviderCardProps {
 
 export function ProviderCard({ provider }: ProviderCardProps) {
   return (
-    <article className="group flex flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-6 shadow-sm transition-all duration-200 hover:border-brand-primary/40 hover:shadow-md">
+    <article className="group flex flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-6 shadow-sm lift hover:border-brand-primary/40">
       <div>
         {/* Header: Photo + Info */}
         <div className="flex items-start gap-4 mb-4">
@@ -68,12 +68,12 @@ export function ProviderCard({ provider }: ProviderCardProps) {
         {/* Services Offered Tags */}
         {provider.servicesOffered.length > 0 && (
           <div className="mb-4">
-            <span className="text-[11px] font-medium text-brand-muted uppercase tracking-wider block mb-1.5">
+            <span className="text-[12px] font-medium text-brand-muted uppercase tracking-wider block mb-1.5">
               Specialties
             </span>
             <div className="flex flex-wrap gap-1">
               {provider.servicesOffered.map((service) => (
-                <span key={service} className="rounded bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-700">
+                <span key={service} className="rounded bg-zinc-100 px-2 py-0.5 text-[12px] text-zinc-700">
                   {service}
                 </span>
               ))}
@@ -87,7 +87,7 @@ export function ProviderCard({ provider }: ProviderCardProps) {
         <div>
           {provider.startingPrice !== null && (
             <>
-              <span className="text-[11px] text-brand-muted block uppercase tracking-wider">Starts at</span>
+              <span className="text-[12px] text-brand-muted block uppercase tracking-wider">Starts at</span>
               <span className="text-base font-bold text-brand-text">{formatPrice(provider.startingPrice)}</span>
             </>
           )}

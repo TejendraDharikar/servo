@@ -182,6 +182,16 @@ one person keeps one history across services and rooms. **Both monthly and night
 
 **Done when:** a host can list a room and a renter can find it, request it, and get an answer. ✅
 
+## Phase 7 — Look and feel 🚧
+
+- ✅ Real fonts, self-hosted with `next/font`: Fraunces for headings, Figtree for text. Before
+  this, a broken `--font-sans` variable meant every page fell back to the browser's serif
+- ✅ Larger type scale (`text-xs` to `text-xl` each a step up; the smallest labels from
+  10–11px to 12px), warmer background and darker secondary text
+- ✅ Motion: pages ease in, card grids rise in one after another, home sections fade up as
+  they scroll into view, cards lift and their photos zoom on hover, nav links underline,
+  buttons press; all off when the visitor prefers reduced motion
+
 ## Later / ideas
 
 - Admin area: verify providers, manage categories

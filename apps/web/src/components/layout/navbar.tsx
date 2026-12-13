@@ -34,7 +34,7 @@ export default function Navbar() {
               <span className="text-xl font-bold tracking-tight text-brand-text">
                 Servo
               </span>
-              <span className="text-[10px] font-medium tracking-wide text-brand-muted -mt-1 hidden sm:block">
+              <span className="text-[12px] font-medium tracking-wide text-brand-muted -mt-1 hidden sm:block">
                 Find. Book. Done.
               </span>
             </div>
@@ -46,10 +46,9 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  isActive(link.href)
-                    ? "bg-brand-lavender text-brand-primary font-semibold"
-                    : "text-zinc-600 hover:bg-zinc-100 hover:text-brand-text"
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={`link-underline mx-2.5 py-1 text-[0.97rem] font-medium ${
+                  isActive(link.href) ? "text-brand-primary" : "text-zinc-600 hover:text-brand-text"
                 }`}
               >
                 {link.name}

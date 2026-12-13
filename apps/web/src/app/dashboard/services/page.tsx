@@ -72,7 +72,7 @@ export default function DashboardServicesPage() {
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <h3 className="truncate font-semibold text-brand-text">{service.name}</h3>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${
                         service.isActive ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600"
                       }`}
                     >

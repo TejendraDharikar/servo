@@ -125,7 +125,7 @@ export function ProvidersDiscoveryView() {
             <SlidersHorizontal className="h-4 w-4 text-brand-primary" />
             <span>Filters</span>
             {hasActiveFilters && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-primary text-[10px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-primary text-[12px] font-bold text-white">
                 !
               </span>
             )}
@@ -287,7 +287,7 @@ export function ProvidersDiscoveryView() {
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full accent-brand-primary cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-brand-muted">
+            <div className="flex justify-between text-[12px] text-brand-muted">
               <span>$70</span>
               <span>$135</span>
               <span>$200+</span>
@@ -363,7 +363,7 @@ export function ProvidersDiscoveryView() {
             <ErrorState message={providersQuery.error.message} onRetry={() => providersQuery.refetch()} />
           ) : providers.length > 0 ? (
             <div className={providersQuery.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {providers.map((provider) => (
                   <ProviderCard key={provider.id} provider={provider} />
                 ))}

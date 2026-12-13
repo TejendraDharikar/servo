@@ -127,7 +127,7 @@ function ReportsQueue() {
                     </div>
                     <div className="text-right">
                       <p className="text-lg font-extrabold tabular-nums">{item.openReports}</p>
-                      <p className="text-[11px] text-brand-muted">
+                      <p className="text-[12px] text-brand-muted">
                         open of {item.totalReports}
                       </p>
                     </div>
