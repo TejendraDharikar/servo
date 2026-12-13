@@ -82,7 +82,12 @@ Can start alongside Phases 2–4; the testing item should not wait until the end
 - ⬜ Automated tests: use-case unit tests (ports are already mockable) and API integration
   tests against a test database
 - ⬜ Rate limiting on auth endpoints; security headers (helmet)
-- ⬜ Stop committing `apps/api/dist`; add it to `.gitignore`
+- ✅ Stop committing build output (`dist/` is ignored)
+- ✅ Containers: API and web images, docker compose stack with Postgres, migrations and a
+  proxy (see `deploy/README.md`)
+- ✅ Browser smoke test for the main flows (`node e2e/smoke.mjs`)
+- ⬜ Upgrade Next.js to 16.4.5 or later: `npm audit` reports critical advisories for
+  16.4.0 (including RCE in the image optimizer)
 - ⬜ CI: typecheck, lint, test on every push
 - ⬜ Error tracking and request logging
 

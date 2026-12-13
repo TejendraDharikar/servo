@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { HeroSection } from "@/components/home/hero-section";
@@ -9,7 +10,11 @@ import { TrustSafetySection } from "@/components/home/trust-safety-section";
 import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { CtaSection } from "@/components/home/cta-section";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  // Render per request rather than at build time: the API isn't reachable during the
+  // image build. API responses are still cached for 60 s by the sections' fetches.
+  await connection();
+
   return (
     <div className="flex min-h-screen flex-col bg-brand-bg text-brand-text">
       <Navbar />
