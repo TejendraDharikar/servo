@@ -11,6 +11,8 @@ function toDomain(record: PrismaUser): User {
     passwordHash: record.passwordHash,
     phone: record.phone,
     role: record.role as UserRole,
+    sessionVersion: record.sessionVersion,
+    deletedAt: record.deletedAt,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });

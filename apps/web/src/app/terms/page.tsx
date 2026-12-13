@@ -153,11 +153,15 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          You can stop using Servo at any time and ask us to delete your account; see the{" "}
+          You can delete your account at any time in{" "}
+          <Link href="/account" className="font-semibold text-brand-primary hover:underline">
+            account settings
+          </Link>
+          , once any accepted bookings or stays are finished or cancelled; the{" "}
           <Link href="/privacy#your-choices" className="font-semibold text-brand-primary hover:underline">
             privacy policy
-          </Link>
-          . We may suspend or close accounts that break these terms.
+          </Link>{" "}
+          explains what&apos;s kept. We may suspend or close accounts that break these terms.
         </p>
       </>
     ),

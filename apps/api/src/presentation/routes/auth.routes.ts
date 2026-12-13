@@ -13,6 +13,10 @@ export function createAuthRoutes(
   router.post("/login", limits.login, controller.login);
   router.post("/logout", controller.logout);
   router.get("/me", requireAuth, controller.me);
+  router.patch("/me", requireAuth, controller.updateMe);
+  // Both check the current password, so they share the failed sign-in limit.
+  router.post("/password", requireAuth, limits.login, controller.changePassword);
+  router.delete("/me", requireAuth, limits.login, controller.deleteMe);
 
   return router;
 }
