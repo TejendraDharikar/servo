@@ -118,6 +118,17 @@ export default function RegisterPage() {
             >
               {registerUser.isPending ? "Creating account…" : "Sign Up"}
             </button>
+            <p className="text-center text-xs text-muted-foreground">
+              By signing up you agree to the{" "}
+              <Link href="/terms" className="font-semibold text-foreground hover:underline">
+                terms of service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="font-semibold text-foreground hover:underline">
+                privacy policy
+              </Link>
+              .
+            </p>
           </form>
 
           <p className="text-center text-xs text-muted-foreground">
