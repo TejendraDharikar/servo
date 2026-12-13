@@ -588,6 +588,29 @@ async function moderation({ hostToken, customerToken, roomId }) {
   check("customers see the verified pro", pro.data?.isVerified === true);
 }
 
+// ---------- account settings ----------
+async function accountSettings() {
+  const email = `smoke-leaver-${stamp}@example.com`;
+  const token = await register(email, "Smoke Leaver", "CUSTOMER");
+  await signInAs(token);
+  await goto("/account");
+  check("account page shows the details", await waitFor("Delete my account"));
+
+  await fill("#name", "Smoke Leaver Renamed");
+  await fill("#phone", "+1 555 0199");
+  await clickButton("Save details");
+  check("details save", await waitFor("Saved"));
+  const me = await apiAs(token, "GET", "/auth/me");
+  check("new name and phone are stored", me.user.name === "Smoke Leaver Renamed" && me.user.phone === "+1 555 0199");
+
+  await fill("#delete-password", "password123");
+  await evaluate(`(() => { document.querySelector('input[type="checkbox"]').click(); return true; })()`);
+  await clickButton("Delete my account");
+  check("deleting signs out and leaves the page", await waitFor(`location.pathname === "/"`, { expression: true }));
+  const after = await fetch(`${API}/auth/me`, { headers: { Cookie: `servo_token=${token}` } });
+  check("the old session no longer works", after.status === 401, `status ${after.status}`);
+}
+
 // ---------- run ----------
 const profileDir = await mkdtemp(join(tmpdir(), "servo-smoke-"));
 const chrome = spawn(
@@ -606,6 +629,7 @@ try {
   const fixture = await providerOnboarding();
   const renter = await bookingLifecycle(fixture);
   await moderation(await stayReviews(await roomRentals(renter)));
+  await accountSettings();
 } catch (error) {
   check("smoke test ran to the end", false, error.message);
 } finally {
@@ -615,6 +639,6 @@ try {
   await rm(profileDir, { recursive: true, force: true });
   const passed = results.filter(Boolean).length;
   console.log(`\n${passed}/${results.length} checks passed`);
-  console.log(`Accounts created: ${providerEmail}, ${customerEmail}, ${hostEmail}, smoke-other-${stamp}@example.com`);
+  console.log(`Accounts created: ${providerEmail}, ${customerEmail}, ${hostEmail}, smoke-other-${stamp}@example.com, smoke-leaver-${stamp}@example.com (deleted)`);
   process.exitCode = passed === results.length ? 0 : 1;
 }

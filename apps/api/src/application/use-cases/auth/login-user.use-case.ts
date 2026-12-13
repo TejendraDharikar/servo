@@ -23,17 +23,16 @@ export class LoginUser implements LoginUserUseCase {
     const user = await this.users.findByEmail(input.email.trim().toLowerCase());
 
     // Same message for unknown email and wrong password, to avoid leaking which accounts exist.
-    const passwordMatches = user
-      ? await this.passwordHasher.compare(input.password, user.passwordHash)
-      : false;
+    const passwordMatches =
+      user && !user.isDeleted ? await this.passwordHasher.compare(input.password, user.passwordHash) : false;
 
-    if (!user || !passwordMatches) {
+    if (!user || user.isDeleted || !passwordMatches) {
       throw new UnauthorizedError("Invalid email or password.");
     }
 
     return {
       user: toAuthUserDto(user),
-      token: this.tokens.sign({ sub: user.id, role: user.role }),
+      token: this.tokens.sign({ sub: user.id, role: user.role, ver: user.sessionVersion }),
     };
   }
 }

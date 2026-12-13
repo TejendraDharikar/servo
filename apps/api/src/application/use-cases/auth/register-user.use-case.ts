@@ -48,7 +48,7 @@ export class RegisterUser implements RegisterUserUseCase {
 
     return {
       user: toAuthUserDto(created),
-      token: this.tokens.sign({ sub: created.id, role: created.role }),
+      token: this.tokens.sign({ sub: created.id, role: created.role, ver: created.sessionVersion }),
     };
   }
 }

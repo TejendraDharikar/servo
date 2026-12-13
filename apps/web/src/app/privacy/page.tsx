@@ -40,9 +40,10 @@ const sections: LegalSection[] = [
             rooms.
           </li>
           <li>
-            <strong>Technical data:</strong> our servers log each request, including your IP address, browser
-            type and the page asked for, to keep Servo running and secure. Your IP address is also used for a
-            short time to limit repeated requests, such as many sign-in attempts in a row.
+            <strong>Technical data:</strong> our servers log each request (what was asked for, the result and
+            the time) to keep Servo running and secure. The companies that host Servo may also record your IP
+            address. Our servers use your IP address for a short time to limit repeated requests, such as many
+            sign-in attempts in a row.
           </li>
         </ul>
         <p>We don&apos;t take payments, so we never see card or bank details.</p>
@@ -117,17 +118,23 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Pros can edit their profile and services, and hosts their profile and rooms, at any time; hosts can
-          hide or delete rooms too. You can also ask us to:
+          In{" "}
+          <Link href="/account" className="font-semibold text-brand-primary hover:underline">
+            account settings
+          </Link>{" "}
+          you can change your name, phone number and password, and delete your account. Pros can edit their
+          profile and services, and hosts their profile and rooms; hosts can hide or delete rooms too. You can
+          also ask us to:
         </p>
         <ul>
           <li>send you a copy of the data we hold about you</li>
-          <li>correct something you can&apos;t change yourself, such as your name or phone number</li>
-          <li>delete your account and the data tied to it</li>
+          <li>correct something you can&apos;t change yourself, such as your email</li>
         </ul>
         <p>
-          When we delete an account, we may keep what the law or the safety of others needs, such as records of
-          reports and admin decisions.
+          Deleting your account wipes your name, email, phone and profiles, takes your services and rooms off
+          Servo and signs you out everywhere. Finished bookings, stays and reviews stay in the other
+          person&apos;s history, shown as from &quot;Deleted user&quot;, and we keep records of reports and admin
+          decisions.
         </p>
         <ContactLine purpose="To make any of these requests," />
       </>

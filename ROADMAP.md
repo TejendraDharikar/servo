@@ -210,6 +210,13 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Privacy policy (`/privacy`) and terms of service (`/terms`) in plain language, matching
   what the app actually collects, shows and does; linked from the footer and sign-up.
   `CONTACT_EMAIL` sets the address they give for data and account requests
+- ✅ Account settings (`/account`): change name and phone (hosts must keep one), change
+  password (signs out every other device), delete account. Deleting cancels pending requests,
+  takes services and rooms off Servo, wipes personal details and keeps finished bookings, stays
+  and reviews for the other person as "Deleted user"; it waits while a booking or stay is
+  accepted or under way, and admins can't delete themselves
+- ✅ Sessions are checked against the account on every request: a password change or deletion
+  ends old sessions at once, and role changes apply straight away
 
 ## Later / ideas
 

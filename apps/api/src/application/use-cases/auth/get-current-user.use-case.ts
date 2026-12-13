@@ -14,7 +14,7 @@ export class GetCurrentUser implements GetCurrentUserUseCase {
 
   async execute({ userId }: GetCurrentUserInput): Promise<AuthUserDto> {
     const user = await this.users.findById(userId);
-    if (!user) {
+    if (!user || user.isDeleted) {
       throw new UnauthorizedError("Your session is no longer valid. Please sign in again.");
     }
     return toAuthUserDto(user);
