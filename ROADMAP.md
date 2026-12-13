@@ -145,7 +145,13 @@ one person keeps one history across services and rooms. **Both monthly and night
   rooms), listing forms; navbar links. Seeded demo hosts, rooms and stays
 - ✅ Tests: unit tests for the stay rules and dates; integration tests for privacy, overlap
   races, ownership and dates; the browser smoke test covers hosting, requesting and accepting
-- ⬜ Reviews both ways after a stay ends (renter reviews the room, host reviews the renter)
+- ✅ Reviews both ways after a stay ends (`POST /api/rentals/:id/review`): the renter reviews
+  the room and host, the host reviews the renter, within 14 days of the host ending the stay.
+  Reviews are blind: each stays hidden from the other side until both have reviewed or the
+  window closes, so neither can answer a bad review with a revenge one
+- ✅ Room and host ratings from published renter reviews (`GET /api/rooms/:id/reviews`, shown
+  on room pages and cards); hosts see what other hosts said about a renter, and how many
+  stays they've finished, when looking at a request
 - ⬜ Report a listing, and let an admin verify hosts or switch off someone's hosting (needs
   the admin area)
 - ⬜ Clear guidance on deposits and agreements. Payments and contracts stay outside Servo

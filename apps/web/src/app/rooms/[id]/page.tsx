@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { RequestStayForm } from "@/components/rentals/request-stay-form";
+import { RoomReviews } from "@/components/rentals/room-reviews";
+import { RoomRating } from "@/components/rentals/stay-reviews";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useHostProfile, useRoom } from "@/hooks/use-rentals";
@@ -87,9 +89,12 @@ function Room({ id }: { id: string }) {
               <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-zinc-700">{ROOM_TYPE_LABEL[room.roomType]}</span>
             </div>
             <h1 className="mb-2 text-3xl font-extrabold tracking-tight">{room.title}</h1>
-            <p className="inline-flex items-center gap-1.5 text-sm text-brand-muted">
-              <MapPin className="h-4 w-4" />
-              {room.area}
+            <p className="flex flex-wrap items-center gap-3 text-sm text-brand-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-4 w-4" />
+                {room.area}
+              </span>
+              <RoomRating rating={room.rating} reviewsCount={room.reviewsCount} />
             </p>
           </div>
 
@@ -135,8 +140,16 @@ function Room({ id }: { id: string }) {
               )}
             </h2>
             <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-zinc-700">{room.host.about}</p>
-            <p className="text-xs text-brand-muted">On Servo since {formatMonthYear(room.host.memberSince)}</p>
+            <p className="text-xs text-brand-muted">
+              On Servo since {formatMonthYear(room.host.memberSince)}
+              {room.host.reviewsCount > 0 &&
+                ` · ${room.host.rating.toFixed(1)} from ${room.host.reviewsCount} ${
+                  room.host.reviewsCount === 1 ? "review" : "reviews"
+                } across their rooms`}
+            </p>
           </section>
+
+          <RoomReviews roomId={room.id} total={room.reviewsCount} />
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">

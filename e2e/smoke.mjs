@@ -4,7 +4,7 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
-// Covers provider onboarding, the booking lifecycle, reviews and room rentals.
+// Covers provider onboarding, the booking lifecycle, reviews, room rentals and stay reviews.
 // It creates its own provider, service and customer (unique emails), so it needs no seed
 // data. Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
@@ -47,6 +47,17 @@ async function register(email, name, role) {
   return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
 }
 const getJson = async (path) => (await fetch(API + path)).json();
+/** Calls the API as a signed-in user. */
+async function apiAs(token, method, path, body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: { "Content-Type": "application/json", Cookie: `servo_token=${token}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${json.message}`);
+  return json.data;
+}
 
 // ---------- minimal Chrome DevTools Protocol client ----------
 let ws;
@@ -395,6 +406,63 @@ async function roomRentals({ customerToken }) {
     "renter now sees the address and phone",
     (await waitFor(roomAddress)) && (await waitFor("+1 555 0199")),
   );
+
+  return { hostToken, customerToken, roomId };
+}
+
+async function stayReviews({ hostToken, customerToken, roomId }) {
+  // A stay from today that has already ended (set up through the API).
+  const stay = await apiAs(customerToken, "POST", "/rentals", {
+    listingId: roomId,
+    startDate: localDate(0),
+    endDate: localDate(2),
+  });
+  for (const action of ["accept", "start", "end"]) {
+    await apiAs(hostToken, "PATCH", `/rentals/${stay.id}`, { action });
+  }
+
+  await signInAs(customerToken);
+  await goto(`/stays/${stay.id}`);
+  check("renter is asked to review", await waitFor(`How was your stay at ${roomTitle}?`));
+  await clickButton("Post review");
+  check("a stay rating is required", await waitFor("Choose a rating from 1 to 5 stars."));
+  await evaluate(`document.querySelector('input[name="rating"][value="5"]').click()`);
+  await fill("#comment", `Peaceful garden room ${stamp}`);
+  await clickButton("Post review");
+  check(
+    "renter's review stays hidden until the host reviews",
+    (await waitFor("Your review")) && (await waitFor("Hidden from Smoke Host until they review too")),
+  );
+
+  await signInAs(hostToken);
+  await goto(`/stays/${stay.id}`);
+  check("host is asked to review the guest", await waitFor("How was Smoke Customer as a guest?"));
+  check(
+    "host can't see the renter's review yet",
+    !(await evaluate(`document.body.innerText.includes(${JSON.stringify(`Peaceful garden room ${stamp}`)})`)),
+  );
+  await evaluate(`document.querySelector('input[name="rating"][value="4"]').click()`);
+  await fill("#comment", "Friendly and tidy guest.");
+  await clickButton("Post review");
+  check(
+    "both reviews are published once both are in",
+    (await waitFor("Smoke Customer's review")) && (await waitFor(`Peaceful garden room ${stamp}`)),
+  );
+
+  await signInAs(customerToken);
+  await goto(`/stays/${stay.id}`);
+  check("renter sees the host's review", await waitFor("Friendly and tidy guest."));
+
+  await signInAs(null);
+  await goto(`/rooms/${roomId}`);
+  check(
+    "the room shows the renter's review",
+    (await waitFor("Reviews (1)")) && (await waitFor(`Peaceful garden room ${stamp}`)) && (await waitFor("Smoke C.")),
+  );
+  check(
+    "the host's review of the guest isn't on the room page",
+    !(await evaluate(`document.body.innerText.includes("Friendly and tidy guest.")`)),
+  );
 }
 
 // ---------- run ----------
@@ -414,7 +482,7 @@ try {
   await send("Network.enable");
   const fixture = await providerOnboarding();
   const renter = await bookingLifecycle(fixture);
-  await roomRentals(renter);
+  await stayReviews(await roomRentals(renter));
 } catch (error) {
   check("smoke test ran to the end", false, error.message);
 } finally {
