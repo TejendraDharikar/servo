@@ -18,6 +18,8 @@ const rental = (overrides: Partial<ReturnType<RentalRequest["toJSON"]>> = {}) =>
     stayType: StayType.NIGHTLY,
     price: 45,
     total: 135,
+    deposit: null,
+    houseRules: null,
     message: null,
     status: RentalStatus.ENDED,
     endedAt,

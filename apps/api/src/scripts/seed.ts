@@ -152,7 +152,10 @@ async function seedRentals() {
     hostIds.set(email, host.id);
   }
 
-  const listings = new Map<string, { id: string; hostId: string; price: number; stayType: string }>();
+  const listings = new Map<
+    string,
+    { id: string; hostId: string; price: number; stayType: string; deposit: number | null; houseRules: string | null }
+  >();
   for (const { hostEmail, availableFrom, ...listing } of rentalSeedData.listings) {
     const hostId = hostIds.get(hostEmail)!;
     const data = { ...listing, availableFrom: day(availableFrom), isActive: true };
@@ -160,7 +163,14 @@ async function seedRentals() {
     const record = existing
       ? await prisma.roomListing.update({ where: { id: existing.id }, data })
       : await prisma.roomListing.create({ data: { ...data, hostId } });
-    listings.set(listing.title, { id: record.id, hostId, price: listing.price, stayType: listing.stayType });
+    listings.set(listing.title, {
+      id: record.id,
+      hostId,
+      price: listing.price,
+      stayType: listing.stayType,
+      deposit: listing.deposit,
+      houseRules: listing.houseRules,
+    });
   }
 
   for (const stay of rentalSeedData.stays) {
@@ -181,6 +191,8 @@ async function seedRentals() {
       stayType: listing.stayType as "MONTHLY" | "NIGHTLY",
       price: listing.price,
       total: listing.price * units,
+      deposit: listing.deposit,
+      houseRules: listing.houseRules,
       message,
       status,
       // Ended stays end on their move-out day.
