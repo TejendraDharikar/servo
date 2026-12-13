@@ -8,7 +8,7 @@ import type {
   UpdateListing,
   UpsertMyHostProfile,
 } from "../../application/use-cases/rentals/hosting.use-cases.js";
-import type { GetListing, ListRoomReviews, SearchListings } from "../../application/use-cases/rentals/rooms.use-cases.js";
+import type { GetListing, ListRoomReviews, ReportListing, SearchListings } from "../../application/use-cases/rentals/rooms.use-cases.js";
 import type {
   GetRental,
   ListMyRentals,
@@ -24,6 +24,7 @@ import {
   createListingSchema,
   createRentalSchema,
   listRentalsQuerySchema,
+  reportListingSchema,
   searchListingsQuerySchema,
   updateListingSchema,
   updateRentalSchema,
@@ -46,6 +47,7 @@ export interface RentalControllerDependencies {
   performRentalAction: PerformRentalAction;
   reviewStay: ReviewStay;
   listRoomReviews: ListRoomReviews;
+  reportListing: ReportListing;
 }
 
 function userId(req: Request): string {
@@ -128,6 +130,17 @@ export class RentalController {
     const { page, limit } = listProviderReviewsQuerySchema.parse(req.query);
     const data = await this.deps.listRoomReviews.execute({ listingId: String(req.params.id), page, limit });
     sendSuccess(res, { data });
+  });
+
+  reportListing = handle(async (req, res) => {
+    const input = reportListingSchema.parse(req.body);
+    const listingId = String(req.params.id);
+    const result = await this.deps.reportListing.execute({ userId: userId(req), listingId, ...input });
+    if (result.needsAttention) {
+      // No admin queue yet: make rooms several people have flagged easy to find in the logs.
+      req.log.warn({ listingId, openReports: result.openReports }, "Room has several open reports");
+    }
+    sendSuccess(res, { statusCode: 201, message: "Thanks for telling us. We'll review this room.", data: { reported: true } });
   });
 
   // ----- Stays -----

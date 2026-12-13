@@ -104,6 +104,13 @@ export const searchListingsQuerySchema = z
     path: ["minPrice"],
   });
 
+export const reportListingSchema = z.object({
+  reason: z.enum(["SCAM", "MISLEADING", "UNSAFE", "DISCRIMINATION", "INAPPROPRIATE", "OTHER"], {
+    message: "Choose a reason.",
+  }),
+  details: optionalText(1000, "the details"),
+});
+
 export const createRentalSchema = z.object({
   listingId: z.string().trim().min(1, "Room is required."),
   startDate: calendarDate,

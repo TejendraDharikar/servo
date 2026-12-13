@@ -7,7 +7,9 @@ import type {
   RentalRepository,
   RentalSaveResult,
   StayReviewRepository,
+  ListingReportRepository,
 } from "../../application/ports/rental-repositories.port.js";
+import type { ListingReport } from "../../domain/entities/listing-report.entity.js";
 import type { StayReview } from "../../domain/entities/stay-review.entity.js";
 import { RoomListing } from "../../domain/entities/room-listing.entity.js";
 import { RentalRequest, type RequestableListing } from "../../domain/entities/rental-request.entity.js";
@@ -202,5 +204,29 @@ export class PrismaStayReviewRepository implements StayReviewRepository {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return false;
       throw error;
     }
+  }
+}
+
+export class PrismaListingReportRepository implements ListingReportRepository {
+  async create(report: ListingReport): Promise<{ created: boolean; openReports: number }> {
+    const { id, listingId, reporterId, reason, details } = report.toJSON();
+    let created = true;
+    try {
+      await prisma.listingReport.create({ data: { id, listingId, reporterId, reason, details } });
+    } catch (error) {
+      // (listingId, reporterId) is unique: this person already reported the room.
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
+      created = false;
+    }
+    const openReports = await prisma.listingReport.count({ where: { listingId, status: "OPEN" } });
+    return { created, openReports };
+  }
+
+  async hasReported(listingId: string, reporterId: string): Promise<boolean> {
+    const found = await prisma.listingReport.findUnique({
+      where: { listingId_reporterId: { listingId, reporterId } },
+      select: { id: true },
+    });
+    return found !== null;
   }
 }
