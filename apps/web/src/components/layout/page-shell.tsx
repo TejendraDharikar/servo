@@ -5,9 +5,13 @@ import Footer from "./footer";
 export function PageShell({ children, width = "max-w-5xl" }: { children: React.ReactNode; width?: string }) {
   return (
     <div className="flex min-h-screen flex-col bg-brand-bg text-brand-text">
-      <Navbar />
-      <main className={`container mx-auto flex-1 px-4 py-10 sm:px-8 ${width}`}>{children}</main>
-      <Footer />
+      <div className="print:hidden">
+        <Navbar />
+      </div>
+      <main className={`container mx-auto flex-1 px-4 py-10 sm:px-8 print:p-0 ${width}`}>{children}</main>
+      <div className="print:hidden">
+        <Footer />
+      </div>
     </div>
   );
 }

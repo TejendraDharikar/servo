@@ -111,6 +111,11 @@ export default function Footer() {
                 <span className="block text-zinc-500 text-xs mt-2">Hours:</span>
                 <span className="font-medium text-brand-text">Mon - Sat: 7am - 8pm</span>
               </li>
+              <li>
+                <Link href="/rooms/guide" className="hover:text-brand-primary transition-colors">
+                  Renting a room: deposits and agreements
+                </Link>
+              </li>
               <li className="pt-2">
                 <div className="rounded-lg bg-brand-lavender/50 p-3 border border-brand-lavender-border text-xs text-brand-text">
                   <div className="font-semibold text-brand-primary mb-0.5">Servo Guarantee</div>
