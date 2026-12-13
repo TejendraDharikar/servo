@@ -24,7 +24,7 @@ export async function FeaturedServicesSection() {
               Featured Home Services
             </h2>
             <p className="text-sm text-brand-muted mt-1 max-w-lg">
-              Frequently booked services with guaranteed upfront rates and verified specialist availability.
+              Popular services, each with its price shown before you book.
             </p>
           </div>
 

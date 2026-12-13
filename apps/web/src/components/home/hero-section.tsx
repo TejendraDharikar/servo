@@ -154,9 +154,9 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
             </h1>
 
             <p className="max-w-xl text-lg leading-relaxed text-brand-muted">
-              Servo connects you with people nearby. Book a verified pro for jobs around the home, or rent a spare room
-              from a local host by the month or the night. Upfront prices, real reviews, and nothing private is shared
-              until you both say yes.
+              Servo connects you with people nearby. Book a local pro for jobs around the home, or rent a spare room
+              from a local host by the month or the night. Prices up front, reviews only from real bookings, and a
+              host&apos;s number stays private until they say yes.
             </p>
 
             {/* Search: one box, two halves of the marketplace. */}
@@ -340,8 +340,8 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
                 <BadgeCheck className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-sm font-semibold text-brand-text">Verified badge</p>
-                <p className="text-xs text-brand-muted">Pros and hosts checked by Servo</p>
+                <p className="text-sm font-semibold text-brand-text">Verified hosts</p>
+                <p className="text-xs text-brand-muted">Checked by Servo&apos;s team</p>
               </div>
             </div>
           </div>

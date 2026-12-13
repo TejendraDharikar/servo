@@ -14,7 +14,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm text-brand-muted max-w-sm leading-relaxed">
-              The modern marketplace connecting homeowners with verified, high-rating local service professionals. Quality workmanship, upfront rates, zero hassle.
+              A local marketplace: book people nearby for jobs around the home, or rent a spare room from a local host.
             </p>
 
             <div className="flex items-center gap-4 text-xs font-medium text-brand-text pt-2">
@@ -79,29 +79,16 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-brand-primary transition-colors">
-                  Quality Standards
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="hover:text-brand-primary transition-colors">
-                  Insurance Requirements
+                <Link href="/hosting" className="hover:text-brand-primary transition-colors">
+                  List a room
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-brand-text mb-4">Trust & Support</h4>
+            <h4 className="text-sm font-semibold text-brand-text mb-4">Trust &amp; safety</h4>
             <ul className="space-y-2.5 text-sm text-brand-muted">
-              <li>
-                <span className="block text-zinc-500 text-xs">Customer Support:</span>
-                <span className="font-medium text-brand-text">support@servo.local</span>
-              </li>
-              <li>
-                <span className="block text-zinc-500 text-xs mt-2">Hours:</span>
-                <span className="font-medium text-brand-text">Mon - Sat: 7am - 8pm</span>
-              </li>
               <li>
                 <Link href="/rooms/guide" className="hover:text-brand-primary transition-colors">
                   Renting a room: deposits and agreements
@@ -109,8 +96,8 @@ export default function Footer() {
               </li>
               <li className="pt-2">
                 <div className="rounded-lg bg-brand-lavender/50 p-3 border border-brand-lavender-border text-xs text-brand-text">
-                  <div className="font-semibold text-brand-primary mb-0.5">Servo Guarantee</div>
-                  If you aren&apos;t satisfied with your service, we&apos;ll work to make it right.
+                  <div className="font-semibold text-brand-primary mb-0.5">Something wrong with a room?</div>
+                  Report it from the room page and Servo&apos;s team will review it.
                 </div>
               </li>
             </ul>
@@ -119,18 +106,7 @@ export default function Footer() {
 
         {/* Bottom copyright row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-muted">
-          <p>&copy; {new Date().getFullYear()} Servo Inc. Find. Book. Done. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/privacy" className="hover:text-brand-text transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-brand-text transition-colors">
-              Terms of Service
-            </Link>
-            <Link href="/security" className="hover:text-brand-text transition-colors">
-              Security
-            </Link>
-          </div>
+          <p>&copy; {new Date().getFullYear()} Servo. Find. Book. Done.</p>
         </div>
       </div>
     </footer>

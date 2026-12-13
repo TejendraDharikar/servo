@@ -1,26 +1,26 @@
-import { ShieldCheck, CircleDollarSign, Star, Lock } from "lucide-react";
+import { ShieldCheck, CircleDollarSign, Star, Flag } from "lucide-react";
 
 export function TrustSafetySection() {
   const pillars = [
     {
       icon: ShieldCheck,
-      title: "Verified Professionals",
-      description: "Every specialist undergoes mandatory background checks, license validation, and identity screening before accepting jobs.",
+      title: "Verified hosts",
+      description: "Servo's team checks who a host is before they get the verified badge. Look for it on the room page before you ask for a stay.",
     },
     {
       icon: CircleDollarSign,
-      title: "Transparent, Upfront Rates",
-      description: "Know your cost before booking. Zero hidden arrival fees, surprise upcharges, or arbitrary estimates.",
+      title: "Prices before you book",
+      description: "Every service shows its price up front, and your booking keeps that price even if the pro changes it later.",
     },
     {
       icon: Star,
-      title: "Authentic Customer Reviews",
-      description: "All ratings come from confirmed, completed bookings. Real feedback from real homeowners in your community.",
+      title: "Reviews from real bookings",
+      description: "Only the customer who booked a job can review it, and only once it's done. Stays are reviewed after they end.",
     },
     {
-      icon: Lock,
-      title: "The Servo Guarantee",
-      description: "If a job isn't done right to standard specifications, our support team steps in immediately to ensure it's resolved.",
+      icon: Flag,
+      title: "Rooms you can report",
+      description: "Spot a scam, a misleading listing or an unsafe room? Report it and Servo's team reviews it, and can take the room down. Phone numbers stay private until a host accepts.",
     },
   ];
 
@@ -31,13 +31,13 @@ export function TrustSafetySection() {
           <div className="max-w-2xl mb-12">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-lavender px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary mb-3">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Trust & Safety First
+              Trust & safety
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-text tracking-tight mb-3">
-              Built on Accountability and Peace of Mind
+              What keeps it honest
             </h2>
             <p className="text-base text-brand-muted leading-relaxed">
-              We know letting a service professional into your home requires complete trust. Here is how Servo ensures high standards for every service call.
+              Letting someone into your home, or moving into theirs, takes trust. Here is what Servo actually does about it.
             </p>
           </div>
 
