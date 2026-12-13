@@ -7,3 +7,4 @@ export * from "./token-service.port.js";
 export * from "./provider-repository.port.js";
 export * from "./category-repository.port.js";
 export * from "./catalog-query.port.js";
+export * from "./booking-query.port.js";

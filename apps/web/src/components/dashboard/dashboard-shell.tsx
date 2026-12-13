@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ExternalLink, LayoutDashboard, ListChecks, Loader2, UserRound } from "lucide-react";
+import { CalendarCheck, ExternalLink, LayoutDashboard, ListChecks, Loader2, UserRound } from "lucide-react";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { useCurrentUser } from "@/hooks/use-auth";
@@ -11,6 +11,7 @@ import { useMyProviderProfile } from "@/hooks/use-provider-workspace";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/bookings", label: "Bookings", icon: CalendarCheck },
   { href: "/dashboard/services", label: "Services", icon: ListChecks },
   { href: "/dashboard/profile", label: "Profile", icon: UserRound },
 ];

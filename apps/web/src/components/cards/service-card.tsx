@@ -82,7 +82,7 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
           </div>
 
           <Link
-            href={`/providers/${service.provider.id}#services`}
+            href={`/services/${service.id}/book`}
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-brand-primary-hover active:scale-95"
           >
             <span>Book Now</span>
