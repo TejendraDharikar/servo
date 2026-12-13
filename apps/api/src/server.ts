@@ -20,6 +20,7 @@ import {
 import { PrismaRentalQueryService } from "./infrastructure/repositories/prisma-rental-query.service.js";
 import { PrismaModerationRepository } from "./infrastructure/repositories/prisma-moderation.repository.js";
 import { PrismaAdminQueryService } from "./infrastructure/repositories/prisma-admin-query.service.js";
+import { PrismaAccountRepository } from "./infrastructure/repositories/prisma-account.repository.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
@@ -35,6 +36,7 @@ const checkDatabaseHealth = new CheckDatabaseHealth(databaseHealthChecker);
 
 const tokenTtlMs = parseDurationMs(env.JWT_EXPIRES_IN);
 
+const accounts = new PrismaAccountRepository();
 const app = createApp({
   checkDatabaseHealth,
   userRepository: new PrismaUserRepository(),
@@ -55,6 +57,8 @@ const app = createApp({
   rentalQueries: new PrismaRentalQueryService(),
   moderationRepository: new PrismaModerationRepository(),
   adminQueries: new PrismaAdminQueryService(),
+  accountRepository: accounts,
+  sessionStore: accounts,
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,
     cookieMaxAgeMs: tokenTtlMs,

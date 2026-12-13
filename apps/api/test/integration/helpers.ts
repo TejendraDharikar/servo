@@ -23,6 +23,7 @@ import {
 import { PrismaRentalQueryService } from "../../src/infrastructure/repositories/prisma-rental-query.service.js";
 import { PrismaModerationRepository } from "../../src/infrastructure/repositories/prisma-moderation.repository.js";
 import { PrismaAdminQueryService } from "../../src/infrastructure/repositories/prisma-admin-query.service.js";
+import { PrismaAccountRepository } from "../../src/infrastructure/repositories/prisma-account.repository.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
 import {
@@ -36,6 +37,7 @@ export const COOKIE = "servo_token";
 export function buildApp(
   options: { rateLimiters?: RateLimiters; trustProxy?: number; overrides?: Partial<AppDependencies> } = {},
 ): Express {
+  const accounts = new PrismaAccountRepository();
   return createApp({
     checkDatabaseHealth: new CheckDatabaseHealth(new PrismaDatabaseHealthChecker()),
     userRepository: new PrismaUserRepository(),
@@ -57,6 +59,8 @@ export function buildApp(
     rentalQueries: new PrismaRentalQueryService(),
     moderationRepository: new PrismaModerationRepository(),
     adminQueries: new PrismaAdminQueryService(),
+    accountRepository: accounts,
+    sessionStore: accounts,
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",
     trustProxy: options.trustProxy ?? 0,

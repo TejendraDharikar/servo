@@ -11,7 +11,7 @@ export class JwtTokenService implements TokenService {
   ) {}
 
   sign(payload: AuthTokenPayload): string {
-    return jwt.sign({ role: payload.role }, this.secret, {
+    return jwt.sign({ role: payload.role, ver: payload.ver }, this.secret, {
       subject: payload.sub,
       expiresIn: this.expiresIn,
       algorithm: "HS256",
@@ -24,7 +24,8 @@ export class JwtTokenService implements TokenService {
       if (typeof decoded === "string" || !decoded.sub || !ROLES.has(decoded.role)) {
         return null;
       }
-      return { sub: decoded.sub, role: decoded.role as UserRole };
+      const ver = Number.isInteger(decoded.ver) ? (decoded.ver as number) : 0;
+      return { sub: decoded.sub, role: decoded.role as UserRole, ver };
     } catch {
       return null;
     }
