@@ -1,5 +1,8 @@
 # Running Servo in containers
 
+For the hosted setup (web on Vercel, API on Render, database on Neon, deploys from GitHub
+Actions), see [hosted.md](hosted.md).
+
 Two images plus Postgres, behind one proxy:
 
 ```
