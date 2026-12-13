@@ -5,7 +5,7 @@ import type { RentalQueryService } from "../../ports/rental-query.port.js";
 import { RoomListing } from "../../../domain/entities/room-listing.entity.js";
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
-import { requireHost } from "./rental-access.js";
+import { requireActiveHost, requireHost } from "./rental-access.js";
 
 /** Listing fields after validation: dates parsed, optional fields normalised. */
 export type ListingInput = Omit<CreateListingRequest, "availableFrom" | "deposit" | "houseRules" | "photoUrl" | "furnished"> & {
@@ -54,8 +54,14 @@ export class ListMyListings {
 }
 
 /** Loads a listing for its owner; other hosts get "not found". */
-async function ownListing(hosts: HostRepository, listings: ListingRepository, userId: string, listingId: string) {
-  const host = await requireHost(hosts, userId);
+async function ownListing(
+  hosts: HostRepository,
+  listings: ListingRepository,
+  userId: string,
+  listingId: string,
+  { activeHost = false } = {},
+) {
+  const host = await (activeHost ? requireActiveHost : requireHost)(hosts, userId);
   const listing = await listings.findById(listingId);
   if (!listing || !listing.isOwnedBy(host.id)) throw new NotFoundError("Listing");
   return listing;
@@ -88,7 +94,7 @@ export class CreateListing {
   ) {}
 
   async execute({ userId, ...input }: ListingInput & { userId: string }): Promise<HostListingDto> {
-    const host = await requireHost(this.hosts, userId);
+    const host = await requireActiveHost(this.hosts, userId);
     const listing = new RoomListing({ ...input, id: randomUUID(), hostId: host.id, isActive: true });
     await this.listings.create(listing);
     return hostListingView(this.queries, listing.id);
@@ -111,7 +117,7 @@ export class UpdateListing {
     listingId: string;
     changes: ListingChangesInput;
   }): Promise<HostListingDto> {
-    const listing = await ownListing(this.hosts, this.listings, userId, listingId);
+    const listing = await ownListing(this.hosts, this.listings, userId, listingId, { activeHost: true });
     listing.update(changes);
     await this.listings.save(listing);
     return hostListingView(this.queries, listing.id);

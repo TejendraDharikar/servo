@@ -18,7 +18,8 @@
     "db:generate": "npm run generate -w packages/database",
     "db:migrate": "npm run migrate -w packages/database",
     "db:studio": "npm run studio -w packages/database",
-    "db:seed": "npm run seed -w apps/api"
+    "db:seed": "npm run seed -w apps/api",
+    "admin:create": "npm run admin:create -w apps/api --"
   },
   "engines": {
     "node": ">=22.0.0"

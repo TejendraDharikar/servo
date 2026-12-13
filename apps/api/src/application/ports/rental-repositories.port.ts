@@ -9,6 +9,8 @@ export interface HostProfileRecord {
   userId: string;
   about: string;
   isVerified: boolean;
+  /** Set while an admin has suspended this person's hosting. */
+  suspendedAt: Date | null;
 }
 
 export interface HostRepository {

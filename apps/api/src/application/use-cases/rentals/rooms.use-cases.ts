@@ -29,11 +29,11 @@ export class GetListing {
     private readonly reports: ListingReportRepository,
   ) {}
 
-  /** Hidden rooms are visible only to their host. */
+  /** Hidden and taken-down rooms are visible only to their host. */
   async execute({ listingId, userId }: { listingId: string; userId?: string }): Promise<RoomListingDto> {
     const listing = await this.queries.getListing(listingId);
     if (!listing) throw new NotFoundError("Room");
-    if (!listing.isActive) {
+    if (!listing.isActive || listing.takenDown) {
       const host = userId ? await this.hosts.findByUserId(userId) : null;
       if (host?.id !== listing.host.id) throw new NotFoundError("Room");
     }
@@ -72,7 +72,7 @@ export class ReportListing {
   }): Promise<{ openReports: number; needsAttention: boolean }> {
     const listing = await this.listings.findRequestable(listingId);
     // Hidden rooms are "not found" to everyone but their host, who can't report them anyway.
-    if (!listing || !listing.isActive) throw new NotFoundError("Room");
+    if (!listing || !listing.isActive || listing.takenDown) throw new NotFoundError("Room");
 
     const report = ListingReport.file({ id: randomUUID(), listing, reporterId: userId, reason, details });
     const { created, openReports } = await this.reports.create(report);

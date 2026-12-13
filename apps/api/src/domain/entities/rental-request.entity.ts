@@ -93,6 +93,8 @@ export interface RequestableListing {
   minStay: number;
   availableFrom: Date;
   isActive: boolean;
+  /** An admin took the room down, or suspended the host's hosting. */
+  takenDown: boolean;
 }
 
 export interface RequestStayInput {

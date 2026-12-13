@@ -14,6 +14,15 @@ export async function requireHost(hosts: HostRepository, userId: string): Promis
   return host;
 }
 
+/** Like requireHost, for changes a suspended host can't make (listing rooms, accepting stays). */
+export async function requireActiveHost(hosts: HostRepository, userId: string): Promise<HostProfileRecord> {
+  const host = await requireHost(hosts, userId);
+  if (host.suspendedAt) throw new ForbiddenError(HOSTING_SUSPENDED);
+  return host;
+}
+
+export const HOSTING_SUSPENDED = "Your hosting is suspended, so you can't list rooms or accept stays. Contact support.";
+
 /**
  * Works out which side of a stay the user is on. Anyone else gets "not found" rather
  * than "forbidden", so stay ids can't be probed.

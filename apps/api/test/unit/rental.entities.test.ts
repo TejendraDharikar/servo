@@ -28,6 +28,7 @@ const monthly: RequestableListing = {
   minStay: 3,
   availableFrom: day("2026-06-15"),
   isActive: true,
+  takenDown: false,
 };
 
 const nightly: RequestableListing = { ...monthly, id: "l2", stayType: StayType.NIGHTLY, price: 45, minStay: 2 };
