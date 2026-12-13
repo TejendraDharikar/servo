@@ -209,6 +209,12 @@ export type UserWhereInput = {
   provider?: Prisma.XOR<Prisma.ProviderNullableScalarRelationFilter, Prisma.ProviderWhereInput> | null
   bookings?: Prisma.BookingListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
+  host?: Prisma.XOR<Prisma.HostProfileNullableScalarRelationFilter, Prisma.HostProfileWhereInput> | null
+  rentals?: Prisma.RentalRequestListRelationFilter
+  stayReviews?: Prisma.StayReviewListRelationFilter
+  listingReports?: Prisma.ListingReportListRelationFilter
+  reviewedReports?: Prisma.ListingReportListRelationFilter
+  adminActions?: Prisma.AdminActionListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -223,6 +229,12 @@ export type UserOrderByWithRelationInput = {
   provider?: Prisma.ProviderOrderByWithRelationInput
   bookings?: Prisma.BookingOrderByRelationAggregateInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
+  host?: Prisma.HostProfileOrderByWithRelationInput
+  rentals?: Prisma.RentalRequestOrderByRelationAggregateInput
+  stayReviews?: Prisma.StayReviewOrderByRelationAggregateInput
+  listingReports?: Prisma.ListingReportOrderByRelationAggregateInput
+  reviewedReports?: Prisma.ListingReportOrderByRelationAggregateInput
+  adminActions?: Prisma.AdminActionOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -240,6 +252,12 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   provider?: Prisma.XOR<Prisma.ProviderNullableScalarRelationFilter, Prisma.ProviderWhereInput> | null
   bookings?: Prisma.BookingListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
+  host?: Prisma.XOR<Prisma.HostProfileNullableScalarRelationFilter, Prisma.HostProfileWhereInput> | null
+  rentals?: Prisma.RentalRequestListRelationFilter
+  stayReviews?: Prisma.StayReviewListRelationFilter
+  listingReports?: Prisma.ListingReportListRelationFilter
+  reviewedReports?: Prisma.ListingReportListRelationFilter
+  adminActions?: Prisma.AdminActionListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -282,6 +300,12 @@ export type UserCreateInput = {
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
   bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -296,6 +320,12 @@ export type UserUncheckedCreateInput = {
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
 }
 
 export type UserUpdateInput = {
@@ -310,6 +340,12 @@ export type UserUpdateInput = {
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -324,6 +360,12 @@ export type UserUncheckedUpdateInput = {
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -397,6 +439,11 @@ export type UserScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput
 }
 
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
@@ -455,6 +502,92 @@ export type UserUpdateOneRequiredWithoutReviewsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReviewsInput, Prisma.UserUpdateWithoutReviewsInput>, Prisma.UserUncheckedUpdateWithoutReviewsInput>
 }
 
+export type UserCreateNestedOneWithoutHostInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHostInput, Prisma.UserUncheckedCreateWithoutHostInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHostInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutHostNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHostInput, Prisma.UserUncheckedCreateWithoutHostInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHostInput
+  upsert?: Prisma.UserUpsertWithoutHostInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutHostInput, Prisma.UserUpdateWithoutHostInput>, Prisma.UserUncheckedUpdateWithoutHostInput>
+}
+
+export type UserCreateNestedOneWithoutRentalsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRentalsInput, Prisma.UserUncheckedCreateWithoutRentalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRentalsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRentalsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRentalsInput, Prisma.UserUncheckedCreateWithoutRentalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRentalsInput
+  upsert?: Prisma.UserUpsertWithoutRentalsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRentalsInput, Prisma.UserUpdateWithoutRentalsInput>, Prisma.UserUncheckedUpdateWithoutRentalsInput>
+}
+
+export type UserCreateNestedOneWithoutStayReviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStayReviewsInput, Prisma.UserUncheckedCreateWithoutStayReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStayReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutStayReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStayReviewsInput, Prisma.UserUncheckedCreateWithoutStayReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStayReviewsInput
+  upsert?: Prisma.UserUpsertWithoutStayReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStayReviewsInput, Prisma.UserUpdateWithoutStayReviewsInput>, Prisma.UserUncheckedUpdateWithoutStayReviewsInput>
+}
+
+export type UserCreateNestedOneWithoutListingReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutListingReportsInput, Prisma.UserUncheckedCreateWithoutListingReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutListingReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReviewedReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedReportsInput, Prisma.UserUncheckedCreateWithoutReviewedReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutListingReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutListingReportsInput, Prisma.UserUncheckedCreateWithoutListingReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutListingReportsInput
+  upsert?: Prisma.UserUpsertWithoutListingReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutListingReportsInput, Prisma.UserUpdateWithoutListingReportsInput>, Prisma.UserUncheckedUpdateWithoutListingReportsInput>
+}
+
+export type UserUpdateOneWithoutReviewedReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedReportsInput, Prisma.UserUncheckedCreateWithoutReviewedReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedReportsInput
+  upsert?: Prisma.UserUpsertWithoutReviewedReportsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReviewedReportsInput, Prisma.UserUpdateWithoutReviewedReportsInput>, Prisma.UserUncheckedUpdateWithoutReviewedReportsInput>
+}
+
+export type UserCreateNestedOneWithoutAdminActionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminActionsInput, Prisma.UserUncheckedCreateWithoutAdminActionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminActionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminActionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminActionsInput, Prisma.UserUncheckedCreateWithoutAdminActionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminActionsInput
+  upsert?: Prisma.UserUpsertWithoutAdminActionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminActionsInput, Prisma.UserUpdateWithoutAdminActionsInput>, Prisma.UserUncheckedUpdateWithoutAdminActionsInput>
+}
+
 export type UserCreateWithoutProviderInput = {
   id?: string
   name: string
@@ -466,6 +599,12 @@ export type UserCreateWithoutProviderInput = {
   updatedAt?: Date | string
   bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
 }
 
 export type UserUncheckedCreateWithoutProviderInput = {
@@ -479,6 +618,12 @@ export type UserUncheckedCreateWithoutProviderInput = {
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
 }
 
 export type UserCreateOrConnectWithoutProviderInput = {
@@ -508,6 +653,12 @@ export type UserUpdateWithoutProviderInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProviderInput = {
@@ -521,6 +672,12 @@ export type UserUncheckedUpdateWithoutProviderInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -534,6 +691,12 @@ export type UserCreateWithoutBookingsInput = {
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -547,6 +710,12 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -576,6 +745,12 @@ export type UserUpdateWithoutBookingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -589,6 +764,12 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
 }
 
 export type UserCreateWithoutReviewsInput = {
@@ -602,6 +783,12 @@ export type UserCreateWithoutReviewsInput = {
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
   bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
 }
 
 export type UserUncheckedCreateWithoutReviewsInput = {
@@ -615,6 +802,12 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
 }
 
 export type UserCreateOrConnectWithoutReviewsInput = {
@@ -644,6 +837,12 @@ export type UserUpdateWithoutReviewsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewsInput = {
@@ -657,6 +856,564 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+}
+
+export type UserCreateWithoutHostInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+}
+
+export type UserUncheckedCreateWithoutHostInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+}
+
+export type UserCreateOrConnectWithoutHostInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutHostInput, Prisma.UserUncheckedCreateWithoutHostInput>
+}
+
+export type UserUpsertWithoutHostInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutHostInput, Prisma.UserUncheckedUpdateWithoutHostInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutHostInput, Prisma.UserUncheckedCreateWithoutHostInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutHostInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutHostInput, Prisma.UserUncheckedUpdateWithoutHostInput>
+}
+
+export type UserUpdateWithoutHostInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+}
+
+export type UserUncheckedUpdateWithoutHostInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+}
+
+export type UserCreateWithoutRentalsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+}
+
+export type UserUncheckedCreateWithoutRentalsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+}
+
+export type UserCreateOrConnectWithoutRentalsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRentalsInput, Prisma.UserUncheckedCreateWithoutRentalsInput>
+}
+
+export type UserUpsertWithoutRentalsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRentalsInput, Prisma.UserUncheckedUpdateWithoutRentalsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRentalsInput, Prisma.UserUncheckedCreateWithoutRentalsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRentalsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRentalsInput, Prisma.UserUncheckedUpdateWithoutRentalsInput>
+}
+
+export type UserUpdateWithoutRentalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRentalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+}
+
+export type UserCreateWithoutStayReviewsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+}
+
+export type UserUncheckedCreateWithoutStayReviewsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+}
+
+export type UserCreateOrConnectWithoutStayReviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStayReviewsInput, Prisma.UserUncheckedCreateWithoutStayReviewsInput>
+}
+
+export type UserUpsertWithoutStayReviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStayReviewsInput, Prisma.UserUncheckedUpdateWithoutStayReviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStayReviewsInput, Prisma.UserUncheckedCreateWithoutStayReviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStayReviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStayReviewsInput, Prisma.UserUncheckedUpdateWithoutStayReviewsInput>
+}
+
+export type UserUpdateWithoutStayReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStayReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+}
+
+export type UserCreateWithoutListingReportsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+}
+
+export type UserUncheckedCreateWithoutListingReportsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+}
+
+export type UserCreateOrConnectWithoutListingReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutListingReportsInput, Prisma.UserUncheckedCreateWithoutListingReportsInput>
+}
+
+export type UserCreateWithoutReviewedReportsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+}
+
+export type UserUncheckedCreateWithoutReviewedReportsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+}
+
+export type UserCreateOrConnectWithoutReviewedReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedReportsInput, Prisma.UserUncheckedCreateWithoutReviewedReportsInput>
+}
+
+export type UserUpsertWithoutListingReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutListingReportsInput, Prisma.UserUncheckedUpdateWithoutListingReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutListingReportsInput, Prisma.UserUncheckedCreateWithoutListingReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutListingReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutListingReportsInput, Prisma.UserUncheckedUpdateWithoutListingReportsInput>
+}
+
+export type UserUpdateWithoutListingReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+}
+
+export type UserUncheckedUpdateWithoutListingReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+}
+
+export type UserUpsertWithoutReviewedReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReviewedReportsInput, Prisma.UserUncheckedUpdateWithoutReviewedReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedReportsInput, Prisma.UserUncheckedCreateWithoutReviewedReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReviewedReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReviewedReportsInput, Prisma.UserUncheckedUpdateWithoutReviewedReportsInput>
+}
+
+export type UserUpdateWithoutReviewedReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReviewedReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+}
+
+export type UserCreateWithoutAdminActionsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutAdminActionsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutAdminActionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminActionsInput, Prisma.UserUncheckedCreateWithoutAdminActionsInput>
+}
+
+export type UserUpsertWithoutAdminActionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminActionsInput, Prisma.UserUncheckedUpdateWithoutAdminActionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminActionsInput, Prisma.UserUncheckedCreateWithoutAdminActionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminActionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminActionsInput, Prisma.UserUncheckedUpdateWithoutAdminActionsInput>
+}
+
+export type UserUpdateWithoutAdminActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 
@@ -667,11 +1424,21 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
 export type UserCountOutputType = {
   bookings: number
   reviews: number
+  rentals: number
+  stayReviews: number
+  listingReports: number
+  reviewedReports: number
+  adminActions: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bookings?: boolean | UserCountOutputTypeCountBookingsArgs
   reviews?: boolean | UserCountOutputTypeCountReviewsArgs
+  rentals?: boolean | UserCountOutputTypeCountRentalsArgs
+  stayReviews?: boolean | UserCountOutputTypeCountStayReviewsArgs
+  listingReports?: boolean | UserCountOutputTypeCountListingReportsArgs
+  reviewedReports?: boolean | UserCountOutputTypeCountReviewedReportsArgs
+  adminActions?: boolean | UserCountOutputTypeCountAdminActionsArgs
 }
 
 /**
@@ -698,6 +1465,41 @@ export type UserCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.ReviewWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRentalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RentalRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountStayReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StayReviewWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountListingReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListingReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReviewedReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListingReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdminActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminActionWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -711,6 +1513,12 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   provider?: boolean | Prisma.User$providerArgs<ExtArgs>
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
   reviews?: boolean | Prisma.User$reviewsArgs<ExtArgs>
+  host?: boolean | Prisma.User$hostArgs<ExtArgs>
+  rentals?: boolean | Prisma.User$rentalsArgs<ExtArgs>
+  stayReviews?: boolean | Prisma.User$stayReviewsArgs<ExtArgs>
+  listingReports?: boolean | Prisma.User$listingReportsArgs<ExtArgs>
+  reviewedReports?: boolean | Prisma.User$reviewedReportsArgs<ExtArgs>
+  adminActions?: boolean | Prisma.User$adminActionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -752,6 +1560,12 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   provider?: boolean | Prisma.User$providerArgs<ExtArgs>
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
   reviews?: boolean | Prisma.User$reviewsArgs<ExtArgs>
+  host?: boolean | Prisma.User$hostArgs<ExtArgs>
+  rentals?: boolean | Prisma.User$rentalsArgs<ExtArgs>
+  stayReviews?: boolean | Prisma.User$stayReviewsArgs<ExtArgs>
+  listingReports?: boolean | Prisma.User$listingReportsArgs<ExtArgs>
+  reviewedReports?: boolean | Prisma.User$reviewedReportsArgs<ExtArgs>
+  adminActions?: boolean | Prisma.User$adminActionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -763,6 +1577,21 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     provider: Prisma.$ProviderPayload<ExtArgs> | null
     bookings: Prisma.$BookingPayload<ExtArgs>[]
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
+    /**
+     * Any account can host rooms (Phase 6); this profile exists once they opt in.
+     */
+    host: Prisma.$HostProfilePayload<ExtArgs> | null
+    rentals: Prisma.$RentalRequestPayload<ExtArgs>[]
+    /**
+     * Reviews of this user's stays as a renter, from both sides
+     */
+    stayReviews: Prisma.$StayReviewPayload<ExtArgs>[]
+    listingReports: Prisma.$ListingReportPayload<ExtArgs>[]
+    /**
+     * Admins only: reports they reviewed and moderation actions they took
+     */
+    reviewedReports: Prisma.$ListingReportPayload<ExtArgs>[]
+    adminActions: Prisma.$AdminActionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1170,6 +1999,12 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   provider<T extends Prisma.User$providerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$providerArgs<ExtArgs>>): Prisma.Prisma__ProviderClient<runtime.Types.Result.GetResult<Prisma.$ProviderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   bookings<T extends Prisma.User$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviews<T extends Prisma.User$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  host<T extends Prisma.User$hostArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$hostArgs<ExtArgs>>): Prisma.Prisma__HostProfileClient<runtime.Types.Result.GetResult<Prisma.$HostProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  rentals<T extends Prisma.User$rentalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rentalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RentalRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stayReviews<T extends Prisma.User$stayReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$stayReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StayReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  listingReports<T extends Prisma.User$listingReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$listingReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewedReports<T extends Prisma.User$reviewedReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminActions<T extends Prisma.User$adminActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1664,6 +2499,145 @@ export type User$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * User.host
+ */
+export type User$hostArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HostProfile
+   */
+  select?: Prisma.HostProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HostProfile
+   */
+  omit?: Prisma.HostProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HostProfileInclude<ExtArgs> | null
+  where?: Prisma.HostProfileWhereInput
+}
+
+/**
+ * User.rentals
+ */
+export type User$rentalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RentalRequest
+   */
+  select?: Prisma.RentalRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RentalRequest
+   */
+  omit?: Prisma.RentalRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RentalRequestInclude<ExtArgs> | null
+  where?: Prisma.RentalRequestWhereInput
+  orderBy?: Prisma.RentalRequestOrderByWithRelationInput | Prisma.RentalRequestOrderByWithRelationInput[]
+  cursor?: Prisma.RentalRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RentalRequestScalarFieldEnum | Prisma.RentalRequestScalarFieldEnum[]
+}
+
+/**
+ * User.stayReviews
+ */
+export type User$stayReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StayReview
+   */
+  select?: Prisma.StayReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StayReview
+   */
+  omit?: Prisma.StayReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StayReviewInclude<ExtArgs> | null
+  where?: Prisma.StayReviewWhereInput
+  orderBy?: Prisma.StayReviewOrderByWithRelationInput | Prisma.StayReviewOrderByWithRelationInput[]
+  cursor?: Prisma.StayReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StayReviewScalarFieldEnum | Prisma.StayReviewScalarFieldEnum[]
+}
+
+/**
+ * User.listingReports
+ */
+export type User$listingReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListingReport
+   */
+  select?: Prisma.ListingReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ListingReport
+   */
+  omit?: Prisma.ListingReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingReportInclude<ExtArgs> | null
+  where?: Prisma.ListingReportWhereInput
+  orderBy?: Prisma.ListingReportOrderByWithRelationInput | Prisma.ListingReportOrderByWithRelationInput[]
+  cursor?: Prisma.ListingReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ListingReportScalarFieldEnum | Prisma.ListingReportScalarFieldEnum[]
+}
+
+/**
+ * User.reviewedReports
+ */
+export type User$reviewedReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListingReport
+   */
+  select?: Prisma.ListingReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ListingReport
+   */
+  omit?: Prisma.ListingReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingReportInclude<ExtArgs> | null
+  where?: Prisma.ListingReportWhereInput
+  orderBy?: Prisma.ListingReportOrderByWithRelationInput | Prisma.ListingReportOrderByWithRelationInput[]
+  cursor?: Prisma.ListingReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ListingReportScalarFieldEnum | Prisma.ListingReportScalarFieldEnum[]
+}
+
+/**
+ * User.adminActions
+ */
+export type User$adminActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminAction
+   */
+  select?: Prisma.AdminActionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminAction
+   */
+  omit?: Prisma.AdminActionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminActionInclude<ExtArgs> | null
+  where?: Prisma.AdminActionWhereInput
+  orderBy?: Prisma.AdminActionOrderByWithRelationInput | Prisma.AdminActionOrderByWithRelationInput[]
+  cursor?: Prisma.AdminActionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminActionScalarFieldEnum | Prisma.AdminActionScalarFieldEnum[]
 }
 
 /**

@@ -10,11 +10,26 @@ import { PrismaCatalogQueryService } from "./infrastructure/repositories/prisma-
 import { PrismaBookingRepository } from "./infrastructure/repositories/prisma-booking.repository.js";
 import { PrismaBookingQueryService } from "./infrastructure/repositories/prisma-booking-query.service.js";
 import { PrismaReviewRepository } from "./infrastructure/repositories/prisma-review.repository.js";
+import {
+  PrismaHostRepository,
+  PrismaListingRepository,
+  PrismaRentalRepository,
+  PrismaStayReviewRepository,
+  PrismaListingReportRepository,
+} from "./infrastructure/repositories/prisma-rental.repositories.js";
+import { PrismaRentalQueryService } from "./infrastructure/repositories/prisma-rental-query.service.js";
+import { PrismaModerationRepository } from "./infrastructure/repositories/prisma-moderation.repository.js";
+import { PrismaAdminQueryService } from "./infrastructure/repositories/prisma-admin-query.service.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
+import { createRateLimiters, noRateLimits } from "./presentation/middleware/rate-limit.middleware.js";
+import { createLogger } from "./infrastructure/observability/logger.js";
 
 // Composition Root: Wire dependencies
+// Readable logs while developing (pino-pretty is a dev dependency); JSON lines everywhere else.
+const logger = createLogger({ level: env.LOG_LEVEL, pretty: env.NODE_ENV === "development" });
+
 const databaseHealthChecker = new PrismaDatabaseHealthChecker();
 const checkDatabaseHealth = new CheckDatabaseHealth(databaseHealthChecker);
 
@@ -32,32 +47,53 @@ const app = createApp({
   bookingRepository: new PrismaBookingRepository(),
   bookingQueries: new PrismaBookingQueryService(),
   reviewRepository: new PrismaReviewRepository(),
+  hostRepository: new PrismaHostRepository(),
+  listingRepository: new PrismaListingRepository(),
+  rentalRepository: new PrismaRentalRepository(),
+  stayReviewRepository: new PrismaStayReviewRepository(),
+  listingReportRepository: new PrismaListingReportRepository(),
+  rentalQueries: new PrismaRentalQueryService(),
+  moderationRepository: new PrismaModerationRepository(),
+  adminQueries: new PrismaAdminQueryService(),
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,
     cookieMaxAgeMs: tokenTtlMs,
     secureCookies: env.NODE_ENV === "production",
   },
   corsOrigin: env.CORS_ORIGIN,
+  trustProxy: env.TRUST_PROXY,
+  rateLimiters: env.RATE_LIMIT === "true" ? createRateLimiters() : noRateLimits,
+  logger,
 });
 
 const server = app.listen(env.PORT, () => {
-  console.log(`🚀 Servo API running in ${env.NODE_ENV} mode on http://localhost:${env.PORT}`);
+  logger.info({ port: env.PORT, env: env.NODE_ENV }, `Servo API listening on http://localhost:${env.PORT}`);
 });
 
 // Graceful shutdown handling
 function gracefulShutdown(signal: string) {
-  console.log(`\nReceived ${signal}. Shutting down gracefully...`);
+  logger.info({ signal }, "Shutting down gracefully");
   server.close(() => {
-    console.log("HTTP server closed.");
+    logger.info("HTTP server closed");
     process.exit(0);
   });
 
   // Force exit after 10s if connections remain open
   setTimeout(() => {
-    console.error("Forcefully shutting down after timeout.");
+    logger.error("Forcefully shutting down after timeout");
     process.exit(1);
   }, 10000).unref();
 }
 
 process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+
+// Last line of defence: record crashes before the process exits (Docker then restarts it).
+process.on("unhandledRejection", (reason) => {
+  logger.fatal({ err: reason }, "Unhandled promise rejection");
+  process.exit(1);
+});
+process.on("uncaughtException", (error) => {
+  logger.fatal({ err: error }, "Uncaught exception");
+  process.exit(1);
+});

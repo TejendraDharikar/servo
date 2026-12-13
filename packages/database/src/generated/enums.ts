@@ -28,3 +28,74 @@ export const BookingStatus = {
 } as const
 
 export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
+
+
+export const StayType = {
+  MONTHLY: 'MONTHLY',
+  NIGHTLY: 'NIGHTLY'
+} as const
+
+export type StayType = (typeof StayType)[keyof typeof StayType]
+
+
+export const RoomType = {
+  PRIVATE_ROOM: 'PRIVATE_ROOM',
+  SHARED_ROOM: 'SHARED_ROOM',
+  ENTIRE_PLACE: 'ENTIRE_PLACE'
+} as const
+
+export type RoomType = (typeof RoomType)[keyof typeof RoomType]
+
+
+export const RentalStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED',
+  ACTIVE: 'ACTIVE',
+  ENDED: 'ENDED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type RentalStatus = (typeof RentalStatus)[keyof typeof RentalStatus]
+
+
+export const ReviewAuthor = {
+  RENTER: 'RENTER',
+  HOST: 'HOST'
+} as const
+
+export type ReviewAuthor = (typeof ReviewAuthor)[keyof typeof ReviewAuthor]
+
+
+export const ReportReason = {
+  SCAM: 'SCAM',
+  MISLEADING: 'MISLEADING',
+  UNSAFE: 'UNSAFE',
+  DISCRIMINATION: 'DISCRIMINATION',
+  INAPPROPRIATE: 'INAPPROPRIATE',
+  OTHER: 'OTHER'
+} as const
+
+export type ReportReason = (typeof ReportReason)[keyof typeof ReportReason]
+
+
+export const ReportStatus = {
+  OPEN: 'OPEN',
+  RESOLVED: 'RESOLVED',
+  DISMISSED: 'DISMISSED'
+} as const
+
+export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus]
+
+
+export const AdminActionType = {
+  SUSPEND_ROOM: 'SUSPEND_ROOM',
+  RESTORE_ROOM: 'RESTORE_ROOM',
+  DISMISS_REPORTS: 'DISMISS_REPORTS',
+  VERIFY_HOST: 'VERIFY_HOST',
+  UNVERIFY_HOST: 'UNVERIFY_HOST',
+  SUSPEND_HOST: 'SUSPEND_HOST',
+  RESTORE_HOST: 'RESTORE_HOST'
+} as const
+
+export type AdminActionType = (typeof AdminActionType)[keyof typeof AdminActionType]

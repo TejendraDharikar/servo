@@ -4,7 +4,9 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
-// Covers provider onboarding, the booking lifecycle and reviews.
+// Covers provider onboarding, the booking lifecycle, reviews, room rentals, stay reviews,
+// reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
+// (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host.
 // It creates its own provider, service and customer (unique emails), so it needs no seed
 // data. Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
@@ -25,6 +27,9 @@ const stamp = Date.now();
 const providerEmail = `smoke-provider-${stamp}@example.com`;
 const customerEmail = `smoke-customer-${stamp}@example.com`;
 const serviceName = `Smoke Window Washing ${stamp}`;
+const hostEmail = `smoke-host-${stamp}@example.com`;
+const roomTitle = `Smoke Garden Room ${stamp}`;
+const roomAddress = `7 Smoke Street ${stamp}`;
 
 // ---------- reporting ----------
 const results = [];
@@ -44,6 +49,17 @@ async function register(email, name, role) {
   return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
 }
 const getJson = async (path) => (await fetch(API + path)).json();
+/** Calls the API as a signed-in user. */
+async function apiAs(token, method, path, body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: { "Content-Type": "application/json", Cookie: `servo_token=${token}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${json.message}`);
+  return json.data;
+}
 
 // ---------- minimal Chrome DevTools Protocol client ----------
 let ws;
@@ -315,6 +331,230 @@ async function bookingLifecycle({ providerToken, service }) {
   await signInAs(await register(`smoke-other-${stamp}@example.com`, "Smoke Other", "CUSTOMER"));
   await goto(`/bookings/${bookingId}`);
   check("other customers get 'not found'", await waitFor("Booking not found"));
+
+  return { customerToken };
+}
+
+async function roomRentals({ customerToken }) {
+  // Any account can host: this one signed up as a customer.
+  const hostToken = await register(hostEmail, "Smoke Host", "CUSTOMER");
+  await signInAs(hostToken);
+  await goto("/hosting");
+  check("hosting starts with the host profile", await waitFor("Set up your host profile"));
+  await fill("#about", "I live alone with a cat and work from home most days.");
+  await fill("#phone", "+1 555 0199");
+  await clickButton("Become a host");
+  check("account becomes a host", await waitFor("You haven't listed a room yet."));
+
+  await goto("/hosting/listings/new");
+  await waitFor(`!!document.querySelector("#title")`, { expression: true });
+  await clickButton("Publish room");
+  check("empty room form shows errors", await waitFor("Give the room a title of at least 5 characters."));
+  await fill("#title", roomTitle);
+  await fill("#description", "A quiet room facing the garden, with a desk and a big wardrobe.");
+  await fill("#stayType", "NIGHTLY");
+  await fill("#price", "40");
+  await fill("#minStay", "2");
+  await fill("#area", "Harbor District");
+  await fill("#address", roomAddress);
+  await clickButton("Publish room");
+  check("room is published", (await waitFor("This is your room.")) && (await waitFor(roomTitle)));
+  const roomId = (await location()).split("/")[2];
+
+  await signInAs(null);
+  await goto(`/rooms?area=${encodeURIComponent("Harbor District")}`);
+  check("room shows in the search", await waitFor(roomTitle));
+  await goto(`/rooms/${roomId}`);
+  await waitFor(roomTitle);
+  check(
+    "the address stays private",
+    !(await evaluate(`document.body.innerText.includes(${JSON.stringify(roomAddress)})`)) &&
+      (await waitFor("Sign in to request")),
+  );
+
+  await signInAs(customerToken);
+  await goto(`/rooms/${roomId}`);
+  await waitFor(`!!document.querySelector("#endDate")`, { expression: true });
+  await fill("#startDate", localDate(2));
+  await fill("#endDate", localDate(3));
+  await clickButton("Request to stay");
+  check("the minimum stay is enforced", await waitFor("The minimum stay is 2 nights."));
+  await fill("#endDate", localDate(5));
+  await fill("#message", "Visiting for a job interview.");
+  check("the price is worked out", await waitFor("$120"));
+  await clickButton("Request to stay");
+  check("renter sends a request", (await waitFor("Request sent.")) && (await waitFor("Full address shared once accepted")));
+  const stayId = (await location()).split("/")[2].split("?")[0];
+
+  await signInAs(hostToken);
+  await goto("/hosting");
+  check("host sees the request", (await waitFor("1 new request")) && (await waitFor("from Smoke Customer")));
+  await clickButton("Accept");
+  check("accepting asks first", await waitFor("Accept this request?"));
+  await clickButton("Accept", '[data-slot="dialog-content"]');
+  check(
+    "host accepts",
+    await waitFor(
+      `!document.querySelector('[data-slot="dialog-content"]') && document.body.innerText.includes("Accepted")`,
+      { expression: true },
+    ),
+  );
+  await goto(`/stays/${stayId}`);
+  check("host sees it accepted", await waitFor("Mark the stay started when they move in."));
+
+  await signInAs(customerToken);
+  await goto(`/stays/${stayId}`);
+  check(
+    "renter now sees the address and phone",
+    (await waitFor(roomAddress)) && (await waitFor("+1 555 0199")),
+  );
+
+  return { hostToken, customerToken, roomId };
+}
+
+async function stayReviews({ hostToken, customerToken, roomId }) {
+  // A stay from today that has already ended (set up through the API).
+  const stay = await apiAs(customerToken, "POST", "/rentals", {
+    listingId: roomId,
+    startDate: localDate(0),
+    endDate: localDate(2),
+  });
+  for (const action of ["accept", "start", "end"]) {
+    await apiAs(hostToken, "PATCH", `/rentals/${stay.id}`, { action });
+  }
+
+  await signInAs(customerToken);
+  await goto(`/stays/${stay.id}`);
+  check("renter is asked to review", await waitFor(`How was your stay at ${roomTitle}?`));
+  await clickButton("Post review");
+  check("a stay rating is required", await waitFor("Choose a rating from 1 to 5 stars."));
+  await evaluate(`document.querySelector('input[name="rating"][value="5"]').click()`);
+  await fill("#comment", `Peaceful garden room ${stamp}`);
+  await clickButton("Post review");
+  check(
+    "renter's review stays hidden until the host reviews",
+    (await waitFor("Your review")) && (await waitFor("Hidden from Smoke Host until they review too")),
+  );
+
+  await signInAs(hostToken);
+  await goto(`/stays/${stay.id}`);
+  check("host is asked to review the guest", await waitFor("How was Smoke Customer as a guest?"));
+  check(
+    "host can't see the renter's review yet",
+    !(await evaluate(`document.body.innerText.includes(${JSON.stringify(`Peaceful garden room ${stamp}`)})`)),
+  );
+  await evaluate(`document.querySelector('input[name="rating"][value="4"]').click()`);
+  await fill("#comment", "Friendly and tidy guest.");
+  await clickButton("Post review");
+  check(
+    "both reviews are published once both are in",
+    (await waitFor("Smoke Customer's review")) && (await waitFor(`Peaceful garden room ${stamp}`)),
+  );
+
+  await signInAs(customerToken);
+  await goto(`/stays/${stay.id}`);
+  check("renter sees the host's review", await waitFor("Friendly and tidy guest."));
+
+  await signInAs(null);
+  await goto(`/rooms/${roomId}`);
+  check(
+    "the room shows the renter's review",
+    (await waitFor("Reviews (1)")) && (await waitFor(`Peaceful garden room ${stamp}`)) && (await waitFor("Smoke C.")),
+  );
+  check(
+    "the host's review of the guest isn't on the room page",
+    !(await evaluate(`document.body.innerText.includes("Friendly and tidy guest.")`)),
+  );
+
+  check("signed-out visitors are asked to sign in to report", await waitFor("Sign in to report this room"));
+
+  await signInAs(hostToken);
+  await goto(`/rooms/${roomId}`);
+  await waitFor("This is your room.");
+  check("hosts can't report their own room", !(await evaluate(`document.body.innerText.includes("Report this room")`)));
+
+  await signInAs(customerToken);
+  await goto(`/rooms/${roomId}`);
+  await waitFor("Report this room");
+  await clickButton("Report this room");
+  check("report dialog opens", await waitFor("The host won't see who reported it."));
+  await clickButton("Send report", '[data-slot="dialog-content"]');
+  check("a reason is required", await waitFor("Choose a reason."));
+  await evaluate(`document.querySelector('input[name="report-reason"][value="MISLEADING"]').click()`);
+  await fill("#report-details", "The photos look like a different flat.");
+  await clickButton("Send report", '[data-slot="dialog-content"]');
+  check("room is reported", await waitFor("You reported this room."));
+  await goto(`/rooms/${roomId}`);
+  check("the report is remembered", await waitFor("You reported this room."));
+  return { hostToken, customerToken, roomId };
+}
+
+async function login(email, password) {
+  const res = await fetch(`${API}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error(`admin login ${email}: ${res.status}`);
+  return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
+}
+
+async function moderation({ hostToken, customerToken, roomId }) {
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    console.log("SKIP  admin area (set ADMIN_EMAIL and ADMIN_PASSWORD to an admin account)");
+    return;
+  }
+  await signInAs(customerToken);
+  await goto("/admin");
+  check("non-admins can't open the admin area", await waitFor("Admins only"));
+
+  const adminToken = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
+  await signInAs(adminToken);
+  await goto("/admin");
+  check("admin sees the reported room in the queue", (await waitFor("Needs a decision")) && (await waitFor(roomTitle)));
+
+  await goto(`/admin/rooms/${roomId}`);
+  check(
+    "admin sees who reported it and why",
+    (await waitFor(customerEmail)) && (await waitFor("The photos look like a different flat.")),
+  );
+  await clickButton("Take room down");
+  await waitFor("Take this room down?");
+  await clickButton("Take room down", '[data-slot="dialog-content"]');
+  check("taking down needs a reason", await waitFor("Tell the host why, in at least 10 characters."));
+  const reason = `Photos don't match the address ${stamp}.`;
+  await fill("#moderation-text", reason);
+  await clickButton("Take room down", '[data-slot="dialog-content"]');
+  check("room is taken down", (await waitFor("Restore room")) && (await waitFor("Took the room down")));
+
+  const publicRoom = await fetch(`${API}/rooms/${roomId}`);
+  check("taken-down room is gone for the public", publicRoom.status === 404, `status ${publicRoom.status}`);
+
+  await signInAs(hostToken);
+  await goto("/hosting");
+  check("host sees why the room was taken down", await waitFor(`Taken down by Servo: ${reason}`));
+
+  await signInAs(adminToken);
+  await goto(`/admin/rooms/${roomId}`);
+  await waitFor("Restore room");
+  await clickButton("Restore room");
+  await waitFor("Restore this room?");
+  await clickButton("Restore room", '[data-slot="dialog-content"]');
+  check("room is restored", (await waitFor("Restored the room")) && (await waitFor("Take room down")));
+  const restored = await fetch(`${API}/rooms/${roomId}`);
+  check("restored room is public again", restored.ok, `status ${restored.status}`);
+
+  const { host } = await apiAs(adminToken, "GET", `/admin/rooms/${roomId}`);
+  await goto(`/admin/hosts/${host.id}`);
+  await waitFor("Verify host");
+  await clickButton("Verify host");
+  await waitFor("Verify this host?");
+  await fill("#moderation-text", "Smoke test: checked ID.");
+  await clickButton("Verify host", '[data-slot="dialog-content"]');
+  check("host is verified", (await waitFor("Verified the host")) && (await waitFor("Remove verification")));
+  const room = await getJson(`/rooms/${roomId}`);
+  check("renters see the verified host", room.data?.host?.isVerified === true);
 }
 
 // ---------- run ----------
@@ -333,7 +573,8 @@ try {
   await send("Page.enable");
   await send("Network.enable");
   const fixture = await providerOnboarding();
-  await bookingLifecycle(fixture);
+  const renter = await bookingLifecycle(fixture);
+  await moderation(await stayReviews(await roomRentals(renter)));
 } catch (error) {
   check("smoke test ran to the end", false, error.message);
 } finally {
@@ -343,6 +584,6 @@ try {
   await rm(profileDir, { recursive: true, force: true });
   const passed = results.filter(Boolean).length;
   console.log(`\n${passed}/${results.length} checks passed`);
-  console.log(`Accounts created: ${providerEmail}, ${customerEmail}, smoke-other-${stamp}@example.com`);
+  console.log(`Accounts created: ${providerEmail}, ${customerEmail}, ${hostEmail}, smoke-other-${stamp}@example.com`);
   process.exitCode = passed === results.length ? 0 : 1;
 }

@@ -36,6 +36,18 @@ export function createRequireAuth({ tokenService, cookieName }: AuthMiddlewareOp
   };
 }
 
+/** Like requireAuth, but lets signed-out visitors through (req.auth stays undefined). */
+export function createOptionalAuth({ tokenService, cookieName }: AuthMiddlewareOptions): RequestHandler {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    const header = req.headers.authorization;
+    const bearer = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
+    const token: string | undefined = req.cookies?.[cookieName] ?? bearer;
+    const payload = token ? tokenService.verify(token) : null;
+    if (payload) req.auth = payload;
+    next();
+  };
+}
+
 /** Must run after requireAuth. */
 export function requireRole(...roles: UserRole[]): RequestHandler {
   return (req: Request, _res: Response, next: NextFunction) => {

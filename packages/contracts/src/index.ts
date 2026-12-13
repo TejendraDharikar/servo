@@ -257,3 +257,355 @@ export type ListBookingsQuery = {
 export type UpdateBookingRequest = {
   action: BookingAction;
 };
+
+// ---------- Room rentals ----------
+
+export const StayType = {
+  MONTHLY: "MONTHLY",
+  NIGHTLY: "NIGHTLY",
+} as const;
+export type StayType = (typeof StayType)[keyof typeof StayType];
+
+export const RoomType = {
+  PRIVATE_ROOM: "PRIVATE_ROOM",
+  SHARED_ROOM: "SHARED_ROOM",
+  ENTIRE_PLACE: "ENTIRE_PLACE",
+} as const;
+export type RoomType = (typeof RoomType)[keyof typeof RoomType];
+
+export const RentalStatus = {
+  PENDING: "PENDING",
+  ACCEPTED: "ACCEPTED",
+  DECLINED: "DECLINED",
+  ACTIVE: "ACTIVE",
+  ENDED: "ENDED",
+  CANCELLED: "CANCELLED",
+} as const;
+export type RentalStatus = (typeof RentalStatus)[keyof typeof RentalStatus];
+
+/** The signed-in user's host profile. Any account can become a host. */
+export type HostProfileDto = {
+  id: string;
+  about: string;
+  /** The account's phone number; shared with renters once their request is accepted. */
+  phone: string;
+  isVerified: boolean;
+  listingsCount: number;
+  /** Set when an admin has suspended this person's hosting. */
+  suspendedAt: string | null;
+  suspensionReason: string | null;
+  createdAt: string;
+};
+
+export type UpsertHostProfileRequest = {
+  about: string;
+  phone: string;
+};
+
+/** A host as renters see them before a request is accepted (no contact details). */
+export type PublicHostDto = {
+  id: string;
+  name: string;
+  about: string;
+  isVerified: boolean;
+  /** When the host's Servo account was created. */
+  memberSince: string;
+  /** Average of published renter reviews across all the host's rooms (0 when none). */
+  rating: number;
+  reviewsCount: number;
+};
+
+/** A listing as anyone can see it. The exact address is left out. */
+export type RoomListingDto = {
+  id: string;
+  title: string;
+  description: string;
+  area: string;
+  roomType: RoomType;
+  stayType: StayType;
+  /** Per month (MONTHLY) or per night (NIGHTLY). */
+  price: number;
+  deposit: number | null;
+  /** "YYYY-MM-DD" */
+  availableFrom: string;
+  /** Months (MONTHLY) or nights (NIGHTLY). */
+  minStay: number;
+  furnished: boolean;
+  houseRules: string | null;
+  photoUrl: string | null;
+  isActive: boolean;
+  /** Average of this room's published renter reviews (0 when none). */
+  rating: number;
+  reviewsCount: number;
+  host: PublicHostDto;
+  createdAt: string;
+  /** On a single room, for a signed-in viewer: whether they have already reported it. */
+  reportedByMe?: boolean;
+  /** Taken down by an admin (the room or the host's hosting). Only its host ever sees it then. */
+  takenDown: boolean;
+};
+
+/** A listing as its host sees it. */
+export type HostListingDto = RoomListingDto & {
+  address: string;
+  pendingRequests: number;
+  /** Why an admin took the room down, shown to its host. */
+  takenDownReason: string | null;
+};
+
+export type CreateListingRequest = {
+  title: string;
+  description: string;
+  area: string;
+  address: string;
+  roomType: RoomType;
+  stayType: StayType;
+  price: number;
+  deposit?: number | null;
+  /** "YYYY-MM-DD" */
+  availableFrom: string;
+  minStay: number;
+  furnished?: boolean;
+  houseRules?: string | null;
+  photoUrl?: string | null;
+};
+
+export type UpdateListingRequest = Partial<CreateListingRequest> & { isActive?: boolean };
+
+export type ListingSort = "newest" | "price-asc" | "price-desc";
+
+export type SearchListingsQuery = {
+  area?: string;
+  stayType?: StayType;
+  roomType?: RoomType;
+  minPrice?: number;
+  maxPrice?: number;
+  /** "YYYY-MM-DD": only rooms available by this day. */
+  moveIn?: string;
+  furnished?: boolean;
+  sort?: ListingSort;
+  page?: number;
+  limit?: number;
+};
+
+export type RentalAction = "accept" | "decline" | "start" | "end" | "cancel";
+
+export type RentalDto = {
+  id: string;
+  status: RentalStatus;
+  stayType: StayType;
+  /** "YYYY-MM-DD" move-in day */
+  startDate: string;
+  /** "YYYY-MM-DD" move-out day */
+  endDate: string;
+  /** Number of months (MONTHLY) or nights (NIGHTLY). */
+  units: number;
+  /** Price per month or night when requested. */
+  price: number;
+  total: number;
+  message: string | null;
+  listing: {
+    id: string;
+    title: string;
+    area: string;
+    roomType: RoomType;
+    photoUrl: string | null;
+    deposit: number | null;
+  };
+  /** Shown to the renter only once the host accepts; always shown to the host. */
+  address: string | null;
+  host: { id: string; name: string; phone: string | null };
+  renter: { id: string; name: string; phone: string | null };
+  /** Which side the signed-in user is on. */
+  viewerRole: "renter" | "host";
+  allowedActions: RentalAction[];
+  /** When the host ended the stay. */
+  endedAt: string | null;
+  /** Last moment to review, once the stay has ended. */
+  reviewDeadline: string | null;
+  /** True when the signed-in user may review this stay now. */
+  canReview: boolean;
+  /** The signed-in user's review of this stay, once written. */
+  myReview: StayReviewDto | null;
+  /** The other side's review, once published (both have reviewed, or the window closed). */
+  theirReview: StayReviewDto | null;
+  /** For the host: what other hosts said about this renter. Only on the single-stay endpoint. */
+  renterReputation?: RenterReputationDto;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type StayReviewDto = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  /** When it becomes (or became) visible to the other side and the public. */
+  publishedAt: string;
+};
+
+export type RenterReputationDto = {
+  /** Average of published host reviews of this renter (0 when none). */
+  rating: number;
+  reviewsCount: number;
+  /** Completed stays on Servo. */
+  staysCount: number;
+  recent: { id: string; rating: number; comment: string | null; hostName: string; publishedAt: string }[];
+};
+
+/** A renter's review of a room, as shown publicly. */
+export type RoomReviewDto = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  /** "Priya R." */
+  authorName: string;
+  /** "YYYY-MM-DD" move-in day of the stay. */
+  stayedFrom: string;
+  publishedAt: string;
+};
+
+export type CreateStayReviewRequest = {
+  rating: number;
+  comment?: string | null;
+};
+
+export type CreateRentalRequest = {
+  listingId: string;
+  /** "YYYY-MM-DD" */
+  startDate: string;
+  /** "YYYY-MM-DD"; for monthly rooms, a whole number of months after startDate. */
+  endDate: string;
+  message?: string | null;
+};
+
+export type RentalScope = "upcoming" | "past" | "all";
+
+export type ListRentalsQuery = {
+  /** renter: stays I asked for (default). host: requests for my rooms. */
+  as?: "renter" | "host";
+  scope?: RentalScope;
+  page?: number;
+  limit?: number;
+};
+
+export type UpdateRentalRequest = {
+  action: RentalAction;
+};
+
+export const ReportReason = {
+  SCAM: "SCAM",
+  MISLEADING: "MISLEADING",
+  UNSAFE: "UNSAFE",
+  DISCRIMINATION: "DISCRIMINATION",
+  INAPPROPRIATE: "INAPPROPRIATE",
+  OTHER: "OTHER",
+} as const;
+export type ReportReason = (typeof ReportReason)[keyof typeof ReportReason];
+
+export type ReportListingRequest = {
+  reason: ReportReason;
+  /** Required when the reason is OTHER. */
+  details?: string | null;
+};
+
+// ---------- Admin ----------
+
+export const ReportStatus = {
+  OPEN: "OPEN",
+  RESOLVED: "RESOLVED",
+  DISMISSED: "DISMISSED",
+} as const;
+export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus];
+
+export type AdminActionType =
+  | "SUSPEND_ROOM"
+  | "RESTORE_ROOM"
+  | "DISMISS_REPORTS"
+  | "VERIFY_HOST"
+  | "UNVERIFY_HOST"
+  | "SUSPEND_HOST"
+  | "RESTORE_HOST";
+
+export type AdminSummaryDto = {
+  openReports: number;
+  roomsWithOpenReports: number;
+  unverifiedHosts: number;
+  takenDownRooms: number;
+  suspendedHosts: number;
+};
+
+/** A room in the reports queue. */
+export type ReportedRoomDto = {
+  room: { id: string; title: string; area: string; photoUrl: string | null; isActive: boolean; takenDownAt: string | null };
+  host: { id: string; name: string; isVerified: boolean; suspendedAt: string | null };
+  openReports: number;
+  totalReports: number;
+  /** Open reports by reason. */
+  reasons: Partial<Record<ReportReason, number>>;
+  lastReportedAt: string;
+};
+
+export type ReportQueueFilter = "open" | "all";
+
+export type AdminReportDto = {
+  id: string;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
+  reporter: { id: string; name: string; email: string };
+  createdAt: string;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+};
+
+export type AdminActionDto = {
+  id: string;
+  type: AdminActionType;
+  adminName: string;
+  note: string | null;
+  createdAt: string;
+};
+
+export type AdminHostDto = {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  about: string;
+  isVerified: boolean;
+  verifiedAt: string | null;
+  suspendedAt: string | null;
+  suspensionReason: string | null;
+  /** When the account was created. */
+  memberSince: string;
+  /** When they became a host. */
+  hostSince: string;
+  listingsCount: number;
+  endedStays: number;
+  rating: number;
+  reviewsCount: number;
+  /** Open reports across all their rooms. */
+  openReports: number;
+};
+
+export type AdminHostFilter = "unverified" | "verified" | "suspended" | "all";
+
+export type AdminRoomDto = {
+  room: HostListingDto & { takenDownAt: string | null };
+  host: AdminHostDto;
+  reports: AdminReportDto[];
+  history: AdminActionDto[];
+};
+
+export type AdminHostDetailDto = {
+  host: AdminHostDto;
+  rooms: { id: string; title: string; area: string; isActive: boolean; takenDownAt: string | null; openReports: number }[];
+  history: AdminActionDto[];
+};
+
+/** Taking down a room or suspending hosting: the reason is shown to the host. */
+export type ModerationReasonRequest = { reason: string };
+/** Restoring, dismissing, verifying: an optional note for the audit trail. */
+export type ModerationNoteRequest = { note?: string | null };

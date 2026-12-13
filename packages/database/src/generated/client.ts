@@ -69,3 +69,35 @@ export type Booking = Prisma.BookingModel
  * 
  */
 export type Review = Prisma.ReviewModel
+/**
+ * Model HostProfile
+ * Created when a user opts in to hosting. Hosting is a capability of an account, not a role.
+ */
+export type HostProfile = Prisma.HostProfileModel
+/**
+ * Model RoomListing
+ * 
+ */
+export type RoomListing = Prisma.RoomListingModel
+/**
+ * Model RentalRequest
+ * 
+ */
+export type RentalRequest = Prisma.RentalRequestModel
+/**
+ * Model StayReview
+ * One review per side per stay. Hidden from everyone but its author until publishedAt:
+ * the moment both sides have reviewed, or when the review window closes.
+ */
+export type StayReview = Prisma.StayReviewModel
+/**
+ * Model ListingReport
+ * A signed-in user flagging a room for review. The host is never told who reported it.
+ */
+export type ListingReport = Prisma.ListingReportModel
+/**
+ * Model AdminAction
+ * Audit trail of moderation: who did what, to which room or host, and why.
+ * Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
+ */
+export type AdminAction = Prisma.AdminActionModel
