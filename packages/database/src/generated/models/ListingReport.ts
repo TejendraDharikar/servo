@@ -31,6 +31,8 @@ export type ListingReportMinAggregateOutputType = {
   reason: $Enums.ReportReason | null
   details: string | null
   status: $Enums.ReportStatus | null
+  reviewedById: string | null
+  reviewedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -42,6 +44,8 @@ export type ListingReportMaxAggregateOutputType = {
   reason: $Enums.ReportReason | null
   details: string | null
   status: $Enums.ReportStatus | null
+  reviewedById: string | null
+  reviewedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +57,8 @@ export type ListingReportCountAggregateOutputType = {
   reason: number
   details: number
   status: number
+  reviewedById: number
+  reviewedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -66,6 +72,8 @@ export type ListingReportMinAggregateInputType = {
   reason?: true
   details?: true
   status?: true
+  reviewedById?: true
+  reviewedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -77,6 +85,8 @@ export type ListingReportMaxAggregateInputType = {
   reason?: true
   details?: true
   status?: true
+  reviewedById?: true
+  reviewedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +98,8 @@ export type ListingReportCountAggregateInputType = {
   reason?: true
   details?: true
   status?: true
+  reviewedById?: true
+  reviewedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -172,6 +184,8 @@ export type ListingReportGroupByOutputType = {
   reason: $Enums.ReportReason
   details: string | null
   status: $Enums.ReportStatus
+  reviewedById: string | null
+  reviewedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ListingReportCountAggregateOutputType | null
@@ -204,10 +218,13 @@ export type ListingReportWhereInput = {
   reason?: Prisma.EnumReportReasonFilter<"ListingReport"> | $Enums.ReportReason
   details?: Prisma.StringNullableFilter<"ListingReport"> | string | null
   status?: Prisma.EnumReportStatusFilter<"ListingReport"> | $Enums.ReportStatus
+  reviewedById?: Prisma.StringNullableFilter<"ListingReport"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"ListingReport"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ListingReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ListingReport"> | Date | string
   listing?: Prisma.XOR<Prisma.RoomListingScalarRelationFilter, Prisma.RoomListingWhereInput>
   reporter?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type ListingReportOrderByWithRelationInput = {
@@ -217,10 +234,13 @@ export type ListingReportOrderByWithRelationInput = {
   reason?: Prisma.SortOrder
   details?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   listing?: Prisma.RoomListingOrderByWithRelationInput
   reporter?: Prisma.UserOrderByWithRelationInput
+  reviewedBy?: Prisma.UserOrderByWithRelationInput
 }
 
 export type ListingReportWhereUniqueInput = Prisma.AtLeast<{
@@ -234,10 +254,13 @@ export type ListingReportWhereUniqueInput = Prisma.AtLeast<{
   reason?: Prisma.EnumReportReasonFilter<"ListingReport"> | $Enums.ReportReason
   details?: Prisma.StringNullableFilter<"ListingReport"> | string | null
   status?: Prisma.EnumReportStatusFilter<"ListingReport"> | $Enums.ReportStatus
+  reviewedById?: Prisma.StringNullableFilter<"ListingReport"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"ListingReport"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ListingReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ListingReport"> | Date | string
   listing?: Prisma.XOR<Prisma.RoomListingScalarRelationFilter, Prisma.RoomListingWhereInput>
   reporter?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "listingId_reporterId">
 
 export type ListingReportOrderByWithAggregationInput = {
@@ -247,6 +270,8 @@ export type ListingReportOrderByWithAggregationInput = {
   reason?: Prisma.SortOrder
   details?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ListingReportCountOrderByAggregateInput
@@ -264,6 +289,8 @@ export type ListingReportScalarWhereWithAggregatesInput = {
   reason?: Prisma.EnumReportReasonWithAggregatesFilter<"ListingReport"> | $Enums.ReportReason
   details?: Prisma.StringNullableWithAggregatesFilter<"ListingReport"> | string | null
   status?: Prisma.EnumReportStatusWithAggregatesFilter<"ListingReport"> | $Enums.ReportStatus
+  reviewedById?: Prisma.StringNullableWithAggregatesFilter<"ListingReport"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ListingReport"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ListingReport"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ListingReport"> | Date | string
 }
@@ -273,10 +300,12 @@ export type ListingReportCreateInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listing: Prisma.RoomListingCreateNestedOneWithoutReportsInput
   reporter: Prisma.UserCreateNestedOneWithoutListingReportsInput
+  reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedReportsInput
 }
 
 export type ListingReportUncheckedCreateInput = {
@@ -286,6 +315,8 @@ export type ListingReportUncheckedCreateInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -295,10 +326,12 @@ export type ListingReportUpdateInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.RoomListingUpdateOneRequiredWithoutReportsNestedInput
   reporter?: Prisma.UserUpdateOneRequiredWithoutListingReportsNestedInput
+  reviewedBy?: Prisma.UserUpdateOneWithoutReviewedReportsNestedInput
 }
 
 export type ListingReportUncheckedUpdateInput = {
@@ -308,6 +341,8 @@ export type ListingReportUncheckedUpdateInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -319,6 +354,8 @@ export type ListingReportCreateManyInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -328,6 +365,7 @@ export type ListingReportUpdateManyMutationInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -339,6 +377,8 @@ export type ListingReportUncheckedUpdateManyInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -365,6 +405,8 @@ export type ListingReportCountOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   details?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewedById?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -376,6 +418,8 @@ export type ListingReportMaxOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   details?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewedById?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -387,6 +431,8 @@ export type ListingReportMinOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   details?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewedById?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -398,10 +444,24 @@ export type ListingReportCreateNestedManyWithoutReporterInput = {
   connect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
 }
 
+export type ListingReportCreateNestedManyWithoutReviewedByInput = {
+  create?: Prisma.XOR<Prisma.ListingReportCreateWithoutReviewedByInput, Prisma.ListingReportUncheckedCreateWithoutReviewedByInput> | Prisma.ListingReportCreateWithoutReviewedByInput[] | Prisma.ListingReportUncheckedCreateWithoutReviewedByInput[]
+  connectOrCreate?: Prisma.ListingReportCreateOrConnectWithoutReviewedByInput | Prisma.ListingReportCreateOrConnectWithoutReviewedByInput[]
+  createMany?: Prisma.ListingReportCreateManyReviewedByInputEnvelope
+  connect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+}
+
 export type ListingReportUncheckedCreateNestedManyWithoutReporterInput = {
   create?: Prisma.XOR<Prisma.ListingReportCreateWithoutReporterInput, Prisma.ListingReportUncheckedCreateWithoutReporterInput> | Prisma.ListingReportCreateWithoutReporterInput[] | Prisma.ListingReportUncheckedCreateWithoutReporterInput[]
   connectOrCreate?: Prisma.ListingReportCreateOrConnectWithoutReporterInput | Prisma.ListingReportCreateOrConnectWithoutReporterInput[]
   createMany?: Prisma.ListingReportCreateManyReporterInputEnvelope
+  connect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+}
+
+export type ListingReportUncheckedCreateNestedManyWithoutReviewedByInput = {
+  create?: Prisma.XOR<Prisma.ListingReportCreateWithoutReviewedByInput, Prisma.ListingReportUncheckedCreateWithoutReviewedByInput> | Prisma.ListingReportCreateWithoutReviewedByInput[] | Prisma.ListingReportUncheckedCreateWithoutReviewedByInput[]
+  connectOrCreate?: Prisma.ListingReportCreateOrConnectWithoutReviewedByInput | Prisma.ListingReportCreateOrConnectWithoutReviewedByInput[]
+  createMany?: Prisma.ListingReportCreateManyReviewedByInputEnvelope
   connect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
 }
 
@@ -419,6 +479,20 @@ export type ListingReportUpdateManyWithoutReporterNestedInput = {
   deleteMany?: Prisma.ListingReportScalarWhereInput | Prisma.ListingReportScalarWhereInput[]
 }
 
+export type ListingReportUpdateManyWithoutReviewedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ListingReportCreateWithoutReviewedByInput, Prisma.ListingReportUncheckedCreateWithoutReviewedByInput> | Prisma.ListingReportCreateWithoutReviewedByInput[] | Prisma.ListingReportUncheckedCreateWithoutReviewedByInput[]
+  connectOrCreate?: Prisma.ListingReportCreateOrConnectWithoutReviewedByInput | Prisma.ListingReportCreateOrConnectWithoutReviewedByInput[]
+  upsert?: Prisma.ListingReportUpsertWithWhereUniqueWithoutReviewedByInput | Prisma.ListingReportUpsertWithWhereUniqueWithoutReviewedByInput[]
+  createMany?: Prisma.ListingReportCreateManyReviewedByInputEnvelope
+  set?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+  disconnect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+  delete?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+  connect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+  update?: Prisma.ListingReportUpdateWithWhereUniqueWithoutReviewedByInput | Prisma.ListingReportUpdateWithWhereUniqueWithoutReviewedByInput[]
+  updateMany?: Prisma.ListingReportUpdateManyWithWhereWithoutReviewedByInput | Prisma.ListingReportUpdateManyWithWhereWithoutReviewedByInput[]
+  deleteMany?: Prisma.ListingReportScalarWhereInput | Prisma.ListingReportScalarWhereInput[]
+}
+
 export type ListingReportUncheckedUpdateManyWithoutReporterNestedInput = {
   create?: Prisma.XOR<Prisma.ListingReportCreateWithoutReporterInput, Prisma.ListingReportUncheckedCreateWithoutReporterInput> | Prisma.ListingReportCreateWithoutReporterInput[] | Prisma.ListingReportUncheckedCreateWithoutReporterInput[]
   connectOrCreate?: Prisma.ListingReportCreateOrConnectWithoutReporterInput | Prisma.ListingReportCreateOrConnectWithoutReporterInput[]
@@ -430,6 +504,20 @@ export type ListingReportUncheckedUpdateManyWithoutReporterNestedInput = {
   connect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
   update?: Prisma.ListingReportUpdateWithWhereUniqueWithoutReporterInput | Prisma.ListingReportUpdateWithWhereUniqueWithoutReporterInput[]
   updateMany?: Prisma.ListingReportUpdateManyWithWhereWithoutReporterInput | Prisma.ListingReportUpdateManyWithWhereWithoutReporterInput[]
+  deleteMany?: Prisma.ListingReportScalarWhereInput | Prisma.ListingReportScalarWhereInput[]
+}
+
+export type ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ListingReportCreateWithoutReviewedByInput, Prisma.ListingReportUncheckedCreateWithoutReviewedByInput> | Prisma.ListingReportCreateWithoutReviewedByInput[] | Prisma.ListingReportUncheckedCreateWithoutReviewedByInput[]
+  connectOrCreate?: Prisma.ListingReportCreateOrConnectWithoutReviewedByInput | Prisma.ListingReportCreateOrConnectWithoutReviewedByInput[]
+  upsert?: Prisma.ListingReportUpsertWithWhereUniqueWithoutReviewedByInput | Prisma.ListingReportUpsertWithWhereUniqueWithoutReviewedByInput[]
+  createMany?: Prisma.ListingReportCreateManyReviewedByInputEnvelope
+  set?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+  disconnect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+  delete?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+  connect?: Prisma.ListingReportWhereUniqueInput | Prisma.ListingReportWhereUniqueInput[]
+  update?: Prisma.ListingReportUpdateWithWhereUniqueWithoutReviewedByInput | Prisma.ListingReportUpdateWithWhereUniqueWithoutReviewedByInput[]
+  updateMany?: Prisma.ListingReportUpdateManyWithWhereWithoutReviewedByInput | Prisma.ListingReportUpdateManyWithWhereWithoutReviewedByInput[]
   deleteMany?: Prisma.ListingReportScalarWhereInput | Prisma.ListingReportScalarWhereInput[]
 }
 
@@ -488,9 +576,11 @@ export type ListingReportCreateWithoutReporterInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listing: Prisma.RoomListingCreateNestedOneWithoutReportsInput
+  reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedReportsInput
 }
 
 export type ListingReportUncheckedCreateWithoutReporterInput = {
@@ -499,6 +589,8 @@ export type ListingReportUncheckedCreateWithoutReporterInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -510,6 +602,40 @@ export type ListingReportCreateOrConnectWithoutReporterInput = {
 
 export type ListingReportCreateManyReporterInputEnvelope = {
   data: Prisma.ListingReportCreateManyReporterInput | Prisma.ListingReportCreateManyReporterInput[]
+  skipDuplicates?: boolean
+}
+
+export type ListingReportCreateWithoutReviewedByInput = {
+  id?: string
+  reason: $Enums.ReportReason
+  details?: string | null
+  status?: $Enums.ReportStatus
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  listing: Prisma.RoomListingCreateNestedOneWithoutReportsInput
+  reporter: Prisma.UserCreateNestedOneWithoutListingReportsInput
+}
+
+export type ListingReportUncheckedCreateWithoutReviewedByInput = {
+  id?: string
+  listingId: string
+  reporterId: string
+  reason: $Enums.ReportReason
+  details?: string | null
+  status?: $Enums.ReportStatus
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ListingReportCreateOrConnectWithoutReviewedByInput = {
+  where: Prisma.ListingReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ListingReportCreateWithoutReviewedByInput, Prisma.ListingReportUncheckedCreateWithoutReviewedByInput>
+}
+
+export type ListingReportCreateManyReviewedByInputEnvelope = {
+  data: Prisma.ListingReportCreateManyReviewedByInput | Prisma.ListingReportCreateManyReviewedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -539,8 +665,26 @@ export type ListingReportScalarWhereInput = {
   reason?: Prisma.EnumReportReasonFilter<"ListingReport"> | $Enums.ReportReason
   details?: Prisma.StringNullableFilter<"ListingReport"> | string | null
   status?: Prisma.EnumReportStatusFilter<"ListingReport"> | $Enums.ReportStatus
+  reviewedById?: Prisma.StringNullableFilter<"ListingReport"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"ListingReport"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ListingReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ListingReport"> | Date | string
+}
+
+export type ListingReportUpsertWithWhereUniqueWithoutReviewedByInput = {
+  where: Prisma.ListingReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.ListingReportUpdateWithoutReviewedByInput, Prisma.ListingReportUncheckedUpdateWithoutReviewedByInput>
+  create: Prisma.XOR<Prisma.ListingReportCreateWithoutReviewedByInput, Prisma.ListingReportUncheckedCreateWithoutReviewedByInput>
+}
+
+export type ListingReportUpdateWithWhereUniqueWithoutReviewedByInput = {
+  where: Prisma.ListingReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.ListingReportUpdateWithoutReviewedByInput, Prisma.ListingReportUncheckedUpdateWithoutReviewedByInput>
+}
+
+export type ListingReportUpdateManyWithWhereWithoutReviewedByInput = {
+  where: Prisma.ListingReportScalarWhereInput
+  data: Prisma.XOR<Prisma.ListingReportUpdateManyMutationInput, Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByInput>
 }
 
 export type ListingReportCreateWithoutListingInput = {
@@ -548,9 +692,11 @@ export type ListingReportCreateWithoutListingInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reporter: Prisma.UserCreateNestedOneWithoutListingReportsInput
+  reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedReportsInput
 }
 
 export type ListingReportUncheckedCreateWithoutListingInput = {
@@ -559,6 +705,8 @@ export type ListingReportUncheckedCreateWithoutListingInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -595,6 +743,20 @@ export type ListingReportCreateManyReporterInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ListingReportCreateManyReviewedByInput = {
+  id?: string
+  listingId: string
+  reporterId: string
+  reason: $Enums.ReportReason
+  details?: string | null
+  status?: $Enums.ReportStatus
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -604,9 +766,11 @@ export type ListingReportUpdateWithoutReporterInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.RoomListingUpdateOneRequiredWithoutReportsNestedInput
+  reviewedBy?: Prisma.UserUpdateOneWithoutReviewedReportsNestedInput
 }
 
 export type ListingReportUncheckedUpdateWithoutReporterInput = {
@@ -615,6 +779,8 @@ export type ListingReportUncheckedUpdateWithoutReporterInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -625,6 +791,44 @@ export type ListingReportUncheckedUpdateManyWithoutReporterInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ListingReportUpdateWithoutReviewedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listing?: Prisma.RoomListingUpdateOneRequiredWithoutReportsNestedInput
+  reporter?: Prisma.UserUpdateOneRequiredWithoutListingReportsNestedInput
+}
+
+export type ListingReportUncheckedUpdateWithoutReviewedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  reporterId?: Prisma.StringFieldUpdateOperationsInput | string
+  reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ListingReportUncheckedUpdateManyWithoutReviewedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  reporterId?: Prisma.StringFieldUpdateOperationsInput | string
+  reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -635,6 +839,8 @@ export type ListingReportCreateManyListingInput = {
   reason: $Enums.ReportReason
   details?: string | null
   status?: $Enums.ReportStatus
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -644,9 +850,11 @@ export type ListingReportUpdateWithoutListingInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reporter?: Prisma.UserUpdateOneRequiredWithoutListingReportsNestedInput
+  reviewedBy?: Prisma.UserUpdateOneWithoutReviewedReportsNestedInput
 }
 
 export type ListingReportUncheckedUpdateWithoutListingInput = {
@@ -655,6 +863,8 @@ export type ListingReportUncheckedUpdateWithoutListingInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -665,6 +875,8 @@ export type ListingReportUncheckedUpdateManyWithoutListingInput = {
   reason?: Prisma.EnumReportReasonFieldUpdateOperationsInput | $Enums.ReportReason
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -678,10 +890,13 @@ export type ListingReportSelect<ExtArgs extends runtime.Types.Extensions.Interna
   reason?: boolean
   details?: boolean
   status?: boolean
+  reviewedById?: boolean
+  reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
   reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewedBy?: boolean | Prisma.ListingReport$reviewedByArgs<ExtArgs>
 }, ExtArgs["result"]["listingReport"]>
 
 export type ListingReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -691,10 +906,13 @@ export type ListingReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   reason?: boolean
   details?: boolean
   status?: boolean
+  reviewedById?: boolean
+  reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
   reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewedBy?: boolean | Prisma.ListingReport$reviewedByArgs<ExtArgs>
 }, ExtArgs["result"]["listingReport"]>
 
 export type ListingReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -704,10 +922,13 @@ export type ListingReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   reason?: boolean
   details?: boolean
   status?: boolean
+  reviewedById?: boolean
+  reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
   reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewedBy?: boolean | Prisma.ListingReport$reviewedByArgs<ExtArgs>
 }, ExtArgs["result"]["listingReport"]>
 
 export type ListingReportSelectScalar = {
@@ -717,22 +938,27 @@ export type ListingReportSelectScalar = {
   reason?: boolean
   details?: boolean
   status?: boolean
+  reviewedById?: boolean
+  reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ListingReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "reporterId" | "reason" | "details" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["listingReport"]>
+export type ListingReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "reporterId" | "reason" | "details" | "status" | "reviewedById" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["listingReport"]>
 export type ListingReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
   reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewedBy?: boolean | Prisma.ListingReport$reviewedByArgs<ExtArgs>
 }
 export type ListingReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
   reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewedBy?: boolean | Prisma.ListingReport$reviewedByArgs<ExtArgs>
 }
 export type ListingReportIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
   reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewedBy?: boolean | Prisma.ListingReport$reviewedByArgs<ExtArgs>
 }
 
 export type $ListingReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -740,6 +966,7 @@ export type $ListingReportPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     listing: Prisma.$RoomListingPayload<ExtArgs>
     reporter: Prisma.$UserPayload<ExtArgs>
+    reviewedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -748,6 +975,11 @@ export type $ListingReportPayload<ExtArgs extends runtime.Types.Extensions.Inter
     reason: $Enums.ReportReason
     details: string | null
     status: $Enums.ReportStatus
+    /**
+     * The admin who resolved or dismissed it
+     */
+    reviewedById: string | null
+    reviewedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["listingReport"]>
@@ -1146,6 +1378,7 @@ export interface Prisma__ListingReportClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   listing<T extends Prisma.RoomListingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomListingDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomListingClient<runtime.Types.Result.GetResult<Prisma.$RoomListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   reporter<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  reviewedBy<T extends Prisma.ListingReport$reviewedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ListingReport$reviewedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1181,6 +1414,8 @@ export interface ListingReportFieldRefs {
   readonly reason: Prisma.FieldRef<"ListingReport", 'ReportReason'>
   readonly details: Prisma.FieldRef<"ListingReport", 'String'>
   readonly status: Prisma.FieldRef<"ListingReport", 'ReportStatus'>
+  readonly reviewedById: Prisma.FieldRef<"ListingReport", 'String'>
+  readonly reviewedAt: Prisma.FieldRef<"ListingReport", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ListingReport", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ListingReport", 'DateTime'>
 }
@@ -1581,6 +1816,25 @@ export type ListingReportDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many ListingReports to delete.
    */
   limit?: number
+}
+
+/**
+ * ListingReport.reviewedBy
+ */
+export type ListingReport$reviewedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

@@ -95,3 +95,9 @@ export type StayReview = Prisma.StayReviewModel
  * A signed-in user flagging a room for review. The host is never told who reported it.
  */
 export type ListingReport = Prisma.ListingReportModel
+/**
+ * Model AdminAction
+ * Audit trail of moderation: who did what, to which room or host, and why.
+ * Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
+ */
+export type AdminAction = Prisma.AdminActionModel

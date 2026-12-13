@@ -29,6 +29,9 @@ export type HostProfileMinAggregateOutputType = {
   userId: string | null
   about: string | null
   isVerified: boolean | null
+  verifiedAt: Date | null
+  suspendedAt: Date | null
+  suspensionReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -38,6 +41,9 @@ export type HostProfileMaxAggregateOutputType = {
   userId: string | null
   about: string | null
   isVerified: boolean | null
+  verifiedAt: Date | null
+  suspendedAt: Date | null
+  suspensionReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,6 +53,9 @@ export type HostProfileCountAggregateOutputType = {
   userId: number
   about: number
   isVerified: number
+  verifiedAt: number
+  suspendedAt: number
+  suspensionReason: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -58,6 +67,9 @@ export type HostProfileMinAggregateInputType = {
   userId?: true
   about?: true
   isVerified?: true
+  verifiedAt?: true
+  suspendedAt?: true
+  suspensionReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -67,6 +79,9 @@ export type HostProfileMaxAggregateInputType = {
   userId?: true
   about?: true
   isVerified?: true
+  verifiedAt?: true
+  suspendedAt?: true
+  suspensionReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -76,6 +91,9 @@ export type HostProfileCountAggregateInputType = {
   userId?: true
   about?: true
   isVerified?: true
+  verifiedAt?: true
+  suspendedAt?: true
+  suspensionReason?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -158,6 +176,9 @@ export type HostProfileGroupByOutputType = {
   userId: string
   about: string
   isVerified: boolean
+  verifiedAt: Date | null
+  suspendedAt: Date | null
+  suspensionReason: string | null
   createdAt: Date
   updatedAt: Date
   _count: HostProfileCountAggregateOutputType | null
@@ -188,6 +209,9 @@ export type HostProfileWhereInput = {
   userId?: Prisma.StringFilter<"HostProfile"> | string
   about?: Prisma.StringFilter<"HostProfile"> | string
   isVerified?: Prisma.BoolFilter<"HostProfile"> | boolean
+  verifiedAt?: Prisma.DateTimeNullableFilter<"HostProfile"> | Date | string | null
+  suspendedAt?: Prisma.DateTimeNullableFilter<"HostProfile"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"HostProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HostProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HostProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -201,6 +225,9 @@ export type HostProfileOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   about?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -217,6 +244,9 @@ export type HostProfileWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.HostProfileWhereInput | Prisma.HostProfileWhereInput[]
   about?: Prisma.StringFilter<"HostProfile"> | string
   isVerified?: Prisma.BoolFilter<"HostProfile"> | boolean
+  verifiedAt?: Prisma.DateTimeNullableFilter<"HostProfile"> | Date | string | null
+  suspendedAt?: Prisma.DateTimeNullableFilter<"HostProfile"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"HostProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HostProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HostProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -230,6 +260,9 @@ export type HostProfileOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   about?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.HostProfileCountOrderByAggregateInput
@@ -245,6 +278,9 @@ export type HostProfileScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"HostProfile"> | string
   about?: Prisma.StringWithAggregatesFilter<"HostProfile"> | string
   isVerified?: Prisma.BoolWithAggregatesFilter<"HostProfile"> | boolean
+  verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"HostProfile"> | Date | string | null
+  suspendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"HostProfile"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableWithAggregatesFilter<"HostProfile"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"HostProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"HostProfile"> | Date | string
 }
@@ -253,6 +289,9 @@ export type HostProfileCreateInput = {
   id?: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHostInput
@@ -266,6 +305,9 @@ export type HostProfileUncheckedCreateInput = {
   userId: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listings?: Prisma.RoomListingUncheckedCreateNestedManyWithoutHostInput
@@ -277,6 +319,9 @@ export type HostProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHostNestedInput
@@ -290,6 +335,9 @@ export type HostProfileUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUncheckedUpdateManyWithoutHostNestedInput
@@ -302,6 +350,9 @@ export type HostProfileCreateManyInput = {
   userId: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -310,6 +361,9 @@ export type HostProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -319,6 +373,9 @@ export type HostProfileUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -333,6 +390,9 @@ export type HostProfileCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   about?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -342,6 +402,9 @@ export type HostProfileMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   about?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -351,6 +414,9 @@ export type HostProfileMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   about?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -390,6 +456,10 @@ export type HostProfileUncheckedUpdateOneWithoutUserNestedInput = {
   delete?: Prisma.HostProfileWhereInput | boolean
   connect?: Prisma.HostProfileWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.HostProfileUpdateToOneWithWhereWithoutUserInput, Prisma.HostProfileUpdateWithoutUserInput>, Prisma.HostProfileUncheckedUpdateWithoutUserInput>
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type HostProfileCreateNestedOneWithoutListingsInput = {
@@ -438,6 +508,9 @@ export type HostProfileCreateWithoutUserInput = {
   id?: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listings?: Prisma.RoomListingCreateNestedManyWithoutHostInput
@@ -449,6 +522,9 @@ export type HostProfileUncheckedCreateWithoutUserInput = {
   id?: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listings?: Prisma.RoomListingUncheckedCreateNestedManyWithoutHostInput
@@ -476,6 +552,9 @@ export type HostProfileUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUpdateManyWithoutHostNestedInput
@@ -487,6 +566,9 @@ export type HostProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUncheckedUpdateManyWithoutHostNestedInput
@@ -498,6 +580,9 @@ export type HostProfileCreateWithoutListingsInput = {
   id?: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHostInput
@@ -510,6 +595,9 @@ export type HostProfileUncheckedCreateWithoutListingsInput = {
   userId: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutHostInput
@@ -536,6 +624,9 @@ export type HostProfileUpdateWithoutListingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHostNestedInput
@@ -548,6 +639,9 @@ export type HostProfileUncheckedUpdateWithoutListingsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutHostNestedInput
@@ -558,6 +652,9 @@ export type HostProfileCreateWithoutRentalsInput = {
   id?: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHostInput
@@ -570,6 +667,9 @@ export type HostProfileUncheckedCreateWithoutRentalsInput = {
   userId: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listings?: Prisma.RoomListingUncheckedCreateNestedManyWithoutHostInput
@@ -596,6 +696,9 @@ export type HostProfileUpdateWithoutRentalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHostNestedInput
@@ -608,6 +711,9 @@ export type HostProfileUncheckedUpdateWithoutRentalsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUncheckedUpdateManyWithoutHostNestedInput
@@ -618,6 +724,9 @@ export type HostProfileCreateWithoutReviewsInput = {
   id?: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHostInput
@@ -630,6 +739,9 @@ export type HostProfileUncheckedCreateWithoutReviewsInput = {
   userId: string
   about: string
   isVerified?: boolean
+  verifiedAt?: Date | string | null
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listings?: Prisma.RoomListingUncheckedCreateNestedManyWithoutHostInput
@@ -656,6 +768,9 @@ export type HostProfileUpdateWithoutReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHostNestedInput
@@ -668,6 +783,9 @@ export type HostProfileUncheckedUpdateWithoutReviewsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   about?: Prisma.StringFieldUpdateOperationsInput | string
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUncheckedUpdateManyWithoutHostNestedInput
@@ -728,6 +846,9 @@ export type HostProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   userId?: boolean
   about?: boolean
   isVerified?: boolean
+  verifiedAt?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -742,6 +863,9 @@ export type HostProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   userId?: boolean
   about?: boolean
   isVerified?: boolean
+  verifiedAt?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -752,6 +876,9 @@ export type HostProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   userId?: boolean
   about?: boolean
   isVerified?: boolean
+  verifiedAt?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -762,11 +889,14 @@ export type HostProfileSelectScalar = {
   userId?: boolean
   about?: boolean
   isVerified?: boolean
+  verifiedAt?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type HostProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "about" | "isVerified" | "createdAt" | "updatedAt", ExtArgs["result"]["hostProfile"]>
+export type HostProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "about" | "isVerified" | "verifiedAt" | "suspendedAt" | "suspensionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["hostProfile"]>
 export type HostProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   listings?: boolean | Prisma.HostProfile$listingsArgs<ExtArgs>
@@ -794,6 +924,12 @@ export type $HostProfilePayload<ExtArgs extends runtime.Types.Extensions.Interna
     userId: string
     about: string
     isVerified: boolean
+    verifiedAt: Date | null
+    /**
+     * Set by an admin: the host's rooms are hidden and they can't list or accept stays
+     */
+    suspendedAt: Date | null
+    suspensionReason: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["hostProfile"]>
@@ -1227,6 +1363,9 @@ export interface HostProfileFieldRefs {
   readonly userId: Prisma.FieldRef<"HostProfile", 'String'>
   readonly about: Prisma.FieldRef<"HostProfile", 'String'>
   readonly isVerified: Prisma.FieldRef<"HostProfile", 'Boolean'>
+  readonly verifiedAt: Prisma.FieldRef<"HostProfile", 'DateTime'>
+  readonly suspendedAt: Prisma.FieldRef<"HostProfile", 'DateTime'>
+  readonly suspensionReason: Prisma.FieldRef<"HostProfile", 'String'>
   readonly createdAt: Prisma.FieldRef<"HostProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"HostProfile", 'DateTime'>
 }
