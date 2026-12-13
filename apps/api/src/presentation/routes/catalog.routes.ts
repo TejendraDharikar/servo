@@ -15,6 +15,13 @@ export function createCategoryRoutes({ catalog }: CatalogRoutesDependencies): Ro
   return router;
 }
 
+/** /api/highlights: real numbers and recent reviews for the home page. */
+export function createHighlightsRoutes({ catalog }: CatalogRoutesDependencies): Router {
+  const router = Router();
+  router.get("/", catalog.getHighlights);
+  return router;
+}
+
 export function createServiceRoutes({ catalog, workspace, providerOnly }: CatalogRoutesDependencies): Router {
   const router = Router();
 

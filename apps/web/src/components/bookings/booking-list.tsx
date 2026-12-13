@@ -175,7 +175,7 @@ export function BookingTabs<T extends string>({
           {tab.label}
           {tab.count !== undefined && tab.count > 0 && (
             <span
-              className={`rounded-full px-1.5 text-[10px] ${
+              className={`rounded-full px-1.5 text-[12px] ${
                 value === tab.value ? "bg-white/25" : "bg-amber-100 text-amber-800"
               }`}
             >

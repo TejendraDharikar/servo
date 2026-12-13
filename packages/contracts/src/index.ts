@@ -140,6 +140,20 @@ export type ProviderReviewDto = {
   createdAt: string;
 };
 
+/** Real numbers and reviews for the home page. */
+export type HighlightsDto = {
+  /** Average of all service reviews, 0 when there are none. */
+  averageRating: number;
+  reviewsCount: number;
+  completedJobs: number;
+  /** Providers with at least one active service. */
+  providersCount: number;
+  /** Rooms anyone can find and request right now. */
+  roomsCount: number;
+  /** Recent 4–5 star reviews with a comment; customer names shortened ("Priya R."). */
+  recentReviews: (ProviderReviewDto & { providerId: string; providerName: string })[];
+};
+
 export type ListProviderReviewsQuery = {
   page?: number;
   limit?: number;

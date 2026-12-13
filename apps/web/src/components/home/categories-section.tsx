@@ -9,7 +9,7 @@ export async function CategoriesSection() {
 
   return (
     <section className="py-16 md:py-20 bg-white border-b border-zinc-200/60">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
+      <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -37,7 +37,7 @@ export async function CategoriesSection() {
         {categories === null ? (
           <SectionUnavailable what="Service categories" />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             {categories.map((category) => (
               <CategoryCard key={category.id} category={category} />
             ))}

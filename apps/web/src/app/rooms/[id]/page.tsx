@@ -155,11 +155,11 @@ function Room({ id }: { id: string }) {
             <h2 id="host-heading" className="mb-3 flex flex-wrap items-center gap-2 text-base font-bold">
               Hosted by {room.host.name}
               {room.host.isVerified ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[12px] font-semibold text-emerald-700">
                   <BadgeCheck className="h-3.5 w-3.5" /> Verified host
                 </span>
               ) : (
-                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-600">
+                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[12px] font-semibold text-zinc-600">
                   Not verified yet
                 </span>
               )}

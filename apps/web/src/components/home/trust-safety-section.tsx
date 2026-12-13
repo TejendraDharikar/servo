@@ -26,7 +26,7 @@ export function TrustSafetySection() {
 
   return (
     <section className="py-16 md:py-24 bg-white border-b border-zinc-200/60">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
+      <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         <div className="rounded-3xl border border-brand-lavender-border bg-gradient-to-br from-brand-lavender/30 via-white to-brand-bg p-8 sm:p-12 lg:p-16">
           <div className="max-w-2xl mb-12">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-lavender px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary mb-3">
@@ -41,7 +41,7 @@ export function TrustSafetySection() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (

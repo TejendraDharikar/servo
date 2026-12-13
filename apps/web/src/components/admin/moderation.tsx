@@ -170,5 +170,5 @@ export function StatusPill({ tone, children }: { tone: "red" | "amber" | "green"
     green: "bg-emerald-50 text-emerald-700",
     zinc: "bg-zinc-100 text-zinc-600",
   };
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${tones[tone]}`}>{children}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${tones[tone]}`}>{children}</span>;
 }

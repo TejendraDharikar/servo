@@ -50,6 +50,7 @@ import { GetBooking } from "./application/use-cases/bookings/get-booking.use-cas
 import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
 import { CreateReview } from "./application/use-cases/reviews/create-review.use-case.js";
 import { ListProviderReviews } from "./application/use-cases/reviews/list-provider-reviews.use-case.js";
+import { GetHighlights } from "./application/use-cases/catalog/get-highlights.use-case.js";
 import {
   CreateListing,
   DeleteListing,
@@ -81,6 +82,7 @@ import { createAuthRoutes } from "./presentation/routes/auth.routes.js";
 import { createApiRouter } from "./presentation/routes/api.router.js";
 import {
   createCategoryRoutes,
+  createHighlightsRoutes,
   createProviderRoutes,
   createServiceRoutes,
 } from "./presentation/routes/catalog.routes.js";
@@ -171,6 +173,7 @@ export function createApp(deps: AppDependencies): Express {
     listProviders: new ListProviders(catalogQueries),
     getProvider: new GetProvider(catalogQueries),
     listProviderReviews: new ListProviderReviews(catalogQueries),
+    getHighlights: new GetHighlights(catalogQueries),
   });
   const workspaceController = new ProviderWorkspaceController({
     getMyProviderProfile: new GetMyProviderProfile(providerRepository, catalogQueries),
@@ -229,6 +232,7 @@ export function createApp(deps: AppDependencies): Express {
     healthRoutes: createHealthRoutes(healthController),
     authRoutes: createAuthRoutes(authController, requireAuth, deps.rateLimiters),
     categoryRoutes: createCategoryRoutes(catalogRouteDeps),
+    highlightsRoutes: createHighlightsRoutes(catalogRouteDeps),
     serviceRoutes: createServiceRoutes(catalogRouteDeps),
     providerRoutes: createProviderRoutes(catalogRouteDeps),
     bookingRoutes: createBookingRoutes({

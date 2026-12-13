@@ -181,3 +181,38 @@ describe("reviews", () => {
     expect((await request(app).get("/api/providers/unknown/reviews")).status).toBe(404);
   });
 });
+
+describe("home page highlights", () => {
+  it("are all zero on an empty marketplace", async () => {
+    const res = await request(app).get("/api/highlights");
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({
+      averageRating: 0,
+      reviewsCount: 0,
+      completedJobs: 0,
+      providersCount: 0,
+      roomsCount: 0,
+      recentReviews: [],
+    });
+  });
+
+  it("come from real rows, and quote only good reviews with a comment", async () => {
+    const ctx = await marketplace();
+    const bookings = [await completedBooking(ctx), await completedBooking(ctx), await completedBooking(ctx)];
+    const review = (id: string, body: object) =>
+      request(app).post(`/api/bookings/${id}/review`).set("Cookie", ctx.customer.cookie).send(body);
+    await review(bookings[0], { rating: 5, comment: "Spotless windows." });
+    await review(bookings[1], { rating: 2, comment: "Late and rushed." });
+    await review(bookings[2], { rating: 5 });
+
+    const { data } = (await request(app).get("/api/highlights")).body;
+    expect(data).toMatchObject({ averageRating: 4, reviewsCount: 3, completedJobs: 3, providersCount: 1 });
+    expect(data.recentReviews).toHaveLength(1);
+    expect(data.recentReviews[0]).toMatchObject({
+      comment: "Spotless windows.",
+      customerName: "Cam C.",
+      providerName: "Pat Provider",
+      serviceName: "Window washing",
+    });
+  });
+});

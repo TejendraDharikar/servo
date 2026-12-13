@@ -1,163 +1,347 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, MapPin, ArrowRight, ShieldCheck, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, BedDouble, CalendarCheck, KeyRound, MapPin, Search, Star, Wrench } from "lucide-react";
+import type { HighlightsDto } from "@servo/contracts";
 
-export function HeroSection() {
+type Mode = "services" | "rooms";
+
+/** What people come to Servo for: both sides of the marketplace, in one rotating line. */
+const ROTATING = ["cleaner", "plumber", "electrician", "room for the month", "painter", "place for the night"];
+
+const PILLS: Record<Mode, { label: string; href: string }[]> = {
+  services: [
+    { label: "Deep cleaning", href: "/services?category=cleaning" },
+    { label: "Plumbing", href: "/services?category=plumbing" },
+    { label: "Electrical", href: "/services?category=electrical" },
+    { label: "Moving help", href: "/services?category=moving" },
+  ],
+  rooms: [
+    { label: "Monthly rooms", href: "/rooms?stayType=MONTHLY" },
+    { label: "Nightly stays", href: "/rooms?stayType=NIGHTLY" },
+    { label: "Become a host", href: "/hosting" },
+  ],
+};
+
+const photo = (id: string, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+
+const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeMotion(onChange: () => void) {
+  const query = window.matchMedia(MOTION_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia(MOTION_QUERY).matches,
+    () => false,
+  );
+}
+
+/** Counts up to `target` once, easing out. Shows the final number straight away with reduced motion. */
+function CountUp({ target, decimals = 0 }: { target: number; decimals?: number }) {
+  const reduced = usePrefersReducedMotion();
+  const [value, setValue] = useState(0);
+  const started = useRef(false);
+  useEffect(() => {
+    if (reduced || started.current) return;
+    started.current = true;
+    const duration = 1400;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      setValue(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, reduced]);
+  const shown = reduced ? target : value;
+  return <>{shown.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}</>;
+}
+
+function RotatingWord() {
+  const reduced = usePrefersReducedMotion();
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % ROTATING.length), 2400);
+    return () => clearInterval(timer);
+  }, [reduced]);
+  return (
+    <span className="relative inline-block text-brand-primary">
+      <span className="sr-only">{ROTATING.join(", ")}</span>
+      <span key={ROTATING[index]} aria-hidden className="hero-word inline-block">
+        {ROTATING[index]}
+      </span>
+      <svg
+        aria-hidden
+        viewBox="0 0 300 14"
+        preserveAspectRatio="none"
+        className="hero-squiggle absolute -bottom-2 left-0 h-3 w-full text-amber-400"
+      >
+        <path d="M2 9 C 50 2, 100 13, 150 7 S 250 2, 298 8" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+export function HeroSection({ highlights }: { highlights: HighlightsDto | null }) {
   const router = useRouter();
-  const [serviceQuery, setServiceQuery] = useState("");
-  const [locationQuery, setLocationQuery] = useState("");
+  const [mode, setMode] = useState<Mode>("services");
+  const [what, setWhat] = useState("");
+  const [where, setWhere] = useState("");
+  const [stayType, setStayType] = useState<"" | "MONTHLY" | "NIGHTLY">("");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (serviceQuery.trim()) params.set("query", serviceQuery.trim());
-    if (locationQuery.trim()) params.set("location", locationQuery.trim());
-    router.push(`/services?${params.toString()}`);
+    if (mode === "services") {
+      if (what.trim()) params.set("query", what.trim());
+      if (where.trim()) params.set("location", where.trim());
+      router.push(`/services?${params.toString()}`);
+    } else {
+      if (where.trim()) params.set("area", where.trim());
+      if (stayType) params.set("stayType", stayType);
+      router.push(`/rooms?${params.toString()}`);
+    }
   };
 
-  const quickPills = [
-    { label: "Deep Cleaning", href: "/services?category=cleaning" },
-    { label: "Emergency Plumber", href: "/services?category=plumbing" },
-    { label: "Electrician", href: "/services?category=electrical" },
-    { label: "Wall Painting", href: "/services?category=painting" },
-  ];
+  const stats = highlights
+    ? [
+        highlights.providersCount > 0 && { key: "pros", value: highlights.providersCount, label: "local pros" },
+        highlights.roomsCount > 0 && { key: "rooms", value: highlights.roomsCount, label: "rooms to rent" },
+        highlights.completedJobs > 0 && { key: "jobs", value: highlights.completedJobs, label: "jobs done" },
+      ].filter((s): s is { key: string; value: number; label: string } => Boolean(s))
+    : [];
+  const rated = highlights && highlights.reviewsCount > 0 ? highlights : null;
 
   return (
-    <section className="relative overflow-hidden bg-brand-bg pt-10 pb-16 md:pt-16 md:pb-24 border-b border-zinc-200/60">
-      <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Text & Search Area */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            {/* Trust Pill */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-lavender-border bg-brand-lavender px-3.5 py-1 text-xs font-semibold text-brand-primary shadow-xs">
-              <ShieldCheck className="h-4 w-4" />
-              <span>Verified Professionals & Guaranteed Workmanship</span>
-            </div>
+    <section className="relative isolate overflow-hidden border-b border-zinc-200/60 bg-brand-bg">
+      {/* Soft drifting colour behind everything, and a faint dot grid. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="hero-blob absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-brand-lavender opacity-90 blur-3xl" />
+        <div className="hero-blob hero-blob-2 absolute -right-40 top-24 h-[460px] w-[460px] rounded-full bg-amber-100 opacity-80 blur-3xl" />
+        <div className="hero-blob hero-blob-3 absolute bottom-[-180px] left-1/3 h-[420px] w-[420px] rounded-full bg-rose-100 opacity-60 blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(96,65,165,0.13)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+      </div>
 
-            {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-brand-text leading-[1.12]">
-              Your everyday services, <br className="hidden sm:inline" />
-              <span className="text-brand-primary">made simple.</span>
-            </h1>
-
-            {/* Supporting Copy */}
-            <p className="text-base sm:text-lg text-brand-muted max-w-xl leading-relaxed">
-              Find verified local specialists, compare transparent upfront pricing, and book trusted home services with speed and confidence.
+      <div className="container mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-8 md:pt-20 md:pb-28">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12">
+          {/* ---------- Message and search ---------- */}
+          <div className="hero-copy space-y-7 lg:col-span-6">
+            <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-lavender-border bg-white/70 px-4 py-1.5 text-sm font-semibold text-brand-primary shadow-xs backdrop-blur">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              Local services &amp; rooms to rent, in one place
             </p>
 
-            {/* Practical Search Box */}
+            <h1 className="text-[2.6rem] leading-[1.08] text-brand-text sm:text-6xl lg:text-[4.1rem]">
+              Find a trusted
+              <br />
+              <RotatingWord />
+              <br />
+              near you.
+            </h1>
+
+            <p className="max-w-xl text-lg leading-relaxed text-brand-muted">
+              Servo connects you with people nearby. Book a verified pro for jobs around the home, or rent a spare room
+              from a local host by the month or the night. Upfront prices, real reviews, and nothing private is shared
+              until you both say yes.
+            </p>
+
+            {/* Search: one box, two halves of the marketplace. */}
             <form
               onSubmit={handleSearch}
-              className="rounded-2xl border border-zinc-200/90 bg-white p-2.5 shadow-lg shadow-zinc-200/50 max-w-2xl transition-all focus-within:border-brand-primary/60 focus-within:ring-2 focus-within:ring-brand-primary/20"
+              className="max-w-2xl rounded-2xl border border-zinc-200/90 bg-white/90 p-2 shadow-xl shadow-brand-primary/10 backdrop-blur transition-shadow focus-within:shadow-brand-primary/20"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                {/* Service Query Input */}
-                <div className="sm:col-span-6 flex items-center gap-2.5 px-3 py-2 border-b sm:border-b-0 sm:border-r border-zinc-100">
-                  <Search className="h-4 w-4 text-brand-primary shrink-0" />
-                  <label htmlFor="hero-service-query" className="sr-only">
-                    What service do you need?
-                  </label>
-                  <input
-                    id="hero-service-query"
-                    type="text"
-                    value={serviceQuery}
-                    onChange={(e) => setServiceQuery(e.target.value)}
-                    placeholder="What service do you need? (e.g. Plumbing)"
-                    className="w-full bg-transparent text-sm text-brand-text placeholder:text-zinc-400 focus:outline-none"
-                  />
-                </div>
-
-                {/* Location Input */}
-                <div className="sm:col-span-4 flex items-center gap-2.5 px-3 py-2">
-                  <MapPin className="h-4 w-4 text-zinc-400 shrink-0" />
-                  <label htmlFor="hero-location-query" className="sr-only">
-                    Location or ZIP code
-                  </label>
-                  <input
-                    id="hero-location-query"
-                    type="text"
-                    value={locationQuery}
-                    onChange={(e) => setLocationQuery(e.target.value)}
-                    placeholder="Location / Neighborhood"
-                    className="w-full bg-transparent text-sm text-brand-text placeholder:text-zinc-400 focus:outline-none"
-                  />
-                </div>
-
-                {/* Submit Action */}
-                <div className="sm:col-span-2">
+              <div role="tablist" aria-label="What are you looking for?" className="relative mb-2 grid grid-cols-2 rounded-xl bg-zinc-100/80 p-1">
+                <span
+                  aria-hidden
+                  className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-white shadow-sm transition-transform duration-300 ease-[var(--ease-out-soft)] ${
+                    mode === "rooms" ? "translate-x-full" : ""
+                  }`}
+                />
+                {(
+                  [
+                    { value: "services", label: "Book a service", icon: Wrench },
+                    { value: "rooms", label: "Rent a room", icon: BedDouble },
+                  ] as const
+                ).map(({ value, label, icon: Icon }) => (
                   <button
-                    type="submit"
-                    className="w-full h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-primary-hover active:scale-95"
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === value}
+                    onClick={() => setMode(value)}
+                    className={`relative z-10 inline-flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold ${
+                      mode === value ? "text-brand-primary" : "text-zinc-500 hover:text-zinc-800"
+                    }`}
                   >
-                    <span>Search</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <Icon className="h-4 w-4" />
+                    {label}
                   </button>
-                </div>
+                ))}
+              </div>
+
+              <div key={mode} className="hero-fields grid grid-cols-1 gap-2 sm:flex sm:items-center">
+                {mode === "services" ? (
+                  <label className="flex items-center gap-2.5 border-b border-zinc-100 px-3 py-2 sm:min-w-0 sm:flex-1 sm:border-r sm:border-b-0">
+                    <Search className="h-4 w-4 shrink-0 text-brand-primary" />
+                    <span className="sr-only">What do you need done?</span>
+                    <input
+                      value={what}
+                      onChange={(e) => setWhat(e.target.value)}
+                      placeholder="What needs doing?"
+                      className="w-full bg-transparent text-base text-brand-text placeholder:text-zinc-400 focus:outline-none"
+                    />
+                  </label>
+                ) : (
+                  <label className="flex items-center gap-2.5 border-b border-zinc-100 px-3 py-2 sm:min-w-0 sm:flex-1 sm:border-r sm:border-b-0">
+                    <CalendarCheck className="h-4 w-4 shrink-0 text-brand-primary" />
+                    <span className="sr-only">How long are you staying?</span>
+                    <select
+                      value={stayType}
+                      onChange={(e) => setStayType(e.target.value as typeof stayType)}
+                      className="w-full bg-transparent text-base text-brand-text focus:outline-none"
+                    >
+                      <option value="">Any length of stay</option>
+                      <option value="MONTHLY">By the month</option>
+                      <option value="NIGHTLY">By the night</option>
+                    </select>
+                  </label>
+                )}
+                <label className="flex items-center gap-2.5 px-3 py-2 sm:min-w-0 sm:flex-1">
+                  <MapPin className="h-4 w-4 shrink-0 text-zinc-400" />
+                  <span className="sr-only">Where?</span>
+                  <input
+                    value={where}
+                    onChange={(e) => setWhere(e.target.value)}
+                    placeholder={mode === "services" ? "Your area" : "Area or city"}
+                    className="w-full bg-transparent text-base text-brand-text placeholder:text-zinc-400 focus:outline-none"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="group inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-5 text-base font-semibold text-white shadow-md shadow-brand-primary/30 hover:bg-brand-primary-hover sm:shrink-0 sm:whitespace-nowrap"
+                >
+                  {mode === "services" ? "Find pros" : "Find rooms"}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </button>
               </div>
             </form>
 
-            {/* Quick Keyword Pills */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-brand-muted">
-              <span className="font-medium text-zinc-500">Popular:</span>
-              {quickPills.map((pill) => (
+            <div key={`pills-${mode}`} className="stagger flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium text-zinc-500">Popular:</span>
+              {PILLS[mode].map((pill) => (
                 <Link
                   key={pill.label}
                   href={pill.href}
-                  className="rounded-full bg-white px-3 py-1 text-xs font-medium text-zinc-700 border border-zinc-200 hover:border-brand-primary hover:text-brand-primary transition-colors shadow-2xs"
+                  className="rounded-full border border-zinc-200 bg-white/80 px-3.5 py-1.5 text-sm font-medium text-zinc-700 shadow-2xs hover:-translate-y-0.5 hover:border-brand-primary hover:text-brand-primary"
                 >
                   {pill.label}
                 </Link>
               ))}
             </div>
+
+            {/* Real numbers from the database; any that are zero are left out. */}
+            {(stats.length > 0 || rated) && (
+              <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-zinc-200/70 pt-6">
+                {stats.map((stat) => (
+                  <div key={stat.key} className="flex flex-col-reverse">
+                    <dt className="text-sm text-brand-muted">{stat.label}</dt>
+                    <dd className="font-heading text-3xl font-semibold text-brand-text tabular-nums">
+                      <CountUp target={stat.value} />
+                    </dd>
+                  </div>
+                ))}
+                {rated && (
+                  <div className="flex flex-col-reverse">
+                    <dt className="text-sm text-brand-muted">
+                      average from {rated.reviewsCount.toLocaleString("en-US")} reviews
+                    </dt>
+                    <dd className="flex items-center gap-1.5 font-heading text-3xl font-semibold text-brand-text tabular-nums">
+                      <CountUp target={rated.averageRating} decimals={1} />
+                      <Star className="h-6 w-6 fill-amber-400 text-amber-400" />
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
 
-          {/* Right Image Visual / Trust Card */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              {/* Primary Visual Photo */}
-              <div className="relative aspect-[4/3] sm:aspect-[5/4] w-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 shadow-xl">
+          {/* ---------- The two sides of Servo, as a collage ---------- */}
+          <div aria-hidden className="relative mx-auto h-[460px] w-full max-w-lg sm:h-[560px] lg:col-span-6 lg:max-w-none">
+            {/* Services */}
+            <div className="hero-card hero-card-1 absolute top-0 left-0 w-[58%] overflow-hidden rounded-3xl border border-white bg-white shadow-2xl shadow-brand-primary/15">
+              <div className="relative aspect-[4/5]">
                 <Image
-                  src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=80"
-                  alt="Verified specialist providing quality home service"
+                  src={photo("1581578731548-c64695cc6952")}
+                  alt=""
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 500px"
+                  sizes="(max-width: 1024px) 60vw, 360px"
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-text/50 via-transparent to-transparent" />
-
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-lavender block">
-                    Certified Professional
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-text/70 via-transparent to-transparent" />
+                <div className="absolute right-10 bottom-4 left-4 text-white">
+                  <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold backdrop-blur">
+                    <Wrench className="h-3.5 w-3.5" /> Home services
                   </span>
-                  <p className="text-sm font-semibold">
-                    Clara Vance &bull; Deep Cleaning Specialist
-                  </p>
+                  <p className="font-heading text-xl font-semibold">Cleaners, plumbers & more</p>
                 </div>
               </div>
+            </div>
 
-              {/* Floating Social Proof Badge */}
-              <div className="absolute -bottom-6 -left-4 sm:-left-6 rounded-xl border border-zinc-200/80 bg-white p-3.5 shadow-lg flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-500">
-                  <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-brand-text flex items-center gap-1">
-                    4.9 / 5.0
-                    <span className="text-xs font-normal text-brand-muted">(1,800+ reviews)</span>
-                  </div>
-                  <p className="text-xs text-brand-muted">Top rated by local homeowners</p>
-                </div>
+            {/* Rooms */}
+            <div className="hero-card hero-card-2 absolute right-0 bottom-0 w-[48%] overflow-hidden rounded-3xl border border-white bg-white shadow-2xl shadow-brand-primary/15">
+              <div className="relative aspect-[4/3]">
+                <Image src={photo("1522708323590-d24dbb6b0267", 700)} alt="" fill sizes="(max-width: 1024px) 50vw, 320px" className="object-cover" />
               </div>
+              <div className="space-y-1 p-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-lavender px-2.5 py-0.5 text-xs font-semibold text-brand-primary">
+                  <BedDouble className="h-3.5 w-3.5" /> Rooms to rent
+                </span>
+                <p className="font-heading text-lg font-semibold text-brand-text">A spare room, from a local host</p>
+                <p className="text-sm text-brand-muted">By the month or by the night</p>
+              </div>
+            </div>
 
-              {/* Floating Speed Badge */}
-              <div className="absolute -top-4 -right-4 hidden sm:flex items-center gap-2 rounded-xl border border-brand-lavender-border bg-brand-lavender px-3 py-2 text-xs font-semibold text-brand-primary shadow-md">
-                <ShieldCheck className="h-4 w-4" />
-                <span>Servo Protection Plan</span>
+            {/* How a request goes: a little picture of the app itself. */}
+            <div className="hero-card hero-card-3 absolute top-2 right-0 w-60 rounded-2xl border border-zinc-200/80 bg-white/95 p-4 shadow-xl backdrop-blur sm:right-6">
+              <p className="mb-3 text-xs font-bold tracking-wider text-brand-muted uppercase">Your request</p>
+              <ol className="space-y-2.5 text-sm">
+                {[
+                  { icon: Search, text: "Compare prices & reviews" },
+                  { icon: CalendarCheck, text: "Ask for a time or dates" },
+                  { icon: KeyRound, text: "They accept, you're set" },
+                ].map(({ icon: Icon, text }, i) => (
+                  <li key={text} className="hero-step flex items-center gap-2.5" style={{ animationDelay: `${900 + i * 350}ms` }}>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                      <Icon className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="font-medium text-brand-text">{text}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="hero-card hero-card-4 absolute bottom-3 left-4 flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/95 p-3.5 shadow-xl backdrop-blur sm:left-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <BadgeCheck className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-brand-text">Verified badge</p>
+                <p className="text-xs text-brand-muted">Pros and hosts checked by Servo</p>
               </div>
             </div>
           </div>

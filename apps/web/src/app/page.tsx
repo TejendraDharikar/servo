@@ -9,11 +9,16 @@ import { HowItWorksSection } from "@/components/home/how-it-works-section";
 import { TrustSafetySection } from "@/components/home/trust-safety-section";
 import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { CtaSection } from "@/components/home/cta-section";
+import { loadOrNull } from "@/components/home/section-unavailable";
+import { catalogApi } from "@/lib/catalog-api";
 
 export default async function LandingPage() {
   // Render per request rather than at build time: the API isn't reachable during the
   // image build. API responses are still cached for 60 s by the sections' fetches.
   await connection();
+  // Real numbers and reviews for the hero badge and the testimonials. Sections that need them
+  // hide themselves when there's nothing real to show.
+  const highlights = await loadOrNull(() => catalogApi.getHighlights({ next: { revalidate: 60 } }));
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-bg text-brand-text">
@@ -21,7 +26,7 @@ export default async function LandingPage() {
 
       <main className="flex-1">
         {/* 1. Hero Section with practical search bar & quick pills */}
-        <HeroSection />
+        <HeroSection highlights={highlights} />
 
         {/* 2. Popular Service Categories (Cleaning, Plumbing, Electrical, Painting, Appliance Repair, Moving) */}
         <CategoriesSection />
@@ -39,7 +44,7 @@ export default async function LandingPage() {
         <TrustSafetySection />
 
         {/* 7. Customer Testimonials */}
-        <TestimonialsSection />
+        <TestimonialsSection highlights={highlights} />
 
         {/* 8. Final Call to Action */}
         <CtaSection />
