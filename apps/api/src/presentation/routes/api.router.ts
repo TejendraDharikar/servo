@@ -7,6 +7,9 @@ interface ApiRouterDependencies {
   serviceRoutes: Router;
   providerRoutes: Router;
   bookingRoutes: Router;
+  hostingRoutes: Router;
+  roomRoutes: Router;
+  rentalRoutes: Router;
 }
 
 export function createApiRouter(deps: ApiRouterDependencies): Router {
@@ -18,6 +21,9 @@ export function createApiRouter(deps: ApiRouterDependencies): Router {
   router.use("/services", deps.serviceRoutes);
   router.use("/providers", deps.providerRoutes);
   router.use("/bookings", deps.bookingRoutes);
+  router.use("/hosting", deps.hostingRoutes);
+  router.use("/rooms", deps.roomRoutes);
+  router.use("/rentals", deps.rentalRoutes);
 
   return router;
 }

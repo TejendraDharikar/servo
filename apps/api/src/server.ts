@@ -10,6 +10,12 @@ import { PrismaCatalogQueryService } from "./infrastructure/repositories/prisma-
 import { PrismaBookingRepository } from "./infrastructure/repositories/prisma-booking.repository.js";
 import { PrismaBookingQueryService } from "./infrastructure/repositories/prisma-booking-query.service.js";
 import { PrismaReviewRepository } from "./infrastructure/repositories/prisma-review.repository.js";
+import {
+  PrismaHostRepository,
+  PrismaListingRepository,
+  PrismaRentalRepository,
+} from "./infrastructure/repositories/prisma-rental.repositories.js";
+import { PrismaRentalQueryService } from "./infrastructure/repositories/prisma-rental-query.service.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
@@ -37,6 +43,10 @@ const app = createApp({
   bookingRepository: new PrismaBookingRepository(),
   bookingQueries: new PrismaBookingQueryService(),
   reviewRepository: new PrismaReviewRepository(),
+  hostRepository: new PrismaHostRepository(),
+  listingRepository: new PrismaListingRepository(),
+  rentalRepository: new PrismaRentalRepository(),
+  rentalQueries: new PrismaRentalQueryService(),
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,
     cookieMaxAgeMs: tokenTtlMs,

@@ -1,0 +1,212 @@
+import { prisma, type Prisma } from "@servo/database";
+import type { HostListingDto, HostProfileDto, Paginated, RoomListingDto } from "@servo/contracts";
+import type {
+  ListingFilters,
+  RentalFilters,
+  RentalQueryService,
+  RentalView,
+} from "../../application/ports/rental-query.port.js";
+import { RentalStatus, type RoomType, type StayType } from "../../domain/enums/rental.enum.js";
+import { parseCalendarDate, toCalendarString } from "../../domain/values/calendar-date.js";
+
+const OPEN_STATUSES = [RentalStatus.PENDING, RentalStatus.ACCEPTED, RentalStatus.ACTIVE];
+const CLOSED_STATUSES = [RentalStatus.DECLINED, RentalStatus.ENDED, RentalStatus.CANCELLED];
+
+const listingInclude = {
+  host: {
+    select: { id: true, about: true, isVerified: true, user: { select: { name: true, createdAt: true } } },
+  },
+} satisfies Prisma.RoomListingInclude;
+
+type ListingRecord = Prisma.RoomListingGetPayload<{ include: typeof listingInclude }>;
+
+function toListingDto(record: ListingRecord): RoomListingDto {
+  return {
+    id: record.id,
+    title: record.title,
+    description: record.description,
+    area: record.area,
+    roomType: record.roomType as RoomType,
+    stayType: record.stayType as StayType,
+    price: Number(record.price),
+    deposit: record.deposit === null ? null : Number(record.deposit),
+    availableFrom: toCalendarString(record.availableFrom),
+    minStay: record.minStay,
+    furnished: record.furnished,
+    houseRules: record.houseRules,
+    photoUrl: record.photoUrl,
+    isActive: record.isActive,
+    host: {
+      id: record.host.id,
+      name: record.host.user.name,
+      about: record.host.about,
+      isVerified: record.host.isVerified,
+      memberSince: record.host.user.createdAt.toISOString(),
+    },
+    createdAt: record.createdAt.toISOString(),
+  };
+}
+
+const hostListingInclude = {
+  ...listingInclude,
+  _count: { select: { rentals: { where: { status: RentalStatus.PENDING } } } },
+} satisfies Prisma.RoomListingInclude;
+
+type HostListingRecord = Prisma.RoomListingGetPayload<{ include: typeof hostListingInclude }>;
+
+function toHostListingDto(record: HostListingRecord): HostListingDto {
+  return { ...toListingDto(record), address: record.address, pendingRequests: record._count.rentals };
+}
+
+const rentalInclude = {
+  listing: { select: { id: true, title: true, area: true, address: true, roomType: true, photoUrl: true, deposit: true } },
+  host: { select: { id: true, userId: true, user: { select: { name: true, phone: true } } } },
+  renter: { select: { id: true, name: true, phone: true } },
+} satisfies Prisma.RentalRequestInclude;
+
+type RentalRecord = Prisma.RentalRequestGetPayload<{ include: typeof rentalInclude }>;
+
+/** Number of months or nights, from the stored days. */
+function units(record: RentalRecord): number {
+  const start = record.startDate;
+  const end = record.endDate;
+  if (record.stayType === "NIGHTLY") return Math.round((end.getTime() - start.getTime()) / 86_400_000);
+  return (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + (end.getUTCMonth() - start.getUTCMonth());
+}
+
+function toRentalView(record: RentalRecord): RentalView {
+  const { listing } = record;
+  return {
+    id: record.id,
+    status: record.status as RentalStatus,
+    stayType: record.stayType as StayType,
+    startDate: toCalendarString(record.startDate),
+    endDate: toCalendarString(record.endDate),
+    units: units(record),
+    price: Number(record.price),
+    total: Number(record.total),
+    message: record.message,
+    listing: {
+      id: listing.id,
+      title: listing.title,
+      area: listing.area,
+      roomType: listing.roomType as RoomType,
+      photoUrl: listing.photoUrl,
+      deposit: listing.deposit === null ? null : Number(listing.deposit),
+    },
+    address: listing.address,
+    host: { id: record.host.id, userId: record.host.userId, name: record.host.user.name, phone: record.host.user.phone },
+    renter: record.renter,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+/*
+ * Lists run the page and the count side by side, not in a batch $transaction: inside one,
+ * Prisma's pg adapter sends the nested-include queries concurrently on a single connection
+ * (a pg deprecation warning today, an error in pg 9). A count that's off by a row for a
+ * moment is harmless here.
+ */
+function paginate<T>(items: T[], total: number, page: number, limit: number): Paginated<T> {
+  return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
+}
+
+export class PrismaRentalQueryService implements RentalQueryService {
+  async getHostProfile(userId: string): Promise<HostProfileDto | null> {
+    const record = await prisma.hostProfile.findUnique({
+      where: { userId },
+      include: { user: { select: { phone: true } }, _count: { select: { listings: true } } },
+    });
+    if (!record) return null;
+    return {
+      id: record.id,
+      about: record.about,
+      phone: record.user.phone ?? "",
+      isVerified: record.isVerified,
+      listingsCount: record._count.listings,
+      createdAt: record.createdAt.toISOString(),
+    };
+  }
+
+  async searchListings(filters: ListingFilters): Promise<Paginated<RoomListingDto>> {
+    const { area, stayType, roomType, minPrice, maxPrice, moveIn, furnished, sort, page, limit } = filters;
+    const moveInDate = moveIn ? parseCalendarDate(moveIn) : null;
+    const where: Prisma.RoomListingWhereInput = {
+      isActive: true,
+      ...(area ? { area: { contains: area, mode: "insensitive" } } : {}),
+      ...(stayType ? { stayType } : {}),
+      ...(roomType ? { roomType } : {}),
+      ...(furnished !== undefined ? { furnished } : {}),
+      ...(minPrice !== undefined || maxPrice !== undefined
+        ? { price: { ...(minPrice !== undefined ? { gte: minPrice } : {}), ...(maxPrice !== undefined ? { lte: maxPrice } : {}) } }
+        : {}),
+      ...(moveInDate ? { availableFrom: { lte: moveInDate } } : {}),
+    };
+    const orderBy: Prisma.RoomListingOrderByWithRelationInput[] =
+      sort === "price-asc"
+        ? [{ price: "asc" }, { id: "asc" }]
+        : sort === "price-desc"
+          ? [{ price: "desc" }, { id: "asc" }]
+          : [{ createdAt: "desc" }, { id: "asc" }];
+
+    const [records, total] = await Promise.all([
+      prisma.roomListing.findMany({ where, include: listingInclude, orderBy, skip: (page - 1) * limit, take: limit }),
+      prisma.roomListing.count({ where }),
+    ]);
+    return paginate(records.map(toListingDto), total, page, limit);
+  }
+
+  async getListing(id: string): Promise<RoomListingDto | null> {
+    const record = await prisma.roomListing.findUnique({ where: { id }, include: listingInclude });
+    return record ? toListingDto(record) : null;
+  }
+
+  async listHostListings(hostId: string): Promise<HostListingDto[]> {
+    const records = await prisma.roomListing.findMany({
+      where: { hostId },
+      include: hostListingInclude,
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    });
+    return records.map(toHostListingDto);
+  }
+
+  async getHostListing(id: string): Promise<HostListingDto | null> {
+    const record = await prisma.roomListing.findUnique({ where: { id }, include: hostListingInclude });
+    return record ? toHostListingDto(record) : null;
+  }
+
+  async getRental(id: string): Promise<RentalView | null> {
+    const record = await prisma.rentalRequest.findUnique({ where: { id }, include: rentalInclude });
+    return record ? toRentalView(record) : null;
+  }
+
+  listForRenter(renterId: string, filters: RentalFilters): Promise<Paginated<RentalView>> {
+    return this.listRentals({ renterId }, filters);
+  }
+
+  listForHost(hostId: string, filters: RentalFilters): Promise<Paginated<RentalView>> {
+    return this.listRentals({ hostId }, filters);
+  }
+
+  /** "upcoming" = still open, soonest move-in first. "past" = closed, most recent first. */
+  private async listRentals(
+    owner: Prisma.RentalRequestWhereInput,
+    { scope, page, limit }: RentalFilters,
+  ): Promise<Paginated<RentalView>> {
+    const statuses = scope === "upcoming" ? OPEN_STATUSES : scope === "past" ? CLOSED_STATUSES : undefined;
+    const where: Prisma.RentalRequestWhereInput = { ...owner, ...(statuses ? { status: { in: statuses } } : {}) };
+    const direction = scope === "upcoming" ? "asc" : "desc";
+    const [records, total] = await Promise.all([
+      prisma.rentalRequest.findMany({
+        where,
+        include: rentalInclude,
+        orderBy: [{ startDate: direction }, { id: "asc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.rentalRequest.count({ where }),
+    ]);
+    return paginate(records.map(toRentalView), total, page, limit);
+  }
+}

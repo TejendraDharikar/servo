@@ -13,6 +13,12 @@ import { PrismaCatalogQueryService } from "../../src/infrastructure/repositories
 import { PrismaBookingRepository } from "../../src/infrastructure/repositories/prisma-booking.repository.js";
 import { PrismaBookingQueryService } from "../../src/infrastructure/repositories/prisma-booking-query.service.js";
 import { PrismaReviewRepository } from "../../src/infrastructure/repositories/prisma-review.repository.js";
+import {
+  PrismaHostRepository,
+  PrismaListingRepository,
+  PrismaRentalRepository,
+} from "../../src/infrastructure/repositories/prisma-rental.repositories.js";
+import { PrismaRentalQueryService } from "../../src/infrastructure/repositories/prisma-rental-query.service.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
 import {
@@ -39,6 +45,10 @@ export function buildApp(
     bookingRepository: new PrismaBookingRepository(),
     bookingQueries: new PrismaBookingQueryService(),
     reviewRepository: new PrismaReviewRepository(),
+    hostRepository: new PrismaHostRepository(),
+    listingRepository: new PrismaListingRepository(),
+    rentalRepository: new PrismaRentalRepository(),
+    rentalQueries: new PrismaRentalQueryService(),
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",
     trustProxy: options.trustProxy ?? 0,

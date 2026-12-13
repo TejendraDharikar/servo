@@ -1,0 +1,232 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { buildApp, request, resetDatabase, signUp } from "./helpers.js";
+
+const app = buildApp();
+
+beforeEach(resetDatabase);
+
+/** "YYYY-MM-DD", `days` from today (UTC). */
+const day = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
+const ADDRESS = "14 Linden Court, Flat 2";
+
+async function becomeHost(cookie: string) {
+  const res = await request(app)
+    .put("/api/hosting/profile")
+    .set("Cookie", cookie)
+    .send({ about: "I work from home and keep a quiet, tidy flat.", phone: "+1 555 0100" });
+  expect(res.status).toBe(200);
+  return res.body.data;
+}
+
+async function listRoom(cookie: string, overrides: Record<string, unknown> = {}) {
+  const res = await request(app)
+    .post("/api/hosting/listings")
+    .set("Cookie", cookie)
+    .send({
+      title: "Bright room by the park",
+      description: "A sunny double room with a desk, five minutes from the station.",
+      area: "Riverside",
+      address: ADDRESS,
+      roomType: "PRIVATE_ROOM",
+      stayType: "NIGHTLY",
+      price: 45,
+      deposit: 100,
+      availableFrom: day(0),
+      minStay: 2,
+      furnished: true,
+      ...overrides,
+    });
+  expect(res.status, JSON.stringify(res.body)).toBe(201);
+  return res.body.data;
+}
+
+/** A host (who is a provider: any account can host) with one nightly room, and two renters. */
+async function rentals() {
+  const host = await signUp(app, "PROVIDER", "Hana Host");
+  const renter = await signUp(app, "CUSTOMER", "Remy Renter");
+  const other = await signUp(app, "CUSTOMER", "Olive Other");
+  await becomeHost(host.cookie);
+  const room = await listRoom(host.cookie);
+  return { host, renter, other, room };
+}
+
+const ask = (cookie: string, listingId: string, startDate: string, endDate: string) =>
+  request(app).post("/api/rentals").set("Cookie", cookie).send({ listingId, startDate, endDate, message: "Hi!" });
+
+const act = (cookie: string, id: string, action: string) =>
+  request(app).patch(`/api/rentals/${id}`).set("Cookie", cookie).send({ action });
+
+describe("hosting", () => {
+  it("needs a host profile, with a phone number, before listing a room", async () => {
+    const user = await signUp(app, "CUSTOMER");
+    const early = await request(app)
+      .post("/api/hosting/listings")
+      .set("Cookie", user.cookie)
+      .send({ title: "Too soon" });
+    expect(early.status).toBe(400); // fields are checked first
+
+    const noProfile = await request(app).get("/api/hosting/profile").set("Cookie", user.cookie);
+    expect(noProfile.body.data).toBeNull();
+
+    const badPhone = await request(app)
+      .put("/api/hosting/profile")
+      .set("Cookie", user.cookie)
+      .send({ about: "I work from home and keep a quiet, tidy flat.", phone: "call me" });
+    expect(badPhone.status).toBe(400);
+
+    const profile = await becomeHost(user.cookie);
+    expect(profile).toMatchObject({ phone: "+1 555 0100", isVerified: false, listingsCount: 0 });
+    const room = await listRoom(user.cookie);
+    expect(room).toMatchObject({ address: ADDRESS, pendingRequests: 0, isActive: true, price: 45 });
+  });
+
+  it("refuses to list without a host profile", async () => {
+    const user = await signUp(app, "CUSTOMER");
+    const res = await request(app)
+      .post("/api/hosting/listings")
+      .set("Cookie", user.cookie)
+      .send({
+        title: "Bright room by the park",
+        description: "A sunny double room with a desk, five minutes from the station.",
+        area: "Riverside",
+        address: ADDRESS,
+        roomType: "PRIVATE_ROOM",
+        stayType: "MONTHLY",
+        price: 650,
+        availableFrom: day(0),
+        minStay: 1,
+      });
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/host profile/);
+  });
+
+  it("lets only the owner edit a room, and keeps rooms with requests from being deleted", async () => {
+    const { host, renter, other, room } = await rentals();
+    await becomeHost(other.cookie);
+
+    const stranger = await request(app)
+      .patch(`/api/hosting/listings/${room.id}`)
+      .set("Cookie", other.cookie)
+      .send({ price: 1 });
+    expect(stranger.status).toBe(404);
+
+    expect((await ask(renter.cookie, room.id, day(3), day(5))).status).toBe(201);
+    const del = await request(app).delete(`/api/hosting/listings/${room.id}`).set("Cookie", host.cookie);
+    expect(del.status).toBe(409);
+
+    const hidden = await request(app)
+      .patch(`/api/hosting/listings/${room.id}`)
+      .set("Cookie", host.cookie)
+      .send({ isActive: false });
+    expect(hidden.body.data).toMatchObject({ isActive: false, pendingRequests: 1 });
+    expect((await request(app).get(`/api/rooms/${room.id}`)).status).toBe(404);
+    expect((await request(app).get(`/api/rooms/${room.id}`).set("Cookie", host.cookie)).status).toBe(200);
+  });
+});
+
+describe("rooms", () => {
+  it("searches active rooms by area, stay type and price, without the address", async () => {
+    const { host, room } = await rentals();
+    await listRoom(host.cookie, { title: "Studio flat", area: "Old Town", stayType: "MONTHLY", price: 900, minStay: 3 });
+
+    const all = await request(app).get("/api/rooms");
+    expect(all.body.data.total).toBe(2);
+    expect(JSON.stringify(all.body.data)).not.toContain(ADDRESS);
+
+    const riverside = await request(app).get("/api/rooms").query({ area: "river", stayType: "NIGHTLY", maxPrice: 50 });
+    expect(riverside.body.data.items.map((r: { id: string }) => r.id)).toEqual([room.id]);
+    expect(riverside.body.data.items[0].host).toMatchObject({ name: "Hana Host", isVerified: false });
+
+    const later = await request(app).get("/api/rooms").query({ moveIn: day(-1) });
+    expect(later.body.data.total).toBe(0);
+  });
+});
+
+describe("stays", () => {
+  it("hides the address and phone numbers until the host accepts", async () => {
+    const { host, renter, room } = await rentals();
+    const asked = await ask(renter.cookie, room.id, day(3), day(6));
+    expect(asked.status).toBe(201);
+    expect(asked.body.data).toMatchObject({
+      status: "PENDING",
+      units: 3,
+      total: 135,
+      address: null,
+      host: { name: "Hana Host", phone: null },
+      viewerRole: "renter",
+      allowedActions: ["cancel"],
+    });
+
+    const hostView = await request(app).get(`/api/rentals/${asked.body.data.id}`).set("Cookie", host.cookie);
+    expect(hostView.body.data).toMatchObject({ address: ADDRESS, viewerRole: "host", renter: { phone: null } });
+
+    const accepted = await act(host.cookie, asked.body.data.id, "accept");
+    expect(accepted.status).toBe(200);
+
+    const renterView = await request(app).get(`/api/rentals/${asked.body.data.id}`).set("Cookie", renter.cookie);
+    expect(renterView.body.data).toMatchObject({ status: "ACCEPTED", address: ADDRESS, host: { phone: "+1 555 0100" } });
+
+    const hostList = await request(app).get("/api/rentals").query({ as: "host", scope: "upcoming" }).set("Cookie", host.cookie);
+    expect(hostList.body.data.items.map((r: { id: string }) => r.id)).toEqual([asked.body.data.id]);
+  });
+
+  it("refuses your own room, and hides stays from everyone else", async () => {
+    const { host, renter, other, room } = await rentals();
+    expect((await ask(host.cookie, room.id, day(3), day(6))).status).toBe(403);
+
+    const asked = await ask(renter.cookie, room.id, day(3), day(6));
+    expect((await request(app).get(`/api/rentals/${asked.body.data.id}`).set("Cookie", other.cookie)).status).toBe(404);
+    expect((await act(other.cookie, asked.body.data.id, "cancel")).status).toBe(404);
+    expect((await act(renter.cookie, asked.body.data.id, "accept")).status).toBe(403);
+  });
+
+  it("checks dates against the room's rules", async () => {
+    const { renter, room } = await rentals();
+    const tooShort = await ask(renter.cookie, room.id, day(3), day(4));
+    expect(tooShort.status).toBe(400);
+    expect(tooShort.body.message).toMatch(/minimum stay is 2 nights/);
+
+    const badDate = await ask(renter.cookie, room.id, "2026-02-30", day(4));
+    expect(badDate.status).toBe(400);
+  });
+
+  it("never holds the same nights for two renters", async () => {
+    const { host, renter, other, room } = await rentals();
+    const first = await ask(renter.cookie, room.id, day(3), day(6));
+    const second = await ask(other.cookie, room.id, day(5), day(8));
+    expect(second.status).toBe(201); // both can ask while nothing is accepted
+
+    // Accepting both at once: only one can win.
+    const results = await Promise.all([
+      act(host.cookie, first.body.data.id, "accept"),
+      act(host.cookie, second.body.data.id, "accept"),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+
+    // New requests for held nights are refused; the move-out day is free.
+    const third = await signUp(app, "CUSTOMER");
+    const winner = results[0].status === 200 ? first : second;
+    const { startDate, endDate } = winner.body.data;
+    expect((await ask(third.cookie, room.id, startDate, endDate)).status).toBe(409);
+    const after = await ask(third.cookie, room.id, endDate, day(12));
+    expect(after.status).toBe(201);
+  });
+
+  it("only lets the host start a stay once it begins", async () => {
+    const { host, renter, room } = await rentals();
+    const later = await ask(renter.cookie, room.id, day(10), day(12));
+    await act(host.cookie, later.body.data.id, "accept");
+    const early = await act(host.cookie, later.body.data.id, "start");
+    expect(early.status).toBe(409);
+
+    const today = await ask(renter.cookie, room.id, day(0), day(2));
+    await act(host.cookie, today.body.data.id, "accept");
+    expect((await act(host.cookie, today.body.data.id, "start")).body.data.status).toBe("ACTIVE");
+    const ended = await act(host.cookie, today.body.data.id, "end");
+    expect(ended.body.data).toMatchObject({ status: "ENDED", allowedActions: [] });
+
+    const past = await request(app).get("/api/rentals").query({ scope: "past" }).set("Cookie", renter.cookie);
+    expect(past.body.data.items.map((r: { id: string }) => r.id)).toEqual([today.body.data.id]);
+  });
+});
