@@ -5,6 +5,7 @@
 # NEXT_PUBLIC_API_URL is compiled into the browser code. The default "/api" assumes a
 # proxy serves the API on the same domain, so one image works in every environment.
 # API_INTERNAL_URL (runtime) is where the Next.js server itself reaches the API.
+# NEXT_PUBLIC_CONTACT_EMAIL is the address shown on the privacy and terms pages.
 
 ARG NODE_VERSION=22
 
@@ -24,6 +25,8 @@ RUN npm ci -w apps/web --no-audit --no-fund
 FROM deps AS build
 ARG NEXT_PUBLIC_API_URL=/api
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ARG NEXT_PUBLIC_CONTACT_EMAIL=
+ENV NEXT_PUBLIC_CONTACT_EMAIL=${NEXT_PUBLIC_CONTACT_EMAIL}
 COPY apps/web apps/web
 COPY packages/contracts packages/contracts
 RUN npm run build -w apps/web

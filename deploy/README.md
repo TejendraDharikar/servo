@@ -52,6 +52,7 @@ ADMIN_PASSWORD='a long passphrase' docker compose --profile seed run --build --r
 | `CORS_ORIGIN` | api | Set from `PUBLIC_URL`. Only matters if the API is called cross-origin. |
 | `API_INTERNAL_URL` | web (runtime) | How the Next.js server reaches the API, e.g. `http://api:3001/api`. |
 | `NEXT_PUBLIC_API_URL` | web (**build arg**) | Compiled into browser code. Default `/api` (same origin via the proxy). |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | web (**build arg**) | Contact address on the privacy and terms pages. Compose sets it from `CONTACT_EMAIL`. |
 
 Secrets come from the environment at runtime. Nothing secret is baked into an image
 (`.dockerignore` excludes every `.env`).

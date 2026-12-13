@@ -1,0 +1,180 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ContactLine, LegalPage, type LegalSection } from "@/components/legal/legal-page";
+
+export const metadata: Metadata = {
+  title: "Privacy policy | Servo",
+  description: "What Servo collects, who sees it, and what you can ask us to do with it.",
+};
+
+const sections: LegalSection[] = [
+  {
+    id: "collect",
+    title: "What we collect",
+    body: (
+      <>
+        <p>Only what the app needs to work. Specifically:</p>
+        <ul>
+          <li>
+            <strong>Your account:</strong> name, email, password (stored only as a one-way hash, never as
+            the password itself), phone number if you add one, and whether you signed up as a customer or a pro.
+          </li>
+          <li>
+            <strong>Pro profiles:</strong> profession, bio, area, photo link, the services you offer and their
+            prices.
+          </li>
+          <li>
+            <strong>Host profiles and rooms:</strong> your about text, and each room&apos;s title, description,
+            area, full address, price, deposit, house rules, dates and photo link.
+          </li>
+          <li>
+            <strong>Bookings:</strong> the service, date and time, the address for the job, any details you add,
+            and the price at the time you booked.
+          </li>
+          <li>
+            <strong>Stay requests:</strong> dates, your message to the host, the price, deposit and house rules at
+            the time you asked.
+          </li>
+          <li>
+            <strong>Reviews and reports:</strong> ratings and comments you write, and reports you make about
+            rooms.
+          </li>
+          <li>
+            <strong>Technical data:</strong> our servers log each request, including your IP address, browser
+            type and the page asked for, to keep Servo running and secure. Your IP address is also used for a
+            short time to limit repeated requests, such as many sign-in attempts in a row.
+          </li>
+        </ul>
+        <p>We don&apos;t take payments, so we never see card or bank details.</p>
+      </>
+    ),
+  },
+  {
+    id: "who-sees",
+    title: "Who sees what",
+    body: (
+      <>
+        <ul>
+          <li>
+            <strong>Everyone:</strong> pro profiles and services; host names, about text and rooms, but only the
+            room&apos;s area, never its address; reviews with the reviewer&apos;s name (on stays, first name and
+            initial).
+          </li>
+          <li>
+            <strong>The pro you book:</strong> your name, phone number and the job address, as soon as you send the
+            request, so they can decide and get in touch.
+          </li>
+          <li>
+            <strong>Hosts and renters:</strong> each other&apos;s phone number and the room&apos;s full address, only
+            once the host accepts the stay.
+          </li>
+          <li>
+            <strong>Reports:</strong> the host never learns who reported their room.
+          </li>
+          <li>
+            <strong>Servo&apos;s admins:</strong> account details, reports and moderation history, to handle
+            reports, verify pros and hosts, and keep the marketplace safe. Every admin decision is recorded with
+            who made it.
+          </li>
+        </ul>
+        <p>
+          We don&apos;t sell your data, and we don&apos;t share it with advertisers. The companies that host our
+          servers and database store it on our behalf.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "cookies",
+    title: "Cookies",
+    body: (
+      <p>
+        Servo sets one cookie, which keeps you signed in. It can&apos;t be read by scripts on the page, and it
+        expires after about a week or when you log out. We don&apos;t use advertising or analytics cookies, and no
+        tracking scripts run on Servo.
+      </p>
+    ),
+  },
+  {
+    id: "keep",
+    title: "How long we keep it",
+    body: (
+      <>
+        <p>
+          We keep your account and what you&apos;ve added while your account exists. Bookings, stays and reviews
+          stay attached to the other person&apos;s history too, so they can see what was agreed.
+        </p>
+        <p>
+          Records of admin decisions are kept after a room is deleted, so decisions can be checked later. Server
+          logs are kept only as long as needed to run and secure the service.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "your-choices",
+    title: "Your choices",
+    body: (
+      <>
+        <p>
+          Pros can edit their profile and services, and hosts their profile and rooms, at any time; hosts can
+          hide or delete rooms too. You can also ask us to:
+        </p>
+        <ul>
+          <li>send you a copy of the data we hold about you</li>
+          <li>correct something you can&apos;t change yourself, such as your name or phone number</li>
+          <li>delete your account and the data tied to it</li>
+        </ul>
+        <p>
+          When we delete an account, we may keep what the law or the safety of others needs, such as records of
+          reports and admin decisions.
+        </p>
+        <ContactLine purpose="To make any of these requests," />
+      </>
+    ),
+  },
+  {
+    id: "security",
+    title: "Security",
+    body: (
+      <p>
+        Passwords are hashed, the sign-in cookie can&apos;t be read by page scripts, private details are only shown
+        to the people above, and passwords and cookies are kept out of our logs. No system is perfectly secure,
+        so use a password you don&apos;t use anywhere else.
+      </p>
+    ),
+  },
+  {
+    id: "changes",
+    title: "Changes and contact",
+    body: (
+      <>
+        <p>
+          If we change this policy, we&apos;ll post the new version here and update the date at the top.
+        </p>
+        <ContactLine purpose="For any privacy question," />
+      </>
+    ),
+  },
+];
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      title="Privacy policy"
+      intro={
+        <p>
+          Servo is a local marketplace: you can book people nearby for jobs around the home, or rent a spare room
+          from a local host. This page explains what we collect to make that work, who can see it, and what you can
+          ask us to do with it. For the rules of using Servo, see the{" "}
+          <Link href="/terms" className="font-semibold text-brand-primary hover:underline">
+            terms of service
+          </Link>
+          .
+        </p>
+      }
+      sections={sections}
+      other={{ href: "/terms", label: "terms of service" }}
+    />
+  );
+}
