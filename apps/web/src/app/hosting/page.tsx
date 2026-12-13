@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, Eye, EyeOff, KeyRound, Lock, MessageSquare, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import type { HostListingDto, RentalScope } from "@servo/contracts";
+import type { HostListingDto, HostProfileDto, RentalScope } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { BookingTabs } from "@/components/bookings/booking-list";
 import { HostProfileForm } from "@/components/rentals/host-profile-form";
@@ -46,7 +46,7 @@ function Hosting() {
     );
   }
   if (!profileQuery.data) return <BecomeHost defaultPhone={user.phone ?? ""} />;
-  return <HostDashboard verified={profileQuery.data.isVerified} />;
+  return <HostDashboard profile={profileQuery.data} />;
 }
 
 const SAFEGUARDS = [
@@ -90,7 +90,8 @@ function BecomeHost({ defaultPhone }: { defaultPhone: string }) {
   );
 }
 
-function HostDashboard({ verified }: { verified: boolean }) {
+function HostDashboard({ profile }: { profile: HostProfileDto }) {
+  const verified = profile.isVerified;
   const [scope, setScope] = useState<Exclude<RentalScope, "all">>("upcoming");
   const [page, setPage] = useState(1);
   const requests = useRentals({ as: "host", scope, page, limit: 10 });
@@ -106,9 +107,10 @@ function HostDashboard({ verified }: { verified: boolean }) {
             Your rooms
             {verified && <BadgeCheck className="h-6 w-6 text-emerald-600" aria-label="Verified host" />}
           </h1>
-          {!verified && (
+          {!verified && !profile.suspendedAt && (
             <p className="mt-1 text-sm text-brand-muted">
-              Your rooms are live. Verified hosts get a badge; verification comes with the admin area.
+              Your rooms are live. Servo&apos;s team verifies hosts once they&apos;ve checked who they are; verified hosts
+              get a badge.
             </p>
           )}
         </div>
@@ -127,6 +129,17 @@ function HostDashboard({ verified }: { verified: boolean }) {
           </Link>
         </div>
       </div>
+
+      {profile.suspendedAt && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <p className="font-semibold">Your hosting is suspended</p>
+          <p className="mt-1">{profile.suspensionReason}</p>
+          <p className="mt-1 text-red-700">
+            Your rooms are hidden from renters, and you can&apos;t list rooms or accept stays. Stays you already accepted
+            aren&apos;t affected. Contact support if you think this is a mistake.
+          </p>
+        </div>
+      )}
 
       <section aria-labelledby="requests-heading">
         <h2 id="requests-heading" className="mb-3 text-lg font-bold">
@@ -200,13 +213,17 @@ function ListingRow({ listing }: { listing: HostListingDto }) {
           <Link href={`/rooms/${listing.id}`} className="truncate font-semibold hover:text-brand-primary">
             {listing.title}
           </Link>
-          <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-              listing.isActive ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600"
-            }`}
-          >
-            {listing.isActive ? "Live" : "Hidden"}
-          </span>
+          {listing.takenDown ? (
+            <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">Taken down</span>
+          ) : (
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                listing.isActive ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600"
+              }`}
+            >
+              {listing.isActive ? "Live" : "Hidden"}
+            </span>
+          )}
           {listing.pendingRequests > 0 && (
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
               {listing.pendingRequests} new {listing.pendingRequests === 1 ? "request" : "requests"}
@@ -217,6 +234,9 @@ function ListingRow({ listing }: { listing: HostListingDto }) {
           {STAY_TYPE_LABEL[listing.stayType]} · {formatPrice(listing.price)}
           {perUnit(listing.stayType)} · {listing.area}
         </p>
+        {listing.takenDownReason && (
+          <p className="text-xs text-red-700">Taken down by Servo: {listing.takenDownReason}</p>
+        )}
         {updateListing.error && (
           <p role="alert" className="text-xs text-red-700">
             {updateListing.error.message}

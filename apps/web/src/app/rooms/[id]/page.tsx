@@ -72,7 +72,16 @@ function Room({ id }: { id: string }) {
         All rooms
       </Link>
 
-      {!room.isActive && (
+      {room.takenDown && (
+        <p role="status" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          Servo has taken this room down, so renters can&apos;t see it. The reason is on your{" "}
+          <Link href="/hosting" className="font-semibold underline">
+            hosting page
+          </Link>
+          .
+        </p>
+      )}
+      {!room.isActive && !room.takenDown && (
         <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
           This room is hidden. Only you can see it until you show it again.
         </p>
@@ -181,7 +190,7 @@ function Room({ id }: { id: string }) {
                   Sign in to request
                 </Link>
               </div>
-            ) : room.isActive ? (
+            ) : room.isActive && !room.takenDown ? (
               <RequestStayForm room={room} />
             ) : null}
           </div>
