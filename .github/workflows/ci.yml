@@ -87,6 +87,16 @@ jobs:
       - name: Build and start
         run: docker compose up --build -d --wait
 
+      # Admins can't sign up, so the smoke test gets one made with the CLI and a throwaway password.
+      - name: Create an admin for the smoke test
+        run: |
+          password=$(openssl rand -hex 16)
+          echo "::add-mask::$password"
+          echo "ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "ADMIN_EMAIL=smoke-admin@example.com" >> "$GITHUB_ENV"
+          ADMIN_PASSWORD="$password" docker compose --profile seed run --build --rm -e ADMIN_PASSWORD seed \
+            npm run admin:create -w apps/api -- --email smoke-admin@example.com --name "Smoke Admin"
+
       - name: Smoke test
         run: node e2e/smoke.mjs
 
