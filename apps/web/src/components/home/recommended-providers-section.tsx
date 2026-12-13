@@ -18,13 +18,13 @@ export async function RecommendedProvidersSection() {
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary mb-1">
               <ShieldCheck className="h-4 w-4" />
-              <span>Vetted Specialists</span>
+              <span>Local pros</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-text tracking-tight">
               Recommended Local Providers
             </h2>
             <p className="text-sm text-brand-muted mt-1 max-w-lg">
-              Top-rated contractors and technicians with verified credentials, customer ratings, and confirmed licenses.
+              Pros near you, with their customers&apos; ratings, jobs done and starting prices.
             </p>
           </div>
 

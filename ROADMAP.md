@@ -199,6 +199,11 @@ one person keeps one history across services and rooms. **Both monthly and night
   real numbers, and an animated collage of a service, a room, the request steps and the
   verified badge
 - ✅ `/rooms?stayType=MONTHLY|NIGHTLY` opens the rooms page on that stay type
+- ✅ Servo logo (an S under a roof), used in the navbar, footer, agreement summary and as the
+  site icon
+- ✅ Only claims the app backs up: no background checks, licences, guarantees or support hours
+  it doesn't have; the trust section now covers verified hosts, prices kept on the booking,
+  reviews only from real bookings and room reports; dead footer links removed
 
 ## Later / ideas
 
