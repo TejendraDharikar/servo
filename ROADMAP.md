@@ -1,7 +1,7 @@
 # Servo roadmap
 
 Servo is a marketplace where customers find local service providers (cleaning, plumbing,
-electrical, …) and book them, and rent rooms from local hosts (Phase 6). See `README.md` for the
+electrical, …) and book them, and rent rooms from local hosts. See `README.md` for the
 why. This roadmap lists what is built, what is next, and in what order. Each phase should
 leave the app working end to end before the next one starts.
 
@@ -120,7 +120,7 @@ Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
 - ⬜ Send unexpected errors to a hosted tracker (e.g. Sentry): implement `ErrorReporter` and
   pass it to `createApp` in `server.ts`; needs an account and DSN
 
-## Phase 6 — Room rentals 🚧
+## Phase 6 — Room rentals ✅
 
 A second side of the marketplace: people with a spare room list it, and people who need a
 place to stay (students, workers who moved city, people between homes) find and rent it.
@@ -170,7 +170,15 @@ one person keeps one history across services and rooms. **Both monthly and night
     moderate their own rooms
   - tests: unit tests for the decisions, integration tests for access, visibility and
     side effects, and admin steps in the smoke test (CI creates a throwaway admin)
-- ⬜ Clear guidance on deposits and agreements. Payments and contracts stay outside Servo
+- ✅ Deposits and agreements (payments and contracts stay outside Servo):
+  - guide page `/rooms/guide`: before paying, deposits, written agreements, moving in and out,
+    and a section for hosts; linked from room pages, stays, the listing form and the footer
+  - stays keep the deposit and house rules from request time, as they already did the price
+  - printable agreement summary per accepted stay (`/stays/:id/agreement`): names, phones,
+    address, dates, rent, deposit, house rules, blanks for the rest, and signature lines
+  - deposit-and-agreement steps on the stay page for each status and side; room pages show
+    the deposit in months' rent or nights
+  - tests: integration test for the captured terms; smoke steps for the guide and summary
 
 **Done when:** a host can list a room and a renter can find it, request it, and get an answer. ✅
 
