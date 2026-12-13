@@ -30,12 +30,14 @@ model User {
   phone        String?
   role         UserRole @default(CUSTOMER)
 
-  provider Provider?
-  bookings Booking[]
-  reviews  Review[]
+  provider    Provider?
+  bookings    Booking[]
+  reviews     Review[]
   /// Any account can host rooms (Phase 6); this profile exists once they opt in.
-  host     HostProfile?
-  rentals  RentalRequest[]
+  host        HostProfile?
+  rentals     RentalRequest[]
+  /// Reviews of this user's stays as a renter, from both sides
+  stayReviews StayReview[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -187,6 +189,7 @@ model HostProfile {
 
   listings RoomListing[]
   rentals  RentalRequest[]
+  reviews  StayReview[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -217,6 +220,7 @@ model RoomListing {
   isActive      Boolean  @default(true)
 
   rentals RentalRequest[]
+  reviews StayReview[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -245,6 +249,10 @@ model RentalRequest {
   total     Decimal      @db.Decimal(12, 2)
   message   String?
   status    RentalStatus @default(PENDING)
+  /// When the host ended the stay; the review window runs from here
+  endedAt   DateTime?
+
+  reviews StayReview[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -252,4 +260,39 @@ model RentalRequest {
   @@index([renterId, startDate])
   @@index([hostId, startDate])
   @@index([listingId, status])
+}
+
+enum ReviewAuthor {
+  /// The renter reviewing the room and host
+  RENTER
+  /// The host reviewing the renter
+  HOST
+}
+
+/// One review per side per stay. Hidden from everyone but its author until publishedAt:
+/// the moment both sides have reviewed, or when the review window closes.
+model StayReview {
+  id        String       @id @default(uuid())
+  rentalId  String
+  listingId String
+  hostId    String
+  renterId  String
+  author    ReviewAuthor
+
+  rental  RentalRequest @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  listing RoomListing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  host    HostProfile   @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  renter  User          @relation(fields: [renterId], references: [id], onDelete: Cascade)
+
+  rating      Int
+  comment     String?
+  publishedAt DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([rentalId, author])
+  @@index([listingId, author, publishedAt])
+  @@index([hostId, author, publishedAt])
+  @@index([renterId, author, publishedAt])
 }

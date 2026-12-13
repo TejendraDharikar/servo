@@ -193,6 +193,7 @@ export type HostProfileWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   listings?: Prisma.RoomListingListRelationFilter
   rentals?: Prisma.RentalRequestListRelationFilter
+  reviews?: Prisma.StayReviewListRelationFilter
 }
 
 export type HostProfileOrderByWithRelationInput = {
@@ -205,6 +206,7 @@ export type HostProfileOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   listings?: Prisma.RoomListingOrderByRelationAggregateInput
   rentals?: Prisma.RentalRequestOrderByRelationAggregateInput
+  reviews?: Prisma.StayReviewOrderByRelationAggregateInput
 }
 
 export type HostProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -220,6 +222,7 @@ export type HostProfileWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   listings?: Prisma.RoomListingListRelationFilter
   rentals?: Prisma.RentalRequestListRelationFilter
+  reviews?: Prisma.StayReviewListRelationFilter
 }, "id" | "userId">
 
 export type HostProfileOrderByWithAggregationInput = {
@@ -255,6 +258,7 @@ export type HostProfileCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutHostInput
   listings?: Prisma.RoomListingCreateNestedManyWithoutHostInput
   rentals?: Prisma.RentalRequestCreateNestedManyWithoutHostInput
+  reviews?: Prisma.StayReviewCreateNestedManyWithoutHostInput
 }
 
 export type HostProfileUncheckedCreateInput = {
@@ -266,6 +270,7 @@ export type HostProfileUncheckedCreateInput = {
   updatedAt?: Date | string
   listings?: Prisma.RoomListingUncheckedCreateNestedManyWithoutHostInput
   rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutHostInput
+  reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutHostInput
 }
 
 export type HostProfileUpdateInput = {
@@ -277,6 +282,7 @@ export type HostProfileUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutHostNestedInput
   listings?: Prisma.RoomListingUpdateManyWithoutHostNestedInput
   rentals?: Prisma.RentalRequestUpdateManyWithoutHostNestedInput
+  reviews?: Prisma.StayReviewUpdateManyWithoutHostNestedInput
 }
 
 export type HostProfileUncheckedUpdateInput = {
@@ -288,6 +294,7 @@ export type HostProfileUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUncheckedUpdateManyWithoutHostNestedInput
   rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutHostNestedInput
+  reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutHostNestedInput
 }
 
 export type HostProfileCreateManyInput = {
@@ -413,6 +420,20 @@ export type HostProfileUpdateOneRequiredWithoutRentalsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.HostProfileUpdateToOneWithWhereWithoutRentalsInput, Prisma.HostProfileUpdateWithoutRentalsInput>, Prisma.HostProfileUncheckedUpdateWithoutRentalsInput>
 }
 
+export type HostProfileCreateNestedOneWithoutReviewsInput = {
+  create?: Prisma.XOR<Prisma.HostProfileCreateWithoutReviewsInput, Prisma.HostProfileUncheckedCreateWithoutReviewsInput>
+  connectOrCreate?: Prisma.HostProfileCreateOrConnectWithoutReviewsInput
+  connect?: Prisma.HostProfileWhereUniqueInput
+}
+
+export type HostProfileUpdateOneRequiredWithoutReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.HostProfileCreateWithoutReviewsInput, Prisma.HostProfileUncheckedCreateWithoutReviewsInput>
+  connectOrCreate?: Prisma.HostProfileCreateOrConnectWithoutReviewsInput
+  upsert?: Prisma.HostProfileUpsertWithoutReviewsInput
+  connect?: Prisma.HostProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HostProfileUpdateToOneWithWhereWithoutReviewsInput, Prisma.HostProfileUpdateWithoutReviewsInput>, Prisma.HostProfileUncheckedUpdateWithoutReviewsInput>
+}
+
 export type HostProfileCreateWithoutUserInput = {
   id?: string
   about: string
@@ -421,6 +442,7 @@ export type HostProfileCreateWithoutUserInput = {
   updatedAt?: Date | string
   listings?: Prisma.RoomListingCreateNestedManyWithoutHostInput
   rentals?: Prisma.RentalRequestCreateNestedManyWithoutHostInput
+  reviews?: Prisma.StayReviewCreateNestedManyWithoutHostInput
 }
 
 export type HostProfileUncheckedCreateWithoutUserInput = {
@@ -431,6 +453,7 @@ export type HostProfileUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   listings?: Prisma.RoomListingUncheckedCreateNestedManyWithoutHostInput
   rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutHostInput
+  reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutHostInput
 }
 
 export type HostProfileCreateOrConnectWithoutUserInput = {
@@ -457,6 +480,7 @@ export type HostProfileUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUpdateManyWithoutHostNestedInput
   rentals?: Prisma.RentalRequestUpdateManyWithoutHostNestedInput
+  reviews?: Prisma.StayReviewUpdateManyWithoutHostNestedInput
 }
 
 export type HostProfileUncheckedUpdateWithoutUserInput = {
@@ -467,6 +491,7 @@ export type HostProfileUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUncheckedUpdateManyWithoutHostNestedInput
   rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutHostNestedInput
+  reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutHostNestedInput
 }
 
 export type HostProfileCreateWithoutListingsInput = {
@@ -477,6 +502,7 @@ export type HostProfileCreateWithoutListingsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHostInput
   rentals?: Prisma.RentalRequestCreateNestedManyWithoutHostInput
+  reviews?: Prisma.StayReviewCreateNestedManyWithoutHostInput
 }
 
 export type HostProfileUncheckedCreateWithoutListingsInput = {
@@ -487,6 +513,7 @@ export type HostProfileUncheckedCreateWithoutListingsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutHostInput
+  reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutHostInput
 }
 
 export type HostProfileCreateOrConnectWithoutListingsInput = {
@@ -513,6 +540,7 @@ export type HostProfileUpdateWithoutListingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHostNestedInput
   rentals?: Prisma.RentalRequestUpdateManyWithoutHostNestedInput
+  reviews?: Prisma.StayReviewUpdateManyWithoutHostNestedInput
 }
 
 export type HostProfileUncheckedUpdateWithoutListingsInput = {
@@ -523,6 +551,7 @@ export type HostProfileUncheckedUpdateWithoutListingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutHostNestedInput
+  reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutHostNestedInput
 }
 
 export type HostProfileCreateWithoutRentalsInput = {
@@ -533,6 +562,7 @@ export type HostProfileCreateWithoutRentalsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHostInput
   listings?: Prisma.RoomListingCreateNestedManyWithoutHostInput
+  reviews?: Prisma.StayReviewCreateNestedManyWithoutHostInput
 }
 
 export type HostProfileUncheckedCreateWithoutRentalsInput = {
@@ -543,6 +573,7 @@ export type HostProfileUncheckedCreateWithoutRentalsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listings?: Prisma.RoomListingUncheckedCreateNestedManyWithoutHostInput
+  reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutHostInput
 }
 
 export type HostProfileCreateOrConnectWithoutRentalsInput = {
@@ -569,6 +600,7 @@ export type HostProfileUpdateWithoutRentalsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHostNestedInput
   listings?: Prisma.RoomListingUpdateManyWithoutHostNestedInput
+  reviews?: Prisma.StayReviewUpdateManyWithoutHostNestedInput
 }
 
 export type HostProfileUncheckedUpdateWithoutRentalsInput = {
@@ -579,6 +611,67 @@ export type HostProfileUncheckedUpdateWithoutRentalsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.RoomListingUncheckedUpdateManyWithoutHostNestedInput
+  reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutHostNestedInput
+}
+
+export type HostProfileCreateWithoutReviewsInput = {
+  id?: string
+  about: string
+  isVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutHostInput
+  listings?: Prisma.RoomListingCreateNestedManyWithoutHostInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutHostInput
+}
+
+export type HostProfileUncheckedCreateWithoutReviewsInput = {
+  id?: string
+  userId: string
+  about: string
+  isVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  listings?: Prisma.RoomListingUncheckedCreateNestedManyWithoutHostInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutHostInput
+}
+
+export type HostProfileCreateOrConnectWithoutReviewsInput = {
+  where: Prisma.HostProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.HostProfileCreateWithoutReviewsInput, Prisma.HostProfileUncheckedCreateWithoutReviewsInput>
+}
+
+export type HostProfileUpsertWithoutReviewsInput = {
+  update: Prisma.XOR<Prisma.HostProfileUpdateWithoutReviewsInput, Prisma.HostProfileUncheckedUpdateWithoutReviewsInput>
+  create: Prisma.XOR<Prisma.HostProfileCreateWithoutReviewsInput, Prisma.HostProfileUncheckedCreateWithoutReviewsInput>
+  where?: Prisma.HostProfileWhereInput
+}
+
+export type HostProfileUpdateToOneWithWhereWithoutReviewsInput = {
+  where?: Prisma.HostProfileWhereInput
+  data: Prisma.XOR<Prisma.HostProfileUpdateWithoutReviewsInput, Prisma.HostProfileUncheckedUpdateWithoutReviewsInput>
+}
+
+export type HostProfileUpdateWithoutReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  about?: Prisma.StringFieldUpdateOperationsInput | string
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutHostNestedInput
+  listings?: Prisma.RoomListingUpdateManyWithoutHostNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutHostNestedInput
+}
+
+export type HostProfileUncheckedUpdateWithoutReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  about?: Prisma.StringFieldUpdateOperationsInput | string
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listings?: Prisma.RoomListingUncheckedUpdateManyWithoutHostNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutHostNestedInput
 }
 
 
@@ -589,11 +682,13 @@ export type HostProfileUncheckedUpdateWithoutRentalsInput = {
 export type HostProfileCountOutputType = {
   listings: number
   rentals: number
+  reviews: number
 }
 
 export type HostProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listings?: boolean | HostProfileCountOutputTypeCountListingsArgs
   rentals?: boolean | HostProfileCountOutputTypeCountRentalsArgs
+  reviews?: boolean | HostProfileCountOutputTypeCountReviewsArgs
 }
 
 /**
@@ -620,6 +715,13 @@ export type HostProfileCountOutputTypeCountRentalsArgs<ExtArgs extends runtime.T
   where?: Prisma.RentalRequestWhereInput
 }
 
+/**
+ * HostProfileCountOutputType without action
+ */
+export type HostProfileCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StayReviewWhereInput
+}
+
 
 export type HostProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -631,6 +733,7 @@ export type HostProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   listings?: boolean | Prisma.HostProfile$listingsArgs<ExtArgs>
   rentals?: boolean | Prisma.HostProfile$rentalsArgs<ExtArgs>
+  reviews?: boolean | Prisma.HostProfile$reviewsArgs<ExtArgs>
   _count?: boolean | Prisma.HostProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hostProfile"]>
 
@@ -668,6 +771,7 @@ export type HostProfileInclude<ExtArgs extends runtime.Types.Extensions.Internal
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   listings?: boolean | Prisma.HostProfile$listingsArgs<ExtArgs>
   rentals?: boolean | Prisma.HostProfile$rentalsArgs<ExtArgs>
+  reviews?: boolean | Prisma.HostProfile$reviewsArgs<ExtArgs>
   _count?: boolean | Prisma.HostProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type HostProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -683,6 +787,7 @@ export type $HostProfilePayload<ExtArgs extends runtime.Types.Extensions.Interna
     user: Prisma.$UserPayload<ExtArgs>
     listings: Prisma.$RoomListingPayload<ExtArgs>[]
     rentals: Prisma.$RentalRequestPayload<ExtArgs>[]
+    reviews: Prisma.$StayReviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1088,6 +1193,7 @@ export interface Prisma__HostProfileClient<T, Null = never, ExtArgs extends runt
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   listings<T extends Prisma.HostProfile$listingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HostProfile$listingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoomListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   rentals<T extends Prisma.HostProfile$rentalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HostProfile$rentalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RentalRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviews<T extends Prisma.HostProfile$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HostProfile$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StayReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1569,6 +1675,30 @@ export type HostProfile$rentalsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.RentalRequestScalarFieldEnum | Prisma.RentalRequestScalarFieldEnum[]
+}
+
+/**
+ * HostProfile.reviews
+ */
+export type HostProfile$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StayReview
+   */
+  select?: Prisma.StayReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StayReview
+   */
+  omit?: Prisma.StayReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StayReviewInclude<ExtArgs> | null
+  where?: Prisma.StayReviewWhereInput
+  orderBy?: Prisma.StayReviewOrderByWithRelationInput | Prisma.StayReviewOrderByWithRelationInput[]
+  cursor?: Prisma.StayReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StayReviewScalarFieldEnum | Prisma.StayReviewScalarFieldEnum[]
 }
 
 /**

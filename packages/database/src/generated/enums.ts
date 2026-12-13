@@ -57,3 +57,11 @@ export const RentalStatus = {
 } as const
 
 export type RentalStatus = (typeof RentalStatus)[keyof typeof RentalStatus]
+
+
+export const ReviewAuthor = {
+  RENTER: 'RENTER',
+  HOST: 'HOST'
+} as const
+
+export type ReviewAuthor = (typeof ReviewAuthor)[keyof typeof ReviewAuthor]

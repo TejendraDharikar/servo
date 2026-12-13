@@ -62,3 +62,9 @@ export type RoomListing = Prisma.RoomListingModel
  * 
  */
 export type RentalRequest = Prisma.RentalRequestModel
+/**
+ * Model StayReview
+ * One review per side per stay. Hidden from everyone but its author until publishedAt:
+ * the moment both sides have reviewed, or when the review window closes.
+ */
+export type StayReview = Prisma.StayReviewModel

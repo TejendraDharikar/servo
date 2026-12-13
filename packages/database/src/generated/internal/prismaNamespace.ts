@@ -405,7 +405,8 @@ export const ModelName = {
   Review: 'Review',
   HostProfile: 'HostProfile',
   RoomListing: 'RoomListing',
-  RentalRequest: 'RentalRequest'
+  RentalRequest: 'RentalRequest',
+  StayReview: 'StayReview'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "provider" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest"
+    modelProps: "user" | "provider" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1091,6 +1092,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StayReview: {
+      payload: Prisma.$StayReviewPayload<ExtArgs>
+      fields: Prisma.StayReviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StayReviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StayReviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>
+        }
+        findFirst: {
+          args: Prisma.StayReviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StayReviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>
+        }
+        findMany: {
+          args: Prisma.StayReviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>[]
+        }
+        create: {
+          args: Prisma.StayReviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>
+        }
+        createMany: {
+          args: Prisma.StayReviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StayReviewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>[]
+        }
+        delete: {
+          args: Prisma.StayReviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>
+        }
+        update: {
+          args: Prisma.StayReviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.StayReviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StayReviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StayReviewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>[]
+        }
+        upsert: {
+          args: Prisma.StayReviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StayReviewPayload>
+        }
+        aggregate: {
+          args: Prisma.StayReviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStayReview>
+        }
+        groupBy: {
+          args: Prisma.StayReviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StayReviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StayReviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StayReviewCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1274,11 +1349,29 @@ export const RentalRequestScalarFieldEnum = {
   total: 'total',
   message: 'message',
   status: 'status',
+  endedAt: 'endedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type RentalRequestScalarFieldEnum = (typeof RentalRequestScalarFieldEnum)[keyof typeof RentalRequestScalarFieldEnum]
+
+
+export const StayReviewScalarFieldEnum = {
+  id: 'id',
+  rentalId: 'rentalId',
+  listingId: 'listingId',
+  hostId: 'hostId',
+  renterId: 'renterId',
+  author: 'author',
+  rating: 'rating',
+  comment: 'comment',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StayReviewScalarFieldEnum = (typeof StayReviewScalarFieldEnum)[keyof typeof StayReviewScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1457,6 +1550,20 @@ export type EnumRentalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
 export type ListEnumRentalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RentalStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'ReviewAuthor'
+ */
+export type EnumReviewAuthorFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReviewAuthor'>
+    
+
+
+/**
+ * Reference to a field of type 'ReviewAuthor[]'
+ */
+export type ListEnumReviewAuthorFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReviewAuthor[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1617,6 +1724,7 @@ export type GlobalOmitConfig = {
   hostProfile?: Prisma.HostProfileOmit
   roomListing?: Prisma.RoomListingOmit
   rentalRequest?: Prisma.RentalRequestOmit
+  stayReview?: Prisma.StayReviewOmit
 }
 
 /* Types for Logging */
