@@ -86,6 +86,24 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "emails",
+    title: "Emails we send",
+    body: (
+      <>
+        <p>
+          We email you when something needs your attention: a new booking or stay request, when the other side
+          accepts, declines, cancels or finishes one, and if Servo&apos;s team takes down your room or suspends
+          your hosting. We don&apos;t send newsletters or marketing.
+        </p>
+        <p>
+          These emails go through an email delivery company, which receives your email address, your name and
+          the details in the email (such as the service or room, the dates and the other person&apos;s name) only
+          to deliver it.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "cookies",
     title: "Cookies",
     body: (

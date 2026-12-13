@@ -1,6 +1,9 @@
 import "dotenv/config";
 import { z } from "zod";
 
+/** Blank values (e.g. "RESEND_API_KEY=" in an .env file) count as not set. */
+const optionalText = z.preprocess((value) => (value === "" ? undefined : value), z.string().optional());
+
 const envSchema = z.object({
   PORT: z
     .string()
@@ -20,6 +23,27 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   /** Set to "false" only for load tests; rate limits are on by default. */
   RATE_LIMIT: z.enum(["true", "false"]).default("true"),
+  /** Emails go through Resend when set; without it they are written to the log. */
+  RESEND_API_KEY: optionalText,
+  /** Sender, e.g. "Servo <notifications@example.com>". The domain must be verified in Resend. */
+  EMAIL_FROM: optionalText,
+  /** Where the web app runs; links in emails point here. */
+  APP_URL: z.url().default("http://localhost:3000").transform((url) => url.replace(/\/+$/, "")),
+  /** IANA time zone used to show booking times in emails, e.g. "Asia/Kathmandu". */
+  APP_TIME_ZONE: z
+    .string()
+    .default("UTC")
+    .refine((zone) => {
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: zone });
+        return true;
+      } catch {
+        return false;
+      }
+    }, "APP_TIME_ZONE must be an IANA time zone such as Asia/Kathmandu."),
+}).refine((env) => !env.RESEND_API_KEY || env.EMAIL_FROM, {
+  message: "EMAIL_FROM is required when RESEND_API_KEY is set.",
+  path: ["EMAIL_FROM"],
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

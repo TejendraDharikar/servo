@@ -26,6 +26,10 @@ import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js"
 import { parseDurationMs } from "./infrastructure/config/duration.js";
 import { createRateLimiters, noRateLimits } from "./presentation/middleware/rate-limit.middleware.js";
 import { createLogger } from "./infrastructure/observability/logger.js";
+import { EmailNotifications } from "./application/notifications/notifier.js";
+import { ResendEmailSender } from "./infrastructure/email/resend-email-sender.js";
+import { LogEmailSender } from "./infrastructure/email/log-email-sender.js";
+import { PrismaRecipientDirectory } from "./infrastructure/repositories/prisma-recipient-directory.js";
 
 // Composition Root: Wire dependencies
 // Readable logs while developing (pino-pretty is a dev dependency); JSON lines everywhere else.
@@ -37,6 +41,19 @@ const checkDatabaseHealth = new CheckDatabaseHealth(databaseHealthChecker);
 const tokenTtlMs = parseDurationMs(env.JWT_EXPIRES_IN);
 
 const accounts = new PrismaAccountRepository();
+
+const emailSender =
+  env.RESEND_API_KEY && env.EMAIL_FROM
+    ? new ResendEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM)
+    : new LogEmailSender(logger);
+if (!env.RESEND_API_KEY) logger.warn("RESEND_API_KEY is not set: emails will be logged, not sent");
+const notifications = new EmailNotifications(
+  emailSender,
+  new PrismaRecipientDirectory(),
+  { appUrl: env.APP_URL, timeZone: env.APP_TIME_ZONE },
+  (err, { subject }) => logger.error({ err, subject }, "Email failed to send"),
+);
+
 const app = createApp({
   checkDatabaseHealth,
   userRepository: new PrismaUserRepository(),
@@ -68,6 +85,7 @@ const app = createApp({
   trustProxy: env.TRUST_PROXY,
   rateLimiters: env.RATE_LIMIT === "true" ? createRateLimiters() : noRateLimits,
   logger,
+  notifications,
 });
 
 const server = app.listen(env.PORT, () => {

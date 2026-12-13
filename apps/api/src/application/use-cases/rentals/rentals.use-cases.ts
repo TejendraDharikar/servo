@@ -7,6 +7,7 @@ import type {
   StayReviewRepository,
 } from "../../ports/rental-repositories.port.js";
 import type { RentalFilters, RentalQueryService, RentalView } from "../../ports/rental-query.port.js";
+import { noNotifications, type Notifications } from "../../notifications/notifier.js";
 import { RentalRequest } from "../../../domain/entities/rental-request.entity.js";
 import { StayReview } from "../../../domain/entities/stay-review.entity.js";
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
@@ -34,6 +35,7 @@ export class RequestStay {
     private readonly listings: ListingRepository,
     private readonly rentals: RentalRepository,
     private readonly queries: RentalQueryService,
+    private readonly notifications: Notifications = noNotifications,
   ) {}
 
   async execute({ userId, listingId, startDate, endDate, message }: RequestStayInput): Promise<RentalDto> {
@@ -44,7 +46,9 @@ export class RequestStay {
     const rental = RentalRequest.request({ id: randomUUID(), listing, renterId: userId, startDate, endDate, message });
     if ((await this.rentals.create(rental)) === "unavailable") throw new ConflictError(TAKEN_MESSAGE);
 
-    return presentRental(await loadView(this.queries, rental.id), "renter");
+    const view = await loadView(this.queries, rental.id);
+    this.notifications.stayRequested(view);
+    return presentRental(view, "renter");
   }
 }
 
@@ -118,6 +122,7 @@ export class PerformRentalAction {
     private readonly rentals: RentalRepository,
     private readonly listings: ListingRepository,
     private readonly queries: RentalQueryService,
+    private readonly notifications: Notifications = noNotifications,
   ) {}
 
   async execute({
@@ -151,6 +156,8 @@ export class PerformRentalAction {
       throw new ConflictError("You've already accepted another stay for some of these dates.");
     }
 
-    return presentRental(await loadView(this.queries, rentalId), actor);
+    const view = await loadView(this.queries, rentalId);
+    this.notifications.stayChanged(view, action, actor);
+    return presentRental(view, actor);
   }
 }

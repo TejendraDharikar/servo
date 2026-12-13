@@ -65,8 +65,7 @@ The core transaction.
   dashboard tab with new-request count
 - ⬜ No double-booking protection yet: a provider can accept two jobs at the same time
   (needs the availability calendar under "Later")
-- ⬜ Nobody is notified of changes; people see them next time they open the app
-  (see email notifications under "Later")
+- ✅ Email notifications (see Phase 7)
 
 **Done when:** a customer can book a seeded service and the provider can complete it.
 
@@ -220,11 +219,16 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Hosted setup documented in `deploy/hosted.md` (Vercel web, Render API on
   `api.servo.` subdomain, Neon), with a Deploy workflow: after CI passes on `main` it migrates
   Neon, deploys the API through a Render deploy hook, then the web app through a Vercel hook
+- ✅ Email notifications through Resend: the pro or host hears about new requests; the
+  customer or renter hears when it's accepted, declined or finished (with a link to review);
+  cancellations go to the other side; hosts hear when a room is taken down or hosting is
+  suspended, with the reason. Sent in the background, so a failed email never fails the
+  request; deleted accounts get nothing. Without `RESEND_API_KEY` emails are written to the
+  log. Sending sits behind an `EmailSender` port, so another provider is one new class
 
 ## Later / ideas
 
 - Admin area: manage categories
 - Image uploads instead of pasted URLs
 - Provider availability calendar
-- Email notifications for booking changes
 - Payments
