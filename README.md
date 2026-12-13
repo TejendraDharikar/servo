@@ -54,6 +54,9 @@ host accepts some dates, nobody else can be accepted for the same nights.
   other hosts before accepting.
 - **Report a room:** signed-in users can flag a room as a scam, misleading, unsafe,
   discriminatory or inappropriate. The host never learns who reported it.
+- **Admin area (`/admin`):** a queue of reported rooms, most reported first. Admins take a
+  room down (the host sees why), restore it, or dismiss the reports; verify hosts; and
+  suspend or restore someone's hosting. Every decision is kept in a history.
 - **Hosting:** any account can become a host (a short profile and a phone number), list
   rooms (monthly or nightly), hide or edit them, and answer requests.
 - **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.
@@ -95,6 +98,13 @@ Demo accounts (password `password123`):
 - Customer: `priya.raman@servo.demo` (has asked Emily for a room)
 - Host: `emily.chen@servo.demo` (a customer who hosts; has a request waiting)
 
+There is no demo admin, so a deployed stack never has an admin with a known password.
+Create one with the CLI (the password comes from the environment, at least 12 characters):
+
+```bash
+ADMIN_PASSWORD='a long passphrase' npm run admin:create -- --email you@example.com --name "Your Name"
+```
+
 To run everything in containers instead (database, API, web app and proxy on
 http://localhost:8080), see [deploy/README.md](deploy/README.md):
 
@@ -113,10 +123,11 @@ docker compose --profile seed run --build --rm seed
 | `npm run lint` | Lint and type checks (also run in CI on every push) |
 | `npm run db:migrate` | Apply schema changes in development (creates migrations) |
 | `npm run db:seed` | Load or refresh the demo data (safe to repeat) |
+| `npm run admin:create` | Create an admin account (`--email`, `--name`, password in `ADMIN_PASSWORD`) |
 | `npm run db:studio` | Browse the database in Prisma Studio |
 | `npm test` | API unit tests (no database needed) |
 | `npm run test:integration` | API integration tests against a throwaway Postgres (see [apps/api/test/README.md](apps/api/test/README.md)) |
-| `npm run test:e2e` | Browser smoke test of the main flows (needs Chrome; defaults to the Docker stack) |
+| `npm run test:e2e` | Browser smoke test of the main flows (needs Chrome; defaults to the Docker stack; set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to include the admin area) |
 
 ## Project layout
 

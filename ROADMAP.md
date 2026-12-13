@@ -154,11 +154,22 @@ one person keeps one history across services and rooms. **Both monthly and night
   stays they've finished, when looking at a request
 - ✅ Report a room (`POST /api/rooms/:id/report`): signed-in users pick a reason (scam,
   misleading, unsafe, discrimination, inappropriate, other with details), once per room.
-  The host is never told who reported it. A room with open reports from 3 people is logged
-  as a warning so it can be found before the admin area exists
-- ⬜ Admin review of reports: take a room down, dismiss a report, verify hosts, or switch off
-  someone's hosting (needs the admin area; reports don't hide rooms on their own, so a few
-  bad-faith reports can't take a room down)
+  The host is never told who reported it. A room with open reports from 3 people is also
+  logged as a warning, for alerting
+- ✅ Admin area (`/api/admin`, `/admin`, admin accounts only). Admins are made with
+  `npm run admin:create` (no sign-up, no seeded admin). Reports never hide a room on their own,
+  so a few bad-faith reports can't take one down; an admin decides:
+  - reports queue ranked by open reports, with each report's reason, details and reporter
+  - take a room down with a reason the host sees: it leaves search and its page, open reports
+    are resolved and pending requests cancelled; restore it later; or dismiss the reports
+  - hosts list (to verify, verified, suspended, search): verify or unverify; suspend hosting,
+    which hides all their rooms and stops them listing rooms or accepting stays, until restored
+  - accepted and current stays are never cancelled automatically: the people in them are
+    contacted instead
+  - every decision is stored with who made it and why, and shown as a history; admins can't
+    moderate their own rooms
+  - tests: unit tests for the decisions, integration tests for access, visibility and
+    side effects, and admin steps in the smoke test (CI creates a throwaway admin)
 - ⬜ Clear guidance on deposits and agreements. Payments and contracts stay outside Servo
 
 **Done when:** a host can list a room and a renter can find it, request it, and get an answer. ✅

@@ -4,8 +4,9 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
-// Covers provider onboarding, the booking lifecycle, reviews, room rentals, stay reviews
-// and reporting a room.
+// Covers provider onboarding, the booking lifecycle, reviews, room rentals, stay reviews,
+// reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
+// (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host.
 // It creates its own provider, service and customer (unique emails), so it needs no seed
 // data. Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
@@ -485,6 +486,75 @@ async function stayReviews({ hostToken, customerToken, roomId }) {
   check("room is reported", await waitFor("You reported this room."));
   await goto(`/rooms/${roomId}`);
   check("the report is remembered", await waitFor("You reported this room."));
+  return { hostToken, customerToken, roomId };
+}
+
+async function login(email, password) {
+  const res = await fetch(`${API}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error(`admin login ${email}: ${res.status}`);
+  return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
+}
+
+async function moderation({ hostToken, customerToken, roomId }) {
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    console.log("SKIP  admin area (set ADMIN_EMAIL and ADMIN_PASSWORD to an admin account)");
+    return;
+  }
+  await signInAs(customerToken);
+  await goto("/admin");
+  check("non-admins can't open the admin area", await waitFor("Admins only"));
+
+  const adminToken = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
+  await signInAs(adminToken);
+  await goto("/admin");
+  check("admin sees the reported room in the queue", (await waitFor("Needs a decision")) && (await waitFor(roomTitle)));
+
+  await goto(`/admin/rooms/${roomId}`);
+  check(
+    "admin sees who reported it and why",
+    (await waitFor(customerEmail)) && (await waitFor("The photos look like a different flat.")),
+  );
+  await clickButton("Take room down");
+  await waitFor("Take this room down?");
+  await clickButton("Take room down", '[data-slot="dialog-content"]');
+  check("taking down needs a reason", await waitFor("Tell the host why, in at least 10 characters."));
+  const reason = `Photos don't match the address ${stamp}.`;
+  await fill("#moderation-text", reason);
+  await clickButton("Take room down", '[data-slot="dialog-content"]');
+  check("room is taken down", (await waitFor("Restore room")) && (await waitFor("Took the room down")));
+
+  const publicRoom = await fetch(`${API}/rooms/${roomId}`);
+  check("taken-down room is gone for the public", publicRoom.status === 404, `status ${publicRoom.status}`);
+
+  await signInAs(hostToken);
+  await goto("/hosting");
+  check("host sees why the room was taken down", await waitFor(`Taken down by Servo: ${reason}`));
+
+  await signInAs(adminToken);
+  await goto(`/admin/rooms/${roomId}`);
+  await waitFor("Restore room");
+  await clickButton("Restore room");
+  await waitFor("Restore this room?");
+  await clickButton("Restore room", '[data-slot="dialog-content"]');
+  check("room is restored", (await waitFor("Restored the room")) && (await waitFor("Take room down")));
+  const restored = await fetch(`${API}/rooms/${roomId}`);
+  check("restored room is public again", restored.ok, `status ${restored.status}`);
+
+  const { host } = await apiAs(adminToken, "GET", `/admin/rooms/${roomId}`);
+  await goto(`/admin/hosts/${host.id}`);
+  await waitFor("Verify host");
+  await clickButton("Verify host");
+  await waitFor("Verify this host?");
+  await fill("#moderation-text", "Smoke test: checked ID.");
+  await clickButton("Verify host", '[data-slot="dialog-content"]');
+  check("host is verified", (await waitFor("Verified the host")) && (await waitFor("Remove verification")));
+  const room = await getJson(`/rooms/${roomId}`);
+  check("renters see the verified host", room.data?.host?.isVerified === true);
 }
 
 // ---------- run ----------
@@ -504,7 +574,7 @@ try {
   await send("Network.enable");
   const fixture = await providerOnboarding();
   const renter = await bookingLifecycle(fixture);
-  await stayReviews(await roomRentals(renter));
+  await moderation(await stayReviews(await roomRentals(renter)));
 } catch (error) {
   check("smoke test ran to the end", false, error.message);
 } finally {
