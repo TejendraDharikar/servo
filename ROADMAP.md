@@ -86,8 +86,10 @@ Can start alongside Phases 2–4; the testing item should not wait until the end
 - ✅ Containers: API and web images, docker compose stack with Postgres, migrations and a
   proxy (see `deploy/README.md`)
 - ✅ Browser smoke test for the main flows (`node e2e/smoke.mjs`)
-- ⬜ Upgrade Next.js to 16.4.5 or later: `npm audit` reports critical advisories for
-  16.4.0 (including RCE in the image optimizer)
+- ✅ Upgrade Next.js to 16.4.6 (fixes the critical 16.4.0 advisories, including RCE in
+  the image optimizer)
+- ⬜ Clear the remaining `npm audit` advisories: prisma 7.10.1 (dev tooling), body-parser
+  and qs (API runtime), shadcn CLI, zod in the web app (major bump)
 - ⬜ CI: typecheck, lint, test on every push
 - ⬜ Error tracking and request logging
 
