@@ -187,7 +187,7 @@ export function ListingForm({ defaultValues, submitLabel, pending, error, onSubm
           inputMode="decimal"
           min={0}
           step="0.01"
-          hint="Optional. Paid to you directly, not through Servo."
+          hint="Optional. Paid to you directly, not through Servo. Around one month's rent is common for monthly rooms; check local limits."
           error={errors.deposit?.message}
           {...register("deposit")}
         />
