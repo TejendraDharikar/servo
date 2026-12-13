@@ -1,6 +1,14 @@
 import type { ApiErrorResponse, ApiResponse } from "@servo/contracts";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+
+/**
+ * Browsers use the public URL (in production just "/api" behind the proxy). The Next.js
+ * server can't call a relative URL and is usually on a private network with the API,
+ * so it uses API_INTERNAL_URL (read at runtime, e.g. "http://api:3001/api").
+ */
+export const API_BASE_URL =
+  typeof window === "undefined" ? (process.env.API_INTERNAL_URL ?? PUBLIC_API_URL) : PUBLIC_API_URL;
 
 export class ApiError extends Error {
   constructor(
