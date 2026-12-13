@@ -61,7 +61,8 @@ export const ModelName = {
   RoomListing: 'RoomListing',
   RentalRequest: 'RentalRequest',
   StayReview: 'StayReview',
-  ListingReport: 'ListingReport'
+  ListingReport: 'ListingReport',
+  AdminAction: 'AdminAction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -181,6 +182,9 @@ export const HostProfileScalarFieldEnum = {
   userId: 'userId',
   about: 'about',
   isVerified: 'isVerified',
+  verifiedAt: 'verifiedAt',
+  suspendedAt: 'suspendedAt',
+  suspensionReason: 'suspensionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -205,6 +209,8 @@ export const RoomListingScalarFieldEnum = {
   houseRules: 'houseRules',
   photoUrl: 'photoUrl',
   isActive: 'isActive',
+  suspendedAt: 'suspendedAt',
+  suspensionReason: 'suspensionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -256,11 +262,26 @@ export const ListingReportScalarFieldEnum = {
   reason: 'reason',
   details: 'details',
   status: 'status',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ListingReportScalarFieldEnum = (typeof ListingReportScalarFieldEnum)[keyof typeof ListingReportScalarFieldEnum]
+
+
+export const AdminActionScalarFieldEnum = {
+  id: 'id',
+  adminId: 'adminId',
+  type: 'type',
+  listingId: 'listingId',
+  hostId: 'hostId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminActionScalarFieldEnum = (typeof AdminActionScalarFieldEnum)[keyof typeof AdminActionScalarFieldEnum]
 
 
 export const SortOrder = {

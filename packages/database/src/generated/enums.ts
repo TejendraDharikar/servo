@@ -86,3 +86,16 @@ export const ReportStatus = {
 } as const
 
 export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus]
+
+
+export const AdminActionType = {
+  SUSPEND_ROOM: 'SUSPEND_ROOM',
+  RESTORE_ROOM: 'RESTORE_ROOM',
+  DISMISS_REPORTS: 'DISMISS_REPORTS',
+  VERIFY_HOST: 'VERIFY_HOST',
+  UNVERIFY_HOST: 'UNVERIFY_HOST',
+  SUSPEND_HOST: 'SUSPEND_HOST',
+  RESTORE_HOST: 'RESTORE_HOST'
+} as const
+
+export type AdminActionType = (typeof AdminActionType)[keyof typeof AdminActionType]

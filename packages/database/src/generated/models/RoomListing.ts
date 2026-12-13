@@ -55,6 +55,8 @@ export type RoomListingMinAggregateOutputType = {
   houseRules: string | null
   photoUrl: string | null
   isActive: boolean | null
+  suspendedAt: Date | null
+  suspensionReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -76,6 +78,8 @@ export type RoomListingMaxAggregateOutputType = {
   houseRules: string | null
   photoUrl: string | null
   isActive: boolean | null
+  suspendedAt: Date | null
+  suspensionReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -97,6 +101,8 @@ export type RoomListingCountAggregateOutputType = {
   houseRules: number
   photoUrl: number
   isActive: number
+  suspendedAt: number
+  suspensionReason: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -132,6 +138,8 @@ export type RoomListingMinAggregateInputType = {
   houseRules?: true
   photoUrl?: true
   isActive?: true
+  suspendedAt?: true
+  suspensionReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -153,6 +161,8 @@ export type RoomListingMaxAggregateInputType = {
   houseRules?: true
   photoUrl?: true
   isActive?: true
+  suspendedAt?: true
+  suspensionReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -174,6 +184,8 @@ export type RoomListingCountAggregateInputType = {
   houseRules?: true
   photoUrl?: true
   isActive?: true
+  suspendedAt?: true
+  suspensionReason?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -282,6 +294,8 @@ export type RoomListingGroupByOutputType = {
   houseRules: string | null
   photoUrl: string | null
   isActive: boolean
+  suspendedAt: Date | null
+  suspensionReason: string | null
   createdAt: Date
   updatedAt: Date
   _count: RoomListingCountAggregateOutputType | null
@@ -326,6 +340,8 @@ export type RoomListingWhereInput = {
   houseRules?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   photoUrl?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   isActive?: Prisma.BoolFilter<"RoomListing"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableFilter<"RoomListing"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   createdAt?: Prisma.DateTimeFilter<"RoomListing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RoomListing"> | Date | string
   host?: Prisma.XOR<Prisma.HostProfileScalarRelationFilter, Prisma.HostProfileWhereInput>
@@ -351,6 +367,8 @@ export type RoomListingOrderByWithRelationInput = {
   houseRules?: Prisma.SortOrderInput | Prisma.SortOrder
   photoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   host?: Prisma.HostProfileOrderByWithRelationInput
@@ -379,6 +397,8 @@ export type RoomListingWhereUniqueInput = Prisma.AtLeast<{
   houseRules?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   photoUrl?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   isActive?: Prisma.BoolFilter<"RoomListing"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableFilter<"RoomListing"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   createdAt?: Prisma.DateTimeFilter<"RoomListing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RoomListing"> | Date | string
   host?: Prisma.XOR<Prisma.HostProfileScalarRelationFilter, Prisma.HostProfileWhereInput>
@@ -404,6 +424,8 @@ export type RoomListingOrderByWithAggregationInput = {
   houseRules?: Prisma.SortOrderInput | Prisma.SortOrder
   photoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.RoomListingCountOrderByAggregateInput
@@ -433,6 +455,8 @@ export type RoomListingScalarWhereWithAggregatesInput = {
   houseRules?: Prisma.StringNullableWithAggregatesFilter<"RoomListing"> | string | null
   photoUrl?: Prisma.StringNullableWithAggregatesFilter<"RoomListing"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"RoomListing"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RoomListing"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableWithAggregatesFilter<"RoomListing"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RoomListing"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"RoomListing"> | Date | string
 }
@@ -453,6 +477,8 @@ export type RoomListingCreateInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   host: Prisma.HostProfileCreateNestedOneWithoutListingsInput
@@ -478,6 +504,8 @@ export type RoomListingUncheckedCreateInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutListingInput
@@ -501,6 +529,8 @@ export type RoomListingUpdateInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   host?: Prisma.HostProfileUpdateOneRequiredWithoutListingsNestedInput
@@ -526,6 +556,8 @@ export type RoomListingUncheckedUpdateInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutListingNestedInput
@@ -550,6 +582,8 @@ export type RoomListingCreateManyInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -570,6 +604,8 @@ export type RoomListingUpdateManyMutationInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -591,6 +627,8 @@ export type RoomListingUncheckedUpdateManyInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -622,6 +660,8 @@ export type RoomListingCountOrderByAggregateInput = {
   houseRules?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -649,6 +689,8 @@ export type RoomListingMaxOrderByAggregateInput = {
   houseRules?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -670,6 +712,8 @@ export type RoomListingMinOrderByAggregateInput = {
   houseRules?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -793,6 +837,8 @@ export type RoomListingCreateWithoutHostInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rentals?: Prisma.RentalRequestCreateNestedManyWithoutListingInput
@@ -816,6 +862,8 @@ export type RoomListingUncheckedCreateWithoutHostInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutListingInput
@@ -869,6 +917,8 @@ export type RoomListingScalarWhereInput = {
   houseRules?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   photoUrl?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   isActive?: Prisma.BoolFilter<"RoomListing"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableFilter<"RoomListing"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"RoomListing"> | string | null
   createdAt?: Prisma.DateTimeFilter<"RoomListing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RoomListing"> | Date | string
 }
@@ -889,6 +939,8 @@ export type RoomListingCreateWithoutRentalsInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   host: Prisma.HostProfileCreateNestedOneWithoutListingsInput
@@ -913,6 +965,8 @@ export type RoomListingUncheckedCreateWithoutRentalsInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutListingInput
@@ -951,6 +1005,8 @@ export type RoomListingUpdateWithoutRentalsInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   host?: Prisma.HostProfileUpdateOneRequiredWithoutListingsNestedInput
@@ -975,6 +1031,8 @@ export type RoomListingUncheckedUpdateWithoutRentalsInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutListingNestedInput
@@ -997,6 +1055,8 @@ export type RoomListingCreateWithoutReviewsInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   host: Prisma.HostProfileCreateNestedOneWithoutListingsInput
@@ -1021,6 +1081,8 @@ export type RoomListingUncheckedCreateWithoutReviewsInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutListingInput
@@ -1059,6 +1121,8 @@ export type RoomListingUpdateWithoutReviewsInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   host?: Prisma.HostProfileUpdateOneRequiredWithoutListingsNestedInput
@@ -1083,6 +1147,8 @@ export type RoomListingUncheckedUpdateWithoutReviewsInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutListingNestedInput
@@ -1105,6 +1171,8 @@ export type RoomListingCreateWithoutReportsInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   host: Prisma.HostProfileCreateNestedOneWithoutListingsInput
@@ -1129,6 +1197,8 @@ export type RoomListingUncheckedCreateWithoutReportsInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutListingInput
@@ -1167,6 +1237,8 @@ export type RoomListingUpdateWithoutReportsInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   host?: Prisma.HostProfileUpdateOneRequiredWithoutListingsNestedInput
@@ -1191,6 +1263,8 @@ export type RoomListingUncheckedUpdateWithoutReportsInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutListingNestedInput
@@ -1213,6 +1287,8 @@ export type RoomListingCreateManyHostInput = {
   houseRules?: string | null
   photoUrl?: string | null
   isActive?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1233,6 +1309,8 @@ export type RoomListingUpdateWithoutHostInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rentals?: Prisma.RentalRequestUpdateManyWithoutListingNestedInput
@@ -1256,6 +1334,8 @@ export type RoomListingUncheckedUpdateWithoutHostInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutListingNestedInput
@@ -1279,6 +1359,8 @@ export type RoomListingUncheckedUpdateManyWithoutHostInput = {
   houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1349,6 +1431,8 @@ export type RoomListingSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   houseRules?: boolean
   photoUrl?: boolean
   isActive?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   host?: boolean | Prisma.HostProfileDefaultArgs<ExtArgs>
@@ -1375,6 +1459,8 @@ export type RoomListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   houseRules?: boolean
   photoUrl?: boolean
   isActive?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   host?: boolean | Prisma.HostProfileDefaultArgs<ExtArgs>
@@ -1397,6 +1483,8 @@ export type RoomListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   houseRules?: boolean
   photoUrl?: boolean
   isActive?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   host?: boolean | Prisma.HostProfileDefaultArgs<ExtArgs>
@@ -1419,11 +1507,13 @@ export type RoomListingSelectScalar = {
   houseRules?: boolean
   photoUrl?: boolean
   isActive?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RoomListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hostId" | "title" | "description" | "area" | "address" | "roomType" | "stayType" | "price" | "deposit" | "availableFrom" | "minStay" | "furnished" | "houseRules" | "photoUrl" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["roomListing"]>
+export type RoomListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hostId" | "title" | "description" | "area" | "address" | "roomType" | "stayType" | "price" | "deposit" | "availableFrom" | "minStay" | "furnished" | "houseRules" | "photoUrl" | "isActive" | "suspendedAt" | "suspensionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["roomListing"]>
 export type RoomListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   host?: boolean | Prisma.HostProfileDefaultArgs<ExtArgs>
   rentals?: boolean | Prisma.RoomListing$rentalsArgs<ExtArgs>
@@ -1474,7 +1564,15 @@ export type $RoomListingPayload<ExtArgs extends runtime.Types.Extensions.Interna
     furnished: boolean
     houseRules: string | null
     photoUrl: string | null
+    /**
+     * The host's own on/off switch
+     */
     isActive: boolean
+    /**
+     * Set by an admin ("taken down"); the host can't switch the room back on
+     */
+    suspendedAt: Date | null
+    suspensionReason: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["roomListing"]>
@@ -1920,6 +2018,8 @@ export interface RoomListingFieldRefs {
   readonly houseRules: Prisma.FieldRef<"RoomListing", 'String'>
   readonly photoUrl: Prisma.FieldRef<"RoomListing", 'String'>
   readonly isActive: Prisma.FieldRef<"RoomListing", 'Boolean'>
+  readonly suspendedAt: Prisma.FieldRef<"RoomListing", 'DateTime'>
+  readonly suspensionReason: Prisma.FieldRef<"RoomListing", 'String'>
   readonly createdAt: Prisma.FieldRef<"RoomListing", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"RoomListing", 'DateTime'>
 }

@@ -407,7 +407,8 @@ export const ModelName = {
   RoomListing: 'RoomListing',
   RentalRequest: 'RentalRequest',
   StayReview: 'StayReview',
-  ListingReport: 'ListingReport'
+  ListingReport: 'ListingReport',
+  AdminAction: 'AdminAction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "provider" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport"
+    modelProps: "user" | "provider" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1241,6 +1242,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdminAction: {
+      payload: Prisma.$AdminActionPayload<ExtArgs>
+      fields: Prisma.AdminActionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminActionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminActionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminActionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminActionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>
+        }
+        findMany: {
+          args: Prisma.AdminActionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>[]
+        }
+        create: {
+          args: Prisma.AdminActionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>
+        }
+        createMany: {
+          args: Prisma.AdminActionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminActionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminActionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>
+        }
+        update: {
+          args: Prisma.AdminActionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminActionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminActionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminActionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminActionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActionPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminActionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminAction>
+        }
+        groupBy: {
+          args: Prisma.AdminActionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminActionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminActionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminActionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1381,6 +1456,9 @@ export const HostProfileScalarFieldEnum = {
   userId: 'userId',
   about: 'about',
   isVerified: 'isVerified',
+  verifiedAt: 'verifiedAt',
+  suspendedAt: 'suspendedAt',
+  suspensionReason: 'suspensionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1405,6 +1483,8 @@ export const RoomListingScalarFieldEnum = {
   houseRules: 'houseRules',
   photoUrl: 'photoUrl',
   isActive: 'isActive',
+  suspendedAt: 'suspendedAt',
+  suspensionReason: 'suspensionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1456,11 +1536,26 @@ export const ListingReportScalarFieldEnum = {
   reason: 'reason',
   details: 'details',
   status: 'status',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ListingReportScalarFieldEnum = (typeof ListingReportScalarFieldEnum)[keyof typeof ListingReportScalarFieldEnum]
+
+
+export const AdminActionScalarFieldEnum = {
+  id: 'id',
+  adminId: 'adminId',
+  type: 'type',
+  listingId: 'listingId',
+  hostId: 'hostId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminActionScalarFieldEnum = (typeof AdminActionScalarFieldEnum)[keyof typeof AdminActionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1681,6 +1776,20 @@ export type EnumReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
 export type ListEnumReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'AdminActionType'
+ */
+export type EnumAdminActionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminActionType'>
+    
+
+
+/**
+ * Reference to a field of type 'AdminActionType[]'
+ */
+export type ListEnumAdminActionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminActionType[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1843,6 +1952,7 @@ export type GlobalOmitConfig = {
   rentalRequest?: Prisma.RentalRequestOmit
   stayReview?: Prisma.StayReviewOmit
   listingReport?: Prisma.ListingReportOmit
+  adminAction?: Prisma.AdminActionOmit
 }
 
 /* Types for Logging */

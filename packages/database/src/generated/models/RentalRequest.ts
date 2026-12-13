@@ -711,10 +711,6 @@ export type EnumRentalStatusFieldUpdateOperationsInput = {
   set?: $Enums.RentalStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type RentalRequestCreateNestedOneWithoutReviewsInput = {
   create?: Prisma.XOR<Prisma.RentalRequestCreateWithoutReviewsInput, Prisma.RentalRequestUncheckedCreateWithoutReviewsInput>
   connectOrCreate?: Prisma.RentalRequestCreateOrConnectWithoutReviewsInput

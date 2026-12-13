@@ -30,15 +30,18 @@ model User {
   phone        String?
   role         UserRole @default(CUSTOMER)
 
-  provider       Provider?
-  bookings       Booking[]
-  reviews        Review[]
+  provider        Provider?
+  bookings        Booking[]
+  reviews         Review[]
   /// Any account can host rooms (Phase 6); this profile exists once they opt in.
-  host           HostProfile?
-  rentals        RentalRequest[]
+  host            HostProfile?
+  rentals         RentalRequest[]
   /// Reviews of this user's stays as a renter, from both sides
-  stayReviews    StayReview[]
-  listingReports ListingReport[]
+  stayReviews     StayReview[]
+  listingReports  ListingReport[] @relation("ReportReporter")
+  /// Admins only: reports they reviewed and moderation actions they took
+  reviewedReports ListingReport[] @relation("ReportReviewer")
+  adminActions    AdminAction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -185,8 +188,12 @@ model HostProfile {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  about      String
-  isVerified Boolean @default(false)
+  about            String
+  isVerified       Boolean   @default(false)
+  verifiedAt       DateTime?
+  /// Set by an admin: the host's rooms are hidden and they can't list or accept stays
+  suspendedAt      DateTime?
+  suspensionReason String?
 
   listings RoomListing[]
   rentals  RentalRequest[]
@@ -201,24 +208,28 @@ model RoomListing {
   hostId String
   host   HostProfile @relation(fields: [hostId], references: [id], onDelete: Cascade)
 
-  title         String
-  description   String
+  title            String
+  description      String
   /// Public neighbourhood / city, shown to everyone
-  area          String
+  area             String
   /// Exact address, shown to a renter only once the host accepts their request
-  address       String
-  roomType      RoomType
-  stayType      StayType
+  address          String
+  roomType         RoomType
+  stayType         StayType
   /// Per month or per night, depending on stayType
-  price         Decimal  @db.Decimal(10, 2)
-  deposit       Decimal? @db.Decimal(10, 2)
-  availableFrom DateTime @db.Date
+  price            Decimal   @db.Decimal(10, 2)
+  deposit          Decimal?  @db.Decimal(10, 2)
+  availableFrom    DateTime  @db.Date
   /// In months (MONTHLY) or nights (NIGHTLY)
-  minStay       Int
-  furnished     Boolean  @default(false)
-  houseRules    String?
-  photoUrl      String?
-  isActive      Boolean  @default(true)
+  minStay          Int
+  furnished        Boolean   @default(false)
+  houseRules       String?
+  photoUrl         String?
+  /// The host's own on/off switch
+  isActive         Boolean   @default(true)
+  /// Set by an admin ("taken down"); the host can't switch the room back on
+  suspendedAt      DateTime?
+  suspensionReason String?
 
   rentals RentalRequest[]
   reviews StayReview[]
@@ -328,11 +339,16 @@ model ListingReport {
   reporterId String
 
   listing  RoomListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  reporter User        @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reporter User        @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
 
   reason  ReportReason
   details String?
   status  ReportStatus @default(OPEN)
+
+  /// The admin who resolved or dismissed it
+  reviewedById String?
+  reviewedBy   User?     @relation("ReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -341,4 +357,31 @@ model ListingReport {
   @@unique([listingId, reporterId])
   @@index([status, createdAt])
   @@index([listingId, status])
+}
+
+enum AdminActionType {
+  SUSPEND_ROOM
+  RESTORE_ROOM
+  DISMISS_REPORTS
+  VERIFY_HOST
+  UNVERIFY_HOST
+  SUSPEND_HOST
+  RESTORE_HOST
+}
+
+/// Audit trail of moderation: who did what, to which room or host, and why.
+/// Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
+model AdminAction {
+  id        String          @id @default(uuid())
+  adminId   String
+  admin     User            @relation(fields: [adminId], references: [id])
+  type      AdminActionType
+  listingId String?
+  hostId    String?
+  note      String?
+
+  createdAt DateTime @default(now())
+
+  @@index([listingId, createdAt])
+  @@index([hostId, createdAt])
 }
