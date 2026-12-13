@@ -4,6 +4,7 @@ import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClie
 import type {
   CreateListingRequest,
   CreateRentalRequest,
+  CreateStayReviewRequest,
   HostListingDto,
   HostProfileDto,
   ListRentalsQuery,
@@ -11,6 +12,7 @@ import type {
   RentalAction,
   RentalDto,
   RoomListingDto,
+  RoomReviewDto,
   SearchListingsQuery,
   UpdateListingRequest,
   UpsertHostProfileRequest,
@@ -45,6 +47,17 @@ export function useRoom(id: string) {
   return useQuery({
     queryKey: [...keys.rooms, "detail", id],
     queryFn: () => apiFetch<RoomListingDto>(`/rooms/${encodeURIComponent(id)}`),
+  });
+}
+
+export function useRoomReviews(id: string, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: [...keys.rooms, "reviews", id],
+    queryFn: ({ pageParam }) =>
+      apiFetch<Paginated<RoomReviewDto>>(`/rooms/${encodeURIComponent(id)}/reviews${toQueryString({ page: pageParam, limit: 5 })}`),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
+    enabled,
   });
 }
 
@@ -177,5 +190,27 @@ export function useRentalAction() {
     },
     // Someone else may have changed it first: show the latest state.
     onError: (_error, { id }) => queryClient.invalidateQueries({ queryKey: [...keys.rentals, "detail", id] }),
+  });
+}
+
+export function useReviewStay(rentalId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateStayReviewRequest) =>
+      apiFetch<RentalDto>(`/rentals/${encodeURIComponent(rentalId)}/review`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: (rental) => {
+      queryClient.setQueryData([...keys.rentals, "detail", rental.id], rental);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: [...keys.rentals, "list"] }),
+        // Room and host ratings change once reviews are published.
+        queryClient.invalidateQueries({ queryKey: keys.rooms }),
+        queryClient.invalidateQueries({ queryKey: keys.myListings }),
+      ]);
+    },
+    // Already reviewed (e.g. in another tab), or the window closed: show what's saved.
+    onError: () => queryClient.invalidateQueries({ queryKey: [...keys.rentals, "detail", rentalId] }),
   });
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, CalendarDays, MapPin, Sofa } from "lucide-react";
 import type { RoomListingDto } from "@servo/contracts";
 import { RemoteImage } from "@/components/ui/remote-image";
+import { RoomRating } from "./stay-reviews";
 import { formatPrice } from "@/lib/format";
 import { ROOM_TYPE_LABEL, STAY_TYPE_LABEL, formatDay, perUnit, stayLength, todayLocal } from "@/lib/rentals";
 
@@ -28,6 +29,9 @@ export function RoomCard({ room }: { room: RoomListingDto }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
+        <div className="mb-1.5">
+          <RoomRating rating={room.rating} reviewsCount={room.reviewsCount} />
+        </div>
         <h3 className="mb-1.5 line-clamp-1 text-base font-semibold text-brand-text group-hover:text-brand-primary">
           <Link href={`/rooms/${room.id}`} className="after:absolute after:inset-0">
             {room.title}

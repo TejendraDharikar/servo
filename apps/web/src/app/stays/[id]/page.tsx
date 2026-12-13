@@ -8,6 +8,7 @@ import type { RentalDto } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { RentalActions } from "@/components/rentals/rental-actions";
 import { RentalStatusBadge } from "@/components/rentals/rental-status-badge";
+import { RenterReputation, StayReviews } from "@/components/rentals/stay-reviews";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useRental } from "@/hooks/use-rentals";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
@@ -174,6 +175,12 @@ function StayDetail({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      {asHost && rental.renterReputation && (
+        <RenterReputation name={rental.renter.name} reputation={rental.renterReputation} />
+      )}
+
+      <StayReviews rental={rental} />
 
       <p className="text-xs text-brand-muted">Requested {formatDateTime(rental.createdAt)}</p>
     </div>
