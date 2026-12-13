@@ -1,4 +1,4 @@
-import type { Paginated, RoomListingDto } from "@servo/contracts";
+import type { Paginated, RoomListingDto, RoomReviewDto } from "@servo/contracts";
 import type { HostRepository } from "../../ports/rental-repositories.port.js";
 import type { ListingFilters, RentalQueryService } from "../../ports/rental-query.port.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
@@ -26,5 +26,15 @@ export class GetListing {
       if (host?.id !== listing.host.id) throw new NotFoundError("Room");
     }
     return listing;
+  }
+}
+
+export class ListRoomReviews {
+  constructor(private readonly queries: RentalQueryService) {}
+
+  async execute({ listingId, page, limit }: { listingId: string; page: number; limit: number }): Promise<Paginated<RoomReviewDto>> {
+    const reviews = await this.queries.listRoomReviews(listingId, { page, limit });
+    if (!reviews) throw new NotFoundError("Room");
+    return reviews;
   }
 }

@@ -163,7 +163,8 @@ async function seedRentals() {
     listings.set(listing.title, { id: record.id, hostId, price: listing.price, stayType: listing.stayType });
   }
 
-  for (const { renterEmail, listingTitle, startDate, endDate, status, message } of rentalSeedData.stays) {
+  for (const stay of rentalSeedData.stays) {
+    const { renterEmail, listingTitle, startDate, endDate, status, message } = stay;
     const listing = listings.get(listingTitle)!;
     const renterId = await findUserId(renterEmail);
     const start = day(startDate);
@@ -182,10 +183,37 @@ async function seedRentals() {
       total: listing.price * units,
       message,
       status,
+      // Ended stays end on their move-out day.
+      endedAt: status === "ENDED" ? end : null,
     };
     const existing = await prisma.rentalRequest.findFirst({ where: match });
-    if (existing) await prisma.rentalRequest.update({ where: { id: existing.id }, data });
-    else await prisma.rentalRequest.create({ data });
+    const rental = existing
+      ? await prisma.rentalRequest.update({ where: { id: existing.id }, data })
+      : await prisma.rentalRequest.create({ data });
+
+    // Both sides reviewed the day after, so both reviews are published.
+    if ("reviews" in stay) {
+      const publishedAt = new Date(end.getTime() + DAY_MS);
+      for (const [author, review] of [
+        ["RENTER", stay.reviews.renter],
+        ["HOST", stay.reviews.host],
+      ] as const) {
+        const fields = { rating: review.rating, comment: review.comment, publishedAt };
+        await prisma.stayReview.upsert({
+          where: { rentalId_author: { rentalId: rental.id, author } },
+          create: {
+            ...fields,
+            rentalId: rental.id,
+            author,
+            listingId: listing.id,
+            hostId: listing.hostId,
+            renterId,
+            createdAt: publishedAt,
+          },
+          update: fields,
+        });
+      }
+    }
   }
 
   return {

@@ -455,6 +455,25 @@ export const rentalSeedData = {
       endDate: "2026-11-09",
       status: "ENDED",
       message: "In town for a conference, arriving around 6 pm.",
+      reviews: {
+        renter: {
+          rating: 5,
+          comment: "Spotless studio, quiet at night, and Clara left a map of good cafés. Would stay again.",
+        },
+        host: { rating: 5, comment: "James was easy to host: on time, tidy, and left the studio as he found it." },
+      },
+    },
+    {
+      renterEmail: "sofia.martinez@servo.demo",
+      listingTitle: "Shared twin room for short stays",
+      startDate: "2026-11-20",
+      endDate: "2026-11-23",
+      status: "ENDED",
+      message: "Here for exams at the university, I'll be out most of the day.",
+      reviews: {
+        renter: { rating: 4, comment: "Simple and clean, great for a few nights. The shared kitchen got busy in the evenings." },
+        host: { rating: 5, comment: "Friendly and considerate with the other guests. Welcome back any time." },
+      },
     },
     {
       renterEmail: "priya.raman@servo.demo",

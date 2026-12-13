@@ -68,8 +68,18 @@ export interface RentalRequestProps {
   total: number;
   message: string | null;
   status: RentalStatus;
+  /** Set when the host ends the stay. */
+  endedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+/** Both sides have this long after the stay ends to review it. */
+export const REVIEW_WINDOW_DAYS = 14;
+
+/** Last moment to review a stay that ended at `endedAt`. */
+export function reviewDeadline(endedAt: Date): Date {
+  return new Date(endedAt.getTime() + REVIEW_WINDOW_DAYS * 86_400_000);
 }
 
 /** What a request needs to know about the room. */
@@ -155,6 +165,7 @@ export class RentalRequest {
       total: Math.round(listing.price * units * 100) / 100,
       message: input.message?.trim() || null,
       status: RentalStatus.PENDING,
+      endedAt: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -166,6 +177,11 @@ export class RentalRequest {
       const rule = TRANSITIONS[action];
       return rule.from.includes(status) && rule.actors.includes(actor);
     });
+  }
+
+  /** Either side may review once the stay has ended, until the window closes. */
+  static canBeReviewed(status: RentalStatus, endedAt: Date | null, now = new Date()): boolean {
+    return status === RentalStatus.ENDED && endedAt !== null && now <= reviewDeadline(endedAt);
   }
 
   get id(): string {
@@ -189,6 +205,9 @@ export class RentalRequest {
   get status(): RentalStatus {
     return this.props.status;
   }
+  get endedAt(): Date | null {
+    return this.props.endedAt;
+  }
 
   /** Applies a lifecycle action, enforcing who may do it and from which status. */
   perform(action: RentalAction, actor: RentalActor, now = new Date()): void {
@@ -204,7 +223,12 @@ export class RentalRequest {
     if (action === "start" && startOfUtcDay(now) < addDays(this.props.startDate, -1)) {
       throw new ConflictError(`The stay can be started from ${formatCalendarDate(this.props.startDate)}.`);
     }
-    this.props = { ...this.props, status: rule.to, updatedAt: now };
+    this.props = {
+      ...this.props,
+      status: rule.to,
+      updatedAt: now,
+      endedAt: rule.to === RentalStatus.ENDED ? now : this.props.endedAt,
+    };
   }
 
   toJSON(): RentalRequestProps {

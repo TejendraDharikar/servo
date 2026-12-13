@@ -1,6 +1,7 @@
 import type { RoomListing } from "../../domain/entities/room-listing.entity.js";
 import type { RentalRequest, RequestableListing } from "../../domain/entities/rental-request.entity.js";
 import type { RentalStatus } from "../../domain/enums/rental.enum.js";
+import type { StayReview } from "../../domain/entities/stay-review.entity.js";
 
 export interface HostProfileRecord {
   id: string;
@@ -40,4 +41,12 @@ export interface RentalRepository {
    * requests for the same nights can't both be accepted.
    */
   saveStatusChange(rental: RentalRequest, expectedStatus: RentalStatus): Promise<RentalSaveResult>;
+}
+
+export interface StayReviewRepository {
+  /**
+   * Saves a review. If the other side has already reviewed, both are published now.
+   * Returns false if this side already reviewed the stay.
+   */
+  create(review: StayReview): Promise<boolean>;
 }

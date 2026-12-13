@@ -307,6 +307,9 @@ export type PublicHostDto = {
   isVerified: boolean;
   /** When the host's Servo account was created. */
   memberSince: string;
+  /** Average of published renter reviews across all the host's rooms (0 when none). */
+  rating: number;
+  reviewsCount: number;
 };
 
 /** A listing as anyone can see it. The exact address is left out. */
@@ -328,6 +331,9 @@ export type RoomListingDto = {
   houseRules: string | null;
   photoUrl: string | null;
   isActive: boolean;
+  /** Average of this room's published renter reviews (0 when none). */
+  rating: number;
+  reviewsCount: number;
   host: PublicHostDto;
   createdAt: string;
 };
@@ -404,8 +410,55 @@ export type RentalDto = {
   /** Which side the signed-in user is on. */
   viewerRole: "renter" | "host";
   allowedActions: RentalAction[];
+  /** When the host ended the stay. */
+  endedAt: string | null;
+  /** Last moment to review, once the stay has ended. */
+  reviewDeadline: string | null;
+  /** True when the signed-in user may review this stay now. */
+  canReview: boolean;
+  /** The signed-in user's review of this stay, once written. */
+  myReview: StayReviewDto | null;
+  /** The other side's review, once published (both have reviewed, or the window closed). */
+  theirReview: StayReviewDto | null;
+  /** For the host: what other hosts said about this renter. Only on the single-stay endpoint. */
+  renterReputation?: RenterReputationDto;
   createdAt: string;
   updatedAt: string;
+};
+
+export type StayReviewDto = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  /** When it becomes (or became) visible to the other side and the public. */
+  publishedAt: string;
+};
+
+export type RenterReputationDto = {
+  /** Average of published host reviews of this renter (0 when none). */
+  rating: number;
+  reviewsCount: number;
+  /** Completed stays on Servo. */
+  staysCount: number;
+  recent: { id: string; rating: number; comment: string | null; hostName: string; publishedAt: string }[];
+};
+
+/** A renter's review of a room, as shown publicly. */
+export type RoomReviewDto = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  /** "Priya R." */
+  authorName: string;
+  /** "YYYY-MM-DD" move-in day of the stay. */
+  stayedFrom: string;
+  publishedAt: string;
+};
+
+export type CreateStayReviewRequest = {
+  rating: number;
+  comment?: string | null;
 };
 
 export type CreateRentalRequest = {
