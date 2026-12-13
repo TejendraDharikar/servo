@@ -69,3 +69,18 @@ export type Booking = Prisma.BookingModel
  * 
  */
 export type Review = Prisma.ReviewModel
+/**
+ * Model HostProfile
+ * Created when a user opts in to hosting. Hosting is a capability of an account, not a role.
+ */
+export type HostProfile = Prisma.HostProfileModel
+/**
+ * Model RoomListing
+ * 
+ */
+export type RoomListing = Prisma.RoomListingModel
+/**
+ * Model RentalRequest
+ * 
+ */
+export type RentalRequest = Prisma.RentalRequestModel

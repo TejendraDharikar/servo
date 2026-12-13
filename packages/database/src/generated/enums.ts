@@ -28,3 +28,32 @@ export const BookingStatus = {
 } as const
 
 export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
+
+
+export const StayType = {
+  MONTHLY: 'MONTHLY',
+  NIGHTLY: 'NIGHTLY'
+} as const
+
+export type StayType = (typeof StayType)[keyof typeof StayType]
+
+
+export const RoomType = {
+  PRIVATE_ROOM: 'PRIVATE_ROOM',
+  SHARED_ROOM: 'SHARED_ROOM',
+  ENTIRE_PLACE: 'ENTIRE_PLACE'
+} as const
+
+export type RoomType = (typeof RoomType)[keyof typeof RoomType]
+
+
+export const RentalStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED',
+  ACTIVE: 'ACTIVE',
+  ENDED: 'ENDED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type RentalStatus = (typeof RentalStatus)[keyof typeof RentalStatus]

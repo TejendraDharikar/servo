@@ -56,7 +56,10 @@ export const ModelName = {
   Service: 'Service',
   Category: 'Category',
   Booking: 'Booking',
-  Review: 'Review'
+  Review: 'Review',
+  HostProfile: 'HostProfile',
+  RoomListing: 'RoomListing',
+  RentalRequest: 'RentalRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -169,6 +172,61 @@ export const ReviewScalarFieldEnum = {
 } as const
 
 export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
+
+
+export const HostProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  about: 'about',
+  isVerified: 'isVerified',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HostProfileScalarFieldEnum = (typeof HostProfileScalarFieldEnum)[keyof typeof HostProfileScalarFieldEnum]
+
+
+export const RoomListingScalarFieldEnum = {
+  id: 'id',
+  hostId: 'hostId',
+  title: 'title',
+  description: 'description',
+  area: 'area',
+  address: 'address',
+  roomType: 'roomType',
+  stayType: 'stayType',
+  price: 'price',
+  deposit: 'deposit',
+  availableFrom: 'availableFrom',
+  minStay: 'minStay',
+  furnished: 'furnished',
+  houseRules: 'houseRules',
+  photoUrl: 'photoUrl',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RoomListingScalarFieldEnum = (typeof RoomListingScalarFieldEnum)[keyof typeof RoomListingScalarFieldEnum]
+
+
+export const RentalRequestScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  renterId: 'renterId',
+  hostId: 'hostId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  stayType: 'stayType',
+  price: 'price',
+  total: 'total',
+  message: 'message',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RentalRequestScalarFieldEnum = (typeof RentalRequestScalarFieldEnum)[keyof typeof RentalRequestScalarFieldEnum]
 
 
 export const SortOrder = {
