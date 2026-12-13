@@ -48,6 +48,8 @@ import {
 import { createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import { createExpressApp } from "./infrastructure/http/create-express-app.js";
 import type { RateLimiters } from "./presentation/middleware/rate-limit.middleware.js";
+import type { Logger } from "./infrastructure/observability/logger.js";
+import { logErrorReporter, type ErrorReporter } from "./infrastructure/observability/error-reporter.js";
 
 export interface AppDependencies {
   checkDatabaseHealth: CheckDatabaseHealthUseCase;
@@ -70,6 +72,9 @@ export interface AppDependencies {
   /** Hops of trusted reverse proxy in front of the API (Express "trust proxy"). */
   trustProxy?: number;
   rateLimiters: RateLimiters;
+  logger: Logger;
+  /** Defaults to writing unexpected errors to the log. */
+  errorReporter?: ErrorReporter;
 }
 
 export function createApp(deps: AppDependencies): Express {
@@ -152,6 +157,8 @@ export function createApp(deps: AppDependencies): Express {
     corsOrigin: deps.corsOrigin,
     trustProxy: deps.trustProxy,
     apiRateLimit: deps.rateLimiters.api,
+    logger: deps.logger,
+    errorReporter: deps.errorReporter ?? logErrorReporter(deps.logger),
   });
 }
 

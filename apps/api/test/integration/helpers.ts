@@ -1,7 +1,8 @@
 import request from "supertest";
 import type { Express } from "express";
 import { prisma } from "@servo/database";
-import { createApp } from "../../src/app.js";
+import { createApp, type AppDependencies } from "../../src/app.js";
+import { silentLogger } from "../../src/infrastructure/observability/logger.js";
 import { CheckDatabaseHealth } from "../../src/application/use-cases/health/check-database-health.use-case.js";
 import { PrismaDatabaseHealthChecker } from "../../src/infrastructure/database/prisma-database-health-checker.js";
 import { PrismaUserRepository } from "../../src/infrastructure/repositories/prisma-user.repository.js";
@@ -22,7 +23,9 @@ import {
 
 export const COOKIE = "servo_token";
 
-export function buildApp(options: { rateLimiters?: RateLimiters; trustProxy?: number } = {}): Express {
+export function buildApp(
+  options: { rateLimiters?: RateLimiters; trustProxy?: number; overrides?: Partial<AppDependencies> } = {},
+): Express {
   return createApp({
     checkDatabaseHealth: new CheckDatabaseHealth(new PrismaDatabaseHealthChecker()),
     userRepository: new PrismaUserRepository(),
@@ -40,6 +43,8 @@ export function buildApp(options: { rateLimiters?: RateLimiters; trustProxy?: nu
     corsOrigin: "http://localhost:3000",
     trustProxy: options.trustProxy ?? 0,
     rateLimiters: options.rateLimiters ?? noRateLimits,
+    logger: silentLogger,
+    ...options.overrides,
   });
 }
 

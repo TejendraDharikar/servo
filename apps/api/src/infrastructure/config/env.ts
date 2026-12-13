@@ -17,6 +17,7 @@ const envSchema = z.object({
   AUTH_COOKIE_NAME: z.string().default("servo_token"),
   /** Number of reverse proxies in front of the API (1 behind Caddy). 0 = connect directly. */
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   /** Set to "false" only for load tests; rate limits are on by default. */
   RATE_LIMIT: z.enum(["true", "false"]).default("true"),
 });
