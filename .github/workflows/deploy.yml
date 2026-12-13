@@ -1,0 +1,101 @@
+name: Deploy
+
+# Production deploys follow CI: once CI passes on a push to main, migrate the Neon database,
+# then ask Render to deploy the API, then (optionally) ask Vercel to deploy the web app.
+# The API is never deployed against a database that hasn't been migrated.
+#
+# Needs a GitHub environment called "production" with these secrets:
+#   NEON_DATABASE_URL_UNPOOLED  Neon main branch, direct (no "-pooler") connection string
+#   RENDER_DEPLOY_HOOK_URL      Render service > Settings > Deploy Hook
+#   VERCEL_DEPLOY_HOOK_URL      optional: Vercel project > Settings > Git > Deploy Hooks
+# and this variable:
+#   API_HEALTH_URL              e.g. https://api.servo.example.com/api/health
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Run by hand from the Actions tab, e.g. to redeploy without a new commit.
+  workflow_dispatch:
+
+# One production deploy at a time; a newer one waits instead of cancelling a migration.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Migrate the database
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The commit CI tested, not whatever main points to now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the Prisma CLI
+        run: npm ci -w packages/database --no-audit --no-fund
+
+      - name: Apply migrations
+        run: npm run migrate:deploy -w packages/database
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_UNPOOLED }}
+
+  api:
+    name: Deploy the API (Render)
+    needs: migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Trigger the Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::RENDER_DEPLOY_HOOK_URL is not set"; exit 1; fi
+          curl --fail --silent --show-error -X POST "$HOOK" > /dev/null
+
+      - name: Wait for the API to answer
+        if: vars.API_HEALTH_URL != ''
+        env:
+          URL: ${{ vars.API_HEALTH_URL }}
+        run: |
+          # The new version takes a few minutes to build; this only confirms the API is up
+          # (Render keeps the old one running until the new one passes its health check).
+          for i in $(seq 1 30); do
+            if curl --fail --silent --max-time 10 "$URL" > /dev/null; then echo "API is up"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::$URL didn't answer in 5 minutes"
+          exit 1
+
+  web:
+    name: Deploy the web app (Vercel)
+    needs: api
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - name: Trigger the Vercel deploy
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "No VERCEL_DEPLOY_HOOK_URL: Vercel deploys main through its own Git integration."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK" > /dev/null

@@ -52,3 +52,32 @@ export function useLogout() {
     },
   });
 }
+
+export function useUpdateAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { name: string; phone: string }) =>
+      apiFetch<AuthResponse>("/auth/me", { method: "PATCH", body: JSON.stringify(input) }),
+    onSuccess: ({ user }) => {
+      queryClient.setQueryData(currentUserQueryKey, user);
+      // Names and phone numbers show on bookings, stays and profiles.
+      void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== currentUserQueryKey[0] });
+    },
+  });
+}
+
+/** Signs out every other device; this one gets a new session. */
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (input: { currentPassword: string; newPassword: string }) =>
+      apiFetch<AuthResponse>("/auth/password", { method: "POST", body: JSON.stringify(input) }),
+  });
+}
+
+/** The caller reloads the app afterwards, which clears everything cached for the old session. */
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: (input: { password: string }) =>
+      apiFetch<void>("/auth/me", { method: "DELETE", body: JSON.stringify(input) }),
+  });
+}

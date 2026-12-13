@@ -72,7 +72,11 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             <Home className="h-4 w-4" />
             Hosting
           </Link>
-          <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-text">
+          <Link
+            href="/account"
+            title="Account settings"
+            className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-brand-text transition-colors hover:bg-zinc-100"
+          >
             <UserCircle2 className="h-5 w-5 text-brand-primary" />
             {user.name.split(" ")[0]}
             {isProvider && (
@@ -80,7 +84,7 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
                 Provider
               </span>
             )}
-          </span>
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
@@ -142,6 +146,13 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             Hosting
           </Link>
         </div>
+        <Link
+          href="/account"
+          onClick={onNavigate}
+          className="w-full text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+        >
+          Account settings
+        </Link>
         <button
           type="button"
           onClick={handleLogout}

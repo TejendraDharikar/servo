@@ -90,6 +90,9 @@ import {
   createServiceRoutes,
 } from "./presentation/routes/catalog.routes.js";
 import { createOptionalAuth, createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
+import type { AccountRepository } from "./application/ports/account-repository.port.js";
+import type { SessionStore } from "./application/ports/session-store.port.js";
+import { ChangePassword, DeleteAccount, UpdateAccount } from "./application/use-cases/account/account.use-cases.js";
 import { createExpressApp } from "./infrastructure/http/create-express-app.js";
 import type { RateLimiters } from "./presentation/middleware/rate-limit.middleware.js";
 import type { Logger } from "./infrastructure/observability/logger.js";
@@ -115,6 +118,8 @@ export interface AppDependencies {
   rentalQueries: RentalQueryService;
   moderationRepository: ModerationRepository;
   adminQueries: AdminQueryService;
+  accountRepository: AccountRepository;
+  sessionStore: SessionStore;
   auth: {
     cookieName: string;
     cookieMaxAgeMs: number;
@@ -162,10 +167,14 @@ export function createApp(deps: AppDependencies): Express {
     registerUser,
     loginUser,
     getCurrentUser,
+    updateAccount: new UpdateAccount(deps.userRepository, deps.accountRepository),
+    changePassword: new ChangePassword(deps.userRepository, deps.accountRepository, deps.passwordHasher, deps.tokenService),
+    deleteAccount: new DeleteAccount(deps.userRepository, deps.accountRepository, deps.passwordHasher),
     ...deps.auth,
   });
   const requireAuth = createRequireAuth({
     tokenService: deps.tokenService,
+    sessions: deps.sessionStore,
     cookieName: deps.auth.cookieName,
   });
 
@@ -225,7 +234,11 @@ export function createApp(deps: AppDependencies): Express {
   const rentalRouteDeps = {
     controller: rentalController,
     requireAuth,
-    optionalAuth: createOptionalAuth({ tokenService: deps.tokenService, cookieName: deps.auth.cookieName }),
+    optionalAuth: createOptionalAuth({
+      tokenService: deps.tokenService,
+      sessions: deps.sessionStore,
+      cookieName: deps.auth.cookieName,
+    }),
   };
   const catalogRouteDeps = {
     catalog: catalogController,

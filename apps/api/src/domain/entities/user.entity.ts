@@ -8,6 +8,9 @@ export interface UserProps {
   passwordHash: string;
   phone?: string | null;
   role: UserRole;
+  /** Raised to sign the account out everywhere. */
+  sessionVersion?: number;
+  deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -39,6 +42,14 @@ export class User {
 
   get role(): UserRole {
     return this.props.role;
+  }
+
+  get sessionVersion(): number {
+    return this.props.sessionVersion ?? 0;
+  }
+
+  get isDeleted(): boolean {
+    return Boolean(this.props.deletedAt);
   }
 
   get createdAt(): Date {

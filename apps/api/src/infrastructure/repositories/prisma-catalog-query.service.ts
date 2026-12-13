@@ -232,8 +232,9 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
   }
 
   async getProvider(id: string, options: { includeInactive?: boolean } = {}): Promise<ProviderDetailDto | null> {
-    const record = await prisma.provider.findUnique({
-      where: { id },
+    // A deleted account's profile is gone for the public; its owner can't sign in to see it.
+    const record = await prisma.provider.findFirst({
+      where: { id, ...(options.includeInactive ? {} : { user: { deletedAt: null } }) },
       include: {
         ...providerSummaryInclude,
         reviews: { orderBy: [{ createdAt: "desc" }, { id: "asc" }], take: 5, include: reviewInclude },

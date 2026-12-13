@@ -23,12 +23,16 @@ enum BookingStatus {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  phone        String?
-  role         UserRole @default(CUSTOMER)
+  id             String    @id @default(uuid())
+  name           String
+  email          String    @unique
+  passwordHash   String
+  phone          String?
+  role           UserRole  @default(CUSTOMER)
+  /// Part of every sign-in token; raising it signs the account out everywhere
+  sessionVersion Int       @default(0)
+  /// Set when the person deletes their account: personal details are wiped, history kept
+  deletedAt      DateTime?
 
   provider        Provider?
   bookings        Booking[]
@@ -380,11 +384,11 @@ enum AdminActionType {
 /// Audit trail of moderation: who did what, to which room, host or provider, and why.
 /// Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
 model AdminAction {
-  id        String          @id @default(uuid())
-  adminId   String
-  admin     User            @relation(fields: [adminId], references: [id])
-  type      AdminActionType
-  listingId String?
+  id         String          @id @default(uuid())
+  adminId    String
+  admin      User            @relation(fields: [adminId], references: [id])
+  type       AdminActionType
+  listingId  String?
   hostId     String?
   providerId String?
   note       String?
