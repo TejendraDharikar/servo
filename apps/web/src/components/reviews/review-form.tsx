@@ -13,7 +13,7 @@ const COMMENT_MAX = 1000;
 
 const reviewSchema = z.object({
   rating: z
-    .number({ required_error: "Choose a rating from 1 to 5 stars." })
+    .number({ error: "Choose a rating from 1 to 5 stars." })
     .int()
     .min(1, "Choose a rating from 1 to 5 stars.")
     .max(5, "Choose a rating from 1 to 5 stars."),
