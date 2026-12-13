@@ -279,6 +279,98 @@ h2 {
   }
 }
 
+/* ---------- Home hero ---------- */
+
+@keyframes blob-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.08); }
+  66% { transform: translate(-30px, 25px) scale(0.95); }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotateX(-40deg);
+    filter: blur(6px);
+  }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 320; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(var(--tilt, 0deg)) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+}
+
+@keyframes card-float {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--tilt, 0deg)); }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+.hero-blob { animation: blob-drift 18s ease-in-out infinite; }
+.hero-blob-2 { animation-duration: 22s; animation-delay: -6s; }
+.hero-blob-3 { animation-duration: 26s; animation-delay: -12s; }
+
+.hero-copy > * { animation: rise-in 700ms var(--ease-out-soft) both; }
+.hero-copy > :nth-child(2) { animation-delay: 90ms; }
+.hero-copy > :nth-child(3) { animation-delay: 180ms; }
+.hero-copy > :nth-child(4) { animation-delay: 270ms; }
+.hero-copy > :nth-child(5) { animation-delay: 360ms; }
+.hero-copy > :nth-child(6) { animation-delay: 450ms; }
+
+.hero-word {
+  animation: word-in 650ms var(--ease-out-soft) both;
+  transform-origin: 50% 100%;
+}
+
+.hero-squiggle path {
+  stroke-dasharray: 320;
+  animation: draw 1100ms var(--ease-out-soft) 500ms both;
+}
+
+.hero-fields { animation: rise-in 360ms var(--ease-out-soft) both; }
+
+/* Each card flies in at its own tilt, then keeps floating gently. */
+.hero-card {
+  animation:
+    card-in 900ms var(--ease-out-soft) both,
+    card-float 7s ease-in-out infinite;
+}
+.hero-card-1 { --tilt: -3deg; animation-delay: 150ms, 1100ms; }
+.hero-card-2 { --tilt: 2.5deg; animation-delay: 350ms, 2600ms; }
+.hero-card-3 { --tilt: 2deg; animation-delay: 650ms, 1800ms; z-index: 2; }
+.hero-card-4 { --tilt: -2deg; animation-delay: 850ms, 3400ms; z-index: 2; }
+
+.hero-step { animation: step-in 500ms var(--ease-out-soft) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-blob,
+  .hero-card,
+  .hero-copy > *,
+  .hero-word,
+  .hero-squiggle path,
+  .hero-step {
+    animation: none !important;
+  }
+  .hero-card { transform: rotate(var(--tilt, 0deg)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

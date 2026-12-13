@@ -191,6 +191,14 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Motion: pages ease in, card grids rise in one after another, home sections fade up as
   they scroll into view, cards lift and their photos zoom on hover, nav links underline,
   buttons press; all off when the visitor prefers reduced motion
+- ✅ No made-up numbers on the home page: `GET /api/highlights` returns the real count of
+  providers, rooms, completed jobs, the average rating, and the newest 4★+ reviews with a
+  comment, which replace the hard-coded stats and testimonials (unused mock data removed)
+- ✅ New home hero that shows both halves of Servo: a rotating "Find a trusted ___ near
+  you" headline, one search box with "Book a service" and "Rent a room" tabs, counters for the
+  real numbers, and an animated collage of a service, a room, the request steps and the
+  verified badge
+- ✅ `/rooms?stayType=MONTHLY|NIGHTLY` opens the rooms page on that stay type
 
 ## Later / ideas
 
