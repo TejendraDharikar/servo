@@ -1,7 +1,7 @@
 # Servo roadmap
 
 Servo is a marketplace where customers find local service providers (cleaning, plumbing,
-electrical, …) and book them, and later, rooms to rent (Phase 6). See `README.md` for the
+electrical, …) and book them, and rent rooms from local hosts (Phase 6). See `README.md` for the
 why. This roadmap lists what is built, what is next, and in what order. Each phase should
 leave the app working end to end before the next one starts.
 
@@ -120,25 +120,37 @@ Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
 - ⬜ Send unexpected errors to a hosted tracker (e.g. Sentry): implement `ErrorReporter` and
   pass it to `createApp` in `server.ts`; needs an account and DSN
 
-## Phase 6 — Room rentals ⬜ (idea)
+## Phase 6 — Room rentals 🚧
 
 A second side of the marketplace: people with a spare room list it, and people who need a
 place to stay (students, workers who moved city, people between homes) find and rent it.
-It reuses what Servo already has: accounts, listings, search, requests with a status
-lifecycle, and reviews.
 
-- ⬜ Listings: a host lists a room (title, description, area, monthly or nightly price,
-  deposit, available from / minimum stay, furnished, house rules, photos)
-- ⬜ Search: area, price range, move-in date, room type; listing detail page
-- ⬜ Rental requests: the renter asks for dates; the host accepts or declines; the same
-  status-table approach as bookings (pending → accepted → active → ended / cancelled)
+Decided: **any account can host** (a host profile added to the account, not a new role), so
+one person keeps one history across services and rooms. **Both monthly and nightly** stays.
+
+- ✅ Hosting: any signed-in user becomes a host with a short "about" and a phone number
+  (`PUT /api/hosting/profile`); listings with title, description, public area, private
+  address, room type, monthly or nightly price, deposit, available-from date, minimum stay,
+  furnished, house rules and a photo link; edit, hide, and delete while it has no requests
+- ✅ Search (`GET /api/rooms`): area, stay type, room type, price range, move-in date,
+  furnished, sorting; room page with the host's profile and verified badge
+- ✅ Stay requests (`/api/rentals`): the renter asks for dates with a message; one status table
+  drives checks and buttons (pending → accepted → active → ended; declined; cancelled by
+  either side before the stay starts). Monthly stays run in whole months; minimum and
+  maximum stays are enforced; the price is captured at request time
+- ✅ Privacy: the exact address and both phone numbers are shared only once the host accepts
+- ✅ No double letting: accepting locks the room and refuses dates that overlap a stay that's
+  already accepted; requests for those nights are refused too
+- ✅ Web: rooms search and room page, "My stays", a hosting page (become a host, requests,
+  rooms), listing forms; navbar links. Seeded demo hosts, rooms and stays
+- ✅ Tests: unit tests for the stay rules and dates; integration tests for privacy, overlap
+  races, ownership and dates; the browser smoke test covers hosting, requesting and accepting
 - ⬜ Reviews both ways after a stay ends (renter reviews the room, host reviews the renter)
-- ⬜ Safety before launch: verified hosts, report a listing, clear rules on deposits.
-  Payments and contracts stay outside Servo at first
-- Open questions: one account type with "host" as a capability, or a third role?
-  Short stays, long stays, or both?
+- ⬜ Report a listing, and let an admin verify hosts or switch off someone's hosting (needs
+  the admin area)
+- ⬜ Clear guidance on deposits and agreements. Payments and contracts stay outside Servo
 
-**Done when:** a host can list a room and a renter can find it, request it, and get an answer.
+**Done when:** a host can list a room and a renter can find it, request it, and get an answer. ✅
 
 ## Later / ideas
 
