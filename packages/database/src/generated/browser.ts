@@ -28,6 +28,17 @@ export type User = Prisma.UserModel
  */
 export type Provider = Prisma.ProviderModel
 /**
+ * Model WorkingHours
+ * One row per weekday the provider works. Times are minutes after midnight in the
+ * app's time zone (APP_TIME_ZONE); a day with no row is a day off.
+ */
+export type WorkingHours = Prisma.WorkingHoursModel
+/**
+ * Model TimeOff
+ * Days a provider can't take jobs (holidays, sick days). Both days are included.
+ */
+export type TimeOff = Prisma.TimeOffModel
+/**
  * Model Service
  * 
  */

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AlertTriangle, BellRing, CheckCircle2, Circle, Eye, Plus } from "lucide-react";
 import { Panel, ProfileGate } from "@/components/dashboard/dashboard-shell";
 import { RatingStars } from "@/components/ui/rating-stars";
+import { useMyAvailability } from "@/hooks/use-availability";
 import { useBookings } from "@/hooks/use-bookings";
 import { useMyProviderProfile } from "@/hooks/use-provider-workspace";
 import { formatPrice } from "@/lib/format";
@@ -22,6 +23,7 @@ export default function DashboardOverviewPage() {
 function Overview({ profile }: { profile: NonNullable<ReturnType<typeof useMyProviderProfile>["data"]> }) {
   const activeServices = profile.services.filter((s) => s.isActive);
   const isListed = activeServices.length > 0;
+  const availability = useMyAvailability();
 
   const checklist = [
     { done: Boolean(profile.profession), label: "Add your profession", href: "/dashboard/profile" },
@@ -29,6 +31,11 @@ function Overview({ profile }: { profile: NonNullable<ReturnType<typeof useMyPro
     { done: Boolean(profile.bio), label: "Write a short bio", href: "/dashboard/profile" },
     { done: Boolean(profile.avatarUrl), label: "Add a profile photo", href: "/dashboard/profile" },
     { done: isListed, label: "Publish at least one service", href: "/dashboard/services/new" },
+    {
+      done: availability.data?.usesDefaultHours === false,
+      label: "Set your working hours",
+      href: "/dashboard/availability",
+    },
   ];
   const completed = checklist.filter((item) => item.done).length;
 

@@ -1,16 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { useForm, useWatch } from "react-hook-form";
+import { useController, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { CreateServiceRequest } from "@servo/contracts";
 import { FormAlert, FormField, SelectField, TextareaField } from "@/components/auth/form-field";
-import { RemoteImage } from "@/components/ui/remote-image";
+import { PhotoInput } from "@/components/ui/photo-input";
 import { useCategories } from "@/hooks/use-catalog";
 import { applyApiFieldErrors } from "@/lib/form-errors";
+import { formatDuration } from "@/lib/format";
 
 const isHttpUrl = (value: string) => /^https?:\/\/\S+$/i.test(value);
+
+/** Job lengths on offer; a booking holds this much of the provider's day. */
+const DURATIONS = [30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 420, 480, 540, 600];
 
 const serviceSchema = z.object({
   categoryId: z.string().min(1, "Choose a category."),
@@ -20,7 +25,7 @@ const serviceSchema = z.object({
     .number({ error: "Enter a price." })
     .min(0, "Price cannot be negative.")
     .max(1_000_000, "That price is too high."),
-  durationEstimate: z.string().trim().max(50, "Keep it under 50 characters."),
+  durationMinutes: z.number({ error: "Choose how long the job takes." }).int().min(30).max(600),
   imageUrl: z
     .string()
     .trim()
@@ -29,14 +34,14 @@ const serviceSchema = z.object({
 });
 
 export type ServiceFormValues = z.infer<typeof serviceSchema>;
-const FIELDS = ["categoryId", "name", "description", "price", "durationEstimate", "imageUrl"] as const;
+const FIELDS = ["categoryId", "name", "description", "price", "durationMinutes", "imageUrl"] as const;
 
 export const emptyServiceValues: ServiceFormValues = {
   categoryId: "",
   name: "",
   description: "",
   price: Number.NaN,
-  durationEstimate: "",
+  durationMinutes: 120,
   imageUrl: "",
 };
 
@@ -67,7 +72,12 @@ export function ServiceForm({ defaultValues, submitLabel, pending, error, onSubm
     defaultValues,
   });
 
-  const imageUrl = useWatch({ control, name: "imageUrl" });
+  const photo = useController({ control, name: "imageUrl" });
+  const [uploading, setUploading] = useState(false);
+  // A length saved before this list existed still shows up as a choice.
+  const durations = DURATIONS.includes(defaultValues.durationMinutes)
+    ? DURATIONS
+    : [...DURATIONS, defaultValues.durationMinutes].sort((a, b) => a - b);
 
   const submit = handleSubmit(async (values) => {
     try {
@@ -126,35 +136,30 @@ export function ServiceForm({ defaultValues, submitLabel, pending, error, onSubm
           error={errors.price?.message}
           {...register("price", { valueAsNumber: true })}
         />
-        <FormField
-          id="durationEstimate"
-          label="Typical duration"
-          placeholder="e.g. 2 - 3 hours"
-          hint="Optional"
-          error={errors.durationEstimate?.message}
-          {...register("durationEstimate")}
-        />
+        <SelectField
+          id="durationMinutes"
+          label="How long it takes"
+          hint="Customers book this much of your day."
+          error={errors.durationMinutes?.message}
+          {...register("durationMinutes", { valueAsNumber: true })}
+        >
+          {durations.map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {formatDuration(minutes)}
+            </option>
+          ))}
+        </SelectField>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-[1fr_160px]">
-        <FormField
-          id="imageUrl"
-          label="Photo link"
-          type="url"
-          placeholder="https://…"
-          hint="Optional. A landscape photo works best."
-          error={errors.imageUrl?.message}
-          {...register("imageUrl")}
-        />
-        <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100">
-          <RemoteImage
-            src={isHttpUrl(imageUrl ?? "") ? imageUrl : null}
-            alt="Service photo preview"
-            sizes="160px"
-            className="object-cover"
-          />
-        </div>
-      </div>
+      <PhotoInput
+        id="imageUrl"
+        label="Photo"
+        value={isHttpUrl(photo.field.value ?? "") ? photo.field.value : ""}
+        onChange={photo.field.onChange}
+        onUploadingChange={setUploading}
+        hint="Optional. A landscape photo works best."
+        error={errors.imageUrl?.message}
+      />
 
       <div className="flex justify-end gap-3 border-t border-zinc-100 pt-5">
         <Link
@@ -165,7 +170,7 @@ export function ServiceForm({ defaultValues, submitLabel, pending, error, onSubm
         </Link>
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || uploading}
           className="rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-primary-hover disabled:opacity-50"
         >
           {pending ? "Saving…" : submitLabel}

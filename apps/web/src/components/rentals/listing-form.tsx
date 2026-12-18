@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { useForm, useWatch } from "react-hook-form";
+import { useController, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { CreateListingRequest, HostListingDto } from "@servo/contracts";
 import { FormAlert, FormField, SelectField, TextareaField } from "@/components/auth/form-field";
-import { RemoteImage } from "@/components/ui/remote-image";
+import { PhotoInput } from "@/components/ui/photo-input";
 import { applyApiFieldErrors } from "@/lib/form-errors";
 import { MAX_STAY, ROOM_TYPE_LABEL } from "@/lib/rentals";
 
@@ -124,7 +125,8 @@ export function ListingForm({ defaultValues, submitLabel, pending, error, onSubm
   } = useForm<ListingFormValues>({ resolver: zodResolver(listingSchema), defaultValues });
 
   const stayType = useWatch({ control, name: "stayType" });
-  const photoUrl = useWatch({ control, name: "photoUrl" });
+  const photo = useController({ control, name: "photoUrl" });
+  const [uploading, setUploading] = useState(false);
   const unit = stayType === "MONTHLY" ? "month" : "night";
 
   const submit = handleSubmit(async (values) => {
@@ -247,25 +249,15 @@ export function ListingForm({ defaultValues, submitLabel, pending, error, onSubm
         {...register("houseRules")}
       />
 
-      <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-[1fr_160px]">
-        <FormField
-          id="photoUrl"
-          label="Photo link"
-          type="url"
-          placeholder="https://…"
-          hint="Optional. A landscape photo of the room works best."
-          error={errors.photoUrl?.message}
-          {...register("photoUrl")}
-        />
-        <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100">
-          <RemoteImage
-            src={isHttpUrl(photoUrl ?? "") ? photoUrl : null}
-            alt="Room photo preview"
-            sizes="160px"
-            className="object-cover"
-          />
-        </div>
-      </div>
+      <PhotoInput
+        id="photoUrl"
+        label="Photo"
+        value={isHttpUrl(photo.field.value ?? "") ? photo.field.value : ""}
+        onChange={photo.field.onChange}
+        onUploadingChange={setUploading}
+        hint="Optional. A landscape photo of the room works best."
+        error={errors.photoUrl?.message}
+      />
 
       <div className="flex justify-end gap-3 border-t border-zinc-100 pt-5">
         <Link
@@ -276,7 +268,7 @@ export function ListingForm({ defaultValues, submitLabel, pending, error, onSubm
         </Link>
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || uploading}
           className="rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-primary-hover disabled:opacity-50"
         >
           {pending ? "Saving…" : submitLabel}

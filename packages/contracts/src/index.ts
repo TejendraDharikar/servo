@@ -105,7 +105,8 @@ export type ServiceDto = {
   name: string;
   description: string | null;
   price: number;
-  durationEstimate: string | null;
+  /** How long a job takes; a booking holds the provider's time for this long. */
+  durationMinutes: number;
   imageUrl: string | null;
   isActive: boolean;
   rating: number;
@@ -198,7 +199,8 @@ export type CreateServiceRequest = {
   name: string;
   description?: string | null;
   price: number;
-  durationEstimate?: string | null;
+  /** Whole quarter hours, 30 minutes to 10 hours. Defaults to 120. */
+  durationMinutes?: number;
   imageUrl?: string | null;
 };
 
@@ -225,6 +227,8 @@ export type BookingDto = {
   details: string | null;
   /** Price agreed when the booking was made. */
   price: number;
+  /** Job length when the booking was made; the provider is busy from scheduledAt for this long. */
+  durationMinutes: number;
   service: { id: string; name: string; imageUrl: string | null; category: CategoryRef };
   provider: { id: string; name: string; avatarUrl: string | null; location: string | null };
   customer: { id: string; name: string; phone: string | null };
@@ -270,6 +274,70 @@ export type ListBookingsQuery = {
 
 export type UpdateBookingRequest = {
   action: BookingAction;
+};
+
+// ---------- Provider availability ----------
+
+/** Hours on one weekday, in minutes after midnight in the app's time zone. */
+export type DayHoursDto = {
+  /** 0 = Sunday ... 6 = Saturday */
+  weekday: number;
+  startMinute: number;
+  endMinute: number;
+};
+
+/** Days off, both included ("YYYY-MM-DD"). */
+export type TimeOffDto = {
+  id: string;
+  startDate: string;
+  endDate: string;
+  note: string | null;
+};
+
+/** The signed-in provider's schedule. */
+export type MyAvailabilityDto = {
+  /** IANA time zone the hours are in, e.g. "Asia/Kathmandu". */
+  timeZone: string;
+  /** True until the provider saves their own hours; the default hours apply meanwhile. */
+  usesDefaultHours: boolean;
+  /** Working days only, Sunday first. */
+  hours: DayHoursDto[];
+  /** Upcoming and current time off, soonest first. */
+  timeOff: TimeOffDto[];
+};
+
+export type SetWorkingHoursRequest = {
+  /** One entry per working day; days left out are days off. */
+  hours: DayHoursDto[];
+};
+
+export type AddTimeOffRequest = {
+  startDate: string;
+  endDate: string;
+  note?: string | null;
+};
+
+/**
+ * open: there are times to choose from. full: working day, but every time is taken.
+ * closed: not a working day. away: the provider is on time off. past: the day has gone.
+ */
+export type DayAvailabilityStatus = "open" | "full" | "closed" | "away" | "past";
+
+/** Start times a customer can book for one service on one day. */
+export type ServiceAvailabilityDto = {
+  date: string;
+  timeZone: string;
+  durationMinutes: number;
+  status: DayAvailabilityStatus;
+  /** ISO date-times, earliest first. */
+  slots: string[];
+};
+
+// ---------- Photos ----------
+
+export type UploadedPhotoDto = {
+  /** Public address of the stored photo, to put in avatarUrl, imageUrl or photoUrl. */
+  url: string;
 };
 
 // ---------- Room rentals ----------

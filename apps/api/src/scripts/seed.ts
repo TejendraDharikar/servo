@@ -43,7 +43,7 @@ async function main(): Promise<void> {
     providerIds.set(key, user.provider!.id);
   }
 
-  const services = new Map<string, { id: string; providerId: string; price: number }>();
+  const services = new Map<string, { id: string; providerId: string; price: number; durationMinutes: number }>();
   for (const { providerKey, categorySlug, ...service } of seedData.services) {
     const providerId = providerIds.get(providerKey)!;
     const data = { ...service, categoryId: categoryIds.get(categorySlug)!, isActive: true };
@@ -51,7 +51,12 @@ async function main(): Promise<void> {
     const record = existing
       ? await prisma.service.update({ where: { id: existing.id }, data })
       : await prisma.service.create({ data: { ...data, providerId } });
-    services.set(service.name, { id: record.id, providerId, price: service.price });
+    services.set(service.name, {
+      id: record.id,
+      providerId,
+      price: service.price,
+      durationMinutes: service.durationMinutes,
+    });
   }
 
   const customers = new Map<string, { id: string; address: string }>();
@@ -78,6 +83,7 @@ async function main(): Promise<void> {
           providerId: service.providerId,
           address: customer.address,
           price: service.price,
+          durationMinutes: service.durationMinutes,
           status: "COMPLETED",
         },
       }));

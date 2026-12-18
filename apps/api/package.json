@@ -21,6 +21,7 @@
   "dependencies": {
     "@servo/contracts": "^1.0.0",
     "@servo/database": "^1.0.0",
+    "aws4fetch": "^1.0.20",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

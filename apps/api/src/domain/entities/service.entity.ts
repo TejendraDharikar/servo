@@ -1,4 +1,5 @@
 import { ValidationError } from "../errors/validation.error.js";
+import { assertValidJobLength } from "../scheduling/availability.js";
 
 export interface ServiceProps {
   id: string;
@@ -7,7 +8,8 @@ export interface ServiceProps {
   name: string;
   description?: string | null;
   price: number;
-  durationEstimate?: string | null;
+  /** How long a job takes; bookings hold the provider's time for this long. */
+  durationMinutes: number;
   imageUrl?: string | null;
   isActive: boolean;
   createdAt: Date;
@@ -15,7 +17,7 @@ export interface ServiceProps {
 }
 
 export type ServiceChanges = Partial<
-  Pick<ServiceProps, "categoryId" | "name" | "description" | "price" | "durationEstimate" | "imageUrl" | "isActive">
+  Pick<ServiceProps, "categoryId" | "name" | "description" | "price" | "durationMinutes" | "imageUrl" | "isActive">
 >;
 
 export class Service {
@@ -50,8 +52,8 @@ export class Service {
     return this.props.price;
   }
 
-  get durationEstimate(): string | null | undefined {
-    return this.props.durationEstimate;
+  get durationMinutes(): number {
+    return this.props.durationMinutes;
   }
 
   get imageUrl(): string | null | undefined {
@@ -92,6 +94,7 @@ export class Service {
     if (!this.props.categoryId) {
       throw new ValidationError("Service must belong to a category.");
     }
+    assertValidJobLength(this.props.durationMinutes);
   }
 
   toJSON(): ServiceProps {

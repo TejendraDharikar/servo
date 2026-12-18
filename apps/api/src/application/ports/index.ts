@@ -11,3 +11,5 @@ export * from "./booking-query.port.js";
 export * from "./review-repository.port.js";
 export * from "./rental-repositories.port.js";
 export * from "./rental-query.port.js";
+export * from "./availability.port.js";
+export * from "./photo-storage.port.js";

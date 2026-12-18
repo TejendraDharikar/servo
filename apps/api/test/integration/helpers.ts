@@ -29,6 +29,8 @@ import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-p
 import { EmailNotifications } from "../../src/application/notifications/notifier.js";
 import { MemoryEmailSender } from "../../src/infrastructure/email/memory-email-sender.js";
 import { PrismaRecipientDirectory } from "../../src/infrastructure/repositories/prisma-recipient-directory.js";
+import { PrismaAvailabilityRepository } from "../../src/infrastructure/repositories/prisma-availability.repository.js";
+import { MemoryPhotoStorage } from "../../src/infrastructure/photos/memory-photo-storage.js";
 import {
   createRateLimiters,
   noRateLimits,
@@ -64,6 +66,10 @@ export function buildApp(
     adminQueries: new PrismaAdminQueryService(),
     accountRepository: accounts,
     sessionStore: accounts,
+    availabilityRepository: new PrismaAvailabilityRepository(),
+    // UTC, so the default hours (8:00 to 20:00) are easy to aim at with jobAt().
+    scheduling: { timeZone: "UTC" },
+    photoStorage: new MemoryPhotoStorage(),
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",
     trustProxy: options.trustProxy ?? 0,
@@ -131,5 +137,16 @@ export async function createCategory(slug = "cleaning") {
 }
 
 export const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+
+/**
+ * A start time `days` from today at hour:minute UTC: inside the default working hours
+ * (8:00 to 20:00 UTC in tests), unlike inDays(), which is whatever time it is now.
+ */
+export function jobAt(days: number, hour = 10, minute = 0): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  date.setUTCHours(hour, minute, 0, 0);
+  return date.toISOString();
+}
 
 export { prisma, request };

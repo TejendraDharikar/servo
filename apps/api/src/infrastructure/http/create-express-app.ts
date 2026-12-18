@@ -15,6 +15,8 @@ export interface ExpressAppOptions {
   trustProxy?: number;
   /** Applied to every /api request before routing. */
   apiRateLimit?: RequestHandler;
+  /** Folder of uploaded photos to serve at /api/photos (when they're stored on this machine). */
+  photoDirectory?: string;
   logger: Logger;
   errorReporter: ErrorReporter;
 }
@@ -24,6 +26,7 @@ export function createExpressApp({
   corsOrigin = "http://localhost:3000",
   trustProxy = 0,
   apiRateLimit,
+  photoDirectory,
   logger,
   errorReporter,
 }: ExpressAppOptions): Express {
@@ -48,6 +51,22 @@ export function createExpressApp({
   // Request bodies here are small forms; anything bigger is refused with 413.
   app.use(express.json({ limit: "32kb" }));
   app.use(cookieParser());
+
+  // Uploaded photos, ahead of the rate limit: one page can show dozens of them. Names are
+  // random and never reused, so they can be cached for good. Other sites (the web app is on
+  // its own origin) may show them, which helmet's same-origin default would block.
+  if (photoDirectory) {
+    app.use(
+      "/api/photos",
+      express.static(photoDirectory, {
+        index: false,
+        dotfiles: "deny",
+        immutable: true,
+        maxAge: "365d",
+        setHeaders: (res) => res.setHeader("Cross-Origin-Resource-Policy", "cross-origin"),
+      }),
+    );
+  }
 
   // Mount API router
   if (apiRateLimit) app.use("/api", apiRateLimit);

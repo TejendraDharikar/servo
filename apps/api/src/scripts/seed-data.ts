@@ -109,7 +109,7 @@ export const seedData = {
       "name": "Deep Home Cleaning & Sanitization",
       "description": "Thorough top-to-bottom scrub down of kitchens, bathrooms, floors, and baseboards using hospital-grade eco products.",
       "price": 139,
-      "durationEstimate": "3 - 4 hours",
+      "durationMinutes": 240,
       "imageUrl": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80"
     },
     {
@@ -118,7 +118,7 @@ export const seedData = {
       "name": "Emergency Plumbing & Drain Clearing",
       "description": "Fast-dispatch diagnosis for active burst pipes, clogged sewer mains, high-pressure snaking, and fixture leaks.",
       "price": 95,
-      "durationEstimate": "1 - 2 hours",
+      "durationMinutes": 120,
       "imageUrl": "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=800&q=80"
     },
     {
@@ -127,7 +127,7 @@ export const seedData = {
       "name": "Electrical Safety Audit & Panel Upgrade",
       "description": "Certified inspection of breakers, wiring integrity, grounding check, GFCI upgrades, and high-load appliance safety.",
       "price": 120,
-      "durationEstimate": "2 hours",
+      "durationMinutes": 120,
       "imageUrl": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80"
     },
     {
@@ -136,7 +136,7 @@ export const seedData = {
       "name": "Interior Accent Wall & Room Painting",
       "description": "Meticulous surface prep, patching, sanding, taping, and two coats of premium low-VOC architectural paint.",
       "price": 180,
-      "durationEstimate": "1 day",
+      "durationMinutes": 480,
       "imageUrl": "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=80"
     },
     {
@@ -145,7 +145,7 @@ export const seedData = {
       "name": "Washer, Dryer & Kitchen Appliance Repair",
       "description": "Diagnostic scan and precision component replacement for refrigerators, dishwashers, dryers, and cooktops.",
       "price": 85,
-      "durationEstimate": "1 - 2 hours",
+      "durationMinutes": 120,
       "imageUrl": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80"
     },
     {
@@ -154,7 +154,7 @@ export const seedData = {
       "name": "Apartment & Home Moving Assistance",
       "description": "Heavy lifting, blanket wrapping, careful loading, and secure transit with a dedicated 2-person moving crew.",
       "price": 150,
-      "durationEstimate": "3 - 5 hours",
+      "durationMinutes": 300,
       "imageUrl": "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=800&q=80"
     },
     {
@@ -163,7 +163,7 @@ export const seedData = {
       "name": "Bathroom Tile & Grout Deep Restoration",
       "description": "High-temperature steam extraction, mold removal, anti-microbial treatment, and waterproof silicone re-sealing.",
       "price": 110,
-      "durationEstimate": "2 - 3 hours",
+      "durationMinutes": 180,
       "imageUrl": "https://images.unsplash.com/photo-1584622781564-1d987f7333c1?auto=format&fit=crop&w=800&q=80"
     },
     {
@@ -172,7 +172,7 @@ export const seedData = {
       "name": "Smart Thermostat & Smart Lighting Install",
       "description": "Setup of Google Nest, Ecobee, Philips Hue, or Lutron Caseta systems with smartphone and voice integration.",
       "price": 99,
-      "durationEstimate": "1 - 2 hours",
+      "durationMinutes": 120,
       "imageUrl": "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80"
     }
   ],

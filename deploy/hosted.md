@@ -73,9 +73,10 @@ not to `dev`.
 | `PORT` | `3001` |
 | `LOG_LEVEL` | `info` |
 | `APP_URL` | `https://servo.tejendradharikar.com.np` (links in emails) |
-| `APP_TIME_ZONE` | `Asia/Kathmandu` (booking times in emails) |
+| `APP_TIME_ZONE` | `Asia/Kathmandu` (providers' working hours, booking times in emails) |
 | `RESEND_API_KEY` | from Resend, see below; leave it out and emails only go to the log |
 | `EMAIL_FROM` | `Servo <notifications@servo.tejendradharikar.com.np>` |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `PHOTO_PUBLIC_URL` | from Cloudflare R2, see below |
 
 `NODE_ENV=production` comes from the image, which makes the sign-in cookie `Secure`.
 
@@ -109,6 +110,40 @@ finished jobs, and hosts when an admin takes down a room or suspends hosting.
    arrives, the Render logs show `Email failed to send` with Resend's reason.
 
 A failed email never fails the request: the booking still goes through.
+
+### Photos (Cloudflare R2)
+
+Profile, service and room photos are uploaded to the API. Render's disk is wiped on every
+deploy, so on Render they must go to a bucket. Without one the API stores them on that disk
+and logs a warning at start-up, and they disappear at the next deploy.
+
+R2's free tier covers 10 GB and has no charge for people viewing photos.
+
+1. In Cloudflare, **R2 Object Storage > Create bucket**: name `servo-photos`, location
+   automatic.
+2. In the bucket, **Settings > Custom Domains > Connect domain**:
+   `photos.servo.tejendradharikar.com.np`. Cloudflare adds the DNS record itself. This makes the
+   bucket publicly readable at that address. Uploads still need a key.
+3. **R2 > Manage API tokens > Create API token**: permission **Object Read & Write**, limited
+   to `servo-photos`. Copy the access key id and secret (the secret is shown once), and the
+   S3 endpoint `https://<account id>.r2.cloudflarestorage.com`.
+4. In Render, set:
+
+   | Key | Value |
+   |---|---|
+   | `S3_BUCKET` | `servo-photos` |
+   | `S3_ENDPOINT` | `https://<account id>.r2.cloudflarestorage.com` |
+   | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | from step 3 |
+   | `PHOTO_PUBLIC_URL` | `https://photos.servo.tejendradharikar.com.np` |
+
+   `S3_REGION` defaults to `auto`, which is what R2 wants. The API won't start with only
+   some of these set.
+5. Check: upload a profile photo in the dashboard. It should appear, and its address should
+   start with `https://photos.servo.`. The object is in the bucket under `photos/`.
+
+The browser shrinks photos to at most 1600 px and re-encodes them, which also removes
+metadata such as location. The API accepts only JPEG, PNG and WebP up to 5 MB, and checks
+the file's actual bytes, not its name or the type the browser reports.
 
 ## 3. Vercel (web)
 

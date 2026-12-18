@@ -7,3 +7,6 @@ node_modules
 # Build output
 dist/
 .neon
+
+# Photos uploaded while developing (PHOTO_DIR)
+apps/api/photos/

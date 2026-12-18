@@ -6,6 +6,8 @@ import type { GetServiceUseCase } from "../../application/use-cases/catalog/get-
 import type { ListProvidersUseCase } from "../../application/use-cases/catalog/list-providers.use-case.js";
 import type { GetProviderUseCase } from "../../application/use-cases/catalog/get-provider.use-case.js";
 import type { ListProviderReviewsUseCase } from "../../application/use-cases/reviews/list-provider-reviews.use-case.js";
+import type { GetServiceAvailabilityUseCase } from "../../application/use-cases/availability/availability.use-cases.js";
+import { serviceAvailabilityQuerySchema } from "../validators/availability.validators.js";
 import {
   listProviderReviewsQuerySchema,
   listProvidersQuerySchema,
@@ -21,6 +23,7 @@ interface CatalogControllerDependencies {
   getProvider: GetProviderUseCase;
   listProviderReviews: ListProviderReviewsUseCase;
   getHighlights: GetHighlightsUseCase;
+  getServiceAvailability: GetServiceAvailabilityUseCase;
 }
 
 /** Public, read-only endpoints for browsing categories, services and providers. */
@@ -47,6 +50,19 @@ export class CatalogController {
   getService = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       sendSuccess(res, { data: await this.deps.getService.execute({ id: String(req.params.id) }) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /** Start times a customer can book on one day, for this service's length. */
+  getServiceAvailability = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { date } = serviceAvailabilityQuerySchema.parse(req.query);
+      res.setHeader("Cache-Control", "no-store");
+      sendSuccess(res, {
+        data: await this.deps.getServiceAvailability.execute({ serviceId: String(req.params.id), date }),
+      });
     } catch (error) {
       next(error);
     }

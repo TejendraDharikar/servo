@@ -63,8 +63,8 @@ The core transaction.
 - ✅ `Provider.completedJobs` goes up when a booking completes
 - ✅ Web: booking form from any service, "My bookings" and booking detail pages, provider
   dashboard tab with new-request count
-- ⬜ No double-booking protection yet: a provider can accept two jobs at the same time
-  (needs the availability calendar under "Later")
+- ✅ No double booking: accepting locks the provider and refuses a job that overlaps one
+  they've already accepted (see Phase 8)
 - ✅ Email notifications (see Phase 7)
 
 **Done when:** a customer can book a seeded service and the provider can complete it.
@@ -226,9 +226,29 @@ one person keeps one history across services and rooms. **Both monthly and night
   request; deleted accounts get nothing. Without `RESEND_API_KEY` emails are written to the
   log. Sending sits behind an `EmailSender` port, so another provider is one new class
 
+## Phase 8 — Scheduling and photos ✅
+
+- ✅ Services have a length (30 minutes to 10 hours, in quarter hours) instead of a free-text
+  estimate; a booking keeps the length it was made with. The migration turns old estimates
+  ("2 - 3 hours", "1 day") into minutes, and keeps the old column until a later release
+- ✅ Working hours per weekday (`/dashboard/availability`), in `APP_TIME_ZONE`. Until a pro
+  saves their own, they take jobs 8:00 to 20:00 every day. Time off by the day, with a note
+  only they see; refused while an accepted job falls on those days
+- ✅ Customers pick a date and then one of the start times offered (every 30 minutes, at least
+  an hour ahead) where the whole job fits the pro's hours and misses their time off and their
+  accepted jobs. The API checks the same rules when the request arrives
+- ✅ Requests don't hold time (the pro chooses among them), but accepting does: it locks the
+  provider row and refuses a job that overlaps one already accepted or under way, so two
+  overlapping jobs can't both be accepted, even at the same moment
+- ✅ Photo uploads for profile, service and room photos, instead of pasted links. The browser
+  shrinks them to 1600 px and re-encodes them (which drops location data); the API takes only
+  JPEG, PNG and WebP up to 5 MB, judged by the bytes, and stores them in an S3-compatible
+  bucket (Cloudflare R2) or, without one, on its own disk at `/api/photos`
+
 ## Later / ideas
 
 - Admin area: manage categories
-- Image uploads instead of pasted URLs
-- Provider availability calendar
+- Drop the old `Service.durationEstimate` column once every deploy reads `durationMinutes`
+- Remove uploaded photos nobody uses any more (replaced, or never saved)
+- Several working windows a day (e.g. a lunch break), and working hours per service
 - Payments

@@ -14,7 +14,7 @@ import { RemoteImage } from "@/components/ui/remote-image";
 import { useBooking } from "@/hooks/use-bookings";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { ApiError } from "@/lib/api-client";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
 
 export default function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -114,6 +114,7 @@ function BookingDetail({ id }: { id: string }) {
         <dl className="grid grid-cols-1 gap-5 p-6 text-sm sm:grid-cols-2">
           <Detail icon={CalendarDays} label="When">
             {formatDateTime(booking.scheduledAt)}
+            <span className="block text-xs text-brand-muted">Takes about {formatDuration(booking.durationMinutes)}</span>
           </Detail>
           <Detail icon={MapPin} label="Where">
             {booking.address}
