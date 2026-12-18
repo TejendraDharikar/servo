@@ -53,6 +53,8 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Provider: 'Provider',
+  WorkingHours: 'WorkingHours',
+  TimeOff: 'TimeOff',
   Service: 'Service',
   Category: 'Category',
   Booking: 'Booking',
@@ -110,11 +112,35 @@ export const ProviderScalarFieldEnum = {
   reviewsCount: 'reviewsCount',
   completedJobs: 'completedJobs',
   startingPrice: 'startingPrice',
+  hoursSetAt: 'hoursSetAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ProviderScalarFieldEnum = (typeof ProviderScalarFieldEnum)[keyof typeof ProviderScalarFieldEnum]
+
+
+export const WorkingHoursScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  weekday: 'weekday',
+  startMinute: 'startMinute',
+  endMinute: 'endMinute'
+} as const
+
+export type WorkingHoursScalarFieldEnum = (typeof WorkingHoursScalarFieldEnum)[keyof typeof WorkingHoursScalarFieldEnum]
+
+
+export const TimeOffScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type TimeOffScalarFieldEnum = (typeof TimeOffScalarFieldEnum)[keyof typeof TimeOffScalarFieldEnum]
 
 
 export const ServiceScalarFieldEnum = {
@@ -124,6 +150,7 @@ export const ServiceScalarFieldEnum = {
   name: 'name',
   description: 'description',
   price: 'price',
+  durationMinutes: 'durationMinutes',
   durationEstimate: 'durationEstimate',
   imageUrl: 'imageUrl',
   isActive: 'isActive',
@@ -142,6 +169,8 @@ export const CategoryScalarFieldEnum = {
   slug: 'slug',
   description: 'description',
   iconName: 'iconName',
+  sortOrder: 'sortOrder',
+  isHidden: 'isHidden',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -159,6 +188,7 @@ export const BookingScalarFieldEnum = {
   details: 'details',
   status: 'status',
   price: 'price',
+  durationMinutes: 'durationMinutes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -173,6 +203,9 @@ export const ReviewScalarFieldEnum = {
   bookingId: 'bookingId',
   rating: 'rating',
   comment: 'comment',
+  editedAt: 'editedAt',
+  reply: 'reply',
+  repliedAt: 'repliedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -283,6 +316,7 @@ export const AdminActionScalarFieldEnum = {
   listingId: 'listingId',
   hostId: 'hostId',
   providerId: 'providerId',
+  categoryId: 'categoryId',
   note: 'note',
   createdAt: 'createdAt'
 } as const

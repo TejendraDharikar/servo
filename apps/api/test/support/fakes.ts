@@ -1,7 +1,11 @@
 import type { BookingDto } from "@servo/contracts";
 import type {
+  AvailabilityRepository,
   BookingQueryService,
   BookingRepository,
+  BookingSaveResult,
+  ScheduleQuery,
+  StoredSchedule,
   BookingView,
   PasswordHasher,
   ProviderRepository,
@@ -11,9 +15,10 @@ import type {
 } from "../../src/application/ports/index.js";
 import { Booking } from "../../src/domain/entities/booking.entity.js";
 import { Provider } from "../../src/domain/entities/provider.entity.js";
-import type { Review } from "../../src/domain/entities/review.entity.js";
+import { Review } from "../../src/domain/entities/review.entity.js";
 import type { User } from "../../src/domain/entities/user.entity.js";
 import { BookingStatus } from "../../src/domain/enums/booking-status.enum.js";
+import type { BusyPeriod, DayHours, TimeOffPeriod } from "../../src/domain/scheduling/availability.js";
 
 /** In-memory stand-ins for the ports, so use cases can be tested without a database. */
 
@@ -71,6 +76,8 @@ export class FakeBookingRepository implements BookingRepository {
   readonly bookings = new Map<string, Booking>();
   /** Set to simulate someone else changing the booking first. */
   failNextSave = false;
+  /** Set to simulate the provider already holding a job at that time. */
+  refuseNextAccept = false;
   async findById(id: string) {
     const booking = this.bookings.get(id);
     // Hand out a copy, like a real repository would.
@@ -80,22 +87,51 @@ export class FakeBookingRepository implements BookingRepository {
     this.bookings.set(booking.id, booking);
     return booking;
   }
-  async saveStatusChange(booking: Booking) {
+  async saveStatusChange(booking: Booking): Promise<BookingSaveResult> {
     if (this.failNextSave) {
       this.failNextSave = false;
-      return false;
+      return "stale";
+    }
+    if (this.refuseNextAccept && booking.status === BookingStatus.ACCEPTED) {
+      this.refuseNextAccept = false;
+      return "unavailable";
     }
     this.bookings.set(booking.id, booking);
-    return true;
+    return "saved";
   }
 }
 
+/** Keeps copies, like a database, so a change that isn't saved doesn't show up. */
 export class FakeReviewRepository implements ReviewRepository {
-  readonly reviews: Review[] = [];
+  private readonly rows = new Map<string, ReturnType<Review["toJSON"]>>();
+  get reviews(): Review[] {
+    return [...this.rows.values()].map((row) => new Review({ ...row }));
+  }
   async create(review: Review) {
-    if (this.reviews.some((r) => r.bookingId === review.bookingId)) return false;
-    this.reviews.push(review);
+    if (this.rows.has(review.bookingId)) return false;
+    this.rows.set(review.bookingId, review.toJSON());
     return true;
+  }
+  async findByBookingId(bookingId: string) {
+    const row = this.rows.get(bookingId);
+    return row ? new Review({ ...row }) : null;
+  }
+  async saveContent(review: Review) {
+    const row = this.rows.get(review.bookingId);
+    if (!row) return false;
+    const { rating, comment, editedAt } = review.toJSON();
+    this.rows.set(review.bookingId, { ...row, rating, comment, editedAt });
+    return true;
+  }
+  async saveReply(review: Review) {
+    const row = this.rows.get(review.bookingId);
+    if (!row) return false;
+    const { reply, repliedAt } = review.toJSON();
+    this.rows.set(review.bookingId, { ...row, reply, repliedAt });
+    return true;
+  }
+  async delete(review: Review) {
+    return this.rows.delete(review.bookingId);
   }
 }
 
@@ -116,11 +152,20 @@ export class FakeBookingQueries implements BookingQueryService {
       address: booking.address,
       details: booking.details ?? null,
       price: booking.price,
+      durationMinutes: booking.durationMinutes,
       service: { id: booking.serviceId, name: "Test service", imageUrl: null, category: { id: "c", name: "C", slug: "c" } },
       provider: { id: booking.providerId, name: "Test provider", avatarUrl: null, location: null },
       customer: { id: booking.customerId, name: "Test customer", phone: null },
       review: review
-        ? { id: review.id, rating: review.rating, comment: review.comment ?? null, createdAt: review.createdAt.toISOString() }
+        ? {
+            id: review.id,
+            rating: review.rating,
+            comment: review.comment ?? null,
+            createdAt: review.createdAt.toISOString(),
+            editedAt: review.editedAt?.toISOString() ?? null,
+            reply: review.reply,
+            repliedAt: review.repliedAt?.toISOString() ?? null,
+          }
         : null,
       createdAt: booking.createdAt.toISOString(),
       updatedAt: booking.updatedAt.toISOString(),
@@ -146,10 +191,42 @@ export function makeBooking(overrides: Partial<ReturnType<Booking["toJSON"]>> = 
     details: null,
     status: BookingStatus.PENDING,
     price: 100,
+    durationMinutes: 120,
     createdAt: now,
     updatedAt: now,
     ...overrides,
   });
+}
+
+/** A provider's stored schedule, filtered the way the Prisma repository filters it. */
+export class FakeAvailabilityRepository implements AvailabilityRepository {
+  /** null = never saved, so the default hours apply. */
+  hours: DayHours[] | null = null;
+  timeOff: TimeOffPeriod[] = [];
+  busy: BusyPeriod[] = [];
+  /** Every query made, to check which window was asked for. */
+  readonly queries: ScheduleQuery[] = [];
+
+  async getSchedule(_providerId: string, query: ScheduleQuery): Promise<StoredSchedule> {
+    this.queries.push(query);
+    const { from, to } = query.busyBetween;
+    return {
+      hours: this.hours,
+      timeOff: this.timeOff.filter((t) => t.endDate >= query.timeOffFrom),
+      busy: this.busy.filter((b) => b.start < to && b.end > from),
+    };
+  }
+  async replaceHours(_providerId: string, hours: DayHours[]) {
+    this.hours = hours;
+  }
+  async addTimeOff(_providerId: string, period: TimeOffPeriod) {
+    this.timeOff.push(period);
+  }
+  async removeTimeOff(_providerId: string, id: string) {
+    const before = this.timeOff.length;
+    this.timeOff = this.timeOff.filter((t) => t.id !== id);
+    return this.timeOff.length < before;
+  }
 }
 
 export type { BookingDto };

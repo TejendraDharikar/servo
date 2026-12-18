@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildApp, createCategory, prisma, request, resetDatabase, signUp } from "./helpers.js";
+import { buildApp, createCategory, prisma, request, resetDatabase, signUp, signUpAdmin as signUpAdminIn } from "./helpers.js";
 
 const app = buildApp();
 
@@ -7,15 +7,7 @@ beforeEach(resetDatabase);
 
 const day = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
-/** Admins can't sign up: promote an account in the database, then sign in again for an admin session. */
-async function signUpAdmin(name = "Ada Admin") {
-  const account = await signUp(app, "CUSTOMER", name);
-  await prisma.user.update({ where: { email: account.email }, data: { role: "ADMIN" } });
-  const res = await request(app).post("/api/auth/login").send({ email: account.email, password: "password123" });
-  expect(res.status).toBe(200);
-  const cookie = res.headers["set-cookie"]?.[0]?.split(";")[0] as string;
-  return { ...account, cookie };
-}
+const signUpAdmin = (name?: string) => signUpAdminIn(app, name);
 
 async function hostWithRoom(name = "Hana Host") {
   const host = await signUp(app, "CUSTOMER", name);

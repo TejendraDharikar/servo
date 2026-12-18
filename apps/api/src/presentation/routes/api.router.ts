@@ -12,6 +12,7 @@ interface ApiRouterDependencies {
   roomRoutes: Router;
   rentalRoutes: Router;
   adminRoutes: Router;
+  uploadRoutes: Router;
 }
 
 export function createApiRouter(deps: ApiRouterDependencies): Router {
@@ -28,6 +29,7 @@ export function createApiRouter(deps: ApiRouterDependencies): Router {
   router.use("/rooms", deps.roomRoutes);
   router.use("/rentals", deps.rentalRoutes);
   router.use("/admin", deps.adminRoutes);
+  router.use("/uploads", deps.uploadRoutes);
 
   return router;
 }

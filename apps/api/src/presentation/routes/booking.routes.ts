@@ -17,6 +17,10 @@ export function createBookingRoutes({ controller, requireAuth, customerOnly }: B
   router.get("/:id", controller.get);
   router.patch("/:id", controller.update);
   router.post("/:id/review", controller.review);
+  router.patch("/:id/review", controller.editReview);
+  router.delete("/:id/review", controller.deleteReview);
+  router.put("/:id/review/reply", controller.replyToReview);
+  router.delete("/:id/review/reply", controller.removeReviewReply);
 
   return router;
 }

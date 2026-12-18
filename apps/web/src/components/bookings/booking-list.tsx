@@ -5,7 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Star, UserRound } from
 import type { BookingDto, Paginated } from "@servo/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { RemoteImage } from "@/components/ui/remote-image";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
 import { BookingActions } from "./booking-actions";
 import { BookingStatusBadge } from "./booking-status-badge";
 
@@ -33,7 +33,7 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-muted">
           <span className="inline-flex items-center gap-1">
             <CalendarDays className="h-3.5 w-3.5" />
-            {formatDateTime(booking.scheduledAt)}
+            {formatDateTime(booking.scheduledAt)} · {formatDuration(booking.durationMinutes)}
           </span>
           <span className="inline-flex items-center gap-1">
             <UserRound className="h-3.5 w-3.5" />

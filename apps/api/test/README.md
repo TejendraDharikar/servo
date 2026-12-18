@@ -29,3 +29,7 @@ Migrations are applied automatically before the tests start.
 - Integration tests build the app with `buildApp()` from `test/integration/helpers.ts`, call
   `resetDatabase` in `beforeEach`, and create users with `signUp()`. Rate limits are off unless
   a test passes `createRateLimiters()`.
+- The test app keeps working hours in UTC, and providers start on 8:00 to 20:00 every day. Book
+  jobs with `jobAt(days, hour)` (a fixed time of day), not `inDays()` (whatever time it is now),
+  and give each job a provider accepts its own time: overlapping jobs can't both be accepted.
+- Photos go to a `MemoryPhotoStorage`; pass your own in `overrides` to look at what was stored.

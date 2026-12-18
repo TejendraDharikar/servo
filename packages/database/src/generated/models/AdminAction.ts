@@ -14,8 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model AdminAction
- * Audit trail of moderation: who did what, to which room, host or provider, and why.
- * Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
+ * Audit trail of moderation: who did what, to which room, host, provider or category, and why.
+ * Targets are plain ids (no foreign keys) so the history outlives deleted rooms and categories.
  */
 export type AdminActionModel = runtime.Types.Result.DefaultSelection<Prisma.$AdminActionPayload>
 
@@ -32,6 +32,7 @@ export type AdminActionMinAggregateOutputType = {
   listingId: string | null
   hostId: string | null
   providerId: string | null
+  categoryId: string | null
   note: string | null
   createdAt: Date | null
 }
@@ -43,6 +44,7 @@ export type AdminActionMaxAggregateOutputType = {
   listingId: string | null
   hostId: string | null
   providerId: string | null
+  categoryId: string | null
   note: string | null
   createdAt: Date | null
 }
@@ -54,6 +56,7 @@ export type AdminActionCountAggregateOutputType = {
   listingId: number
   hostId: number
   providerId: number
+  categoryId: number
   note: number
   createdAt: number
   _all: number
@@ -67,6 +70,7 @@ export type AdminActionMinAggregateInputType = {
   listingId?: true
   hostId?: true
   providerId?: true
+  categoryId?: true
   note?: true
   createdAt?: true
 }
@@ -78,6 +82,7 @@ export type AdminActionMaxAggregateInputType = {
   listingId?: true
   hostId?: true
   providerId?: true
+  categoryId?: true
   note?: true
   createdAt?: true
 }
@@ -89,6 +94,7 @@ export type AdminActionCountAggregateInputType = {
   listingId?: true
   hostId?: true
   providerId?: true
+  categoryId?: true
   note?: true
   createdAt?: true
   _all?: true
@@ -173,6 +179,7 @@ export type AdminActionGroupByOutputType = {
   listingId: string | null
   hostId: string | null
   providerId: string | null
+  categoryId: string | null
   note: string | null
   createdAt: Date
   _count: AdminActionCountAggregateOutputType | null
@@ -205,6 +212,7 @@ export type AdminActionWhereInput = {
   listingId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   hostId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   providerId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
+  categoryId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   note?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminAction"> | Date | string
   admin?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -217,6 +225,7 @@ export type AdminActionOrderByWithRelationInput = {
   listingId?: Prisma.SortOrderInput | Prisma.SortOrder
   hostId?: Prisma.SortOrderInput | Prisma.SortOrder
   providerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   admin?: Prisma.UserOrderByWithRelationInput
@@ -232,6 +241,7 @@ export type AdminActionWhereUniqueInput = Prisma.AtLeast<{
   listingId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   hostId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   providerId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
+  categoryId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   note?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminAction"> | Date | string
   admin?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -244,6 +254,7 @@ export type AdminActionOrderByWithAggregationInput = {
   listingId?: Prisma.SortOrderInput | Prisma.SortOrder
   hostId?: Prisma.SortOrderInput | Prisma.SortOrder
   providerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AdminActionCountOrderByAggregateInput
@@ -261,6 +272,7 @@ export type AdminActionScalarWhereWithAggregatesInput = {
   listingId?: Prisma.StringNullableWithAggregatesFilter<"AdminAction"> | string | null
   hostId?: Prisma.StringNullableWithAggregatesFilter<"AdminAction"> | string | null
   providerId?: Prisma.StringNullableWithAggregatesFilter<"AdminAction"> | string | null
+  categoryId?: Prisma.StringNullableWithAggregatesFilter<"AdminAction"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"AdminAction"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AdminAction"> | Date | string
 }
@@ -271,6 +283,7 @@ export type AdminActionCreateInput = {
   listingId?: string | null
   hostId?: string | null
   providerId?: string | null
+  categoryId?: string | null
   note?: string | null
   createdAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutAdminActionsInput
@@ -283,6 +296,7 @@ export type AdminActionUncheckedCreateInput = {
   listingId?: string | null
   hostId?: string | null
   providerId?: string | null
+  categoryId?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -293,6 +307,7 @@ export type AdminActionUpdateInput = {
   listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutAdminActionsNestedInput
@@ -305,6 +320,7 @@ export type AdminActionUncheckedUpdateInput = {
   listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -316,6 +332,7 @@ export type AdminActionCreateManyInput = {
   listingId?: string | null
   hostId?: string | null
   providerId?: string | null
+  categoryId?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -326,6 +343,7 @@ export type AdminActionUpdateManyMutationInput = {
   listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -337,6 +355,7 @@ export type AdminActionUncheckedUpdateManyInput = {
   listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -358,6 +377,7 @@ export type AdminActionCountOrderByAggregateInput = {
   listingId?: Prisma.SortOrder
   hostId?: Prisma.SortOrder
   providerId?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -369,6 +389,7 @@ export type AdminActionMaxOrderByAggregateInput = {
   listingId?: Prisma.SortOrder
   hostId?: Prisma.SortOrder
   providerId?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -380,6 +401,7 @@ export type AdminActionMinOrderByAggregateInput = {
   listingId?: Prisma.SortOrder
   hostId?: Prisma.SortOrder
   providerId?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -436,6 +458,7 @@ export type AdminActionCreateWithoutAdminInput = {
   listingId?: string | null
   hostId?: string | null
   providerId?: string | null
+  categoryId?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -446,6 +469,7 @@ export type AdminActionUncheckedCreateWithoutAdminInput = {
   listingId?: string | null
   hostId?: string | null
   providerId?: string | null
+  categoryId?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -486,6 +510,7 @@ export type AdminActionScalarWhereInput = {
   listingId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   hostId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   providerId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
+  categoryId?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   note?: Prisma.StringNullableFilter<"AdminAction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminAction"> | Date | string
 }
@@ -496,6 +521,7 @@ export type AdminActionCreateManyAdminInput = {
   listingId?: string | null
   hostId?: string | null
   providerId?: string | null
+  categoryId?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -506,6 +532,7 @@ export type AdminActionUpdateWithoutAdminInput = {
   listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -516,6 +543,7 @@ export type AdminActionUncheckedUpdateWithoutAdminInput = {
   listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -526,6 +554,7 @@ export type AdminActionUncheckedUpdateManyWithoutAdminInput = {
   listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -539,6 +568,7 @@ export type AdminActionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   listingId?: boolean
   hostId?: boolean
   providerId?: boolean
+  categoryId?: boolean
   note?: boolean
   createdAt?: boolean
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -551,6 +581,7 @@ export type AdminActionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   listingId?: boolean
   hostId?: boolean
   providerId?: boolean
+  categoryId?: boolean
   note?: boolean
   createdAt?: boolean
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -563,6 +594,7 @@ export type AdminActionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   listingId?: boolean
   hostId?: boolean
   providerId?: boolean
+  categoryId?: boolean
   note?: boolean
   createdAt?: boolean
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -575,11 +607,12 @@ export type AdminActionSelectScalar = {
   listingId?: boolean
   hostId?: boolean
   providerId?: boolean
+  categoryId?: boolean
   note?: boolean
   createdAt?: boolean
 }
 
-export type AdminActionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adminId" | "type" | "listingId" | "hostId" | "providerId" | "note" | "createdAt", ExtArgs["result"]["adminAction"]>
+export type AdminActionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adminId" | "type" | "listingId" | "hostId" | "providerId" | "categoryId" | "note" | "createdAt", ExtArgs["result"]["adminAction"]>
 export type AdminActionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -602,6 +635,7 @@ export type $AdminActionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     listingId: string | null
     hostId: string | null
     providerId: string | null
+    categoryId: string | null
     note: string | null
     createdAt: Date
   }, ExtArgs["result"]["adminAction"]>
@@ -1034,6 +1068,7 @@ export interface AdminActionFieldRefs {
   readonly listingId: Prisma.FieldRef<"AdminAction", 'String'>
   readonly hostId: Prisma.FieldRef<"AdminAction", 'String'>
   readonly providerId: Prisma.FieldRef<"AdminAction", 'String'>
+  readonly categoryId: Prisma.FieldRef<"AdminAction", 'String'>
   readonly note: Prisma.FieldRef<"AdminAction", 'String'>
   readonly createdAt: Prisma.FieldRef<"AdminAction", 'DateTime'>
 }

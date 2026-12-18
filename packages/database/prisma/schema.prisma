@@ -70,12 +70,47 @@ model Provider {
   completedJobs Int      @default(0)
   startingPrice Decimal? @db.Decimal(10, 2)
 
-  services Service[]
-  bookings Booking[]
-  reviews  Review[]
+  /// When the provider first saved their own weekly hours; until then the default hours apply
+  hoursSetAt DateTime?
+
+  services     Service[]
+  bookings     Booking[]
+  reviews      Review[]
+  workingHours WorkingHours[]
+  timeOff      TimeOff[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// One row per weekday the provider works. Times are minutes after midnight in the
+/// app's time zone (APP_TIME_ZONE); a day with no row is a day off.
+model WorkingHours {
+  id         String   @id @default(uuid())
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  /// 0 = Sunday ... 6 = Saturday
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+
+  @@unique([providerId, weekday])
+}
+
+/// Days a provider can't take jobs (holidays, sick days). Both days are included.
+model TimeOff {
+  id         String   @id @default(uuid())
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  note      String?
+
+  createdAt DateTime @default(now())
+
+  @@index([providerId, endDate])
 }
 
 model Service {
@@ -89,6 +124,10 @@ model Service {
   name             String
   description      String?
   price            Decimal @db.Decimal(10, 2)
+  /// How long a job takes; a booking blocks this much of the provider's time
+  durationMinutes  Int     @default(120)
+  /// Replaced by durationMinutes and no longer read. Kept so the API version still running
+  /// during a deploy doesn't break; drop it in a later migration.
   durationEstimate String?
   imageUrl         String?
   isActive         Boolean @default(true)
@@ -112,6 +151,11 @@ model Category {
   slug        String  @unique
   description String?
   iconName    String?
+  /// Position in category lists, smallest first; admins reorder them.
+  sortOrder   Int     @default(0)
+  /// Hidden categories aren't listed and can't be chosen for new services;
+  /// services already in one keep it.
+  isHidden    Boolean @default(false)
 
   services Service[]
 
@@ -135,6 +179,9 @@ model Booking {
   status      BookingStatus @default(PENDING)
   /// Service price when the booking was made, so later price changes don't affect it
   price       Decimal       @db.Decimal(10, 2)
+  /// Service length when the booking was made; the job holds the provider's time
+  /// from scheduledAt for this many minutes
+  durationMinutes Int       @default(120)
 
   review Review?
 
@@ -157,6 +204,12 @@ model Review {
 
   rating  Int
   comment String?
+  /// When the customer last changed the rating or comment; null if never.
+  editedAt DateTime?
+
+  /// The provider's public answer, and when they last wrote it.
+  reply     String?
+  repliedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -379,10 +432,16 @@ enum AdminActionType {
   RESTORE_HOST
   VERIFY_PROVIDER
   UNVERIFY_PROVIDER
+  CREATE_CATEGORY
+  UPDATE_CATEGORY
+  HIDE_CATEGORY
+  SHOW_CATEGORY
+  DELETE_CATEGORY
+  REORDER_CATEGORIES
 }
 
-/// Audit trail of moderation: who did what, to which room, host or provider, and why.
-/// Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
+/// Audit trail of moderation: who did what, to which room, host, provider or category, and why.
+/// Targets are plain ids (no foreign keys) so the history outlives deleted rooms and categories.
 model AdminAction {
   id         String          @id @default(uuid())
   adminId    String
@@ -391,6 +450,7 @@ model AdminAction {
   listingId  String?
   hostId     String?
   providerId String?
+  categoryId String?
   note       String?
 
   createdAt DateTime @default(now())
@@ -398,4 +458,5 @@ model AdminAction {
   @@index([listingId, createdAt])
   @@index([hostId, createdAt])
   @@index([providerId, createdAt])
+  @@index([categoryId, createdAt])
 }

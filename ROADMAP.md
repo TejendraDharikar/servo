@@ -63,10 +63,9 @@ The core transaction.
 - ✅ `Provider.completedJobs` goes up when a booking completes
 - ✅ Web: booking form from any service, "My bookings" and booking detail pages, provider
   dashboard tab with new-request count
-- ⬜ No double-booking protection yet: a provider can accept two jobs at the same time
-  (needs the availability calendar under "Later")
-- ⬜ Nobody is notified of changes; people see them next time they open the app
-  (see email notifications under "Later")
+- ✅ No double booking: accepting locks the provider and refuses a job that overlaps one
+  they've already accepted (see Phase 8)
+- ✅ Email notifications (see Phase 7)
 
 **Done when:** a customer can book a seeded service and the provider can complete it.
 
@@ -83,13 +82,11 @@ The core transaction.
   the profile updates immediately after a review
 - ✅ Seed: demo customers with completed bookings and 16 real reviews; ratings, review counts
   and completed jobs are computed from rows (no display-only numbers left)
-- ⬜ Reviews can't be edited or deleted, and providers can't reply yet
+- ✅ Reviews can be edited and deleted, and providers can reply (done in Phase 10)
 
 **Done when:** a customer can review a finished job and see it on the provider's profile.
 
 ## Phase 5 — Quality and hardening ✅
-
-Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
 
 - ✅ Automated tests (`apps/api/test`): 36 unit tests for the booking and review rules and
   the auth, booking and review use cases (in-memory fakes); 21 integration tests that drive
@@ -100,7 +97,7 @@ Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
   letting clients fake it. Counters are in memory, so one API instance only for now
 - ✅ Security headers: helmet on the API; nosniff, frame denial, referrer and permissions
   policies and HSTS on the web app. JSON bodies capped at 32 KB; malformed JSON is a 400
-- ⬜ Content Security Policy for the web app (needs nonces for Next.js inline scripts)
+- ✅ Content Security Policy for the web app (done in Phase 9)
 - ✅ Stop committing build output (`dist/` is ignored)
 - ✅ Containers: API and web images, docker compose stack with Postgres, migrations and a
   proxy (see `deploy/README.md`)
@@ -117,8 +114,7 @@ Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
   Readable single-line logs in development. `LOG_LEVEL` sets the detail
 - ✅ Unexpected errors go through one `ErrorReporter` (logs them with the request id; the 500
   response quotes the id); crashes are logged before the process exits
-- ⬜ Send unexpected errors to a hosted tracker (e.g. Sentry): implement `ErrorReporter` and
-  pass it to `createApp` in `server.ts`; needs an account and DSN
+- ✅ Send unexpected errors to a hosted tracker (Sentry, done in Phase 9)
 
 ## Phase 6 — Room rentals ✅
 
@@ -220,11 +216,84 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Hosted setup documented in `deploy/hosted.md` (Vercel web, Render API on
   `api.servo.` subdomain, Neon), with a Deploy workflow: after CI passes on `main` it migrates
   Neon, deploys the API through a Render deploy hook, then the web app through a Vercel hook
+- ✅ Email notifications through Resend: the pro or host hears about new requests; the
+  customer or renter hears when it's accepted, declined or finished (with a link to review);
+  cancellations go to the other side; hosts hear when a room is taken down or hosting is
+  suspended, with the reason. Sent in the background, so a failed email never fails the
+  request; deleted accounts get nothing. Without `RESEND_API_KEY` emails are written to the
+  log. Sending sits behind an `EmailSender` port, so another provider is one new class
+
+## Phase 8 — Scheduling and photos ✅
+
+- ✅ Services have a length (30 minutes to 10 hours, in quarter hours) instead of a free-text
+  estimate; a booking keeps the length it was made with. The migration turns old estimates
+  ("2 - 3 hours", "1 day") into minutes, and keeps the old column until a later release
+- ✅ Working hours per weekday (`/dashboard/availability`), in `APP_TIME_ZONE`. Until a pro
+  saves their own, they take jobs 8:00 to 20:00 every day. Time off by the day, with a note
+  only they see; refused while an accepted job falls on those days
+- ✅ Customers pick a date and then one of the start times offered (every 30 minutes, at least
+  an hour ahead) where the whole job fits the pro's hours and misses their time off and their
+  accepted jobs. The API checks the same rules when the request arrives
+- ✅ Requests don't hold time (the pro chooses among them), but accepting does: it locks the
+  provider row and refuses a job that overlaps one already accepted or under way, so two
+  overlapping jobs can't both be accepted, even at the same moment
+- ✅ Photo uploads for profile, service and room photos, instead of pasted links. The browser
+  shrinks them to 1600 px and re-encodes them (which drops location data); the API takes only
+  JPEG, PNG and WebP up to 5 MB, judged by the bytes, and stores them in Cloudinary (signed
+  uploads, `CLOUDINARY_URL`), an S3-compatible bucket (Cloudflare R2), or without either on
+  its own disk at `/api/photos`
+
+## Phase 9 — Error tracking and CSP ✅
+
+- ✅ Sentry for the API, the Next.js server and browsers, on when a DSN is set (`SENTRY_DSN`,
+  `NEXT_PUBLIC_SENTRY_DSN`). Errors only: no tracing, replay or session counts. The SDK is
+  loaded on demand in the browser, so the site ships none of it while it's off
+- ✅ Nothing personal is sent: `dataCollection` turns off user info, cookies, bodies, query
+  strings and local variables (checked against a stand-in Sentry in the tests), with
+  `ExhaustiveDataCollection` so an SDK update can't add a new kind of data unnoticed
+- ✅ API crashes are reported and flushed before the process exits; error boundaries report
+  what they catch; optional source-map upload with `SENTRY_AUTH_TOKEN`
+- ✅ Content-Security-Policy on every page: own scripts only, no plugins or framing, forms and
+  requests only to Servo, the API and Sentry; violations are reported to Sentry. The smoke test
+  fails on any violation
+- ⬜ Scripts still allow inline code: Next.js writes page data into inline scripts, and a
+  nonce would make every page dynamic (no static pages or caching). Revisit if Next.js gets
+  hash support for its inline scripts
+
+## Phase 10 — Review edits and replies ✅
+
+- ✅ The customer edits their review (`PATCH /api/bookings/:id/review`) or deletes it
+  (`DELETE`), then may write a new one. Edits are marked "edited"; an unchanged save isn't
+- ✅ The provider replies publicly (`PUT /api/bookings/:id/review/reply`), changes the reply or
+  removes it (`DELETE`). Replies show under the review on the booking and the public profile
+- ✅ Ratings and review counts are recomputed after every edit and delete, under the same
+  provider lock as new reviews. An edit and a reply save different columns, so one made at
+  the same moment as the other can't undo it
+- ✅ Emails: the provider hears about each new review, the customer about the first reply
+- ✅ Bookings say what the viewer may do (`canEditReview`, `canReplyToReview`); each side gets
+  403 for the other's actions, and other users get 404
+- ✅ Seed: three demo reviews have replies
+- Stay reviews stay as they are: they're blind until both sides have written one, and editing
+  after reading the other side's review would undo that
+
+## Phase 11 — Admin: categories ✅
+
+- ✅ `/admin/categories`: add a category (the link name is made from its name unless given),
+  edit its name, link name, description and icon, move it up or down, hide or show it, and
+  delete it when no service uses it, paused ones included
+- ✅ Hidden categories leave the public list and take no new services. Services already in
+  one keep working, and their pro can still edit them without moving them
+- ✅ Renaming keeps the link name, so links don't break; changing the link name is separate
+- ✅ Icons come from a fixed list shared by the API and the web app (`CATEGORY_ICONS`); the
+  web build fails if one has no picture
+- ✅ Every change goes in the admin audit trail (shown under "Recent changes"), readable even
+  after a delete. Deleting and reordering lock the rows, so a service added or a category
+  created at the same moment can't slip through
+- ✅ The home page's cached category list is refreshed as soon as an admin changes one
 
 ## Later / ideas
 
-- Admin area: manage categories
-- Image uploads instead of pasted URLs
-- Provider availability calendar
-- Email notifications for booking changes
+- Drop the old `Service.durationEstimate` column once every deploy reads `durationMinutes`
+- Remove uploaded photos nobody uses any more (replaced, or never saved)
+- Several working windows a day (e.g. a lunch break), and working hours per service
 - Payments

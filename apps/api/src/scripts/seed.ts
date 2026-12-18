@@ -20,10 +20,11 @@ async function main(): Promise<void> {
   const passwordHash = await new BcryptPasswordHasher().hash(password);
 
   const categoryIds = new Map<string, string>();
-  for (const category of seedData.categories) {
+  for (const [position, category] of seedData.categories.entries()) {
+    // New categories take their place in the list; existing ones keep the order an admin gave them.
     const record = await prisma.category.upsert({
       where: { slug: category.slug },
-      create: category,
+      create: { ...category, sortOrder: position },
       update: category,
     });
     categoryIds.set(category.slug, record.id);
@@ -43,7 +44,7 @@ async function main(): Promise<void> {
     providerIds.set(key, user.provider!.id);
   }
 
-  const services = new Map<string, { id: string; providerId: string; price: number }>();
+  const services = new Map<string, { id: string; providerId: string; price: number; durationMinutes: number }>();
   for (const { providerKey, categorySlug, ...service } of seedData.services) {
     const providerId = providerIds.get(providerKey)!;
     const data = { ...service, categoryId: categoryIds.get(categorySlug)!, isActive: true };
@@ -51,7 +52,12 @@ async function main(): Promise<void> {
     const record = existing
       ? await prisma.service.update({ where: { id: existing.id }, data })
       : await prisma.service.create({ data: { ...data, providerId } });
-    services.set(service.name, { id: record.id, providerId, price: service.price });
+    services.set(service.name, {
+      id: record.id,
+      providerId,
+      price: service.price,
+      durationMinutes: service.durationMinutes,
+    });
   }
 
   const customers = new Map<string, { id: string; address: string }>();
@@ -64,8 +70,11 @@ async function main(): Promise<void> {
     customers.set(key, { id: user.id, address });
   }
 
-  // Past jobs: a completed booking per review, reviewed the day after the visit.
-  for (const { customerKey, serviceName, scheduledAt, rating, comment } of seedData.reviews) {
+  // Past jobs: a completed booking per review, reviewed the day after the visit
+  // (and replied to the day after that, for the few with a reply).
+  for (const entry of seedData.reviews) {
+    const { customerKey, serviceName, scheduledAt, rating, comment } = entry;
+    const reply = "reply" in entry ? entry.reply : null;
     const customer = customers.get(customerKey)!;
     const service = services.get(serviceName)!;
     const when = new Date(scheduledAt);
@@ -78,10 +87,12 @@ async function main(): Promise<void> {
           providerId: service.providerId,
           address: customer.address,
           price: service.price,
+          durationMinutes: service.durationMinutes,
           status: "COMPLETED",
         },
       }));
     const reviewedAt = new Date(when.getTime() + DAY_MS);
+    const replyFields = { reply, repliedAt: reply ? new Date(reviewedAt.getTime() + DAY_MS) : null };
     await prisma.review.upsert({
       where: { bookingId: booking.id },
       create: {
@@ -90,9 +101,10 @@ async function main(): Promise<void> {
         providerId: service.providerId,
         rating,
         comment,
+        ...replyFields,
         createdAt: reviewedAt,
       },
-      update: { rating, comment },
+      update: { rating, comment, ...replyFields },
     });
   }
 

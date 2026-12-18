@@ -92,6 +92,35 @@ export type CategoryDto = {
 
 export type CategoryRef = Pick<CategoryDto, "id" | "name" | "slug">;
 
+/** Icons an admin can give a category. The web app has a picture for each; anything else shows a wrench. */
+export const CATEGORY_ICONS = [
+  "Sparkles",
+  "Wrench",
+  "Zap",
+  "Paintbrush",
+  "Tv",
+  "Truck",
+  "Hammer",
+  "Droplets",
+  "Leaf",
+  "Bug",
+  "Snowflake",
+  "KeyRound",
+  "Shirt",
+  "Scissors",
+  "PawPrint",
+  "Baby",
+  "Car",
+  "Laptop",
+  "Camera",
+  "BookOpen",
+  "Dumbbell",
+  "House",
+  "Sofa",
+  "Utensils",
+] as const;
+export type CategoryIcon = (typeof CATEGORY_ICONS)[number];
+
 export type ServiceProviderRef = {
   id: string;
   name: string;
@@ -105,7 +134,8 @@ export type ServiceDto = {
   name: string;
   description: string | null;
   price: number;
-  durationEstimate: string | null;
+  /** How long a job takes; a booking holds the provider's time for this long. */
+  durationMinutes: number;
   imageUrl: string | null;
   isActive: boolean;
   rating: number;
@@ -138,6 +168,11 @@ export type ProviderReviewDto = {
   customerName: string;
   serviceName: string;
   createdAt: string;
+  /** When the customer last changed it; null if never. */
+  editedAt: string | null;
+  /** The provider's public reply, and when they wrote it. */
+  reply: string | null;
+  repliedAt: string | null;
 };
 
 /** Real numbers and reviews for the home page. */
@@ -198,7 +233,8 @@ export type CreateServiceRequest = {
   name: string;
   description?: string | null;
   price: number;
-  durationEstimate?: string | null;
+  /** Whole quarter hours, 30 minutes to 10 hours. Defaults to 120. */
+  durationMinutes?: number;
   imageUrl?: string | null;
 };
 
@@ -225,6 +261,8 @@ export type BookingDto = {
   details: string | null;
   /** Price agreed when the booking was made. */
   price: number;
+  /** Job length when the booking was made; the provider is busy from scheduledAt for this long. */
+  durationMinutes: number;
   service: { id: string; name: string; imageUrl: string | null; category: CategoryRef };
   provider: { id: string; name: string; avatarUrl: string | null; location: string | null };
   customer: { id: string; name: string; phone: string | null };
@@ -234,6 +272,10 @@ export type BookingDto = {
   review: BookingReviewDto | null;
   /** True when the signed-in user is the customer and may review this booking now. */
   canReview: boolean;
+  /** True when the signed-in user is the customer and may edit or delete their review. */
+  canEditReview: boolean;
+  /** True when the signed-in user is the provider and may reply to the review. */
+  canReplyToReview: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -243,12 +285,25 @@ export type BookingReviewDto = {
   rating: number;
   comment: string | null;
   createdAt: string;
+  /** When the customer last changed it; null if never. */
+  editedAt: string | null;
+  /** The provider's public reply, and when they wrote it. */
+  reply: string | null;
+  repliedAt: string | null;
 };
 
 export type CreateReviewRequest = {
   /** Whole stars, 1 to 5. */
   rating: number;
   comment?: string | null;
+};
+
+/** PATCH /bookings/:id/review: the customer's new rating and comment. */
+export type UpdateReviewRequest = CreateReviewRequest;
+
+/** PUT /bookings/:id/review/reply: the provider's public reply. */
+export type ReviewReplyRequest = {
+  reply: string;
 };
 
 export type CreateBookingRequest = {
@@ -270,6 +325,70 @@ export type ListBookingsQuery = {
 
 export type UpdateBookingRequest = {
   action: BookingAction;
+};
+
+// ---------- Provider availability ----------
+
+/** Hours on one weekday, in minutes after midnight in the app's time zone. */
+export type DayHoursDto = {
+  /** 0 = Sunday ... 6 = Saturday */
+  weekday: number;
+  startMinute: number;
+  endMinute: number;
+};
+
+/** Days off, both included ("YYYY-MM-DD"). */
+export type TimeOffDto = {
+  id: string;
+  startDate: string;
+  endDate: string;
+  note: string | null;
+};
+
+/** The signed-in provider's schedule. */
+export type MyAvailabilityDto = {
+  /** IANA time zone the hours are in, e.g. "Asia/Kathmandu". */
+  timeZone: string;
+  /** True until the provider saves their own hours; the default hours apply meanwhile. */
+  usesDefaultHours: boolean;
+  /** Working days only, Sunday first. */
+  hours: DayHoursDto[];
+  /** Upcoming and current time off, soonest first. */
+  timeOff: TimeOffDto[];
+};
+
+export type SetWorkingHoursRequest = {
+  /** One entry per working day; days left out are days off. */
+  hours: DayHoursDto[];
+};
+
+export type AddTimeOffRequest = {
+  startDate: string;
+  endDate: string;
+  note?: string | null;
+};
+
+/**
+ * open: there are times to choose from. full: working day, but every time is taken.
+ * closed: not a working day. away: the provider is on time off. past: the day has gone.
+ */
+export type DayAvailabilityStatus = "open" | "full" | "closed" | "away" | "past";
+
+/** Start times a customer can book for one service on one day. */
+export type ServiceAvailabilityDto = {
+  date: string;
+  timeZone: string;
+  durationMinutes: number;
+  status: DayAvailabilityStatus;
+  /** ISO date-times, earliest first. */
+  slots: string[];
+};
+
+// ---------- Photos ----------
+
+export type UploadedPhotoDto = {
+  /** Public address of the stored photo, to put in avatarUrl, imageUrl or photoUrl. */
+  url: string;
 };
 
 // ---------- Room rentals ----------
@@ -543,7 +662,13 @@ export type AdminActionType =
   | "SUSPEND_HOST"
   | "RESTORE_HOST"
   | "VERIFY_PROVIDER"
-  | "UNVERIFY_PROVIDER";
+  | "UNVERIFY_PROVIDER"
+  | "CREATE_CATEGORY"
+  | "UPDATE_CATEGORY"
+  | "HIDE_CATEGORY"
+  | "SHOW_CATEGORY"
+  | "DELETE_CATEGORY"
+  | "REORDER_CATEGORIES";
 
 export type AdminSummaryDto = {
   openReports: number;
@@ -659,3 +784,41 @@ export type AdminProviderDetailDto = {
 export type ModerationReasonRequest = { reason: string };
 /** Restoring, dismissing, verifying: an optional note for the audit trail. */
 export type ModerationNoteRequest = { note?: string | null };
+
+// ---------- Admin: categories ----------
+
+export type AdminCategoryDto = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  iconName: string | null;
+  sortOrder: number;
+  /** Hidden categories aren't listed and can't be chosen for new services. */
+  isHidden: boolean;
+  /** Every service in it, paused ones included. It can be deleted only when this is 0. */
+  servicesCount: number;
+  /** Services customers can book right now. */
+  activeServicesCount: number;
+};
+
+export type AdminCategoriesDto = {
+  /** All categories, hidden ones included, in their public order. */
+  categories: AdminCategoryDto[];
+  /** Recent category changes, newest first. Each note names the category, so it reads after a delete. */
+  history: AdminActionDto[];
+};
+
+/** POST /admin/categories. Without a slug, one is made from the name. */
+export type CreateCategoryRequest = {
+  name: string;
+  slug?: string;
+  description?: string | null;
+  iconName?: CategoryIcon | null;
+};
+
+/** PATCH /admin/categories/:id: only the fields given change. */
+export type UpdateCategoryRequest = Partial<CreateCategoryRequest> & { isHidden?: boolean };
+
+/** PUT /admin/categories/order: every category id, in the new order. */
+export type ReorderCategoriesRequest = { ids: string[] };

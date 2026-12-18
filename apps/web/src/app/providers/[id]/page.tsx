@@ -196,12 +196,13 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
               <ul className="divide-y divide-zinc-100">
                 {provider.recentReviews.map((review) => (
                   <li key={review.id} className="py-4 first:pt-0 last:pb-0">
-                    <ReviewItem {...review} author={review.customerName} />
+                    <ReviewItem {...review} author={review.customerName} replyAuthor={provider.name} />
                   </li>
                 ))}
               </ul>
               <MoreProviderReviews
                 providerId={provider.id}
+                providerName={provider.name}
                 pageSize={RECENT_REVIEWS}
                 total={provider.reviewsCount}
               />

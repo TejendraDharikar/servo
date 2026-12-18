@@ -3,7 +3,7 @@ import { Clock, MapPin, ArrowRight, UserRound } from "lucide-react";
 import type { ServiceDto } from "@servo/contracts";
 import { RatingStars } from "../ui/rating-stars";
 import { RemoteImage } from "../ui/remote-image";
-import { formatPrice } from "@/lib/format";
+import { formatDuration, formatPrice } from "@/lib/format";
 
 interface ServiceCardProps {
   service: ServiceDto;
@@ -60,12 +60,10 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
               </span>
             </div>
           )}
-          {service.durationEstimate && (
-            <div className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-zinc-400" />
-              <span>Est. time: {service.durationEstimate}</span>
-            </div>
-          )}
+          <div className="flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 text-zinc-400" />
+            <span>About {formatDuration(service.durationMinutes)}</span>
+          </div>
           {service.provider.location && (
             <div className="flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-zinc-400" />

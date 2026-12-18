@@ -2,6 +2,8 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  AdminCategoriesDto,
+  AdminCategoryDto,
   AdminHostDetailDto,
   AdminHostDto,
   AdminHostFilter,
@@ -10,11 +12,14 @@ import type {
   AdminProviderFilter,
   AdminRoomDto,
   AdminSummaryDto,
+  CreateCategoryRequest,
   Paginated,
   ReportQueueFilter,
   ReportedRoomDto,
+  UpdateCategoryRequest,
 } from "@servo/contracts";
 import { apiFetch, toQueryString } from "@/lib/api-client";
+import { refreshCategories } from "@/lib/catalog-cache";
 
 const keys = {
   all: ["admin"] as const,
@@ -25,6 +30,7 @@ const keys = {
   host: (id: string) => ["admin", "hosts", "detail", id] as const,
   providers: (filter: AdminProviderFilter, query: string, page: number) => ["admin", "providers", filter, query, page] as const,
   provider: (id: string) => ["admin", "providers", "detail", id] as const,
+  categories: ["admin", "categories"] as const,
 };
 
 export function useAdminSummary(enabled = true) {
@@ -139,4 +145,58 @@ export function useModerateProvider(id: string) {
       void queryClient.invalidateQueries({ queryKey: ["services"] });
     },
   });
+}
+
+// ---------- Categories ----------
+
+export function useAdminCategories(enabled = true) {
+  return useQuery({
+    queryKey: keys.categories,
+    queryFn: () => apiFetch<AdminCategoriesDto>("/admin/categories"),
+    enabled,
+  });
+}
+
+/**
+ * After any category change: refetch the admin list (with its history) and the public list,
+ * and drop the home page's cached copy so it shows the change at once.
+ */
+function useCategoryChange<TInput, TResult>(request: (input: TInput) => Promise<TResult>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: request,
+    onSuccess: async () => {
+      await refreshCategories().catch(() => undefined);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.categories }),
+        queryClient.invalidateQueries({ queryKey: ["categories"] }),
+      ]);
+    },
+    // Someone else may have changed it: show what's saved now.
+    onError: () => queryClient.invalidateQueries({ queryKey: keys.categories }),
+  });
+}
+
+const categoryPath = (id: string) => `/admin/categories/${encodeURIComponent(id)}`;
+
+export function useCreateCategory() {
+  return useCategoryChange((input: CreateCategoryRequest) =>
+    apiFetch<AdminCategoryDto>("/admin/categories", { method: "POST", body: JSON.stringify(input) }),
+  );
+}
+
+export function useUpdateCategory() {
+  return useCategoryChange(({ id, ...changes }: UpdateCategoryRequest & { id: string }) =>
+    apiFetch<AdminCategoryDto>(categoryPath(id), { method: "PATCH", body: JSON.stringify(changes) }),
+  );
+}
+
+export function useDeleteCategory() {
+  return useCategoryChange((id: string) => apiFetch<{ deleted: true }>(categoryPath(id), { method: "DELETE" }));
+}
+
+export function useReorderCategories() {
+  return useCategoryChange((ids: string[]) =>
+    apiFetch<AdminCategoriesDto>("/admin/categories/order", { method: "PUT", body: JSON.stringify({ ids }) }),
+  );
 }

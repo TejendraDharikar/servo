@@ -26,6 +26,11 @@ import { PrismaAdminQueryService } from "../../src/infrastructure/repositories/p
 import { PrismaAccountRepository } from "../../src/infrastructure/repositories/prisma-account.repository.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
+import { EmailNotifications } from "../../src/application/notifications/notifier.js";
+import { MemoryEmailSender } from "../../src/infrastructure/email/memory-email-sender.js";
+import { PrismaRecipientDirectory } from "../../src/infrastructure/repositories/prisma-recipient-directory.js";
+import { PrismaAvailabilityRepository } from "../../src/infrastructure/repositories/prisma-availability.repository.js";
+import { MemoryPhotoStorage } from "../../src/infrastructure/photos/memory-photo-storage.js";
 import {
   createRateLimiters,
   noRateLimits,
@@ -61,6 +66,10 @@ export function buildApp(
     adminQueries: new PrismaAdminQueryService(),
     accountRepository: accounts,
     sessionStore: accounts,
+    availabilityRepository: new PrismaAvailabilityRepository(),
+    // UTC, so the default hours (8:00 to 20:00) are easy to aim at with jobAt().
+    scheduling: { timeZone: "UTC" },
+    photoStorage: new MemoryPhotoStorage(),
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",
     trustProxy: options.trustProxy ?? 0,
@@ -71,6 +80,36 @@ export function buildApp(
 }
 
 export { createRateLimiters };
+
+/** An app that keeps its emails in memory. Await `mail.settled()` before checking `mail.sent`. */
+export function buildMailingApp() {
+  const sender = new MemoryEmailSender();
+  const notifications = new EmailNotifications(
+    sender,
+    new PrismaRecipientDirectory(),
+    { appUrl: "https://servo.test", timeZone: "UTC" },
+    (error) => {
+      throw error;
+    },
+  );
+  const app = buildApp({ overrides: { notifications } });
+  const mail = {
+    /** Waits for emails still on their way, then forgets everything sent so far. */
+    async reset() {
+      await notifications.idle();
+      sender.clear();
+    },
+    async settled() {
+      await notifications.idle();
+      return sender.sent;
+    },
+    async to(address: string) {
+      await notifications.idle();
+      return sender.to(address);
+    },
+  };
+  return { app, mail };
+}
 
 /** Empties every table (the guard in global-setup makes sure this is a test database). */
 export async function resetDatabase(): Promise<void> {
@@ -93,10 +132,31 @@ export async function signUp(app: Express, role: "CUSTOMER" | "PROVIDER", name =
   return { cookie, email, user: res.body.data };
 }
 
+/** Admins can't sign up: promote an account in the database, then sign in again for an admin session. */
+export async function signUpAdmin(app: Express, name = "Ada Admin") {
+  const account = await signUp(app, "CUSTOMER", name);
+  await prisma.user.update({ where: { email: account.email }, data: { role: "ADMIN" } });
+  const res = await request(app).post("/api/auth/login").send({ email: account.email, password: "password123" });
+  if (res.status !== 200) throw new Error(`admin sign-in failed: ${res.status}`);
+  const cookie = res.headers["set-cookie"]?.[0]?.split(";")[0] as string;
+  return { ...account, cookie };
+}
+
 export async function createCategory(slug = "cleaning") {
   return prisma.category.create({ data: { name: slug[0].toUpperCase() + slug.slice(1), slug } });
 }
 
 export const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+
+/**
+ * A start time `days` from today at hour:minute UTC: inside the default working hours
+ * (8:00 to 20:00 UTC in tests), unlike inDays(), which is whatever time it is now.
+ */
+export function jobAt(days: number, hour = 10, minute = 0): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  date.setUTCHours(hour, minute, 0, 0);
+  return date.toISOString();
+}
 
 export { prisma, request };

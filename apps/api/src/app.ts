@@ -18,6 +18,18 @@ import type {
   ListingReportRepository,
 } from "./application/ports/rental-repositories.port.js";
 import type { RentalQueryService } from "./application/ports/rental-query.port.js";
+import type { AvailabilityRepository, SchedulingSettings } from "./application/ports/availability.port.js";
+import type { PhotoStorage } from "./application/ports/photo-storage.port.js";
+import {
+  AddTimeOff,
+  GetMyAvailability,
+  GetServiceAvailability,
+  RemoveTimeOff,
+  SetWorkingHours,
+} from "./application/use-cases/availability/availability.use-cases.js";
+import { UploadPhoto } from "./application/use-cases/photos/upload-photo.use-case.js";
+import { PhotoController } from "./presentation/controllers/photo.controller.js";
+import { createUploadRoutes } from "./presentation/routes/photo.routes.js";
 import type { AdminQueryService, ModerationRepository } from "./application/ports/admin.port.js";
 import {
   GetAdminHost,
@@ -33,6 +45,14 @@ import {
 } from "./application/use-cases/admin/admin.use-cases.js";
 import { AdminController } from "./presentation/controllers/admin.controller.js";
 import { createAdminRoutes } from "./presentation/routes/admin.routes.js";
+import {
+  CategoryAdmin,
+  CreateCategory,
+  DeleteCategory,
+  ListAdminCategories,
+  ReorderCategories,
+  UpdateCategory,
+} from "./application/use-cases/admin/category.use-cases.js";
 import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
 import { RegisterUser } from "./application/use-cases/auth/register-user.use-case.js";
 import { LoginUser } from "./application/use-cases/auth/login-user.use-case.js";
@@ -52,6 +72,13 @@ import { ListMyBookings } from "./application/use-cases/bookings/list-my-booking
 import { GetBooking } from "./application/use-cases/bookings/get-booking.use-case.js";
 import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
 import { CreateReview } from "./application/use-cases/reviews/create-review.use-case.js";
+import {
+  DeleteReview,
+  EditReview,
+  RemoveReviewReply,
+  ReplyToReview,
+  ReviewChanges,
+} from "./application/use-cases/reviews/change-review.use-cases.js";
 import { ListProviderReviews } from "./application/use-cases/reviews/list-provider-reviews.use-case.js";
 import { GetHighlights } from "./application/use-cases/catalog/get-highlights.use-case.js";
 import {
@@ -92,6 +119,7 @@ import {
 import { createOptionalAuth, createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import type { AccountRepository } from "./application/ports/account-repository.port.js";
 import type { SessionStore } from "./application/ports/session-store.port.js";
+import { noNotifications, type Notifications } from "./application/notifications/notifier.js";
 import { ChangePassword, DeleteAccount, UpdateAccount } from "./application/use-cases/account/account.use-cases.js";
 import { createExpressApp } from "./infrastructure/http/create-express-app.js";
 import type { RateLimiters } from "./presentation/middleware/rate-limit.middleware.js";
@@ -120,6 +148,12 @@ export interface AppDependencies {
   adminQueries: AdminQueryService;
   accountRepository: AccountRepository;
   sessionStore: SessionStore;
+  availabilityRepository: AvailabilityRepository;
+  /** Time zone of providers' working hours, and (for tests) a fixed clock. */
+  scheduling: SchedulingSettings;
+  photoStorage: PhotoStorage;
+  /** Set when photos are stored on this machine, so the API serves them at /api/photos. */
+  photoDirectory?: string;
   auth: {
     cookieName: string;
     cookieMaxAgeMs: number;
@@ -132,6 +166,8 @@ export interface AppDependencies {
   logger: Logger;
   /** Defaults to writing unexpected errors to the log. */
   errorReporter?: ErrorReporter;
+  /** Emails about bookings, stays and moderation. Defaults to sending none. */
+  notifications?: Notifications;
 }
 
 export function createApp(deps: AppDependencies): Express {
@@ -156,7 +192,10 @@ export function createApp(deps: AppDependencies): Express {
     rentalQueries,
     moderationRepository,
     adminQueries,
+    availabilityRepository,
+    scheduling,
   } = deps;
+  const notifications = deps.notifications ?? noNotifications;
 
   // Presentation controllers & middleware
   const healthController = new HealthController({
@@ -186,6 +225,7 @@ export function createApp(deps: AppDependencies): Express {
     getProvider: new GetProvider(catalogQueries),
     listProviderReviews: new ListProviderReviews(catalogQueries),
     getHighlights: new GetHighlights(catalogQueries),
+    getServiceAvailability: new GetServiceAvailability(serviceRepository, availabilityRepository, scheduling),
   });
   const workspaceController = new ProviderWorkspaceController({
     getMyProviderProfile: new GetMyProviderProfile(providerRepository, catalogQueries),
@@ -193,13 +233,35 @@ export function createApp(deps: AppDependencies): Express {
     createService: new CreateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
     updateService: new UpdateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
     deleteService: new DeleteService(providerRepository, serviceRepository),
+    getMyAvailability: new GetMyAvailability(providerRepository, availabilityRepository, scheduling),
+    setWorkingHours: new SetWorkingHours(providerRepository, availabilityRepository, scheduling),
+    addTimeOff: new AddTimeOff(providerRepository, availabilityRepository, scheduling),
+    removeTimeOff: new RemoveTimeOff(providerRepository, availabilityRepository, scheduling),
   });
+  const reviewChanges = new ReviewChanges(
+    providerRepository,
+    bookingRepository,
+    reviewRepository,
+    bookingQueries,
+    notifications,
+  );
   const bookingController = new BookingController({
-    createBooking: new CreateBooking(serviceRepository, bookingRepository, bookingQueries),
+    createBooking: new CreateBooking(
+      serviceRepository,
+      bookingRepository,
+      bookingQueries,
+      availabilityRepository,
+      scheduling,
+      notifications,
+    ),
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
     getBooking: new GetBooking(providerRepository, bookingQueries),
-    performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries),
-    createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries),
+    performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries, notifications),
+    createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries, notifications),
+    editReview: new EditReview(reviewChanges),
+    deleteReview: new DeleteReview(reviewChanges),
+    replyToReview: new ReplyToReview(reviewChanges),
+    removeReviewReply: new RemoveReviewReply(reviewChanges),
   });
   const rentalController = new RentalController({
     getMyHostProfile: new GetMyHostProfile(rentalQueries),
@@ -211,25 +273,31 @@ export function createApp(deps: AppDependencies): Express {
     deleteListing: new DeleteListing(hostRepository, listingRepository),
     searchListings: new SearchListings(rentalQueries),
     getListing: new GetListing(hostRepository, rentalQueries, listingReportRepository),
-    requestStay: new RequestStay(listingRepository, rentalRepository, rentalQueries),
+    requestStay: new RequestStay(listingRepository, rentalRepository, rentalQueries, notifications),
     listMyRentals: new ListMyRentals(hostRepository, rentalQueries),
     getRental: new GetRental(rentalQueries),
-    performRentalAction: new PerformRentalAction(rentalRepository, listingRepository, rentalQueries),
+    performRentalAction: new PerformRentalAction(rentalRepository, listingRepository, rentalQueries, notifications),
     reviewStay: new ReviewStay(rentalRepository, stayReviewRepository, rentalQueries),
     listRoomReviews: new ListRoomReviews(rentalQueries),
     reportListing: new ReportListing(listingRepository, listingReportRepository),
   });
+  const categoryAdmin = new CategoryAdmin(categoryRepository, adminQueries);
   const adminController = new AdminController({
     getSummary: new GetAdminSummary(adminQueries),
     listReportedRooms: new ListReportedRooms(adminQueries),
     getRoom: new GetAdminRoom(adminQueries),
-    moderateRoom: new ModerateRoom(moderationRepository, adminQueries),
+    moderateRoom: new ModerateRoom(moderationRepository, adminQueries, notifications),
     listHosts: new ListHosts(adminQueries),
     getHost: new GetAdminHost(adminQueries),
-    moderateHost: new ModerateHost(moderationRepository, adminQueries),
+    moderateHost: new ModerateHost(moderationRepository, adminQueries, notifications),
     listProviders: new ListAdminProviders(adminQueries),
     getProvider: new GetAdminProvider(adminQueries),
     moderateProvider: new ModerateProvider(moderationRepository, adminQueries),
+    listCategories: new ListAdminCategories(categoryAdmin),
+    createCategory: new CreateCategory(categoryAdmin),
+    updateCategory: new UpdateCategory(categoryAdmin),
+    deleteCategory: new DeleteCategory(categoryAdmin),
+    reorderCategories: new ReorderCategories(categoryAdmin),
   });
   const rentalRouteDeps = {
     controller: rentalController,
@@ -263,6 +331,11 @@ export function createApp(deps: AppDependencies): Express {
     roomRoutes: createRoomRoutes(rentalRouteDeps),
     rentalRoutes: createRentalRoutes(rentalRouteDeps),
     adminRoutes: createAdminRoutes({ controller: adminController, adminOnly: [requireAuth, requireRole(UserRole.ADMIN)] }),
+    uploadRoutes: createUploadRoutes({
+      controller: new PhotoController({ uploadPhoto: new UploadPhoto(deps.photoStorage) }),
+      requireAuth,
+      uploadRateLimit: deps.rateLimiters.upload,
+    }),
   });
 
   // Infrastructure Express application
@@ -271,6 +344,7 @@ export function createApp(deps: AppDependencies): Express {
     corsOrigin: deps.corsOrigin,
     trustProxy: deps.trustProxy,
     apiRateLimit: deps.rateLimiters.api,
+    photoDirectory: deps.photoDirectory,
     logger: deps.logger,
     errorReporter: deps.errorReporter ?? logErrorReporter(deps.logger),
   });

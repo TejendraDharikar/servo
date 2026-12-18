@@ -1,4 +1,5 @@
 import type { BookingAction, BookingDto } from "@servo/contracts";
+import { noNotifications, type Notifications } from "../../notifications/notifier.js";
 import type { UseCase } from "../../common/use-case.interface.js";
 import type { BookingRepository } from "../../ports/booking-repository.port.js";
 import type { BookingQueryService } from "../../ports/booking-query.port.js";
@@ -21,6 +22,7 @@ export class PerformBookingAction implements PerformBookingActionUseCase {
     private readonly providers: ProviderRepository,
     private readonly bookings: BookingRepository,
     private readonly bookingQueries: BookingQueryService,
+    private readonly notifications: Notifications = noNotifications,
   ) {}
 
   async execute({ userId, bookingId, action }: PerformBookingActionInput): Promise<BookingDto> {
@@ -31,13 +33,19 @@ export class PerformBookingAction implements PerformBookingActionUseCase {
     const previousStatus = booking.status;
     booking.perform(action, actor);
 
-    const saved = await this.bookings.saveStatusChange(booking, previousStatus);
-    if (!saved) {
+    const result = await this.bookings.saveStatusChange(booking, previousStatus);
+    if (result === "stale") {
       throw new ConflictError("This booking was just updated by someone else. Refresh and try again.");
+    }
+    if (result === "unavailable") {
+      throw new ConflictError(
+        "You already have a job at that time. Decline this request, or cancel the other job first.",
+      );
     }
 
     const view = await this.bookingQueries.getById(booking.id);
     if (!view) throw new NotFoundError("Booking");
+    this.notifications.bookingChanged(view, action, actor);
     return withAllowedActions(view, actor);
   }
 }

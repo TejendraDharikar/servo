@@ -32,6 +32,12 @@ const ACTION_LABEL: Record<AdminActionType, string> = {
   RESTORE_HOST: "Restored hosting",
   VERIFY_PROVIDER: "Verified the pro",
   UNVERIFY_PROVIDER: "Removed verification",
+  CREATE_CATEGORY: "Added a category",
+  UPDATE_CATEGORY: "Changed a category",
+  HIDE_CATEGORY: "Hid a category",
+  SHOW_CATEGORY: "Showed a category again",
+  DELETE_CATEGORY: "Deleted a category",
+  REORDER_CATEGORIES: "Reordered categories",
 };
 
 export function ModerationHistory({ items }: { items: AdminActionDto[] }) {

@@ -8,6 +8,7 @@ import type { ServiceRepository } from "../../ports/service-repository.port.js";
 import { Service } from "../../../domain/entities/service.entity.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 import { ValidationError } from "../../../domain/errors/validation.error.js";
+import { DEFAULT_JOB_MINUTES } from "../../../domain/scheduling/availability.js";
 import { requireProviderForUser } from "../providers/require-provider.js";
 
 export type CreateServiceInput = CreateServiceRequest & { userId: string };
@@ -25,8 +26,8 @@ export class CreateService implements CreateServiceUseCase {
   async execute({ userId, ...input }: CreateServiceInput): Promise<ServiceDto> {
     const provider = await requireProviderForUser(this.providers, userId);
 
-    if (!(await this.categories.exists(input.categoryId))) {
-      throw new ValidationError("Unknown category.");
+    if (!(await this.categories.isOpen(input.categoryId))) {
+      throw new ValidationError("Choose one of the listed categories.");
     }
 
     const now = new Date();
@@ -37,7 +38,7 @@ export class CreateService implements CreateServiceUseCase {
       name: input.name,
       description: input.description ?? null,
       price: input.price,
-      durationEstimate: input.durationEstimate ?? null,
+      durationMinutes: input.durationMinutes ?? DEFAULT_JOB_MINUTES,
       imageUrl: input.imageUrl ?? null,
       isActive: true,
       createdAt: now,

@@ -9,6 +9,8 @@ export interface RateLimiters {
   login: RequestHandler;
   /** Account creation. */
   register: RequestHandler;
+  /** Photo uploads: each one is stored, so keep a lid on them. */
+  upload: RequestHandler;
 }
 
 const MINUTE = 60 * 1000;
@@ -38,6 +40,7 @@ export function createRateLimiters(): RateLimiters {
       skipSuccessfulRequests: true,
     }),
     register: limiter(30, 60 * MINUTE, "Too many accounts created from this network. Try again later."),
+    upload: limiter(60, 60 * MINUTE, "Too many photos uploaded. Try again in an hour."),
   };
 }
 
@@ -46,4 +49,5 @@ export const noRateLimits: RateLimiters = {
   api: (_req, _res, next) => next(),
   login: (_req, _res, next) => next(),
   register: (_req, _res, next) => next(),
+  upload: (_req, _res, next) => next(),
 };

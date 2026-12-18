@@ -4,12 +4,19 @@ import type { UpdateMyProviderProfileUseCase } from "../../application/use-cases
 import type { CreateServiceUseCase } from "../../application/use-cases/services/create-service.use-case.js";
 import type { UpdateServiceUseCase } from "../../application/use-cases/services/update-service.use-case.js";
 import type { DeleteServiceUseCase } from "../../application/use-cases/services/delete-service.use-case.js";
+import type {
+  AddTimeOffUseCase,
+  GetMyAvailabilityUseCase,
+  RemoveTimeOffUseCase,
+  SetWorkingHoursUseCase,
+} from "../../application/use-cases/availability/availability.use-cases.js";
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
 import {
   createServiceSchema,
   updateProviderProfileSchema,
   updateServiceSchema,
 } from "../validators/catalog.validators.js";
+import { addTimeOffSchema, setWorkingHoursSchema } from "../validators/availability.validators.js";
 import { sendSuccess } from "../responses/api-response.helper.js";
 
 interface ProviderWorkspaceControllerDependencies {
@@ -18,6 +25,10 @@ interface ProviderWorkspaceControllerDependencies {
   createService: CreateServiceUseCase;
   updateService: UpdateServiceUseCase;
   deleteService: DeleteServiceUseCase;
+  getMyAvailability: GetMyAvailabilityUseCase;
+  setWorkingHours: SetWorkingHoursUseCase;
+  addTimeOff: AddTimeOffUseCase;
+  removeTimeOff: RemoveTimeOffUseCase;
 }
 
 function currentUserId(req: Request): string {
@@ -25,7 +36,7 @@ function currentUserId(req: Request): string {
   return req.auth.sub;
 }
 
-/** Endpoints a signed-in provider uses to manage their own profile and services. */
+/** Endpoints a signed-in provider uses to manage their own profile, services and schedule. */
 export class ProviderWorkspaceController {
   constructor(private readonly deps: ProviderWorkspaceControllerDependencies) {}
 
@@ -76,6 +87,47 @@ export class ProviderWorkspaceController {
     try {
       await this.deps.deleteService.execute({ userId: currentUserId(req), serviceId: String(req.params.id) });
       sendSuccess(res, { message: "Service deleted." });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getMyAvailability = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const data = await this.deps.getMyAvailability.execute({ userId: currentUserId(req) });
+      sendSuccess(res, { data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  setWorkingHours = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { hours } = setWorkingHoursSchema.parse(req.body);
+      const data = await this.deps.setWorkingHours.execute({ userId: currentUserId(req), hours });
+      sendSuccess(res, { message: "Working hours saved.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  addTimeOff = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const input = addTimeOffSchema.parse(req.body);
+      const data = await this.deps.addTimeOff.execute({ userId: currentUserId(req), ...input });
+      sendSuccess(res, { statusCode: 201, message: "Time off added.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  removeTimeOff = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const data = await this.deps.removeTimeOff.execute({
+        userId: currentUserId(req),
+        timeOffId: String(req.params.id),
+      });
+      sendSuccess(res, { message: "Time off removed.", data });
     } catch (error) {
       next(error);
     }
