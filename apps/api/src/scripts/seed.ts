@@ -20,10 +20,11 @@ async function main(): Promise<void> {
   const passwordHash = await new BcryptPasswordHasher().hash(password);
 
   const categoryIds = new Map<string, string>();
-  for (const category of seedData.categories) {
+  for (const [position, category] of seedData.categories.entries()) {
+    // New categories take their place in the list; existing ones keep the order an admin gave them.
     const record = await prisma.category.upsert({
       where: { slug: category.slug },
-      create: category,
+      create: { ...category, sortOrder: position },
       update: category,
     });
     categoryIds.set(category.slug, record.id);

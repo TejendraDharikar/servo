@@ -151,6 +151,11 @@ model Category {
   slug        String  @unique
   description String?
   iconName    String?
+  /// Position in category lists, smallest first; admins reorder them.
+  sortOrder   Int     @default(0)
+  /// Hidden categories aren't listed and can't be chosen for new services;
+  /// services already in one keep it.
+  isHidden    Boolean @default(false)
 
   services Service[]
 
@@ -427,10 +432,16 @@ enum AdminActionType {
   RESTORE_HOST
   VERIFY_PROVIDER
   UNVERIFY_PROVIDER
+  CREATE_CATEGORY
+  UPDATE_CATEGORY
+  HIDE_CATEGORY
+  SHOW_CATEGORY
+  DELETE_CATEGORY
+  REORDER_CATEGORIES
 }
 
-/// Audit trail of moderation: who did what, to which room, host or provider, and why.
-/// Targets are plain ids (no foreign keys) so the history outlives deleted rooms.
+/// Audit trail of moderation: who did what, to which room, host, provider or category, and why.
+/// Targets are plain ids (no foreign keys) so the history outlives deleted rooms and categories.
 model AdminAction {
   id         String          @id @default(uuid())
   adminId    String
@@ -439,6 +450,7 @@ model AdminAction {
   listingId  String?
   hostId     String?
   providerId String?
+  categoryId String?
   note       String?
 
   createdAt DateTime @default(now())
@@ -446,4 +458,5 @@ model AdminAction {
   @@index([listingId, createdAt])
   @@index([hostId, createdAt])
   @@index([providerId, createdAt])
+  @@index([categoryId, createdAt])
 }

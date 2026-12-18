@@ -9,7 +9,8 @@
 // (picking an offered start time), reviews (edited, replied to and deleted), room rentals
 // (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
-// (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host.
+// (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host,
+// and adding, hiding and deleting a category.
 // It creates its own provider, service and customer (unique emails); from the seed it only
 // needs the categories (a fresh stack: docker compose --profile seed run --build --rm seed).
 // Those accounts stay in the database: run it against local or test stacks only.
@@ -685,6 +686,50 @@ async function moderation({ hostToken, customerToken, roomId }) {
   check("pro is verified", (await waitFor("Verified the pro")) && (await waitFor("Remove verification")));
   const pro = await getJson(`/providers/${proId}`);
   check("customers see the verified pro", pro.data?.isVerified === true);
+
+  await categories(adminToken);
+}
+
+/** Clicks the button labelled `text` in the list row that contains `rowText`. */
+function clickInRow(rowText, text) {
+  return evaluate(`(() => {
+    const row = [...document.querySelectorAll("li")].find((li) => li.innerText.includes(${JSON.stringify(rowText)}));
+    const button = row && [...row.querySelectorAll("button")].find((b) => b.innerText.trim() === ${JSON.stringify(text)});
+    if (!button) throw new Error("no " + ${JSON.stringify(text)} + " button in the row for " + ${JSON.stringify(rowText)});
+    button.click();
+    return true;
+  })()`);
+}
+
+async function categories(adminToken) {
+  const name = `Smoke Gardening ${stamp}`;
+  const publicNames = async () => ((await getJson("/categories")).data ?? []).map((c) => c.name);
+
+  await goto("/admin/categories");
+  await waitFor("All categories");
+  await clickButton("Add category");
+  await waitFor(`!!document.querySelector("#new-category-name")`, { expression: true });
+  await fill("#new-category-name", name);
+  await evaluate(`document.querySelector('button[aria-label="Leaf"]').click()`);
+  await clickButton("Add category", "form");
+  check("admin adds a category", await waitFor(`/smoke-gardening-${stamp}`));
+
+  // The home page caches its category list; adding one refreshes it straight away.
+  await goto("/");
+  check("the new category is on the home page at once", await waitFor(name));
+
+  await goto("/admin/categories");
+  await waitFor(name);
+  await clickInRow(name, "Hide");
+  check("admin hides the category", await waitFor("Hid a category"));
+  check("a hidden category leaves the public list", !(await publicNames()).includes(name));
+
+  await clickInRow(name, "Delete");
+  await waitFor(`Delete ${name}?`);
+  await clickButton("Delete category", '[data-slot="dialog-content"]');
+  check("admin deletes the empty category", await waitFor("Deleted a category"));
+  const { categories: left } = await apiAs(adminToken, "GET", "/admin/categories");
+  check("the deleted category is gone", !left.some((c) => c.name === name));
 }
 
 // ---------- account settings ----------

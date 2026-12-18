@@ -1,24 +1,7 @@
 import Link from "next/link";
-import {
-  Sparkles,
-  Wrench,
-  Zap,
-  Paintbrush,
-  Tv,
-  Truck,
-  ArrowRight,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { CategoryDto } from "@servo/contracts";
-
-const ICON_MAP: Record<string, LucideIcon> = {
-  Sparkles,
-  Wrench,
-  Zap,
-  Paintbrush,
-  Tv,
-  Truck,
-};
+import { CategoryIconImage } from "@/components/ui/category-icon";
 
 interface CategoryCardProps {
   category: CategoryDto;
@@ -27,8 +10,6 @@ interface CategoryCardProps {
 }
 
 export function CategoryCard({ category, isActive = false, onClick }: CategoryCardProps) {
-  const Icon = (category.iconName && ICON_MAP[category.iconName]) || Wrench;
-
   const content = (
     <div
       className={`group relative flex flex-col justify-between rounded-xl border p-5 transition-all duration-200 cursor-pointer ${
@@ -45,7 +26,7 @@ export function CategoryCard({ category, isActive = false, onClick }: CategoryCa
               : "bg-brand-lavender text-brand-primary group-hover:bg-brand-primary group-hover:text-white"
           }`}
         >
-          <Icon className="h-6 w-6 transition-transform group-hover:scale-110" />
+          <CategoryIconImage name={category.iconName} className="h-6 w-6 transition-transform group-hover:scale-110" />
         </div>
         <span className="text-xs font-medium text-brand-muted">
           {category.serviceCount} {category.serviceCount === 1 ? "service" : "services"}

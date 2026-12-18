@@ -92,6 +92,35 @@ export type CategoryDto = {
 
 export type CategoryRef = Pick<CategoryDto, "id" | "name" | "slug">;
 
+/** Icons an admin can give a category. The web app has a picture for each; anything else shows a wrench. */
+export const CATEGORY_ICONS = [
+  "Sparkles",
+  "Wrench",
+  "Zap",
+  "Paintbrush",
+  "Tv",
+  "Truck",
+  "Hammer",
+  "Droplets",
+  "Leaf",
+  "Bug",
+  "Snowflake",
+  "KeyRound",
+  "Shirt",
+  "Scissors",
+  "PawPrint",
+  "Baby",
+  "Car",
+  "Laptop",
+  "Camera",
+  "BookOpen",
+  "Dumbbell",
+  "House",
+  "Sofa",
+  "Utensils",
+] as const;
+export type CategoryIcon = (typeof CATEGORY_ICONS)[number];
+
 export type ServiceProviderRef = {
   id: string;
   name: string;
@@ -633,7 +662,13 @@ export type AdminActionType =
   | "SUSPEND_HOST"
   | "RESTORE_HOST"
   | "VERIFY_PROVIDER"
-  | "UNVERIFY_PROVIDER";
+  | "UNVERIFY_PROVIDER"
+  | "CREATE_CATEGORY"
+  | "UPDATE_CATEGORY"
+  | "HIDE_CATEGORY"
+  | "SHOW_CATEGORY"
+  | "DELETE_CATEGORY"
+  | "REORDER_CATEGORIES";
 
 export type AdminSummaryDto = {
   openReports: number;
@@ -749,3 +784,41 @@ export type AdminProviderDetailDto = {
 export type ModerationReasonRequest = { reason: string };
 /** Restoring, dismissing, verifying: an optional note for the audit trail. */
 export type ModerationNoteRequest = { note?: string | null };
+
+// ---------- Admin: categories ----------
+
+export type AdminCategoryDto = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  iconName: string | null;
+  sortOrder: number;
+  /** Hidden categories aren't listed and can't be chosen for new services. */
+  isHidden: boolean;
+  /** Every service in it, paused ones included. It can be deleted only when this is 0. */
+  servicesCount: number;
+  /** Services customers can book right now. */
+  activeServicesCount: number;
+};
+
+export type AdminCategoriesDto = {
+  /** All categories, hidden ones included, in their public order. */
+  categories: AdminCategoryDto[];
+  /** Recent category changes, newest first. Each note names the category, so it reads after a delete. */
+  history: AdminActionDto[];
+};
+
+/** POST /admin/categories. Without a slug, one is made from the name. */
+export type CreateCategoryRequest = {
+  name: string;
+  slug?: string;
+  description?: string | null;
+  iconName?: CategoryIcon | null;
+};
+
+/** PATCH /admin/categories/:id: only the fields given change. */
+export type UpdateCategoryRequest = Partial<CreateCategoryRequest> & { isHidden?: boolean };
+
+/** PUT /admin/categories/order: every category id, in the new order. */
+export type ReorderCategoriesRequest = { ids: string[] };

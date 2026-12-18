@@ -29,8 +29,13 @@ export class UpdateService implements UpdateServiceUseCase {
       throw new NotFoundError("Service");
     }
 
-    if (changes.categoryId && !(await this.categories.exists(changes.categoryId))) {
-      throw new ValidationError("Unknown category.");
+    // A hidden category takes no new services, but one already in it may stay.
+    if (
+      changes.categoryId &&
+      changes.categoryId !== service.categoryId &&
+      !(await this.categories.isOpen(changes.categoryId))
+    ) {
+      throw new ValidationError("Choose one of the listed categories.");
     }
 
     service.update(changes);

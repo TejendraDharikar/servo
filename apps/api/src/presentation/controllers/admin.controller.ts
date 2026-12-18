@@ -14,10 +14,20 @@ import type {
   ProviderModerationAction,
   RoomModerationAction,
 } from "../../application/use-cases/admin/admin.use-cases.js";
+import type {
+  CreateCategory,
+  DeleteCategory,
+  ListAdminCategories,
+  ReorderCategories,
+  UpdateCategory,
+} from "../../application/use-cases/admin/category.use-cases.js";
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
 import { sendSuccess } from "../responses/api-response.helper.js";
 import {
+  createCategorySchema,
   hostListQuerySchema,
+  reorderCategoriesSchema,
+  updateCategorySchema,
   moderationNoteSchema,
   moderationReasonSchema,
   providerListQuerySchema,
@@ -35,6 +45,11 @@ export interface AdminControllerDependencies {
   listProviders: ListAdminProviders;
   getProvider: GetAdminProvider;
   moderateProvider: ModerateProvider;
+  listCategories: ListAdminCategories;
+  createCategory: CreateCategory;
+  updateCategory: UpdateCategory;
+  deleteCategory: DeleteCategory;
+  reorderCategories: ReorderCategories;
 }
 
 function adminId(req: Request): string {
@@ -131,4 +146,39 @@ export class AdminController {
       req.log.info({ adminAction: action, providerId }, "Admin moderated a provider");
       sendSuccess(res, { message: PROVIDER_MESSAGES[action], data });
     });
+
+  listCategories = handle(async (_req, res) => {
+    sendSuccess(res, { data: await this.deps.listCategories.execute() });
+  });
+
+  createCategory = handle(async (req, res) => {
+    const input = createCategorySchema.parse(req.body);
+    const data = await this.deps.createCategory.execute({ adminId: adminId(req), ...input });
+    req.log.info({ adminAction: "create-category", categoryId: data.id }, "Admin created a category");
+    sendSuccess(res, { statusCode: 201, message: "Category added.", data });
+  });
+
+  updateCategory = handle(async (req, res) => {
+    const categoryId = String(req.params.id);
+    const changes = updateCategorySchema.parse(req.body);
+    const data = await this.deps.updateCategory.execute({ adminId: adminId(req), categoryId, ...changes });
+    req.log.info({ adminAction: "update-category", categoryId }, "Admin changed a category");
+    const message =
+      changes.isHidden === true ? "Category hidden." : changes.isHidden === false ? "Category shown again." : "Category saved.";
+    sendSuccess(res, { message, data });
+  });
+
+  deleteCategory = handle(async (req, res) => {
+    const categoryId = String(req.params.id);
+    await this.deps.deleteCategory.execute({ adminId: adminId(req), categoryId });
+    req.log.info({ adminAction: "delete-category", categoryId }, "Admin deleted a category");
+    sendSuccess(res, { message: "Category deleted.", data: { deleted: true } });
+  });
+
+  reorderCategories = handle(async (req, res) => {
+    const { ids } = reorderCategoriesSchema.parse(req.body);
+    const data = await this.deps.reorderCategories.execute({ adminId: adminId(req), ids });
+    req.log.info({ adminAction: "reorder-categories" }, "Admin reordered categories");
+    sendSuccess(res, { message: "Order saved.", data });
+  });
 }

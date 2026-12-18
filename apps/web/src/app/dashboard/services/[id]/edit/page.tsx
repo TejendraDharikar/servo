@@ -26,6 +26,7 @@ export default function EditServicePage({ params }: { params: Promise<{ id: stri
       ) : (
         <Panel title={`Edit “${service.name}”`}>
           <ServiceForm
+            currentCategory={service.category}
             defaultValues={{
               categoryId: service.category.id,
               name: service.name,
