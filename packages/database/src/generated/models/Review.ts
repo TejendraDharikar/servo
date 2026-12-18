@@ -41,6 +41,9 @@ export type ReviewMinAggregateOutputType = {
   bookingId: string | null
   rating: number | null
   comment: string | null
+  editedAt: Date | null
+  reply: string | null
+  repliedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +55,9 @@ export type ReviewMaxAggregateOutputType = {
   bookingId: string | null
   rating: number | null
   comment: string | null
+  editedAt: Date | null
+  reply: string | null
+  repliedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,6 +69,9 @@ export type ReviewCountAggregateOutputType = {
   bookingId: number
   rating: number
   comment: number
+  editedAt: number
+  reply: number
+  repliedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,6 +93,9 @@ export type ReviewMinAggregateInputType = {
   bookingId?: true
   rating?: true
   comment?: true
+  editedAt?: true
+  reply?: true
+  repliedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -95,6 +107,9 @@ export type ReviewMaxAggregateInputType = {
   bookingId?: true
   rating?: true
   comment?: true
+  editedAt?: true
+  reply?: true
+  repliedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +121,9 @@ export type ReviewCountAggregateInputType = {
   bookingId?: true
   rating?: true
   comment?: true
+  editedAt?: true
+  reply?: true
+  repliedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -204,6 +222,9 @@ export type ReviewGroupByOutputType = {
   bookingId: string
   rating: number
   comment: string | null
+  editedAt: Date | null
+  reply: string | null
+  repliedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ReviewCountAggregateOutputType | null
@@ -238,6 +259,9 @@ export type ReviewWhereInput = {
   bookingId?: Prisma.StringFilter<"Review"> | string
   rating?: Prisma.IntFilter<"Review"> | number
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
+  editedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  reply?: Prisma.StringNullableFilter<"Review"> | string | null
+  repliedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -252,6 +276,9 @@ export type ReviewOrderByWithRelationInput = {
   bookingId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
+  editedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reply?: Prisma.SortOrderInput | Prisma.SortOrder
+  repliedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.UserOrderByWithRelationInput
@@ -269,6 +296,9 @@ export type ReviewWhereUniqueInput = Prisma.AtLeast<{
   providerId?: Prisma.StringFilter<"Review"> | string
   rating?: Prisma.IntFilter<"Review"> | number
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
+  editedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  reply?: Prisma.StringNullableFilter<"Review"> | string | null
+  repliedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -283,6 +313,9 @@ export type ReviewOrderByWithAggregationInput = {
   bookingId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
+  editedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reply?: Prisma.SortOrderInput | Prisma.SortOrder
+  repliedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ReviewCountOrderByAggregateInput
@@ -302,6 +335,9 @@ export type ReviewScalarWhereWithAggregatesInput = {
   bookingId?: Prisma.StringWithAggregatesFilter<"Review"> | string
   rating?: Prisma.IntWithAggregatesFilter<"Review"> | number
   comment?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  editedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
+  reply?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  repliedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
 }
@@ -310,6 +346,9 @@ export type ReviewCreateInput = {
   id?: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutReviewsInput
@@ -324,6 +363,9 @@ export type ReviewUncheckedCreateInput = {
   bookingId: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -332,6 +374,9 @@ export type ReviewUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
@@ -346,6 +391,9 @@ export type ReviewUncheckedUpdateInput = {
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -357,6 +405,9 @@ export type ReviewCreateManyInput = {
   bookingId: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -365,6 +416,9 @@ export type ReviewUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -376,6 +430,9 @@ export type ReviewUncheckedUpdateManyInput = {
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -402,6 +459,9 @@ export type ReviewCountOrderByAggregateInput = {
   bookingId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  editedAt?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -417,6 +477,9 @@ export type ReviewMaxOrderByAggregateInput = {
   bookingId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  editedAt?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -428,6 +491,9 @@ export type ReviewMinOrderByAggregateInput = {
   bookingId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  editedAt?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -556,6 +622,9 @@ export type ReviewCreateWithoutCustomerInput = {
   id?: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider: Prisma.ProviderCreateNestedOneWithoutReviewsInput
@@ -568,6 +637,9 @@ export type ReviewUncheckedCreateWithoutCustomerInput = {
   bookingId: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -608,6 +680,9 @@ export type ReviewScalarWhereInput = {
   bookingId?: Prisma.StringFilter<"Review"> | string
   rating?: Prisma.IntFilter<"Review"> | number
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
+  editedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  reply?: Prisma.StringNullableFilter<"Review"> | string | null
+  repliedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
 }
@@ -616,6 +691,9 @@ export type ReviewCreateWithoutProviderInput = {
   id?: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutReviewsInput
@@ -628,6 +706,9 @@ export type ReviewUncheckedCreateWithoutProviderInput = {
   bookingId: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -662,6 +743,9 @@ export type ReviewCreateWithoutBookingInput = {
   id?: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutReviewsInput
@@ -674,6 +758,9 @@ export type ReviewUncheckedCreateWithoutBookingInput = {
   providerId: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -698,6 +785,9 @@ export type ReviewUpdateWithoutBookingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
@@ -710,6 +800,9 @@ export type ReviewUncheckedUpdateWithoutBookingInput = {
   providerId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -720,6 +813,9 @@ export type ReviewCreateManyCustomerInput = {
   bookingId: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -728,6 +824,9 @@ export type ReviewUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneRequiredWithoutReviewsNestedInput
@@ -740,6 +839,9 @@ export type ReviewUncheckedUpdateWithoutCustomerInput = {
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -750,6 +852,9 @@ export type ReviewUncheckedUpdateManyWithoutCustomerInput = {
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -760,6 +865,9 @@ export type ReviewCreateManyProviderInput = {
   bookingId: string
   rating: number
   comment?: string | null
+  editedAt?: Date | string | null
+  reply?: string | null
+  repliedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -768,6 +876,9 @@ export type ReviewUpdateWithoutProviderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
@@ -780,6 +891,9 @@ export type ReviewUncheckedUpdateWithoutProviderInput = {
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -790,6 +904,9 @@ export type ReviewUncheckedUpdateManyWithoutProviderInput = {
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -803,6 +920,9 @@ export type ReviewSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   bookingId?: boolean
   rating?: boolean
   comment?: boolean
+  editedAt?: boolean
+  reply?: boolean
+  repliedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -817,6 +937,9 @@ export type ReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   bookingId?: boolean
   rating?: boolean
   comment?: boolean
+  editedAt?: boolean
+  reply?: boolean
+  repliedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -831,6 +954,9 @@ export type ReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   bookingId?: boolean
   rating?: boolean
   comment?: boolean
+  editedAt?: boolean
+  reply?: boolean
+  repliedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -845,11 +971,14 @@ export type ReviewSelectScalar = {
   bookingId?: boolean
   rating?: boolean
   comment?: boolean
+  editedAt?: boolean
+  reply?: boolean
+  repliedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "providerId" | "bookingId" | "rating" | "comment" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
+export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "providerId" | "bookingId" | "rating" | "comment" | "editedAt" | "reply" | "repliedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
 export type ReviewInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
@@ -880,6 +1009,15 @@ export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     bookingId: string
     rating: number
     comment: string | null
+    /**
+     * When the customer last changed the rating or comment; null if never.
+     */
+    editedAt: Date | null
+    /**
+     * The provider's public answer, and when they last wrote it.
+     */
+    reply: string | null
+    repliedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["review"]>
@@ -1314,6 +1452,9 @@ export interface ReviewFieldRefs {
   readonly bookingId: Prisma.FieldRef<"Review", 'String'>
   readonly rating: Prisma.FieldRef<"Review", 'Int'>
   readonly comment: Prisma.FieldRef<"Review", 'String'>
+  readonly editedAt: Prisma.FieldRef<"Review", 'DateTime'>
+  readonly reply: Prisma.FieldRef<"Review", 'String'>
+  readonly repliedAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Review", 'DateTime'>
 }

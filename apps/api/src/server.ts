@@ -26,10 +26,44 @@ import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js"
 import { parseDurationMs } from "./infrastructure/config/duration.js";
 import { createRateLimiters, noRateLimits } from "./presentation/middleware/rate-limit.middleware.js";
 import { createLogger } from "./infrastructure/observability/logger.js";
+import { logErrorReporter } from "./infrastructure/observability/error-reporter.js";
+import {
+  combineReporters,
+  flushSentry,
+  initSentry,
+  reportCrash,
+  sentryErrorReporter,
+} from "./infrastructure/observability/sentry-error-reporter.js";
+import { EmailNotifications } from "./application/notifications/notifier.js";
+import { ResendEmailSender } from "./infrastructure/email/resend-email-sender.js";
+import { LogEmailSender } from "./infrastructure/email/log-email-sender.js";
+import { PrismaRecipientDirectory } from "./infrastructure/repositories/prisma-recipient-directory.js";
+import { PrismaAvailabilityRepository } from "./infrastructure/repositories/prisma-availability.repository.js";
+import path from "node:path";
+import type { PhotoStorage } from "./application/ports/photo-storage.port.js";
+import { LocalPhotoStorage } from "./infrastructure/photos/local-photo-storage.js";
+import { S3PhotoStorage } from "./infrastructure/photos/s3-photo-storage.js";
+import { CloudinaryPhotoStorage, parseCloudinaryUrl } from "./infrastructure/photos/cloudinary-photo-storage.js";
 
 // Composition Root: Wire dependencies
 // Readable logs while developing (pino-pretty is a dev dependency); JSON lines everywhere else.
 const logger = createLogger({ level: env.LOG_LEVEL, pretty: env.NODE_ENV === "development" });
+
+// Unexpected errors always go to the log, and to Sentry as well when it's set up.
+const sentryEnabled = Boolean(env.SENTRY_DSN);
+if (env.SENTRY_DSN) {
+  initSentry({
+    dsn: env.SENTRY_DSN,
+    environment: env.SENTRY_ENVIRONMENT ?? env.NODE_ENV,
+    release: env.SENTRY_RELEASE ?? env.RENDER_GIT_COMMIT,
+  });
+  logger.info("Errors are reported to Sentry");
+} else if (env.NODE_ENV === "production") {
+  logger.warn("SENTRY_DSN is not set: unexpected errors are only written to the log");
+}
+const errorReporter = sentryEnabled
+  ? combineReporters(logErrorReporter(logger), sentryErrorReporter)
+  : logErrorReporter(logger);
 
 const databaseHealthChecker = new PrismaDatabaseHealthChecker();
 const checkDatabaseHealth = new CheckDatabaseHealth(databaseHealthChecker);
@@ -37,6 +71,53 @@ const checkDatabaseHealth = new CheckDatabaseHealth(databaseHealthChecker);
 const tokenTtlMs = parseDurationMs(env.JWT_EXPIRES_IN);
 
 const accounts = new PrismaAccountRepository();
+
+const emailSender =
+  env.RESEND_API_KEY && env.EMAIL_FROM
+    ? new ResendEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM)
+    : new LogEmailSender(logger);
+if (!env.RESEND_API_KEY) logger.warn("RESEND_API_KEY is not set: emails will be logged, not sent");
+const notifications = new EmailNotifications(
+  emailSender,
+  new PrismaRecipientDirectory(),
+  { appUrl: env.APP_URL, timeZone: env.APP_TIME_ZONE },
+  (err, { subject }) => logger.error({ err, subject }, "Email failed to send"),
+);
+
+// Photos: Cloudinary or a bucket when one is configured, else a folder on this machine
+// served by the API.
+let photoStorage: PhotoStorage;
+let photoDirectory: string | undefined;
+const cloudinary = env.CLOUDINARY_URL ? parseCloudinaryUrl(env.CLOUDINARY_URL) : null;
+if (cloudinary) {
+  photoStorage = new CloudinaryPhotoStorage(cloudinary);
+  logger.info({ cloudName: cloudinary.cloudName }, "Photos are stored in Cloudinary");
+} else if (env.S3_BUCKET && env.S3_ENDPOINT && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY && env.PHOTO_PUBLIC_URL) {
+  photoStorage = new S3PhotoStorage({
+    endpoint: env.S3_ENDPOINT,
+    bucket: env.S3_BUCKET,
+    region: env.S3_REGION,
+    accessKeyId: env.S3_ACCESS_KEY_ID,
+    secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+    publicUrl: env.PHOTO_PUBLIC_URL,
+  });
+} else {
+  photoDirectory = path.resolve(env.PHOTO_DIR);
+  photoStorage = new LocalPhotoStorage(
+    photoDirectory,
+    env.PHOTO_PUBLIC_URL ?? `http://localhost:${env.PORT}/api/photos`,
+  );
+  if (env.NODE_ENV === "production") {
+    logger.warn(
+      { photoDirectory },
+      "Neither CLOUDINARY_URL nor S3_BUCKET is set: photos are stored on this machine and are lost if its disk is wiped",
+    );
+    if (!env.PHOTO_PUBLIC_URL) {
+      logger.warn("PHOTO_PUBLIC_URL is not set: photo links point at localhost and won't load for visitors");
+    }
+  }
+}
+
 const app = createApp({
   checkDatabaseHealth,
   userRepository: new PrismaUserRepository(),
@@ -59,6 +140,10 @@ const app = createApp({
   adminQueries: new PrismaAdminQueryService(),
   accountRepository: accounts,
   sessionStore: accounts,
+  availabilityRepository: new PrismaAvailabilityRepository(),
+  scheduling: { timeZone: env.APP_TIME_ZONE },
+  photoStorage,
+  photoDirectory,
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,
     cookieMaxAgeMs: tokenTtlMs,
@@ -68,6 +153,8 @@ const app = createApp({
   trustProxy: env.TRUST_PROXY,
   rateLimiters: env.RATE_LIMIT === "true" ? createRateLimiters() : noRateLimits,
   logger,
+  errorReporter,
+  notifications,
 });
 
 const server = app.listen(env.PORT, () => {
@@ -77,8 +164,9 @@ const server = app.listen(env.PORT, () => {
 // Graceful shutdown handling
 function gracefulShutdown(signal: string) {
   logger.info({ signal }, "Shutting down gracefully");
-  server.close(() => {
+  server.close(async () => {
     logger.info("HTTP server closed");
+    if (sentryEnabled) await flushSentry();
     process.exit(0);
   });
 
@@ -93,11 +181,10 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
 
 // Last line of defence: record crashes before the process exits (Docker then restarts it).
-process.on("unhandledRejection", (reason) => {
-  logger.fatal({ err: reason }, "Unhandled promise rejection");
+async function crash(error: unknown, message: string) {
+  logger.fatal({ err: error }, message);
+  if (sentryEnabled) await reportCrash(error).catch(() => undefined);
   process.exit(1);
-});
-process.on("uncaughtException", (error) => {
-  logger.fatal({ err: error }, "Uncaught exception");
-  process.exit(1);
-});
+}
+process.on("unhandledRejection", (reason) => void crash(reason, "Unhandled promise rejection"));
+process.on("uncaughtException", (error) => void crash(error, "Uncaught exception"));

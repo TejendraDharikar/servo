@@ -67,6 +67,25 @@ services:
       # One proxy (Caddy) in front: trust its X-Forwarded-For for the client IP.
       TRUST_PROXY: "1"
       RATE_LIMIT: ${RATE_LIMIT:-true}
+      # Without a Resend key, emails are written to the API log instead of sent.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      APP_URL: ${PUBLIC_URL:-http://localhost:8080}
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-UTC}
+      # Photos stay in the "photos" volume and are served at /api/photos, unless
+      # CLOUDINARY_URL sends them to Cloudinary or S3_BUCKET to a bucket (Cloudflare R2,
+      # AWS S3; then all the S3_ values are needed).
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
+      # Unexpected errors and crashes also go to Sentry when set.
+      SENTRY_DSN: ${API_SENTRY_DSN:-}
+      PHOTO_PUBLIC_URL: ${PHOTO_PUBLIC_URL:-${PUBLIC_URL:-http://localhost:8080}/api/photos}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+    volumes:
+      - photos:/app/photos
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -79,6 +98,8 @@ services:
       args:
         NEXT_PUBLIC_API_URL: /api
         NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+        # Error tracking in the browser and the web server (a Sentry DSN; off when empty).
+        NEXT_PUBLIC_SENTRY_DSN: ${WEB_SENTRY_DSN:-}
     environment:
       API_INTERNAL_URL: http://api:3001/api
     depends_on:
@@ -101,3 +122,4 @@ services:
 
 volumes:
   db-data:
+  photos:

@@ -39,12 +39,21 @@ host accepts some dates, nobody else can be accepted for the same nights.
 ## What works today
 
 - **Discover:** browse and search services and providers by category, area, price and rating.
-- **Book:** request a date and time; the provider accepts or declines, starts and completes
-  the job; either side can cancel early on.
+- **Book:** pick a date, then one of the start times the provider is free (their working
+  hours, minus time off and jobs they've accepted); the provider accepts or declines, starts
+  and completes the job; either side can cancel early on. A provider can't accept two jobs
+  that overlap.
 - **Review:** after a completed job, the customer rates it from 1 to 5 stars and can add a
-  comment. Reviews appear on the provider's public profile.
-- **Provider dashboard:** profile, services (create, edit, hide, delete), and incoming
-  bookings.
+  comment. Reviews appear on the provider's public profile. The customer can edit or delete
+  their review later (edits are marked), and the provider can reply publicly; each side gets
+  an email about the other's review or reply.
+- **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
+  job takes), working hours and time off, and incoming bookings.
+- **Error tracking:** unexpected errors in the API, the web server and browsers go to Sentry
+  when it's set up (no personal details), and every page sends a Content-Security-Policy.
+- **Photos:** upload profile, service and room photos from your device. They're resized in
+  the browser and stored in Cloudinary or a bucket (Cloudflare R2 or S3), or on the API's
+  disk locally.
 - **Rooms:** search rooms by area, price, stay type, room type and move-in date. Ask a host
   for your dates with a short introduction; they accept or decline, then mark the stay
   started and ended. Either side can cancel before it starts.
@@ -60,7 +69,9 @@ host accepts some dates, nobody else can be accepted for the same nights.
   discriminatory or inappropriate. The host never learns who reported it.
 - **Admin area (`/admin`):** a queue of reported rooms, most reported first. Admins take a
   room down (the host sees why), restore it, or dismiss the reports; verify hosts and pros;
-  and suspend or restore someone's hosting. Every decision is kept in a history.
+  and suspend or restore someone's hosting. They also manage categories: add, rename, reorder,
+  hide (no new services join; existing ones keep working) or delete an empty one. Every
+  decision is kept in a history.
 - **Hosting:** any account can become a host (a short profile and a phone number), list
   rooms (monthly or nightly), hide or edit them, and answer requests.
 - **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.

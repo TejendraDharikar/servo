@@ -24,5 +24,7 @@ export function withAllowedActions(view: BookingView, actor: BookingActor): Book
     ...view,
     allowedActions: Booking.allowedActions(view.status, actor),
     canReview: view.review === null && Booking.canBeReviewed(view.status, actor),
+    canEditReview: view.review !== null && actor === "customer",
+    canReplyToReview: view.review !== null && actor === "provider",
   };
 }

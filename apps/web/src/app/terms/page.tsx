@@ -107,8 +107,9 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Only the customer who booked a job can review it, once it&apos;s done, and both sides of a stay can review
-        it after it ends. Reviews must be honest and about that booking or stay. We may remove reviews that break
-        these terms.
+        it after it ends. Reviews must be honest and about that booking or stay. You can edit or delete your review
+        of a job at any time, and a changed review is marked as edited. The provider can reply publicly under it.
+        Replies follow the same rules, and we may remove reviews or replies that break these terms.
       </p>
     ),
   },

@@ -10,7 +10,7 @@ function toDomain(record: PrismaService): Service {
     name: record.name,
     description: record.description,
     price: Number(record.price),
-    durationEstimate: record.durationEstimate,
+    durationMinutes: record.durationMinutes,
     imageUrl: record.imageUrl,
     isActive: record.isActive,
     createdAt: record.createdAt,
@@ -24,7 +24,7 @@ function toData(service: Service) {
     name: service.name.trim(),
     description: service.description ?? null,
     price: service.price,
-    durationEstimate: service.durationEstimate ?? null,
+    durationMinutes: service.durationMinutes,
     imageUrl: service.imageUrl ?? null,
     isActive: service.isActive,
   };

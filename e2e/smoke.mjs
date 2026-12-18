@@ -4,16 +4,20 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
-// Covers provider onboarding, the booking lifecycle, reviews, room rentals (with the agreement
-// summary and the deposit guide), stay reviews,
+// Fails on any Content-Security-Policy violation the browser reports along the way.
+// Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
+// (picking an offered start time), reviews (edited, replied to and deleted), room rentals
+// (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
-// (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host.
-// It creates its own provider, service and customer (unique emails), so it needs no seed
-// data. Those accounts stay in the database: run it against local or test stacks only.
+// (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host,
+// and adding, hiding and deleting a category.
+// It creates its own provider, service and customer (unique emails); from the seed it only
+// needs the categories (a fresh stack: docker compose --profile seed run --build --rm seed).
+// Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
 
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -83,6 +87,7 @@ async function connect() {
         await new Promise((resolve) => ws.addEventListener("open", resolve, { once: true }));
         ws.addEventListener("message", (event) => {
           const msg = JSON.parse(event.data);
+          if (msg.method) return recordCspViolation(msg);
           const entry = msg.id && pending.get(msg.id);
           if (!entry) return;
           pending.delete(msg.id);
@@ -96,6 +101,20 @@ async function connect() {
     await sleep(200);
   }
   throw new Error(`Chrome did not start (CHROME_BIN=${CHROME})`);
+}
+
+/** CSP violations, from the console ("Refused to ...") and from Chrome's Issues panel. */
+const cspViolations = new Set();
+function recordCspViolation({ method, params }) {
+  if (method === "Log.entryAdded" && /Content Security Policy/i.test(params.entry.text)) {
+    cspViolations.add(params.entry.text.slice(0, 200));
+  }
+  if (method === "Audits.issueAdded" && params.issue.code === "ContentSecurityPolicyIssue") {
+    const details = params.issue.details.contentSecurityPolicyIssueDetails;
+    const where = details?.sourceCodeLocation;
+    const at = where ? ` at ${where.url}:${where.lineNumber + 1}:${where.columnNumber + 1}` : "";
+    cspViolations.add(`${details?.violatedDirective}: ${details?.blockedURL ?? details?.contentSecurityPolicyViolationType}${at}`);
+  }
 }
 
 async function evaluate(expression) {
@@ -167,6 +186,27 @@ function clickButton(text, scope = "") {
   })()`);
 }
 
+/** Puts a file from disk into a file input, as choosing it in the file picker would. */
+async function setFile(selector, path) {
+  const { root } = await send("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  if (!nodeId) throw new Error("missing file input " + selector);
+  await send("DOM.setFileInputFiles", { nodeId, files: [path] });
+}
+
+/** Chooses the first start time offered on the booking form. */
+async function pickFirstSlot() {
+  if (!(await waitFor(`!!document.querySelector('input[name="slot"]')`, { expression: true }))) return false;
+  await evaluate(`document.querySelector('input[name="slot"]').click()`);
+  return true;
+}
+
+// The smallest valid PNG: one transparent pixel.
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64",
+);
+
 const location = () => evaluate("location.pathname + location.search");
 const buttonTexts = () => evaluate(`[...document.querySelectorAll("button")].map((b) => b.innerText.trim())`);
 
@@ -193,13 +233,28 @@ async function providerOnboarding() {
   await waitFor(`!!document.querySelector("#profession")`, { expression: true });
   await fill("#profession", "Window Specialist");
   await fill("#location", "Harbor District");
-  await fill("#avatarUrl", "not a link");
-  await clickButton("Save profile");
-  check("invalid photo link is rejected", await waitFor("Enter a full link starting with https://"));
-  await fill("#avatarUrl", "");
+  const photoPath = join(tmpdir(), `servo-smoke-${stamp}.png`);
+  await writeFile(photoPath, PNG);
+  await setFile("#avatarUrl", photoPath);
+  check("profile photo uploads", await waitFor("Replace photo"));
+  await rm(photoPath, { force: true });
   await fill("#bio", "Streak-free windows since 2015.");
   await clickButton("Save profile");
   check("profile saves", await waitFor("Profile saved."));
+  const avatarUrl = (await apiAs(providerToken, "GET", "/providers/me")).avatarUrl;
+  check("the photo is served", Boolean(avatarUrl) && (await fetch(avatarUrl)).ok, avatarUrl);
+
+  await goto("/dashboard/availability");
+  check("new providers start on the standard hours", await waitFor("You're on the standard hours"));
+  await clickButton("Save hours");
+  check(
+    "working hours save",
+    (await waitFor("Working hours saved.")) && !(await evaluate(`document.body.innerText.includes("You're on the standard hours")`)),
+  );
+  await fill("#timeoff-start", localDate(20));
+  await fill("#timeoff-note", "Smoke holiday");
+  await clickButton("Add time off");
+  check("time off is added", await waitFor("Smoke holiday"));
 
   await goto("/dashboard/services/new");
   await waitFor(`document.querySelectorAll("#categoryId option").length > 1`, { expression: true });
@@ -212,9 +267,9 @@ async function providerOnboarding() {
   await fill("#name", serviceName);
   await fill("#description", "Inside and out, up to 3 floors.");
   await fill("#price", "49.5");
-  await fill("#durationEstimate", "2 hours");
+  await fill("#durationMinutes", "90");
   await clickButton("Publish service");
-  check("service is published", (await waitFor(serviceName)) && (await waitFor("$49.50")));
+  check("service is published", (await waitFor(serviceName)) && (await waitFor("$49.50")) && (await waitFor("1 hr 30 min")));
 
   const listed = await getJson(`/providers?query=${encodeURIComponent("Smoke Provider")}`);
   check("provider appears in the public directory", listed.data.items.some((p) => p.name === "Smoke Provider"));
@@ -245,13 +300,13 @@ async function bookingLifecycle({ providerToken, service }) {
   await signInAs(customerToken);
   await goto(`/services/${service.id}/book`);
   check("booking form shows the service", (await waitFor("Request a booking")) && (await waitFor(serviceName)));
-  await fill("#date", localDate(0));
-  await fill("#time", "00:00");
   await fill("#address", "12 Harbor Lane, Apt 3");
   await clickButton("Send booking request");
-  check("a past time is refused", await waitFor("Choose a time in the future."));
+  check("a date and time are required", (await waitFor("Choose a date.")) && (await waitFor("Choose a start time.")));
+  await fill("#date", localDate(20));
+  check("days off offer no times", await waitFor("Smoke Provider is away that day."));
   await fill("#date", localDate(3));
-  await fill("#time", "10:30");
+  check("free start times are offered", await pickFirstSlot());
   await fill("#details", "Two floors. Dog is friendly.");
   await clickButton("Send booking request");
   check("customer sends the request", (await waitFor("Request sent.")) && (await waitFor("Awaiting response")));
@@ -315,12 +370,57 @@ async function bookingLifecycle({ providerToken, service }) {
   await goto(`/bookings/${bookingId}`);
   check("provider sees the customer's review", await waitFor("Smoke Customer's review"));
 
+  // The provider replies publicly, then the customer edits their review.
+  await clickButton("Reply publicly", "#review");
+  await waitFor(`!!document.querySelector("textarea#reply")`, { expression: true });
+  await fill("#reply", `Thanks for having us ${stamp}`);
+  await clickButton("Post reply", "#review");
+  check(
+    "provider replies to the review",
+    (await waitFor("Reply from you")) && (await waitFor(`Thanks for having us ${stamp}`)),
+  );
+
+  await signInAs(customerToken);
+  await goto(`/bookings/${bookingId}`);
+  check("customer sees the reply", await waitFor("Reply from Smoke Provider"));
+  await clickButton("Edit", "#review");
+  check("customer can edit the review", await waitFor("Edit your review"));
+  await evaluate(`document.querySelector('input[name="rating"][value="5"]').click()`);
+  await fill("#comment", `Spotless windows, even after the rain ${stamp}`);
+  await clickButton("Save changes", "#review");
+  check(
+    "the edit is saved and marked as edited",
+    await waitFor(
+      `!document.querySelector("form textarea#comment") && document.body.innerText.includes(${JSON.stringify(`even after the rain ${stamp}`)}) && document.body.innerText.includes("· edited")`,
+      { expression: true },
+    ),
+  );
+
+  await signInAs(null);
+  await goto(`/providers/${service.provider.id}`);
+  check(
+    "the profile shows the edited review and the reply",
+    (await waitFor(`even after the rain ${stamp}`)) &&
+      (await waitFor("Reply from Smoke Provider")) &&
+      (await waitFor(`Thanks for having us ${stamp}`)),
+  );
+
+  await signInAs(customerToken);
+  await goto(`/bookings/${bookingId}`);
+  await waitFor("Your review");
+  await clickButton("Delete", "#review");
+  check("deleting a review asks for confirmation", await waitFor("Delete your review?"));
+  await clickButton("Delete review", '[data-slot="dialog-content"]');
+  check("customer deletes the review and can write a new one", await waitFor("How did Smoke Provider do?"));
+  await goto(`/providers/${service.provider.id}`);
+  check("the deleted review leaves the profile", await waitFor("No reviews yet."));
+
   await signInAs(customerToken);
 
   await goto(`/services/${service.id}/book`);
   await waitFor(`!!document.querySelector("#date")`, { expression: true });
   await fill("#date", localDate(5));
-  await fill("#time", "14:00");
+  await pickFirstSlot();
   await fill("#address", "12 Harbor Lane, Apt 3");
   await clickButton("Send booking request");
   await waitFor("Request sent.");
@@ -586,6 +686,50 @@ async function moderation({ hostToken, customerToken, roomId }) {
   check("pro is verified", (await waitFor("Verified the pro")) && (await waitFor("Remove verification")));
   const pro = await getJson(`/providers/${proId}`);
   check("customers see the verified pro", pro.data?.isVerified === true);
+
+  await categories(adminToken);
+}
+
+/** Clicks the button labelled `text` in the list row that contains `rowText`. */
+function clickInRow(rowText, text) {
+  return evaluate(`(() => {
+    const row = [...document.querySelectorAll("li")].find((li) => li.innerText.includes(${JSON.stringify(rowText)}));
+    const button = row && [...row.querySelectorAll("button")].find((b) => b.innerText.trim() === ${JSON.stringify(text)});
+    if (!button) throw new Error("no " + ${JSON.stringify(text)} + " button in the row for " + ${JSON.stringify(rowText)});
+    button.click();
+    return true;
+  })()`);
+}
+
+async function categories(adminToken) {
+  const name = `Smoke Gardening ${stamp}`;
+  const publicNames = async () => ((await getJson("/categories")).data ?? []).map((c) => c.name);
+
+  await goto("/admin/categories");
+  await waitFor("All categories");
+  await clickButton("Add category");
+  await waitFor(`!!document.querySelector("#new-category-name")`, { expression: true });
+  await fill("#new-category-name", name);
+  await evaluate(`document.querySelector('button[aria-label="Leaf"]').click()`);
+  await clickButton("Add category", "form");
+  check("admin adds a category", await waitFor(`/smoke-gardening-${stamp}`));
+
+  // The home page caches its category list; adding one refreshes it straight away.
+  await goto("/");
+  check("the new category is on the home page at once", await waitFor(name));
+
+  await goto("/admin/categories");
+  await waitFor(name);
+  await clickInRow(name, "Hide");
+  check("admin hides the category", await waitFor("Hid a category"));
+  check("a hidden category leaves the public list", !(await publicNames()).includes(name));
+
+  await clickInRow(name, "Delete");
+  await waitFor(`Delete ${name}?`);
+  await clickButton("Delete category", '[data-slot="dialog-content"]');
+  check("admin deletes the empty category", await waitFor("Deleted a category"));
+  const { categories: left } = await apiAs(adminToken, "GET", "/admin/categories");
+  check("the deleted category is gone", !left.some((c) => c.name === name));
 }
 
 // ---------- account settings ----------
@@ -626,10 +770,16 @@ try {
   await connect();
   await send("Page.enable");
   await send("Network.enable");
+  await send("Log.enable");
+  await send("Audits.enable");
+  const home = await fetch(`${WEB}/`);
+  check("pages send a Content-Security-Policy", /frame-ancestors 'none'/.test(home.headers.get("content-security-policy") ?? ""));
   const fixture = await providerOnboarding();
   const renter = await bookingLifecycle(fixture);
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
+  await sleep(500);
+  check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));
 } catch (error) {
   check("smoke test ran to the end", false, error.message);
 } finally {

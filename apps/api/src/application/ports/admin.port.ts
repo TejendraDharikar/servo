@@ -1,4 +1,6 @@
 import type {
+  AdminCategoriesDto,
+  AdminCategoryDto,
   AdminHostDetailDto,
   AdminHostDto,
   AdminHostFilter,
@@ -15,6 +17,9 @@ import type {
 /** Read side of the admin area. Returns ready-to-serve DTOs, including private details. */
 export interface AdminQueryService {
   getSummary(): Promise<AdminSummaryDto>;
+  /** Every category, hidden ones included, with service counts and recent changes. */
+  listCategories(): Promise<AdminCategoriesDto>;
+  getCategory(id: string): Promise<AdminCategoryDto | null>;
   /** "open": rooms with open reports, most reported first. "all": every reported room, newest report first. */
   listReportedRooms(filter: ReportQueueFilter, page: { page: number; limit: number }): Promise<Paginated<ReportedRoomDto>>;
   getRoom(listingId: string): Promise<AdminRoomDto | null>;

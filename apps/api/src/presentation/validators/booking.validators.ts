@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { REVIEW_COMMENT_MAX_LENGTH } from "../../domain/entities/review.entity.js";
+import { REVIEW_COMMENT_MAX_LENGTH, REVIEW_REPLY_MAX_LENGTH } from "../../domain/entities/review.entity.js";
 
 export const createBookingSchema = z.object({
   serviceId: z.string().trim().min(1, "Service is required."),
@@ -40,4 +40,12 @@ export const createReviewSchema = z.object({
     .transform((v) => (v === "" ? null : v))
     .nullable()
     .optional(),
+});
+
+export const reviewReplySchema = z.object({
+  reply: z
+    .string({ message: "Write a reply." })
+    .trim()
+    .min(1, "Write a reply.")
+    .max(REVIEW_REPLY_MAX_LENGTH, `Keep the reply under ${REVIEW_REPLY_MAX_LENGTH} characters.`),
 });

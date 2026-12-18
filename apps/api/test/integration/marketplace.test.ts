@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildApp, createCategory, inDays, prisma, request, resetDatabase, signUp } from "./helpers.js";
+import { buildApp, createCategory, inDays, jobAt, prisma, request, resetDatabase, signUp } from "./helpers.js";
 
 const app = buildApp();
 
@@ -18,11 +18,14 @@ async function marketplace() {
   return { category, provider, customer, service: created.body.data };
 }
 
+/** Each job on its own day, so a provider can accept any number of them. */
+let lastJobDay = 1;
+
 async function completedBooking(ctx: Awaited<ReturnType<typeof marketplace>>) {
   const booked = await request(app)
     .post("/api/bookings")
     .set("Cookie", ctx.customer.cookie)
-    .send({ serviceId: ctx.service.id, scheduledAt: inDays(2), address: "12 Harbor Lane" });
+    .send({ serviceId: ctx.service.id, scheduledAt: jobAt(++lastJobDay), address: "12 Harbor Lane" });
   expect(booked.status).toBe(201);
   for (const action of ["accept", "start", "complete"]) {
     const res = await request(app)
@@ -79,7 +82,7 @@ describe("bookings", () => {
     const booked = await request(app)
       .post("/api/bookings")
       .set("Cookie", ctx.customer.cookie)
-      .send({ serviceId: ctx.service.id, scheduledAt: inDays(3), address: "12 Harbor Lane" });
+      .send({ serviceId: ctx.service.id, scheduledAt: jobAt(3), address: "12 Harbor Lane" });
     const id = booked.body.data.id;
     const [accept, cancel] = await Promise.all([
       request(app).patch(`/api/bookings/${id}`).set("Cookie", ctx.provider.cookie).send({ action: "accept" }),
@@ -156,7 +159,7 @@ describe("reviews", () => {
     const pending = await request(app)
       .post("/api/bookings")
       .set("Cookie", ctx.customer.cookie)
-      .send({ serviceId: ctx.service.id, scheduledAt: inDays(4), address: "12 Harbor Lane" });
+      .send({ serviceId: ctx.service.id, scheduledAt: jobAt(4, 17), address: "12 Harbor Lane" });
     const early = await request(app)
       .post(`/api/bookings/${pending.body.data.id}/review`)
       .set("Cookie", ctx.customer.cookie)
@@ -179,6 +182,105 @@ describe("reviews", () => {
       "#1",
     ]);
     expect((await request(app).get("/api/providers/unknown/reviews")).status).toBe(404);
+  });
+});
+
+describe("review edits and replies", () => {
+  const as = (ctx: Awaited<ReturnType<typeof marketplace>>, who: "customer" | "provider") => ctx[who].cookie;
+
+  it("lets the customer edit their review, recomputing the ratings", async () => {
+    const ctx = await marketplace();
+    const first = await completedBooking(ctx);
+    const second = await completedBooking(ctx);
+    await request(app).post(`/api/bookings/${first}/review`).set("Cookie", as(ctx, "customer")).send({ rating: 5 });
+    await request(app).post(`/api/bookings/${second}/review`).set("Cookie", as(ctx, "customer")).send({ rating: 4, comment: "Good" });
+
+    const edited = await request(app)
+      .patch(`/api/bookings/${second}/review`)
+      .set("Cookie", as(ctx, "customer"))
+      .send({ rating: 2, comment: "  Streaks everywhere the next day  " });
+    expect(edited.status).toBe(200);
+    expect(edited.body.data).toMatchObject({
+      canEditReview: true,
+      canReplyToReview: false,
+      review: { rating: 2, comment: "Streaks everywhere the next day" },
+    });
+    expect(edited.body.data.review.editedAt).toEqual(expect.any(String));
+
+    const provider = (await request(app).get(`/api/providers/${ctx.service.provider.id}`)).body.data;
+    expect(provider).toMatchObject({ rating: 3.5, reviewsCount: 2 });
+    const service = (await request(app).get(`/api/services/${ctx.service.id}`)).body.data;
+    expect(service).toMatchObject({ rating: 3.5, reviewsCount: 2 });
+    const listed = (await request(app).get(`/api/providers/${ctx.service.provider.id}/reviews`)).body.data.items;
+    expect(listed.find((r: { rating: number }) => r.rating === 2).editedAt).toEqual(expect.any(String));
+    expect(listed.find((r: { rating: number }) => r.rating === 5).editedAt).toBeNull();
+  });
+
+  it("lets the customer delete their review and write a new one", async () => {
+    const ctx = await marketplace();
+    const id = await completedBooking(ctx);
+    await request(app).post(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "customer")).send({ rating: 1 });
+
+    const deleted = await request(app).delete(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "customer"));
+    expect(deleted.status).toBe(200);
+    expect(deleted.body.data).toMatchObject({ review: null, canReview: true, canEditReview: false });
+    const provider = await prisma.provider.findUniqueOrThrow({ where: { id: ctx.service.provider.id } });
+    expect(provider).toMatchObject({ reviewsCount: 0 });
+    expect(Number(provider.rating)).toBe(0);
+
+    const again = await request(app).post(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "customer")).send({ rating: 4 });
+    expect(again.status).toBe(201);
+  });
+
+  it("shows the provider's reply publicly, and keeps each side to its own part", async () => {
+    const ctx = await marketplace();
+    const id = await completedBooking(ctx);
+    const stranger = await signUp(app, "CUSTOMER", "Sam Stranger");
+    const noReview = await request(app).put(`/api/bookings/${id}/review/reply`).set("Cookie", as(ctx, "provider")).send({ reply: "Hi" });
+    expect(noReview.status).toBe(404);
+    await request(app).post(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "customer")).send({ rating: 3, comment: "Late" });
+
+    const replied = await request(app)
+      .put(`/api/bookings/${id}/review/reply`)
+      .set("Cookie", as(ctx, "provider"))
+      .send({ reply: "  Sorry about the wait, the van broke down.  " });
+    expect(replied.status).toBe(200);
+    expect(replied.body.data).toMatchObject({
+      canEditReview: false,
+      canReplyToReview: true,
+      review: { reply: "Sorry about the wait, the van broke down." },
+    });
+    const [listed] = (await request(app).get(`/api/providers/${ctx.service.provider.id}/reviews`)).body.data.items;
+    expect(listed).toMatchObject({ comment: "Late", reply: "Sorry about the wait, the van broke down." });
+    expect(listed.repliedAt).toEqual(expect.any(String));
+
+    const statuses = await Promise.all([
+      request(app).put(`/api/bookings/${id}/review/reply`).set("Cookie", as(ctx, "customer")).send({ reply: "Me" }),
+      request(app).patch(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "provider")).send({ rating: 5 }),
+      request(app).delete(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "provider")),
+      request(app).put(`/api/bookings/${id}/review/reply`).set("Cookie", stranger.cookie).send({ reply: "Hi" }),
+      request(app).patch(`/api/bookings/${id}/review`).set("Cookie", stranger.cookie).send({ rating: 5 }),
+      request(app).put(`/api/bookings/${id}/review/reply`).set("Cookie", as(ctx, "provider")).send({ reply: "   " }),
+      request(app).patch(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "customer")).send({ rating: 0 }),
+    ]).then((responses) => responses.map((r) => r.status));
+    expect(statuses).toEqual([403, 403, 403, 404, 404, 400, 400]);
+
+    const removed = await request(app).delete(`/api/bookings/${id}/review/reply`).set("Cookie", as(ctx, "provider"));
+    expect(removed.body.data.review).toMatchObject({ reply: null, repliedAt: null });
+  });
+
+  it("keeps both an edit and a reply made at the same moment", async () => {
+    const ctx = await marketplace();
+    const id = await completedBooking(ctx);
+    await request(app).post(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "customer")).send({ rating: 3 });
+
+    const [edit, reply] = await Promise.all([
+      request(app).patch(`/api/bookings/${id}/review`).set("Cookie", as(ctx, "customer")).send({ rating: 5, comment: "Fixed it" }),
+      request(app).put(`/api/bookings/${id}/review/reply`).set("Cookie", as(ctx, "provider")).send({ reply: "Glad to help" }),
+    ]);
+    expect([edit.status, reply.status]).toEqual([200, 200]);
+    const saved = await prisma.review.findUniqueOrThrow({ where: { bookingId: id } });
+    expect(saved).toMatchObject({ rating: 5, comment: "Fixed it", reply: "Glad to help" });
   });
 });
 

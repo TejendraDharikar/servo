@@ -63,7 +63,14 @@ export const createServiceSchema = z.object({
     .min(0, "Price cannot be negative.")
     .max(1_000_000)
     .transform((v) => Math.round(v * 100) / 100),
-  durationEstimate: optionalText(50),
+  /** How long the job takes, which is how much of the provider's day a booking holds. */
+  durationMinutes: z
+    .number()
+    .int()
+    .min(30, "Jobs take at least 30 minutes.")
+    .max(600, "Jobs can take at most 10 hours.")
+    .multipleOf(15, "Use steps of 15 minutes.")
+    .optional(),
   imageUrl: optionalUrl,
 });
 

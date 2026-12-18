@@ -49,7 +49,7 @@ function toServiceDto(record: ServiceRecord): ServiceDto {
     name: record.name,
     description: record.description,
     price: Number(record.price),
-    durationEstimate: record.durationEstimate,
+    durationMinutes: record.durationMinutes,
     imageUrl: record.imageUrl,
     isActive: record.isActive,
     rating: record.rating,
@@ -100,6 +100,9 @@ function toProviderReviewDto(
     customerName: record.customer.name,
     serviceName: record.booking.service.name,
     createdAt: record.createdAt.toISOString(),
+    editedAt: record.editedAt?.toISOString() ?? null,
+    reply: record.reply,
+    repliedAt: record.repliedAt?.toISOString() ?? null,
   };
 }
 
@@ -132,7 +135,8 @@ const providerOrderBy: Record<NonNullable<ProviderFilters["sort"]>, Prisma.Provi
 export class PrismaCatalogQueryService implements CatalogQueryService {
   async listCategories(): Promise<CategoryDto[]> {
     const categories = await prisma.category.findMany({
-      orderBy: { name: "asc" },
+      where: { isHidden: false },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       include: { _count: { select: { services: { where: { isActive: true } } } } },
     });
     return categories.map((c) => ({

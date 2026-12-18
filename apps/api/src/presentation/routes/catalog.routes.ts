@@ -27,6 +27,7 @@ export function createServiceRoutes({ catalog, workspace, providerOnly }: Catalo
 
   router.get("/", catalog.listServices);
   router.get("/:id", catalog.getService);
+  router.get("/:id/availability", catalog.getServiceAvailability);
 
   router.post("/", ...providerOnly, workspace.createService);
   router.patch("/:id", ...providerOnly, workspace.updateService);
@@ -43,6 +44,10 @@ export function createProviderRoutes({ catalog, workspace, providerOnly }: Catal
   // Registered before "/:id" so "me" isn't treated as an id.
   router.get("/me", ...providerOnly, workspace.getMyProfile);
   router.patch("/me", ...providerOnly, workspace.updateMyProfile);
+  router.get("/me/availability", ...providerOnly, workspace.getMyAvailability);
+  router.put("/me/availability/hours", ...providerOnly, workspace.setWorkingHours);
+  router.post("/me/availability/time-off", ...providerOnly, workspace.addTimeOff);
+  router.delete("/me/availability/time-off/:id", ...providerOnly, workspace.removeTimeOff);
 
   router.get("/:id", catalog.getProvider);
   router.get("/:id/reviews", catalog.listProviderReviews);

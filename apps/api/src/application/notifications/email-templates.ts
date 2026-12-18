@@ -1,0 +1,271 @@
+import type { EmailMessage } from "../ports/email-sender.port.js";
+
+/** Settings every email needs: where the app lives and which clock to show times in. */
+export interface EmailSettings {
+  /** e.g. "https://servo.example.com", no trailing slash */
+  appUrl: string;
+  /** IANA time zone for job times, e.g. "Asia/Kathmandu" */
+  timeZone: string;
+}
+
+export type Email = Omit<EmailMessage, "to">;
+
+const escape = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+const money = (value: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+  }).format(value);
+
+/** "Tue, Dec 16 at 2:30 PM" in the app's time zone. */
+export function formatJobTime(iso: string, timeZone: string): string {
+  const date = new Date(iso);
+  const day = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone }).format(date);
+  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone }).format(date);
+  return `${day} at ${time}`;
+}
+
+/** "YYYY-MM-DD" -> "Dec 16, 2026". Calendar days, so no time zone shift. */
+export function formatDay(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
+interface Layout {
+  subject: string;
+  greeting: string;
+  /** Paragraphs of plain text; escaped for HTML. */
+  lines: string[];
+  /** Label/value pairs shown as a small summary. */
+  facts?: [string, string][];
+  action: { label: string; path: string };
+}
+
+/** One simple, readable layout for every notification, as HTML and as plain text. */
+function render(settings: EmailSettings, { subject, greeting, lines, facts = [], action }: Layout): Email {
+  const url = `${settings.appUrl}${action.path}`;
+  const footer = "You're getting this because of activity on your Servo account.";
+
+  const text = [
+    greeting,
+    "",
+    ...lines.flatMap((line) => [line, ""]),
+    ...facts.map(([label, value]) => `${label}: ${value}`),
+    ...(facts.length ? [""] : []),
+    `${action.label}: ${url}`,
+    "",
+    "Servo",
+    footer,
+  ].join("\n");
+
+  const factRows = facts
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:4px 16px 4px 0;color:#5E5A6B">${escape(label)}</td><td style="padding:4px 0;font-weight:600">${escape(value)}</td></tr>`,
+    )
+    .join("");
+
+  const html = `<!doctype html>
+<html lang="en">
+<body style="margin:0;background:#FBF9F6;font-family:Helvetica,Arial,sans-serif;color:#1F1B2D">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #E7E3EE;border-radius:16px">
+        <tr><td style="padding:28px 32px 8px;font-size:20px;font-weight:700;color:#6041A5">Servo</td></tr>
+        <tr><td style="padding:8px 32px 24px;font-size:16px;line-height:1.55">
+          <p style="margin:0 0 16px">${escape(greeting)}</p>
+          ${lines.map((line) => `<p style="margin:0 0 16px">${escape(line)}</p>`).join("\n          ")}
+          ${factRows ? `<table role="presentation" style="margin:0 0 20px;font-size:15px">${factRows}</table>` : ""}
+          <a href="${escape(url)}" style="display:inline-block;background:#6041A5;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">${escape(action.label)}</a>
+        </td></tr>
+        <tr><td style="padding:16px 32px 28px;border-top:1px solid #F0EDF4;font-size:13px;color:#5E5A6B">${escape(footer)}</td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  return { subject, text, html };
+}
+
+const hi = (name: string) => `Hi ${name.split(" ")[0]},`;
+
+// ---------- Bookings ----------
+
+export interface BookingFacts {
+  id: string;
+  service: string;
+  scheduledAt: string;
+  address: string;
+  price: number;
+  customerName: string;
+  providerName: string;
+}
+
+const bookingFacts = (b: BookingFacts, settings: EmailSettings): [string, string][] => [
+  ["Service", b.service],
+  ["When", formatJobTime(b.scheduledAt, settings.timeZone)],
+  ["Price", money(b.price)],
+];
+
+export const bookingEmails = {
+  requested: (b: BookingFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `New booking request: ${b.service}`,
+      greeting: hi(to),
+      lines: [`${b.customerName} would like to book you. Accept or decline it in Servo.`],
+      facts: [...bookingFacts(b, s), ["Where", b.address]],
+      action: { label: "Open the request", path: `/bookings/${b.id}` },
+    }),
+  accepted: (b: BookingFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${b.providerName} accepted your booking`,
+      greeting: hi(to),
+      lines: [`Good news: ${b.providerName} accepted your booking and may contact you to confirm the details.`],
+      facts: bookingFacts(b, s),
+      action: { label: "See your booking", path: `/bookings/${b.id}` },
+    }),
+  rejected: (b: BookingFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${b.providerName} can't take your booking`,
+      greeting: hi(to),
+      lines: [`${b.providerName} can't take this booking. Other local pros may be free for the same job.`],
+      facts: bookingFacts(b, s),
+      action: { label: "Find another pro", path: "/services" },
+    }),
+  completed: (b: BookingFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `How did ${b.providerName} do?`,
+      greeting: hi(to),
+      lines: [
+        `${b.providerName} marked your ${b.service} job as done.`,
+        "A short review helps the next person choose, and it helps good pros get booked.",
+      ],
+      action: { label: "Leave a review", path: `/bookings/${b.id}#review` },
+    }),
+  cancelled: (b: BookingFacts, to: string, by: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Booking cancelled: ${b.service}`,
+      greeting: hi(to),
+      lines: [`${by} cancelled this booking.`],
+      facts: bookingFacts(b, s),
+      action: { label: "See the booking", path: `/bookings/${b.id}` },
+    }),
+  reviewed: (b: BookingFacts, review: { rating: number; comment: string | null }, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${b.customerName} reviewed your ${b.service} job`,
+      greeting: hi(to),
+      lines: [
+        `${b.customerName} gave you ${review.rating} out of 5 stars.`,
+        ...(review.comment ? [`"${review.comment}"`] : []),
+        "You can reply publicly from the booking. A short, friendly reply shows future customers you care.",
+      ],
+      action: { label: "See the review", path: `/bookings/${b.id}#review` },
+    }),
+  replied: (b: BookingFacts, reply: string, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${b.providerName} replied to your review`,
+      greeting: hi(to),
+      lines: [`${b.providerName} replied to your review of the ${b.service} job:`, `"${reply}"`],
+      action: { label: "See the reply", path: `/bookings/${b.id}#review` },
+    }),
+};
+
+// ---------- Stays ----------
+
+export interface StayFacts {
+  id: string;
+  room: string;
+  startDate: string;
+  endDate: string;
+  total: number;
+  hostName: string;
+  renterName: string;
+}
+
+const stayFacts = (r: StayFacts): [string, string][] => [
+  ["Room", r.room],
+  ["Dates", `${formatDay(r.startDate)} to ${formatDay(r.endDate)}`],
+  ["Total", money(r.total)],
+];
+
+export const stayEmails = {
+  requested: (r: StayFacts, to: string, message: string | null, s: EmailSettings) =>
+    render(s, {
+      subject: `New stay request: ${r.room}`,
+      greeting: hi(to),
+      lines: [
+        `${r.renterName} would like to stay. Accept or decline it in Servo.`,
+        ...(message ? [`Their message: "${message}"`] : []),
+      ],
+      facts: stayFacts(r),
+      action: { label: "Open the request", path: `/stays/${r.id}` },
+    }),
+  accepted: (r: StayFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${r.hostName} accepted your stay`,
+      greeting: hi(to),
+      lines: [
+        `${r.hostName} accepted your stay. You can now see the address and each other's phone number.`,
+        "Before you pay a deposit, put the stay in writing: Servo has an agreement summary you can print.",
+      ],
+      facts: stayFacts(r),
+      action: { label: "See your stay", path: `/stays/${r.id}` },
+    }),
+  declined: (r: StayFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${r.hostName} can't host you this time`,
+      greeting: hi(to),
+      lines: [`${r.hostName} declined your request for these dates. Other rooms may be free.`],
+      facts: stayFacts(r),
+      action: { label: "Find another room", path: "/rooms" },
+    }),
+  ended: (r: StayFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `How was your stay at ${r.room}?`,
+      greeting: hi(to),
+      lines: [
+        `${r.hostName} marked your stay as ended.`,
+        "You can each review the other for a limited time; reviews appear once you both have, or when the time is up.",
+      ],
+      action: { label: "Leave a review", path: `/stays/${r.id}#review` },
+    }),
+  cancelled: (r: StayFacts, to: string, by: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Stay cancelled: ${r.room}`,
+      greeting: hi(to),
+      lines: [`${by} cancelled this stay.`],
+      facts: stayFacts(r),
+      action: { label: "See the stay", path: `/stays/${r.id}` },
+    }),
+};
+
+// ---------- Moderation ----------
+
+export const moderationEmails = {
+  roomTakenDown: (room: { title: string }, reason: string, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Your room was taken down: ${room.title}`,
+      greeting: hi(to),
+      lines: [
+        `Servo's team took down "${room.title}", so it no longer shows in search. Pending requests for it were cancelled.`,
+        `The reason: ${reason}`,
+      ],
+      action: { label: "Open hosting", path: "/hosting" },
+    }),
+  hostingSuspended: (reason: string, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: "Your hosting on Servo is suspended",
+      greeting: hi(to),
+      lines: [
+        "Servo's team suspended your hosting. Your rooms are hidden, and you can't list rooms or accept stays for now. Pending requests were cancelled.",
+        `The reason: ${reason}`,
+      ],
+      action: { label: "Open hosting", path: "/hosting" },
+    }),
+};

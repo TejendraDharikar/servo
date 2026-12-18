@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { catalogApi } from "@/lib/catalog-api";
+import { categoriesTag } from "@/lib/cache-tags";
 import { CategoryCard } from "../cards/category-card";
 import { loadOrNull, SectionUnavailable } from "./section-unavailable";
 
 export async function CategoriesSection() {
-  const categories = await loadOrNull(() => catalogApi.listCategories({ next: { revalidate: 300 } }));
+  const categories = await loadOrNull(() => catalogApi.listCategories({ next: { revalidate: 300, tags: [categoriesTag] } }));
 
   return (
     <section className="py-16 md:py-20 bg-white border-b border-zinc-200/60">
