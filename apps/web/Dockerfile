@@ -6,6 +6,7 @@
 # proxy serves the API on the same domain, so one image works in every environment.
 # API_INTERNAL_URL (runtime) is where the Next.js server itself reaches the API.
 # NEXT_PUBLIC_CONTACT_EMAIL is the address shown on the privacy and terms pages.
+# NEXT_PUBLIC_SENTRY_DSN turns on error tracking (and CSP violation reports) when set.
 
 ARG NODE_VERSION=22
 
@@ -27,6 +28,8 @@ ARG NEXT_PUBLIC_API_URL=/api
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 ARG NEXT_PUBLIC_CONTACT_EMAIL=
 ENV NEXT_PUBLIC_CONTACT_EMAIL=${NEXT_PUBLIC_CONTACT_EMAIL}
+ARG NEXT_PUBLIC_SENTRY_DSN=
+ENV NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN}
 COPY apps/web apps/web
 COPY packages/contracts packages/contracts
 RUN npm run build -w apps/web

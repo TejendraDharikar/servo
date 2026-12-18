@@ -59,6 +59,8 @@ ADMIN_PASSWORD='a long passphrase' docker compose --profile seed run --build --r
 | `APP_TIME_ZONE` | api | Time zone of providers' working hours (and times in emails), e.g. `Asia/Kathmandu`. Default `UTC`. |
 | `PHOTO_PUBLIC_URL` | api | Where uploaded photos are seen. Default `PUBLIC_URL` + `/api/photos`, served by the API from the `photos` volume. |
 | `CLOUDINARY_URL` | api | Optional: keep photos in Cloudinary instead (`cloudinary://<api key>:<api secret>@<cloud name>`). |
+| `API_SENTRY_DSN` → `SENTRY_DSN` | api | Optional: report unexpected API errors and crashes to Sentry. |
+| `WEB_SENTRY_DSN` → `NEXT_PUBLIC_SENTRY_DSN` | web (**build arg**) | Optional: report browser and web-server errors, and CSP violations, to Sentry. |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | api | Optional: keep photos in an S3-compatible bucket (Cloudflare R2, AWS S3) instead, not with `CLOUDINARY_URL`. Then set `PHOTO_PUBLIC_URL` to the bucket's public address. |
 
 Secrets come from the environment at runtime. Nothing secret is baked into an image

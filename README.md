@@ -47,6 +47,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
   comment. Reviews appear on the provider's public profile.
 - **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
   job takes), working hours and time off, and incoming bookings.
+- **Error tracking:** unexpected errors in the API, the web server and browsers go to Sentry
+  when it's set up (no personal details), and every page sends a Content-Security-Policy.
 - **Photos:** upload profile, service and room photos from your device. They're resized in
   the browser and stored in Cloudinary or a bucket (Cloudflare R2 or S3), or on the API's
   disk locally.

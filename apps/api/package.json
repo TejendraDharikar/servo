@@ -19,6 +19,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@sentry/node": "^11.28.0",
     "@servo/contracts": "^1.0.0",
     "@servo/database": "^1.0.0",
     "aws4fetch": "^1.0.20",

@@ -77,6 +77,7 @@ not to `dev`.
 | `RESEND_API_KEY` | from Resend, see below; leave it out and emails only go to the log |
 | `EMAIL_FROM` | `Servo <notifications@servo.tejendradharikar.com.np>` |
 | `CLOUDINARY_URL` | from Cloudinary, see below; without it uploaded photos are lost on every deploy |
+| `SENTRY_DSN` | the API project's DSN from Sentry, see below; leave it out and errors only go to the log |
 
 `NODE_ENV=production` comes from the image, which makes the sign-in cookie `Secure`.
 
@@ -142,6 +143,37 @@ The browser shrinks photos to at most 1600 px and re-encodes them, which also re
 metadata such as location. The API accepts only JPEG, PNG and WebP up to 5 MB, and checks
 the file's actual bytes, not its name or the type the browser reports.
 
+### Error tracking (Sentry)
+
+Unexpected errors go to the logs. With Sentry they also arrive as alerts, grouped, with the
+stack trace. Without it, you only find out when you go looking.
+
+1. Sign up at [sentry.io](https://sentry.io); the free plan is enough to start. Create two
+   projects: **Node.js** (call it `servo-api`) and **Next.js** (`servo-web`).
+2. For each project, copy the DSN from **Settings > Client Keys (DSN)**. A DSN only lets
+   someone send errors in, so it's fine in browser code, but keep it out of the repository
+   anyway.
+3. In Render set `SENTRY_DSN` to the `servo-api` DSN. In Vercel set `NEXT_PUBLIC_SENTRY_DSN`
+   to the `servo-web` DSN, then redeploy (it's compiled into the build).
+4. Optional, for readable browser stack traces: in Sentry create an auth token (**Settings >
+   Auth Tokens**, scope `project:releases`) and set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` (the
+   organization slug) and `SENTRY_PROJECT` (`servo-web`) in Vercel. Builds then upload source
+   maps. Treat the token as a secret.
+5. In each project, open **Settings > Security & Privacy** and turn on **Prevent Storing of
+   IP Addresses**. The SDKs don't send IPs, but Sentry can record the address a report came
+   from, and browsers send CSP reports (below) straight to Sentry, without the SDK.
+6. Check: the Render log says "Errors are reported to Sentry". In the browser console on the
+   live site, run `setTimeout(() => { throw new Error("Sentry test") })`; the error should
+   show up in the `servo-web` project within a minute.
+
+What's sent is limited on purpose: the error, the request's method and path (no query string),
+the request id from the logs, browser and device, and, for signed-in users, their account id.
+No names, emails, IP addresses, cookies, request bodies or local variables. The privacy policy
+says the same. With `NEXT_PUBLIC_SENTRY_DSN` set, browsers also send Content-Security-Policy
+violations to the `servo-web` project, so a policy that blocks something legitimate shows up
+there too. The browser writes those reports itself, so they carry the full page URL, query
+string included. No page puts a secret in its query string; keep it that way.
+
 ## 3. Vercel (web)
 
 In the project you already have, **Settings > Environment Variables** (Production):
@@ -151,6 +183,8 @@ In the project you already have, **Settings > Environment Variables** (Productio
 | `NEXT_PUBLIC_API_URL` | `https://api.servo.tejendradharikar.com.np/api` |
 | `API_INTERNAL_URL` | `https://api.servo.tejendradharikar.com.np/api` |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | the address for data and account requests |
+| `NEXT_PUBLIC_SENTRY_DSN` | the web project's DSN from Sentry (see "Error tracking" below); optional |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | optional: uploads source maps so browser errors show the original code |
 
 `NEXT_PUBLIC_*` values are compiled in at build time, so redeploy after changing them.
 
