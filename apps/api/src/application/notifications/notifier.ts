@@ -23,6 +23,10 @@ export type BookingInfo = Pick<BookingDto, "id" | "scheduledAt" | "address" | "p
 export interface Notifications {
   bookingRequested(booking: BookingInfo): void;
   bookingChanged(booking: BookingInfo, action: BookingAction, by: "customer" | "provider"): void;
+  /** A customer reviewed the job; the provider may want to reply. */
+  reviewPosted(booking: BookingInfo, review: { rating: number; comment: string | null }): void;
+  /** The provider replied to the customer's review for the first time. */
+  reviewReplied(booking: BookingInfo, reply: string): void;
   stayRequested(stay: RentalView): void;
   stayChanged(stay: RentalView, action: RentalAction, by: "renter" | "host"): void;
   roomTakenDown(input: { hostUserId: string; title: string; reason: string }): void;
@@ -33,6 +37,8 @@ export interface Notifications {
 export const noNotifications: Notifications = {
   bookingRequested: () => {},
   bookingChanged: () => {},
+  reviewPosted: () => {},
+  reviewReplied: () => {},
   stayRequested: () => {},
   stayChanged: () => {},
   roomTakenDown: () => {},
@@ -114,6 +120,22 @@ export class EmailNotifications implements Notifications {
       case "start":
         return; // they're together when it starts
     }
+  }
+
+  reviewPosted(booking: BookingInfo, review: { rating: number; comment: string | null }): void {
+    const facts = bookingFacts(booking);
+    this.dispatch(
+      () => this.directory.provider(booking.provider.id),
+      (to) => bookingEmails.reviewed(facts, review, to.name, this.settings),
+    );
+  }
+
+  reviewReplied(booking: BookingInfo, reply: string): void {
+    const facts = bookingFacts(booking);
+    this.dispatch(
+      () => this.directory.user(booking.customer.id),
+      (to) => bookingEmails.replied(facts, reply, to.name, this.settings),
+    );
   }
 
   stayRequested(stay: RentalView): void {

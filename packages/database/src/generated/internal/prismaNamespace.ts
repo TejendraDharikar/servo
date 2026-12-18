@@ -1623,6 +1623,9 @@ export const ReviewScalarFieldEnum = {
   bookingId: 'bookingId',
   rating: 'rating',
   comment: 'comment',
+  editedAt: 'editedAt',
+  reply: 'reply',
+  repliedAt: 'repliedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

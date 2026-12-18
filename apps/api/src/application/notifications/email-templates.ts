@@ -156,6 +156,24 @@ export const bookingEmails = {
       facts: bookingFacts(b, s),
       action: { label: "See the booking", path: `/bookings/${b.id}` },
     }),
+  reviewed: (b: BookingFacts, review: { rating: number; comment: string | null }, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${b.customerName} reviewed your ${b.service} job`,
+      greeting: hi(to),
+      lines: [
+        `${b.customerName} gave you ${review.rating} out of 5 stars.`,
+        ...(review.comment ? [`"${review.comment}"`] : []),
+        "You can reply publicly from the booking. A short, friendly reply shows future customers you care.",
+      ],
+      action: { label: "See the review", path: `/bookings/${b.id}#review` },
+    }),
+  replied: (b: BookingFacts, reply: string, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${b.providerName} replied to your review`,
+      greeting: hi(to),
+      lines: [`${b.providerName} replied to your review of the ${b.service} job:`, `"${reply}"`],
+      action: { label: "See the reply", path: `/bookings/${b.id}#review` },
+    }),
 };
 
 // ---------- Stays ----------

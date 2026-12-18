@@ -69,8 +69,11 @@ async function main(): Promise<void> {
     customers.set(key, { id: user.id, address });
   }
 
-  // Past jobs: a completed booking per review, reviewed the day after the visit.
-  for (const { customerKey, serviceName, scheduledAt, rating, comment } of seedData.reviews) {
+  // Past jobs: a completed booking per review, reviewed the day after the visit
+  // (and replied to the day after that, for the few with a reply).
+  for (const entry of seedData.reviews) {
+    const { customerKey, serviceName, scheduledAt, rating, comment } = entry;
+    const reply = "reply" in entry ? entry.reply : null;
     const customer = customers.get(customerKey)!;
     const service = services.get(serviceName)!;
     const when = new Date(scheduledAt);
@@ -88,6 +91,7 @@ async function main(): Promise<void> {
         },
       }));
     const reviewedAt = new Date(when.getTime() + DAY_MS);
+    const replyFields = { reply, repliedAt: reply ? new Date(reviewedAt.getTime() + DAY_MS) : null };
     await prisma.review.upsert({
       where: { bookingId: booking.id },
       create: {
@@ -96,9 +100,10 @@ async function main(): Promise<void> {
         providerId: service.providerId,
         rating,
         comment,
+        ...replyFields,
         createdAt: reviewedAt,
       },
-      update: { rating, comment },
+      update: { rating, comment, ...replyFields },
     });
   }
 

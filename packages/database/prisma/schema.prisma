@@ -199,6 +199,12 @@ model Review {
 
   rating  Int
   comment String?
+  /// When the customer last changed the rating or comment; null if never.
+  editedAt DateTime?
+
+  /// The provider's public answer, and when they last wrote it.
+  reply     String?
+  repliedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

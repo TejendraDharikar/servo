@@ -233,7 +233,8 @@ export const seedData = {
       "serviceName": "Deep Home Cleaning & Sanitization",
       "scheduledAt": "2026-11-04T10:00:00.000Z",
       "rating": 4,
-      "comment": "Great job overall. They ran about 30 minutes over, but nothing was missed."
+      "comment": "Great job overall. They ran about 30 minutes over, but nothing was missed.",
+      "reply": "Thanks for your patience! The oven took longer than planned, so we now book an extra half hour for kitchens like yours."
     },
     {
       "customerKey": "cust-2",
@@ -282,7 +283,8 @@ export const seedData = {
       "serviceName": "Smart Thermostat & Smart Lighting Install",
       "scheduledAt": "2026-11-12T09:30:00.000Z",
       "rating": 4,
-      "comment": "Tidy, careful work. One switch needed a second visit, which he did at no charge."
+      "comment": "Tidy, careful work. One switch needed a second visit, which he did at no charge.",
+      "reply": "Thanks for letting me come back. Glad everything works now!"
     },
     {
       "customerKey": "cust-5",
@@ -310,7 +312,8 @@ export const seedData = {
       "serviceName": "Washer, Dryer & Kitchen Appliance Repair",
       "scheduledAt": "2026-11-28T12:00:00.000Z",
       "rating": 3,
-      "comment": "The fridge works again, but I had to wait two weeks for the part to arrive."
+      "comment": "The fridge works again, but I had to wait two weeks for the part to arrive.",
+      "reply": "Sorry about the wait. That part had to come from the manufacturer. I now check stock before booking a repair, so I can give you a real date up front."
     },
     {
       "customerKey": "cust-4",

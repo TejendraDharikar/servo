@@ -4,11 +4,18 @@ import type { ListMyBookingsUseCase } from "../../application/use-cases/bookings
 import type { GetBookingUseCase } from "../../application/use-cases/bookings/get-booking.use-case.js";
 import type { PerformBookingActionUseCase } from "../../application/use-cases/bookings/perform-booking-action.use-case.js";
 import type { CreateReviewUseCase } from "../../application/use-cases/reviews/create-review.use-case.js";
+import type {
+  DeleteReview,
+  EditReview,
+  RemoveReviewReply,
+  ReplyToReview,
+} from "../../application/use-cases/reviews/change-review.use-cases.js";
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
 import {
   createBookingSchema,
   createReviewSchema,
   listBookingsQuerySchema,
+  reviewReplySchema,
   updateBookingSchema,
 } from "../validators/booking.validators.js";
 import { sendSuccess } from "../responses/api-response.helper.js";
@@ -19,6 +26,10 @@ interface BookingControllerDependencies {
   getBooking: GetBookingUseCase;
   performBookingAction: PerformBookingActionUseCase;
   createReview: CreateReviewUseCase;
+  editReview: EditReview;
+  deleteReview: DeleteReview;
+  replyToReview: ReplyToReview;
+  removeReviewReply: RemoveReviewReply;
 }
 
 function requireAuth(req: Request) {
@@ -93,6 +104,55 @@ export class BookingController {
         ...input,
       });
       sendSuccess(res, { statusCode: 201, message: "Thanks for your review.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  editReview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const input = createReviewSchema.parse(req.body);
+      const data = await this.deps.editReview.execute({
+        userId: requireAuth(req).sub,
+        bookingId: String(req.params.id),
+        ...input,
+      });
+      sendSuccess(res, { message: "Review updated.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteReview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const data = await this.deps.deleteReview.execute({ userId: requireAuth(req).sub, bookingId: String(req.params.id) });
+      sendSuccess(res, { message: "Review deleted.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  replyToReview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { reply } = reviewReplySchema.parse(req.body);
+      const data = await this.deps.replyToReview.execute({
+        userId: requireAuth(req).sub,
+        bookingId: String(req.params.id),
+        reply,
+      });
+      sendSuccess(res, { message: "Reply posted.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  removeReviewReply = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const data = await this.deps.removeReviewReply.execute({
+        userId: requireAuth(req).sub,
+        bookingId: String(req.params.id),
+      });
+      sendSuccess(res, { message: "Reply removed.", data });
     } catch (error) {
       next(error);
     }

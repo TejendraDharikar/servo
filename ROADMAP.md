@@ -82,7 +82,7 @@ The core transaction.
   the profile updates immediately after a review
 - ✅ Seed: demo customers with completed bookings and 16 real reviews; ratings, review counts
   and completed jobs are computed from rows (no display-only numbers left)
-- ⬜ Reviews can't be edited or deleted, and providers can't reply yet
+- ✅ Reviews can be edited and deleted, and providers can reply (done in Phase 10)
 
 **Done when:** a customer can review a finished job and see it on the provider's profile.
 
@@ -259,6 +259,22 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ⬜ Scripts still allow inline code: Next.js writes page data into inline scripts, and a
   nonce would make every page dynamic (no static pages or caching). Revisit if Next.js gets
   hash support for its inline scripts
+
+## Phase 10 — Review edits and replies ✅
+
+- ✅ The customer edits their review (`PATCH /api/bookings/:id/review`) or deletes it
+  (`DELETE`), then may write a new one. Edits are marked "edited"; an unchanged save isn't
+- ✅ The provider replies publicly (`PUT /api/bookings/:id/review/reply`), changes the reply or
+  removes it (`DELETE`). Replies show under the review on the booking and the public profile
+- ✅ Ratings and review counts are recomputed after every edit and delete, under the same
+  provider lock as new reviews. An edit and a reply save different columns, so one made at
+  the same moment as the other can't undo it
+- ✅ Emails: the provider hears about each new review, the customer about the first reply
+- ✅ Bookings say what the viewer may do (`canEditReview`, `canReplyToReview`); each side gets
+  403 for the other's actions, and other users get 404
+- ✅ Seed: three demo reviews have replies
+- Stay reviews stay as they are: they're blind until both sides have written one, and editing
+  after reading the other side's review would undo that
 
 ## Later / ideas
 

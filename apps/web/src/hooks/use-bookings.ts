@@ -8,6 +8,8 @@ import type {
   CreateReviewRequest,
   ListBookingsQuery,
   Paginated,
+  ReviewReplyRequest,
+  UpdateReviewRequest,
 } from "@servo/contracts";
 import { apiFetch, toQueryString } from "@/lib/api-client";
 import { refreshProviderPage } from "@/lib/catalog-cache";
@@ -92,4 +94,49 @@ export function useCreateReview(bookingId: string) {
     // Already reviewed (e.g. in another tab): show what was saved.
     onError: () => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", bookingId] }),
   });
+}
+
+/**
+ * After a review is edited, deleted or replied to: refresh the provider's public page first
+ * (so leaving right away can't cancel it), show the saved booking, and refetch anything that
+ * shows the review or the provider's rating.
+ */
+function useReviewChange<TInput>(bookingId: string, request: (input: TInput) => Promise<BookingDto>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: request,
+    onSuccess: async (booking) => {
+      await refreshProviderPage(booking.provider.id).catch(() => undefined);
+      queryClient.setQueryData([...bookingsKey, "detail", booking.id], booking);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: [...bookingsKey, "list"] }),
+        queryClient.invalidateQueries({ queryKey: ["providers"] }),
+        queryClient.invalidateQueries({ queryKey: ["services"] }),
+      ]);
+    },
+    // Changed or deleted elsewhere (e.g. in another tab): show what's saved now.
+    onError: () => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", bookingId] }),
+  });
+}
+
+const reviewPath = (bookingId: string) => `/bookings/${encodeURIComponent(bookingId)}/review`;
+
+export function useUpdateReview(bookingId: string) {
+  return useReviewChange(bookingId, (input: UpdateReviewRequest) =>
+    apiFetch<BookingDto>(reviewPath(bookingId), { method: "PATCH", body: JSON.stringify(input) }),
+  );
+}
+
+export function useDeleteReview(bookingId: string) {
+  return useReviewChange(bookingId, () => apiFetch<BookingDto>(reviewPath(bookingId), { method: "DELETE" }));
+}
+
+export function useReplyToReview(bookingId: string) {
+  return useReviewChange(bookingId, (input: ReviewReplyRequest) =>
+    apiFetch<BookingDto>(`${reviewPath(bookingId)}/reply`, { method: "PUT", body: JSON.stringify(input) }),
+  );
+}
+
+export function useRemoveReviewReply(bookingId: string) {
+  return useReviewChange(bookingId, () => apiFetch<BookingDto>(`${reviewPath(bookingId)}/reply`, { method: "DELETE" }));
 }

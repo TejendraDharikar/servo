@@ -139,6 +139,11 @@ export type ProviderReviewDto = {
   customerName: string;
   serviceName: string;
   createdAt: string;
+  /** When the customer last changed it; null if never. */
+  editedAt: string | null;
+  /** The provider's public reply, and when they wrote it. */
+  reply: string | null;
+  repliedAt: string | null;
 };
 
 /** Real numbers and reviews for the home page. */
@@ -238,6 +243,10 @@ export type BookingDto = {
   review: BookingReviewDto | null;
   /** True when the signed-in user is the customer and may review this booking now. */
   canReview: boolean;
+  /** True when the signed-in user is the customer and may edit or delete their review. */
+  canEditReview: boolean;
+  /** True when the signed-in user is the provider and may reply to the review. */
+  canReplyToReview: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -247,12 +256,25 @@ export type BookingReviewDto = {
   rating: number;
   comment: string | null;
   createdAt: string;
+  /** When the customer last changed it; null if never. */
+  editedAt: string | null;
+  /** The provider's public reply, and when they wrote it. */
+  reply: string | null;
+  repliedAt: string | null;
 };
 
 export type CreateReviewRequest = {
   /** Whole stars, 1 to 5. */
   rating: number;
   comment?: string | null;
+};
+
+/** PATCH /bookings/:id/review: the customer's new rating and comment. */
+export type UpdateReviewRequest = CreateReviewRequest;
+
+/** PUT /bookings/:id/review/reply: the provider's public reply. */
+export type ReviewReplyRequest = {
+  reply: string;
 };
 
 export type CreateBookingRequest = {

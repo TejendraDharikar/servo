@@ -9,6 +9,7 @@ import { Review } from "../../../domain/entities/review.entity.js";
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 import { resolveBookingActor, withAllowedActions } from "../bookings/booking-access.js";
+import { noNotifications, type Notifications } from "../../notifications/notifier.js";
 
 export interface CreateReviewInput {
   userId: string;
@@ -26,6 +27,7 @@ export class CreateReview implements CreateReviewUseCase {
     private readonly bookings: BookingRepository,
     private readonly reviews: ReviewRepository,
     private readonly bookingQueries: BookingQueryService,
+    private readonly notifications: Notifications = noNotifications,
   ) {}
 
   async execute({ userId, bookingId, rating, comment }: CreateReviewInput): Promise<BookingDto> {
@@ -41,6 +43,7 @@ export class CreateReview implements CreateReviewUseCase {
 
     const view = await this.bookingQueries.getById(booking.id);
     if (!view) throw new NotFoundError("Booking");
+    this.notifications.reviewPosted(view, { rating: review.rating, comment: review.comment ?? null });
     return withAllowedActions(view, actor);
   }
 }

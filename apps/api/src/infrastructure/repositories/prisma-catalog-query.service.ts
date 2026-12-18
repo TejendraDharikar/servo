@@ -100,6 +100,9 @@ function toProviderReviewDto(
     customerName: record.customer.name,
     serviceName: record.booking.service.name,
     createdAt: record.createdAt.toISOString(),
+    editedAt: record.editedAt?.toISOString() ?? null,
+    reply: record.reply,
+    repliedAt: record.repliedAt?.toISOString() ?? null,
   };
 }
 

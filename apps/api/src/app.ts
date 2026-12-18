@@ -64,6 +64,13 @@ import { ListMyBookings } from "./application/use-cases/bookings/list-my-booking
 import { GetBooking } from "./application/use-cases/bookings/get-booking.use-case.js";
 import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
 import { CreateReview } from "./application/use-cases/reviews/create-review.use-case.js";
+import {
+  DeleteReview,
+  EditReview,
+  RemoveReviewReply,
+  ReplyToReview,
+  ReviewChanges,
+} from "./application/use-cases/reviews/change-review.use-cases.js";
 import { ListProviderReviews } from "./application/use-cases/reviews/list-provider-reviews.use-case.js";
 import { GetHighlights } from "./application/use-cases/catalog/get-highlights.use-case.js";
 import {
@@ -223,6 +230,13 @@ export function createApp(deps: AppDependencies): Express {
     addTimeOff: new AddTimeOff(providerRepository, availabilityRepository, scheduling),
     removeTimeOff: new RemoveTimeOff(providerRepository, availabilityRepository, scheduling),
   });
+  const reviewChanges = new ReviewChanges(
+    providerRepository,
+    bookingRepository,
+    reviewRepository,
+    bookingQueries,
+    notifications,
+  );
   const bookingController = new BookingController({
     createBooking: new CreateBooking(
       serviceRepository,
@@ -235,7 +249,11 @@ export function createApp(deps: AppDependencies): Express {
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
     getBooking: new GetBooking(providerRepository, bookingQueries),
     performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries, notifications),
-    createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries),
+    createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries, notifications),
+    editReview: new EditReview(reviewChanges),
+    deleteReview: new DeleteReview(reviewChanges),
+    replyToReview: new ReplyToReview(reviewChanges),
+    removeReviewReply: new RemoveReviewReply(reviewChanges),
   });
   const rentalController = new RentalController({
     getMyHostProfile: new GetMyHostProfile(rentalQueries),
