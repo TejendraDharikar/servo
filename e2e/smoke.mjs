@@ -4,16 +4,18 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
-// Covers provider onboarding, the booking lifecycle, reviews, room rentals (with the agreement
+// Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
+// (picking an offered start time), reviews, room rentals (with the agreement
 // summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host.
-// It creates its own provider, service and customer (unique emails), so it needs no seed
-// data. Those accounts stay in the database: run it against local or test stacks only.
+// It creates its own provider, service and customer (unique emails); from the seed it only
+// needs the categories (a fresh stack: docker compose --profile seed run --build --rm seed).
+// Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
 
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -167,6 +169,27 @@ function clickButton(text, scope = "") {
   })()`);
 }
 
+/** Puts a file from disk into a file input, as choosing it in the file picker would. */
+async function setFile(selector, path) {
+  const { root } = await send("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  if (!nodeId) throw new Error("missing file input " + selector);
+  await send("DOM.setFileInputFiles", { nodeId, files: [path] });
+}
+
+/** Chooses the first start time offered on the booking form. */
+async function pickFirstSlot() {
+  if (!(await waitFor(`!!document.querySelector('input[name="slot"]')`, { expression: true }))) return false;
+  await evaluate(`document.querySelector('input[name="slot"]').click()`);
+  return true;
+}
+
+// The smallest valid PNG: one transparent pixel.
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64",
+);
+
 const location = () => evaluate("location.pathname + location.search");
 const buttonTexts = () => evaluate(`[...document.querySelectorAll("button")].map((b) => b.innerText.trim())`);
 
@@ -193,13 +216,28 @@ async function providerOnboarding() {
   await waitFor(`!!document.querySelector("#profession")`, { expression: true });
   await fill("#profession", "Window Specialist");
   await fill("#location", "Harbor District");
-  await fill("#avatarUrl", "not a link");
-  await clickButton("Save profile");
-  check("invalid photo link is rejected", await waitFor("Enter a full link starting with https://"));
-  await fill("#avatarUrl", "");
+  const photoPath = join(tmpdir(), `servo-smoke-${stamp}.png`);
+  await writeFile(photoPath, PNG);
+  await setFile("#avatarUrl", photoPath);
+  check("profile photo uploads", await waitFor("Replace photo"));
+  await rm(photoPath, { force: true });
   await fill("#bio", "Streak-free windows since 2015.");
   await clickButton("Save profile");
   check("profile saves", await waitFor("Profile saved."));
+  const avatarUrl = (await apiAs(providerToken, "GET", "/providers/me")).avatarUrl;
+  check("the photo is served", Boolean(avatarUrl) && (await fetch(avatarUrl)).ok, avatarUrl);
+
+  await goto("/dashboard/availability");
+  check("new providers start on the standard hours", await waitFor("You're on the standard hours"));
+  await clickButton("Save hours");
+  check(
+    "working hours save",
+    (await waitFor("Working hours saved.")) && !(await evaluate(`document.body.innerText.includes("You're on the standard hours")`)),
+  );
+  await fill("#timeoff-start", localDate(20));
+  await fill("#timeoff-note", "Smoke holiday");
+  await clickButton("Add time off");
+  check("time off is added", await waitFor("Smoke holiday"));
 
   await goto("/dashboard/services/new");
   await waitFor(`document.querySelectorAll("#categoryId option").length > 1`, { expression: true });
@@ -212,9 +250,9 @@ async function providerOnboarding() {
   await fill("#name", serviceName);
   await fill("#description", "Inside and out, up to 3 floors.");
   await fill("#price", "49.5");
-  await fill("#durationEstimate", "2 hours");
+  await fill("#durationMinutes", "90");
   await clickButton("Publish service");
-  check("service is published", (await waitFor(serviceName)) && (await waitFor("$49.50")));
+  check("service is published", (await waitFor(serviceName)) && (await waitFor("$49.50")) && (await waitFor("1 hr 30 min")));
 
   const listed = await getJson(`/providers?query=${encodeURIComponent("Smoke Provider")}`);
   check("provider appears in the public directory", listed.data.items.some((p) => p.name === "Smoke Provider"));
@@ -245,13 +283,13 @@ async function bookingLifecycle({ providerToken, service }) {
   await signInAs(customerToken);
   await goto(`/services/${service.id}/book`);
   check("booking form shows the service", (await waitFor("Request a booking")) && (await waitFor(serviceName)));
-  await fill("#date", localDate(0));
-  await fill("#time", "00:00");
   await fill("#address", "12 Harbor Lane, Apt 3");
   await clickButton("Send booking request");
-  check("a past time is refused", await waitFor("Choose a time in the future."));
+  check("a date and time are required", (await waitFor("Choose a date.")) && (await waitFor("Choose a start time.")));
+  await fill("#date", localDate(20));
+  check("days off offer no times", await waitFor("Smoke Provider is away that day."));
   await fill("#date", localDate(3));
-  await fill("#time", "10:30");
+  check("free start times are offered", await pickFirstSlot());
   await fill("#details", "Two floors. Dog is friendly.");
   await clickButton("Send booking request");
   check("customer sends the request", (await waitFor("Request sent.")) && (await waitFor("Awaiting response")));
@@ -320,7 +358,7 @@ async function bookingLifecycle({ providerToken, service }) {
   await goto(`/services/${service.id}/book`);
   await waitFor(`!!document.querySelector("#date")`, { expression: true });
   await fill("#date", localDate(5));
-  await fill("#time", "14:00");
+  await pickFirstSlot();
   await fill("#address", "12 Harbor Lane, Apt 3");
   await clickButton("Send booking request");
   await waitFor("Request sent.");

@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useMemo, useState } from "react";
+import { useController, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Panel, ProfileGate } from "@/components/dashboard/dashboard-shell";
 import { FormAlert, FormField, TextareaField } from "@/components/auth/form-field";
-import { InitialsFallback, RemoteImage } from "@/components/ui/remote-image";
+import { InitialsFallback } from "@/components/ui/remote-image";
+import { PhotoInput } from "@/components/ui/photo-input";
 import { useMyProviderProfile, useUpdateMyProfile } from "@/hooks/use-provider-workspace";
 import { applyApiFieldErrors } from "@/lib/form-errors";
 
@@ -63,8 +64,8 @@ function ProfileForm({ name, values }: { name: string; values: ProfileValues }) 
     values,
   });
 
-  const avatarUrl = useWatch({ control, name: "avatarUrl" });
-  const previewUrl = /^https?:\/\/\S+$/i.test(avatarUrl ?? "") ? avatarUrl : null;
+  const avatar = useController({ control, name: "avatarUrl" });
+  const [uploading, setUploading] = useState(false);
 
   const onSubmit = handleSubmit((input) =>
     updateProfile.mutate(input, {
@@ -81,28 +82,17 @@ function ProfileForm({ name, values }: { name: string; values: ProfileValues }) 
           message={updateProfile.isSuccess && !isDirty ? "Profile saved." : undefined}
         />
 
-        <div className="flex items-center gap-4">
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-brand-lavender bg-zinc-100">
-            <RemoteImage
-              src={previewUrl}
-              alt="Profile photo preview"
-              sizes="80px"
-              className="object-cover"
-              fallback={<InitialsFallback name={name} className="text-xl" />}
-            />
-          </div>
-          <div className="flex-1">
-            <FormField
-              id="avatarUrl"
-              label="Profile photo link"
-              type="url"
-              placeholder="https://…"
-              hint="A link to a square photo of you. Leave empty to show your initials."
-              error={errors.avatarUrl?.message}
-              {...register("avatarUrl")}
-            />
-          </div>
-        </div>
+        <PhotoInput
+          id="avatarUrl"
+          label="Profile photo"
+          shape="square"
+          value={/^https?:\/\/\S+$/i.test(avatar.field.value ?? "") ? avatar.field.value : ""}
+          onChange={avatar.field.onChange}
+          onUploadingChange={setUploading}
+          hint="A square photo of you. Without one, your initials are shown."
+          error={errors.avatarUrl?.message}
+          fallback={<InitialsFallback name={name} className="text-xl" />}
+        />
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField
@@ -134,7 +124,7 @@ function ProfileForm({ name, values }: { name: string; values: ProfileValues }) 
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={updateProfile.isPending || !isDirty}
+            disabled={updateProfile.isPending || uploading || !isDirty}
             className="rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-primary-hover disabled:opacity-50"
           >
             {updateProfile.isPending ? "Saving…" : "Save profile"}

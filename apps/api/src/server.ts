@@ -30,6 +30,11 @@ import { EmailNotifications } from "./application/notifications/notifier.js";
 import { ResendEmailSender } from "./infrastructure/email/resend-email-sender.js";
 import { LogEmailSender } from "./infrastructure/email/log-email-sender.js";
 import { PrismaRecipientDirectory } from "./infrastructure/repositories/prisma-recipient-directory.js";
+import { PrismaAvailabilityRepository } from "./infrastructure/repositories/prisma-availability.repository.js";
+import path from "node:path";
+import type { PhotoStorage } from "./application/ports/photo-storage.port.js";
+import { LocalPhotoStorage } from "./infrastructure/photos/local-photo-storage.js";
+import { S3PhotoStorage } from "./infrastructure/photos/s3-photo-storage.js";
 
 // Composition Root: Wire dependencies
 // Readable logs while developing (pino-pretty is a dev dependency); JSON lines everywhere else.
@@ -54,6 +59,35 @@ const notifications = new EmailNotifications(
   (err, { subject }) => logger.error({ err, subject }, "Email failed to send"),
 );
 
+// Photos: a bucket when one is configured, else a folder on this machine served by the API.
+let photoStorage: PhotoStorage;
+let photoDirectory: string | undefined;
+if (env.S3_BUCKET && env.S3_ENDPOINT && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY && env.PHOTO_PUBLIC_URL) {
+  photoStorage = new S3PhotoStorage({
+    endpoint: env.S3_ENDPOINT,
+    bucket: env.S3_BUCKET,
+    region: env.S3_REGION,
+    accessKeyId: env.S3_ACCESS_KEY_ID,
+    secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+    publicUrl: env.PHOTO_PUBLIC_URL,
+  });
+} else {
+  photoDirectory = path.resolve(env.PHOTO_DIR);
+  photoStorage = new LocalPhotoStorage(
+    photoDirectory,
+    env.PHOTO_PUBLIC_URL ?? `http://localhost:${env.PORT}/api/photos`,
+  );
+  if (env.NODE_ENV === "production") {
+    logger.warn(
+      { photoDirectory },
+      "S3_BUCKET is not set: photos are stored on this machine and are lost if its disk is wiped",
+    );
+    if (!env.PHOTO_PUBLIC_URL) {
+      logger.warn("PHOTO_PUBLIC_URL is not set: photo links point at localhost and won't load for visitors");
+    }
+  }
+}
+
 const app = createApp({
   checkDatabaseHealth,
   userRepository: new PrismaUserRepository(),
@@ -76,6 +110,10 @@ const app = createApp({
   adminQueries: new PrismaAdminQueryService(),
   accountRepository: accounts,
   sessionStore: accounts,
+  availabilityRepository: new PrismaAvailabilityRepository(),
+  scheduling: { timeZone: env.APP_TIME_ZONE },
+  photoStorage,
+  photoDirectory,
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,
     cookieMaxAgeMs: tokenTtlMs,

@@ -49,7 +49,7 @@ function toServiceDto(record: ServiceRecord): ServiceDto {
     name: record.name,
     description: record.description,
     price: Number(record.price),
-    durationEstimate: record.durationEstimate,
+    durationMinutes: record.durationMinutes,
     imageUrl: record.imageUrl,
     isActive: record.isActive,
     rating: record.rating,

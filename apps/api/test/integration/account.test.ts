@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildApp, createCategory, inDays, prisma, request, resetDatabase, signUp } from "./helpers.js";
+import { buildApp, createCategory, inDays, jobAt, prisma, request, resetDatabase, signUp } from "./helpers.js";
 
 const app = buildApp();
 
@@ -82,7 +82,7 @@ describe("deleting your account", () => {
     const booked = await request(app)
       .post("/api/bookings")
       .set("Cookie", customer.cookie)
-      .send({ serviceId: pro.service.id, scheduledAt: inDays(2), address: "12 Harbor Lane" });
+      .send({ serviceId: pro.service.id, scheduledAt: jobAt(2), address: "12 Harbor Lane" });
     await request(app).patch(`/api/bookings/${booked.body.data.id}`).set("Cookie", pro.cookie).send({ action: "accept" });
 
     const noPassword = await request(app).delete("/api/auth/me").set("Cookie", customer.cookie).send({ password: "wrong" });
@@ -101,7 +101,7 @@ describe("deleting your account", () => {
     const done = await request(app)
       .post("/api/bookings")
       .set("Cookie", customer.cookie)
-      .send({ serviceId: pro.service.id, scheduledAt: inDays(2), address: "12 Harbor Lane" });
+      .send({ serviceId: pro.service.id, scheduledAt: jobAt(2), address: "12 Harbor Lane" });
     for (const action of ["accept", "start", "complete"]) {
       await request(app).patch(`/api/bookings/${done.body.data.id}`).set("Cookie", pro.cookie).send({ action });
     }
@@ -112,7 +112,7 @@ describe("deleting your account", () => {
     const pending = await request(app)
       .post("/api/bookings")
       .set("Cookie", customer.cookie)
-      .send({ serviceId: pro.service.id, scheduledAt: inDays(5), address: "12 Harbor Lane" });
+      .send({ serviceId: pro.service.id, scheduledAt: jobAt(5), address: "12 Harbor Lane" });
 
     const deleted = await request(app).delete("/api/auth/me").set("Cookie", customer.cookie).send({ password: "password123" });
     expect(deleted.status).toBe(200);

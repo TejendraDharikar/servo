@@ -31,7 +31,7 @@ export default function EditServicePage({ params }: { params: Promise<{ id: stri
               name: service.name,
               description: service.description ?? "",
               price: service.price,
-              durationEstimate: service.durationEstimate ?? "",
+              durationMinutes: service.durationMinutes,
               imageUrl: service.imageUrl ?? "",
             }}
             submitLabel="Save changes"

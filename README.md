@@ -39,12 +39,16 @@ host accepts some dates, nobody else can be accepted for the same nights.
 ## What works today
 
 - **Discover:** browse and search services and providers by category, area, price and rating.
-- **Book:** request a date and time; the provider accepts or declines, starts and completes
-  the job; either side can cancel early on.
+- **Book:** pick a date, then one of the start times the provider is free (their working
+  hours, minus time off and jobs they've accepted); the provider accepts or declines, starts
+  and completes the job; either side can cancel early on. A provider can't accept two jobs
+  that overlap.
 - **Review:** after a completed job, the customer rates it from 1 to 5 stars and can add a
   comment. Reviews appear on the provider's public profile.
-- **Provider dashboard:** profile, services (create, edit, hide, delete), and incoming
-  bookings.
+- **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
+  job takes), working hours and time off, and incoming bookings.
+- **Photos:** upload profile, service and room photos from your device. They're resized in
+  the browser and stored in a bucket (Cloudflare R2 or S3), or on the API's disk locally.
 - **Rooms:** search rooms by area, price, stay type, room type and move-in date. Ask a host
   for your dates with a short introduction; they accept or decline, then mark the stay
   started and ended. Either side can cancel before it starts.

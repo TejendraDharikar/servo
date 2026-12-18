@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildApp, createCategory, inDays, prisma, request, resetDatabase, signUp } from "./helpers.js";
+import { buildApp, createCategory, inDays, jobAt, prisma, request, resetDatabase, signUp } from "./helpers.js";
 
 const app = buildApp();
 
@@ -18,11 +18,14 @@ async function marketplace() {
   return { category, provider, customer, service: created.body.data };
 }
 
+/** Each job on its own day, so a provider can accept any number of them. */
+let lastJobDay = 1;
+
 async function completedBooking(ctx: Awaited<ReturnType<typeof marketplace>>) {
   const booked = await request(app)
     .post("/api/bookings")
     .set("Cookie", ctx.customer.cookie)
-    .send({ serviceId: ctx.service.id, scheduledAt: inDays(2), address: "12 Harbor Lane" });
+    .send({ serviceId: ctx.service.id, scheduledAt: jobAt(++lastJobDay), address: "12 Harbor Lane" });
   expect(booked.status).toBe(201);
   for (const action of ["accept", "start", "complete"]) {
     const res = await request(app)
@@ -79,7 +82,7 @@ describe("bookings", () => {
     const booked = await request(app)
       .post("/api/bookings")
       .set("Cookie", ctx.customer.cookie)
-      .send({ serviceId: ctx.service.id, scheduledAt: inDays(3), address: "12 Harbor Lane" });
+      .send({ serviceId: ctx.service.id, scheduledAt: jobAt(3), address: "12 Harbor Lane" });
     const id = booked.body.data.id;
     const [accept, cancel] = await Promise.all([
       request(app).patch(`/api/bookings/${id}`).set("Cookie", ctx.provider.cookie).send({ action: "accept" }),
@@ -156,7 +159,7 @@ describe("reviews", () => {
     const pending = await request(app)
       .post("/api/bookings")
       .set("Cookie", ctx.customer.cookie)
-      .send({ serviceId: ctx.service.id, scheduledAt: inDays(4), address: "12 Harbor Lane" });
+      .send({ serviceId: ctx.service.id, scheduledAt: jobAt(4, 17), address: "12 Harbor Lane" });
     const early = await request(app)
       .post(`/api/bookings/${pending.body.data.id}/review`)
       .set("Cookie", ctx.customer.cookie)

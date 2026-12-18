@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildMailingApp, createCategory, inDays, prisma, request, resetDatabase, signUp } from "./helpers.js";
+import { buildMailingApp, createCategory, inDays, jobAt, prisma, request, resetDatabase, signUp } from "./helpers.js";
 
 const { app, mail } = buildMailingApp();
 
@@ -22,7 +22,7 @@ async function booking() {
   const booked = await request(app)
     .post("/api/bookings")
     .set("Cookie", customer.cookie)
-    .send({ serviceId: service.body.data.id, scheduledAt: inDays(2), address: "12 Harbor Lane" });
+    .send({ serviceId: service.body.data.id, scheduledAt: jobAt(2), address: "12 Harbor Lane" });
   expect(booked.status).toBe(201);
   return { provider, customer, id: booked.body.data.id as string };
 }

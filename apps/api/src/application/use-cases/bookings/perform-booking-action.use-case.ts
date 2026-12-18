@@ -33,9 +33,14 @@ export class PerformBookingAction implements PerformBookingActionUseCase {
     const previousStatus = booking.status;
     booking.perform(action, actor);
 
-    const saved = await this.bookings.saveStatusChange(booking, previousStatus);
-    if (!saved) {
+    const result = await this.bookings.saveStatusChange(booking, previousStatus);
+    if (result === "stale") {
       throw new ConflictError("This booking was just updated by someone else. Refresh and try again.");
+    }
+    if (result === "unavailable") {
+      throw new ConflictError(
+        "You already have a job at that time. Decline this request, or cancel the other job first.",
+      );
     }
 
     const view = await this.bookingQueries.getById(booking.id);

@@ -18,6 +18,18 @@ import type {
   ListingReportRepository,
 } from "./application/ports/rental-repositories.port.js";
 import type { RentalQueryService } from "./application/ports/rental-query.port.js";
+import type { AvailabilityRepository, SchedulingSettings } from "./application/ports/availability.port.js";
+import type { PhotoStorage } from "./application/ports/photo-storage.port.js";
+import {
+  AddTimeOff,
+  GetMyAvailability,
+  GetServiceAvailability,
+  RemoveTimeOff,
+  SetWorkingHours,
+} from "./application/use-cases/availability/availability.use-cases.js";
+import { UploadPhoto } from "./application/use-cases/photos/upload-photo.use-case.js";
+import { PhotoController } from "./presentation/controllers/photo.controller.js";
+import { createUploadRoutes } from "./presentation/routes/photo.routes.js";
 import type { AdminQueryService, ModerationRepository } from "./application/ports/admin.port.js";
 import {
   GetAdminHost,
@@ -121,6 +133,12 @@ export interface AppDependencies {
   adminQueries: AdminQueryService;
   accountRepository: AccountRepository;
   sessionStore: SessionStore;
+  availabilityRepository: AvailabilityRepository;
+  /** Time zone of providers' working hours, and (for tests) a fixed clock. */
+  scheduling: SchedulingSettings;
+  photoStorage: PhotoStorage;
+  /** Set when photos are stored on this machine, so the API serves them at /api/photos. */
+  photoDirectory?: string;
   auth: {
     cookieName: string;
     cookieMaxAgeMs: number;
@@ -159,6 +177,8 @@ export function createApp(deps: AppDependencies): Express {
     rentalQueries,
     moderationRepository,
     adminQueries,
+    availabilityRepository,
+    scheduling,
   } = deps;
   const notifications = deps.notifications ?? noNotifications;
 
@@ -190,6 +210,7 @@ export function createApp(deps: AppDependencies): Express {
     getProvider: new GetProvider(catalogQueries),
     listProviderReviews: new ListProviderReviews(catalogQueries),
     getHighlights: new GetHighlights(catalogQueries),
+    getServiceAvailability: new GetServiceAvailability(serviceRepository, availabilityRepository, scheduling),
   });
   const workspaceController = new ProviderWorkspaceController({
     getMyProviderProfile: new GetMyProviderProfile(providerRepository, catalogQueries),
@@ -197,9 +218,20 @@ export function createApp(deps: AppDependencies): Express {
     createService: new CreateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
     updateService: new UpdateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
     deleteService: new DeleteService(providerRepository, serviceRepository),
+    getMyAvailability: new GetMyAvailability(providerRepository, availabilityRepository, scheduling),
+    setWorkingHours: new SetWorkingHours(providerRepository, availabilityRepository, scheduling),
+    addTimeOff: new AddTimeOff(providerRepository, availabilityRepository, scheduling),
+    removeTimeOff: new RemoveTimeOff(providerRepository, availabilityRepository, scheduling),
   });
   const bookingController = new BookingController({
-    createBooking: new CreateBooking(serviceRepository, bookingRepository, bookingQueries, notifications),
+    createBooking: new CreateBooking(
+      serviceRepository,
+      bookingRepository,
+      bookingQueries,
+      availabilityRepository,
+      scheduling,
+      notifications,
+    ),
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
     getBooking: new GetBooking(providerRepository, bookingQueries),
     performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries, notifications),
@@ -267,6 +299,11 @@ export function createApp(deps: AppDependencies): Express {
     roomRoutes: createRoomRoutes(rentalRouteDeps),
     rentalRoutes: createRentalRoutes(rentalRouteDeps),
     adminRoutes: createAdminRoutes({ controller: adminController, adminOnly: [requireAuth, requireRole(UserRole.ADMIN)] }),
+    uploadRoutes: createUploadRoutes({
+      controller: new PhotoController({ uploadPhoto: new UploadPhoto(deps.photoStorage) }),
+      requireAuth,
+      uploadRateLimit: deps.rateLimiters.upload,
+    }),
   });
 
   // Infrastructure Express application
@@ -275,6 +312,7 @@ export function createApp(deps: AppDependencies): Express {
     corsOrigin: deps.corsOrigin,
     trustProxy: deps.trustProxy,
     apiRateLimit: deps.rateLimiters.api,
+    photoDirectory: deps.photoDirectory,
     logger: deps.logger,
     errorReporter: deps.errorReporter ?? logErrorReporter(deps.logger),
   });

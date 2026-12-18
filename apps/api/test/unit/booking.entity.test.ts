@@ -17,6 +17,7 @@ const request = (scheduledAt: Date) =>
     address: "  12 Harbor Lane  ",
     details: "   ",
     price: 80,
+    durationMinutes: 120,
     now,
   });
 

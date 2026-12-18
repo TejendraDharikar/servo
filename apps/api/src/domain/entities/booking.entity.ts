@@ -2,6 +2,7 @@ import { BookingStatus } from "../enums/booking-status.enum.js";
 import { ConflictError } from "../errors/conflict.error.js";
 import { ForbiddenError } from "../errors/forbidden.error.js";
 import { ValidationError } from "../errors/validation.error.js";
+import { assertValidJobLength } from "../scheduling/availability.js";
 
 export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel";
 
@@ -50,6 +51,8 @@ export interface BookingProps {
   status: BookingStatus;
   /** Service price at the time of booking. */
   price: number;
+  /** Service length at the time of booking; the provider is busy from scheduledAt for this long. */
+  durationMinutes: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -63,6 +66,7 @@ export interface RequestBookingInput {
   address: string;
   details?: string | null;
   price: number;
+  durationMinutes: number;
   now?: Date;
 }
 
@@ -94,6 +98,7 @@ export class Booking {
       details: input.details?.trim() || null,
       status: BookingStatus.PENDING,
       price: input.price,
+      durationMinutes: input.durationMinutes,
       createdAt: now,
       updatedAt: now,
     });
@@ -148,6 +153,15 @@ export class Booking {
     return this.props.price;
   }
 
+  get durationMinutes(): number {
+    return this.props.durationMinutes;
+  }
+
+  /** When the job is expected to finish. */
+  get endsAt(): Date {
+    return new Date(this.props.scheduledAt.getTime() + this.props.durationMinutes * 60_000);
+  }
+
   get createdAt(): Date {
     return this.props.createdAt;
   }
@@ -177,6 +191,7 @@ export class Booking {
     if (!Number.isFinite(this.props.price) || this.props.price < 0) {
       throw new ValidationError("Booking price cannot be negative.");
     }
+    assertValidJobLength(this.props.durationMinutes);
   }
 
   toJSON(): BookingProps {

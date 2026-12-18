@@ -4,6 +4,14 @@ import { z } from "zod";
 /** Blank values (e.g. "RESEND_API_KEY=" in an .env file) count as not set. */
 const optionalText = z.preprocess((value) => (value === "" ? undefined : value), z.string().optional());
 
+const optionalUrl = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z
+    .url()
+    .transform((url) => url.replace(/\/+$/, ""))
+    .optional(),
+);
+
 const envSchema = z.object({
   PORT: z
     .string()
@@ -41,10 +49,33 @@ const envSchema = z.object({
         return false;
       }
     }, "APP_TIME_ZONE must be an IANA time zone such as Asia/Kathmandu."),
-}).refine((env) => !env.RESEND_API_KEY || env.EMAIL_FROM, {
-  message: "EMAIL_FROM is required when RESEND_API_KEY is set.",
-  path: ["EMAIL_FROM"],
-});
+  /**
+   * Uploaded photos go to an S3-compatible bucket (Cloudflare R2, AWS S3) when S3_BUCKET is
+   * set; otherwise they're kept in PHOTO_DIR on this machine and served at /api/photos.
+   */
+  S3_BUCKET: optionalText,
+  /** e.g. https://<account id>.r2.cloudflarestorage.com */
+  S3_ENDPOINT: optionalUrl,
+  S3_REGION: z.preprocess((value) => (value === "" ? undefined : value), z.string().default("auto")),
+  S3_ACCESS_KEY_ID: optionalText,
+  S3_SECRET_ACCESS_KEY: optionalText,
+  /** Where photos can be seen: the bucket's public address, or this API's /api/photos. */
+  PHOTO_PUBLIC_URL: optionalUrl,
+  PHOTO_DIR: z.string().default("photos"),
+})
+  .refine((env) => !env.RESEND_API_KEY || env.EMAIL_FROM, {
+    message: "EMAIL_FROM is required when RESEND_API_KEY is set.",
+    path: ["EMAIL_FROM"],
+  })
+  .refine(
+    (env) =>
+      !env.S3_BUCKET ||
+      (env.S3_ENDPOINT && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY && env.PHOTO_PUBLIC_URL),
+    {
+      message: "S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY and PHOTO_PUBLIC_URL are required with S3_BUCKET.",
+      path: ["S3_BUCKET"],
+    },
+  );
 
 export type EnvConfig = z.infer<typeof envSchema>;
 

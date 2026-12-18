@@ -36,6 +36,7 @@ function toView(record: BookingRecord): BookingView {
     address: record.address,
     details: record.details,
     price: Number(record.price),
+    durationMinutes: record.durationMinutes,
     service: record.service,
     provider: {
       id: record.provider.id,
