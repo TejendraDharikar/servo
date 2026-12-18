@@ -58,7 +58,8 @@ ADMIN_PASSWORD='a long passphrase' docker compose --profile seed run --build --r
 | `NEXT_PUBLIC_CONTACT_EMAIL` | web (**build arg**) | Contact address on the privacy and terms pages. Compose sets it from `CONTACT_EMAIL`. |
 | `APP_TIME_ZONE` | api | Time zone of providers' working hours (and times in emails), e.g. `Asia/Kathmandu`. Default `UTC`. |
 | `PHOTO_PUBLIC_URL` | api | Where uploaded photos are seen. Default `PUBLIC_URL` + `/api/photos`, served by the API from the `photos` volume. |
-| `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | api | Optional: keep photos in an S3-compatible bucket (Cloudflare R2, AWS S3) instead. Then set `PHOTO_PUBLIC_URL` to the bucket's public address. |
+| `CLOUDINARY_URL` | api | Optional: keep photos in Cloudinary instead (`cloudinary://<api key>:<api secret>@<cloud name>`). |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | api | Optional: keep photos in an S3-compatible bucket (Cloudflare R2, AWS S3) instead, not with `CLOUDINARY_URL`. Then set `PHOTO_PUBLIC_URL` to the bucket's public address. |
 
 Secrets come from the environment at runtime. Nothing secret is baked into an image
 (`.dockerignore` excludes every `.env`).
@@ -73,6 +74,7 @@ Secrets come from the environment at runtime. Nothing secret is baked into an im
 2. **Run migrations on every deploy**, before the new API starts (the `tools` image's
    default command). They are idempotent.
 3. **Use a managed Postgres** with backups, or at least back up the `db-data` volume. Back up
-   the `photos` volume too, or keep photos in a bucket (`S3_BUCKET`).
+   the `photos` volume too, or keep photos in Cloudinary (`CLOUDINARY_URL`) or a bucket
+   (`S3_BUCKET`).
 4. Health checks: API `GET /api/health` (process) and `GET /api/health/db` (database).
    The API shuts down gracefully on `SIGTERM`, so rolling deploys are safe.

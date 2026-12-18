@@ -72,8 +72,10 @@ services:
       EMAIL_FROM: ${EMAIL_FROM:-}
       APP_URL: ${PUBLIC_URL:-http://localhost:8080}
       APP_TIME_ZONE: ${APP_TIME_ZONE:-UTC}
-      # Photos stay in the "photos" volume and are served at /api/photos, unless S3_BUCKET
-      # points them at a bucket (Cloudflare R2, AWS S3); then all the S3_ values are needed.
+      # Photos stay in the "photos" volume and are served at /api/photos, unless
+      # CLOUDINARY_URL sends them to Cloudinary or S3_BUCKET to a bucket (Cloudflare R2,
+      # AWS S3; then all the S3_ values are needed).
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
       PHOTO_PUBLIC_URL: ${PHOTO_PUBLIC_URL:-${PUBLIC_URL:-http://localhost:8080}/api/photos}
       S3_BUCKET: ${S3_BUCKET:-}
       S3_ENDPOINT: ${S3_ENDPOINT:-}

@@ -242,8 +242,9 @@ one person keeps one history across services and rooms. **Both monthly and night
   overlapping jobs can't both be accepted, even at the same moment
 - ✅ Photo uploads for profile, service and room photos, instead of pasted links. The browser
   shrinks them to 1600 px and re-encodes them (which drops location data); the API takes only
-  JPEG, PNG and WebP up to 5 MB, judged by the bytes, and stores them in an S3-compatible
-  bucket (Cloudflare R2) or, without one, on its own disk at `/api/photos`
+  JPEG, PNG and WebP up to 5 MB, judged by the bytes, and stores them in Cloudinary (signed
+  uploads, `CLOUDINARY_URL`), an S3-compatible bucket (Cloudflare R2), or without either on
+  its own disk at `/api/photos`
 
 ## Later / ideas
 
