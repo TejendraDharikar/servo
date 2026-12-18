@@ -88,8 +88,6 @@ The core transaction.
 
 ## Phase 5 — Quality and hardening ✅
 
-Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
-
 - ✅ Automated tests (`apps/api/test`): 36 unit tests for the booking and review rules and
   the auth, booking and review use cases (in-memory fakes); 21 integration tests that drive
   the real app against a throwaway Postgres, including races (double submits, simultaneous
@@ -99,7 +97,7 @@ Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
   letting clients fake it. Counters are in memory, so one API instance only for now
 - ✅ Security headers: helmet on the API; nosniff, frame denial, referrer and permissions
   policies and HSTS on the web app. JSON bodies capped at 32 KB; malformed JSON is a 400
-- ⬜ Content Security Policy for the web app (needs nonces for Next.js inline scripts)
+- ✅ Content Security Policy for the web app (done in Phase 9)
 - ✅ Stop committing build output (`dist/` is ignored)
 - ✅ Containers: API and web images, docker compose stack with Postgres, migrations and a
   proxy (see `deploy/README.md`)
@@ -116,8 +114,7 @@ Done for now. The two ⬜ items below are follow-ups that don't block Phase 6.
   Readable single-line logs in development. `LOG_LEVEL` sets the detail
 - ✅ Unexpected errors go through one `ErrorReporter` (logs them with the request id; the 500
   response quotes the id); crashes are logged before the process exits
-- ⬜ Send unexpected errors to a hosted tracker (e.g. Sentry): implement `ErrorReporter` and
-  pass it to `createApp` in `server.ts`; needs an account and DSN
+- ✅ Send unexpected errors to a hosted tracker (Sentry, done in Phase 9)
 
 ## Phase 6 — Room rentals ✅
 
@@ -245,6 +242,23 @@ one person keeps one history across services and rooms. **Both monthly and night
   JPEG, PNG and WebP up to 5 MB, judged by the bytes, and stores them in Cloudinary (signed
   uploads, `CLOUDINARY_URL`), an S3-compatible bucket (Cloudflare R2), or without either on
   its own disk at `/api/photos`
+
+## Phase 9 — Error tracking and CSP ✅
+
+- ✅ Sentry for the API, the Next.js server and browsers, on when a DSN is set (`SENTRY_DSN`,
+  `NEXT_PUBLIC_SENTRY_DSN`). Errors only: no tracing, replay or session counts. The SDK is
+  loaded on demand in the browser, so the site ships none of it while it's off
+- ✅ Nothing personal is sent: `dataCollection` turns off user info, cookies, bodies, query
+  strings and local variables (checked against a stand-in Sentry in the tests), with
+  `ExhaustiveDataCollection` so an SDK update can't add a new kind of data unnoticed
+- ✅ API crashes are reported and flushed before the process exits; error boundaries report
+  what they catch; optional source-map upload with `SENTRY_AUTH_TOKEN`
+- ✅ Content-Security-Policy on every page: own scripts only, no plugins or framing, forms and
+  requests only to Servo, the API and Sentry; violations are reported to Sentry. The smoke test
+  fails on any violation
+- ⬜ Scripts still allow inline code: Next.js writes page data into inline scripts, and a
+  nonce would make every page dynamic (no static pages or caching). Revisit if Next.js gets
+  hash support for its inline scripts
 
 ## Later / ideas
 

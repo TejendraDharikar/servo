@@ -26,6 +26,14 @@ import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js"
 import { parseDurationMs } from "./infrastructure/config/duration.js";
 import { createRateLimiters, noRateLimits } from "./presentation/middleware/rate-limit.middleware.js";
 import { createLogger } from "./infrastructure/observability/logger.js";
+import { logErrorReporter } from "./infrastructure/observability/error-reporter.js";
+import {
+  combineReporters,
+  flushSentry,
+  initSentry,
+  reportCrash,
+  sentryErrorReporter,
+} from "./infrastructure/observability/sentry-error-reporter.js";
 import { EmailNotifications } from "./application/notifications/notifier.js";
 import { ResendEmailSender } from "./infrastructure/email/resend-email-sender.js";
 import { LogEmailSender } from "./infrastructure/email/log-email-sender.js";
@@ -40,6 +48,22 @@ import { CloudinaryPhotoStorage, parseCloudinaryUrl } from "./infrastructure/pho
 // Composition Root: Wire dependencies
 // Readable logs while developing (pino-pretty is a dev dependency); JSON lines everywhere else.
 const logger = createLogger({ level: env.LOG_LEVEL, pretty: env.NODE_ENV === "development" });
+
+// Unexpected errors always go to the log, and to Sentry as well when it's set up.
+const sentryEnabled = Boolean(env.SENTRY_DSN);
+if (env.SENTRY_DSN) {
+  initSentry({
+    dsn: env.SENTRY_DSN,
+    environment: env.SENTRY_ENVIRONMENT ?? env.NODE_ENV,
+    release: env.SENTRY_RELEASE ?? env.RENDER_GIT_COMMIT,
+  });
+  logger.info("Errors are reported to Sentry");
+} else if (env.NODE_ENV === "production") {
+  logger.warn("SENTRY_DSN is not set: unexpected errors are only written to the log");
+}
+const errorReporter = sentryEnabled
+  ? combineReporters(logErrorReporter(logger), sentryErrorReporter)
+  : logErrorReporter(logger);
 
 const databaseHealthChecker = new PrismaDatabaseHealthChecker();
 const checkDatabaseHealth = new CheckDatabaseHealth(databaseHealthChecker);
@@ -129,6 +153,7 @@ const app = createApp({
   trustProxy: env.TRUST_PROXY,
   rateLimiters: env.RATE_LIMIT === "true" ? createRateLimiters() : noRateLimits,
   logger,
+  errorReporter,
   notifications,
 });
 
@@ -139,8 +164,9 @@ const server = app.listen(env.PORT, () => {
 // Graceful shutdown handling
 function gracefulShutdown(signal: string) {
   logger.info({ signal }, "Shutting down gracefully");
-  server.close(() => {
+  server.close(async () => {
     logger.info("HTTP server closed");
+    if (sentryEnabled) await flushSentry();
     process.exit(0);
   });
 
@@ -155,11 +181,10 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
 
 // Last line of defence: record crashes before the process exits (Docker then restarts it).
-process.on("unhandledRejection", (reason) => {
-  logger.fatal({ err: reason }, "Unhandled promise rejection");
+async function crash(error: unknown, message: string) {
+  logger.fatal({ err: error }, message);
+  if (sentryEnabled) await reportCrash(error).catch(() => undefined);
   process.exit(1);
-});
-process.on("uncaughtException", (error) => {
-  logger.fatal({ err: error }, "Uncaught exception");
-  process.exit(1);
-});
+}
+process.on("unhandledRejection", (reason) => void crash(reason, "Unhandled promise rejection"));
+process.on("uncaughtException", (error) => void crash(error, "Uncaught exception"));

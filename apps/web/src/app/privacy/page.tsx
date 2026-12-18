@@ -104,6 +104,30 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "photos-and-errors",
+    title: "Photos and error reports",
+    body: (
+      <>
+        <p>
+          Photos you upload for your profile, services or rooms are stored with an image hosting company and can
+          be seen by anyone who has their link, like the rest of a public listing. Before a photo leaves your
+          device, Servo shrinks it and removes its hidden details, such as where it was taken.
+        </p>
+        <p>
+          When something breaks, Servo sends a report to an error tracking company so we can fix it. A report
+          holds the error, the page or request it happened on (without what you searched for), your browser and
+          device type, and, if you were signed in, your account&apos;s internal number. It doesn&apos;t include
+          your name, email, IP address, passwords, messages or anything you typed into a form.
+        </p>
+        <p>
+          Your browser also reports to the same company when it blocks something on a Servo page that our
+          security rules don&apos;t allow. Your browser writes that report itself, so it includes the full page
+          address, search terms too.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "cookies",
     title: "Cookies",
     body: (

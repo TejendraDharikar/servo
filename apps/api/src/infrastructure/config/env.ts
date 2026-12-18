@@ -69,6 +69,13 @@ const envSchema = z.object({
   /** Where photos can be seen: the bucket's public address, or this API's /api/photos. */
   PHOTO_PUBLIC_URL: optionalUrl,
   PHOTO_DIR: z.string().default("photos"),
+  /** Unexpected errors and crashes also go to Sentry when set (the project's DSN). */
+  SENTRY_DSN: optionalUrl,
+  /** Defaults to NODE_ENV. */
+  SENTRY_ENVIRONMENT: optionalText,
+  /** The deployed version; Render's commit (RENDER_GIT_COMMIT) is used when not set. */
+  SENTRY_RELEASE: optionalText,
+  RENDER_GIT_COMMIT: optionalText,
 })
   .refine((env) => !env.RESEND_API_KEY || env.EMAIL_FROM, {
     message: "EMAIL_FROM is required when RESEND_API_KEY is set.",

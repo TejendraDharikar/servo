@@ -4,6 +4,7 @@
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
+// Fails on any Content-Security-Policy violation the browser reports along the way.
 // Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
 // (picking an offered start time), reviews, room rentals (with the agreement
 // summary and the deposit guide), stay reviews,
@@ -85,6 +86,7 @@ async function connect() {
         await new Promise((resolve) => ws.addEventListener("open", resolve, { once: true }));
         ws.addEventListener("message", (event) => {
           const msg = JSON.parse(event.data);
+          if (msg.method) return recordCspViolation(msg);
           const entry = msg.id && pending.get(msg.id);
           if (!entry) return;
           pending.delete(msg.id);
@@ -98,6 +100,20 @@ async function connect() {
     await sleep(200);
   }
   throw new Error(`Chrome did not start (CHROME_BIN=${CHROME})`);
+}
+
+/** CSP violations, from the console ("Refused to ...") and from Chrome's Issues panel. */
+const cspViolations = new Set();
+function recordCspViolation({ method, params }) {
+  if (method === "Log.entryAdded" && /Content Security Policy/i.test(params.entry.text)) {
+    cspViolations.add(params.entry.text.slice(0, 200));
+  }
+  if (method === "Audits.issueAdded" && params.issue.code === "ContentSecurityPolicyIssue") {
+    const details = params.issue.details.contentSecurityPolicyIssueDetails;
+    const where = details?.sourceCodeLocation;
+    const at = where ? ` at ${where.url}:${where.lineNumber + 1}:${where.columnNumber + 1}` : "";
+    cspViolations.add(`${details?.violatedDirective}: ${details?.blockedURL ?? details?.contentSecurityPolicyViolationType}${at}`);
+  }
 }
 
 async function evaluate(expression) {
@@ -664,10 +680,16 @@ try {
   await connect();
   await send("Page.enable");
   await send("Network.enable");
+  await send("Log.enable");
+  await send("Audits.enable");
+  const home = await fetch(`${WEB}/`);
+  check("pages send a Content-Security-Policy", /frame-ancestors 'none'/.test(home.headers.get("content-security-policy") ?? ""));
   const fixture = await providerOnboarding();
   const renter = await bookingLifecycle(fixture);
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
+  await sleep(500);
+  check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));
 } catch (error) {
   check("smoke test ran to the end", false, error.message);
 } finally {
