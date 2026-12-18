@@ -48,7 +48,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
 - **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
   job takes), working hours and time off, and incoming bookings.
 - **Photos:** upload profile, service and room photos from your device. They're resized in
-  the browser and stored in a bucket (Cloudflare R2 or S3), or on the API's disk locally.
+  the browser and stored in Cloudinary or a bucket (Cloudflare R2 or S3), or on the API's
+  disk locally.
 - **Rooms:** search rooms by area, price, stay type, room type and move-in date. Ask a host
   for your dates with a short introduction; they accept or decline, then mark the stay
   started and ended. Either side can cancel before it starts.

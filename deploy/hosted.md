@@ -76,7 +76,7 @@ not to `dev`.
 | `APP_TIME_ZONE` | `Asia/Kathmandu` (providers' working hours, booking times in emails) |
 | `RESEND_API_KEY` | from Resend, see below; leave it out and emails only go to the log |
 | `EMAIL_FROM` | `Servo <notifications@servo.tejendradharikar.com.np>` |
-| `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `PHOTO_PUBLIC_URL` | from Cloudflare R2, see below |
+| `CLOUDINARY_URL` | from Cloudinary, see below; without it uploaded photos are lost on every deploy |
 
 `NODE_ENV=production` comes from the image, which makes the sign-in cookie `Secure`.
 
@@ -111,35 +111,32 @@ finished jobs, and hosts when an admin takes down a room or suspends hosting.
 
 A failed email never fails the request: the booking still goes through.
 
-### Photos (Cloudflare R2)
+### Photos (Cloudinary)
 
 Profile, service and room photos are uploaded to the API. Render's disk is wiped on every
-deploy, so on Render they must go to a bucket. Without one the API stores them on that disk
+deploy, so on Render they must go somewhere else. Without that, the API keeps them on the disk
 and logs a warning at start-up, and they disappear at the next deploy.
 
-R2's free tier covers 10 GB and has no charge for people viewing photos.
+1. Sign up at [cloudinary.com](https://cloudinary.com); the free plan is plenty to start.
+2. In the Cloudinary console, open **Settings > API Keys** (or the dashboard) and copy the
+   **API environment variable**: `cloudinary://<api key>:<api secret>@<cloud name>`. It
+   contains the API secret, so paste it only into Render, never into code or chat.
+3. In Render, set `CLOUDINARY_URL` to that value (with or without the leading
+   `CLOUDINARY_URL=`) and save; Render redeploys. The API won't start if the value isn't in
+   that form, and the log says "Photos are stored in Cloudinary" when it is.
+4. Check: upload a profile photo in the dashboard. It should appear, its address should start
+   with `https://res.cloudinary.com/`, and the console's Media Library shows it with a public
+   id under `servo/`.
 
-1. In Cloudflare, **R2 Object Storage > Create bucket**: name `servo-photos`, location
-   automatic.
-2. In the bucket, **Settings > Custom Domains > Connect domain**:
-   `photos.servo.tejendradharikar.com.np`. Cloudflare adds the DNS record itself. This makes the
-   bucket publicly readable at that address. Uploads still need a key.
-3. **R2 > Manage API tokens > Create API token**: permission **Object Read & Write**, limited
-   to `servo-photos`. Copy the access key id and secret (the secret is shown once), and the
-   S3 endpoint `https://<account id>.r2.cloudflarestorage.com`.
-4. In Render, set:
+Uploads are signed with the secret on the API, so browsers never see it and nobody can upload
+to the account without going through Servo's checks.
 
-   | Key | Value |
-   |---|---|
-   | `S3_BUCKET` | `servo-photos` |
-   | `S3_ENDPOINT` | `https://<account id>.r2.cloudflarestorage.com` |
-   | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | from step 3 |
-   | `PHOTO_PUBLIC_URL` | `https://photos.servo.tejendradharikar.com.np` |
-
-   `S3_REGION` defaults to `auto`, which is what R2 wants. The API won't start with only
-   some of these set.
-5. Check: upload a profile photo in the dashboard. It should appear, and its address should
-   start with `https://photos.servo.`. The object is in the bucket under `photos/`.
+**Moving to Cloudflare R2 later:** create a bucket with a public custom domain and an
+**Object Read & Write** token, then set `S3_BUCKET`, `S3_ENDPOINT`
+(`https://<account id>.r2.cloudflarestorage.com`), `S3_ACCESS_KEY_ID`,
+`S3_SECRET_ACCESS_KEY` and `PHOTO_PUBLIC_URL` (the bucket's domain), and remove
+`CLOUDINARY_URL`; the API refuses to start with both. Photos uploaded before keep their
+Cloudinary addresses and still load.
 
 The browser shrinks photos to at most 1600 px and re-encodes them, which also removes
 metadata such as location. The API accepts only JPEG, PNG and WebP up to 5 MB, and checks

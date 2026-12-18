@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
+import { parseCloudinaryUrl } from "../photos/cloudinary-photo-storage.js";
 
 /** Blank values (e.g. "RESEND_API_KEY=" in an .env file) count as not set. */
 const optionalText = z.preprocess((value) => (value === "" ? undefined : value), z.string().optional());
@@ -50,9 +51,15 @@ const envSchema = z.object({
       }
     }, "APP_TIME_ZONE must be an IANA time zone such as Asia/Kathmandu."),
   /**
-   * Uploaded photos go to an S3-compatible bucket (Cloudflare R2, AWS S3) when S3_BUCKET is
-   * set; otherwise they're kept in PHOTO_DIR on this machine and served at /api/photos.
+   * Where uploaded photos go: Cloudinary when CLOUDINARY_URL is set, an S3-compatible bucket
+   * (Cloudflare R2, AWS S3) when S3_BUCKET is; otherwise PHOTO_DIR on this machine, served
+   * at /api/photos.
    */
+  /** cloudinary://<api key>:<api secret>@<cloud name>, the "API environment variable" in Cloudinary. */
+  CLOUDINARY_URL: optionalText.refine(
+    (value) => value === undefined || parseCloudinaryUrl(value) !== null,
+    "CLOUDINARY_URL must look like cloudinary://<api key>:<api secret>@<cloud name>.",
+  ),
   S3_BUCKET: optionalText,
   /** e.g. https://<account id>.r2.cloudflarestorage.com */
   S3_ENDPOINT: optionalUrl,
@@ -75,7 +82,11 @@ const envSchema = z.object({
       message: "S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY and PHOTO_PUBLIC_URL are required with S3_BUCKET.",
       path: ["S3_BUCKET"],
     },
-  );
+  )
+  .refine((env) => !(env.CLOUDINARY_URL && env.S3_BUCKET), {
+    message: "Set CLOUDINARY_URL or S3_BUCKET for photos, not both.",
+    path: ["CLOUDINARY_URL"],
+  });
 
 export type EnvConfig = z.infer<typeof envSchema>;
 
@@ -83,7 +94,8 @@ function loadEnv(): EnvConfig {
   const result = envSchema.safeParse(process.env);
 
   if (!result.success) {
-    console.error("Invalid environment variables configuration:", z.treeifyError(result.error));
+    // Messages and setting names only, never the values (some are secrets).
+    console.error(`Invalid environment variables configuration:\n${z.prettifyError(result.error)}`);
     throw new Error("Invalid environment configuration.");
   }
 

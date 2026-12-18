@@ -35,6 +35,7 @@ import path from "node:path";
 import type { PhotoStorage } from "./application/ports/photo-storage.port.js";
 import { LocalPhotoStorage } from "./infrastructure/photos/local-photo-storage.js";
 import { S3PhotoStorage } from "./infrastructure/photos/s3-photo-storage.js";
+import { CloudinaryPhotoStorage, parseCloudinaryUrl } from "./infrastructure/photos/cloudinary-photo-storage.js";
 
 // Composition Root: Wire dependencies
 // Readable logs while developing (pino-pretty is a dev dependency); JSON lines everywhere else.
@@ -59,10 +60,15 @@ const notifications = new EmailNotifications(
   (err, { subject }) => logger.error({ err, subject }, "Email failed to send"),
 );
 
-// Photos: a bucket when one is configured, else a folder on this machine served by the API.
+// Photos: Cloudinary or a bucket when one is configured, else a folder on this machine
+// served by the API.
 let photoStorage: PhotoStorage;
 let photoDirectory: string | undefined;
-if (env.S3_BUCKET && env.S3_ENDPOINT && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY && env.PHOTO_PUBLIC_URL) {
+const cloudinary = env.CLOUDINARY_URL ? parseCloudinaryUrl(env.CLOUDINARY_URL) : null;
+if (cloudinary) {
+  photoStorage = new CloudinaryPhotoStorage(cloudinary);
+  logger.info({ cloudName: cloudinary.cloudName }, "Photos are stored in Cloudinary");
+} else if (env.S3_BUCKET && env.S3_ENDPOINT && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY && env.PHOTO_PUBLIC_URL) {
   photoStorage = new S3PhotoStorage({
     endpoint: env.S3_ENDPOINT,
     bucket: env.S3_BUCKET,
@@ -80,7 +86,7 @@ if (env.S3_BUCKET && env.S3_ENDPOINT && env.S3_ACCESS_KEY_ID && env.S3_SECRET_AC
   if (env.NODE_ENV === "production") {
     logger.warn(
       { photoDirectory },
-      "S3_BUCKET is not set: photos are stored on this machine and are lost if its disk is wiped",
+      "Neither CLOUDINARY_URL nor S3_BUCKET is set: photos are stored on this machine and are lost if its disk is wiped",
     );
     if (!env.PHOTO_PUBLIC_URL) {
       logger.warn("PHOTO_PUBLIC_URL is not set: photo links point at localhost and won't load for visitors");
