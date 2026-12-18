@@ -45,6 +45,14 @@ import {
 } from "./application/use-cases/admin/admin.use-cases.js";
 import { AdminController } from "./presentation/controllers/admin.controller.js";
 import { createAdminRoutes } from "./presentation/routes/admin.routes.js";
+import {
+  CategoryAdmin,
+  CreateCategory,
+  DeleteCategory,
+  ListAdminCategories,
+  ReorderCategories,
+  UpdateCategory,
+} from "./application/use-cases/admin/category.use-cases.js";
 import { GetSystemHealth } from "./application/use-cases/health/get-system-health.use-case.js";
 import { RegisterUser } from "./application/use-cases/auth/register-user.use-case.js";
 import { LoginUser } from "./application/use-cases/auth/login-user.use-case.js";
@@ -273,6 +281,7 @@ export function createApp(deps: AppDependencies): Express {
     listRoomReviews: new ListRoomReviews(rentalQueries),
     reportListing: new ReportListing(listingRepository, listingReportRepository),
   });
+  const categoryAdmin = new CategoryAdmin(categoryRepository, adminQueries);
   const adminController = new AdminController({
     getSummary: new GetAdminSummary(adminQueries),
     listReportedRooms: new ListReportedRooms(adminQueries),
@@ -284,6 +293,11 @@ export function createApp(deps: AppDependencies): Express {
     listProviders: new ListAdminProviders(adminQueries),
     getProvider: new GetAdminProvider(adminQueries),
     moderateProvider: new ModerateProvider(moderationRepository, adminQueries),
+    listCategories: new ListAdminCategories(categoryAdmin),
+    createCategory: new CreateCategory(categoryAdmin),
+    updateCategory: new UpdateCategory(categoryAdmin),
+    deleteCategory: new DeleteCategory(categoryAdmin),
+    reorderCategories: new ReorderCategories(categoryAdmin),
   });
   const rentalRouteDeps = {
     controller: rentalController,

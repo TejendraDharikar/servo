@@ -2,6 +2,8 @@ import { prisma, type Prisma } from "@servo/database";
 import type {
   AdminActionDto,
   AdminActionType,
+  AdminCategoriesDto,
+  AdminCategoryDto,
   AdminHostDetailDto,
   AdminHostDto,
   AdminHostFilter,
@@ -29,6 +31,41 @@ import {
 } from "./prisma-rental-query.service.js";
 
 const OPEN = "OPEN" as const;
+
+const CATEGORY_ACTIONS = [
+  "CREATE_CATEGORY",
+  "UPDATE_CATEGORY",
+  "HIDE_CATEGORY",
+  "SHOW_CATEGORY",
+  "DELETE_CATEGORY",
+  "REORDER_CATEGORIES",
+] as const satisfies AdminActionType[];
+
+const adminCategoryInclude = {
+  _count: { select: { services: true } },
+} satisfies Prisma.CategoryInclude;
+
+async function toAdminCategories(
+  records: Prisma.CategoryGetPayload<{ include: typeof adminCategoryInclude }>[],
+): Promise<AdminCategoryDto[]> {
+  const active = await prisma.service.groupBy({
+    by: ["categoryId"],
+    where: { isActive: true, categoryId: { in: records.map((r) => r.id) } },
+    _count: true,
+  });
+  const activeBy = new Map(active.map((a) => [a.categoryId, a._count]));
+  return records.map((r) => ({
+    id: r.id,
+    name: r.name,
+    slug: r.slug,
+    description: r.description,
+    iconName: r.iconName,
+    sortOrder: r.sortOrder,
+    isHidden: r.isHidden,
+    servicesCount: r._count.services,
+    activeServicesCount: activeBy.get(r.id) ?? 0,
+  }));
+}
 
 const adminHostInclude = {
   user: { select: { name: true, email: true, phone: true, createdAt: true } },
@@ -190,6 +227,19 @@ function providerWhere(filter: AdminProviderFilter, query: string | undefined): 
 }
 
 export class PrismaAdminQueryService implements AdminQueryService {
+  async listCategories(): Promise<AdminCategoriesDto> {
+    const [records, actions] = await Promise.all([
+      prisma.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], include: adminCategoryInclude }),
+      history({ type: { in: [...CATEGORY_ACTIONS] } }),
+    ]);
+    return { categories: await toAdminCategories(records), history: actions };
+  }
+
+  async getCategory(id: string): Promise<AdminCategoryDto | null> {
+    const record = await prisma.category.findUnique({ where: { id }, include: adminCategoryInclude });
+    return record ? (await toAdminCategories([record]))[0] : null;
+  }
+
   async getSummary(): Promise<AdminSummaryDto> {
     const [openReports, roomsWithOpenReports, unverifiedHosts, takenDownRooms, suspendedHosts, unverifiedProviders] = await Promise.all([
       prisma.listingReport.count({ where: { status: OPEN } }),

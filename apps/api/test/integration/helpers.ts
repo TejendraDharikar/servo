@@ -132,6 +132,16 @@ export async function signUp(app: Express, role: "CUSTOMER" | "PROVIDER", name =
   return { cookie, email, user: res.body.data };
 }
 
+/** Admins can't sign up: promote an account in the database, then sign in again for an admin session. */
+export async function signUpAdmin(app: Express, name = "Ada Admin") {
+  const account = await signUp(app, "CUSTOMER", name);
+  await prisma.user.update({ where: { email: account.email }, data: { role: "ADMIN" } });
+  const res = await request(app).post("/api/auth/login").send({ email: account.email, password: "password123" });
+  if (res.status !== 200) throw new Error(`admin sign-in failed: ${res.status}`);
+  const cookie = res.headers["set-cookie"]?.[0]?.split(";")[0] as string;
+  return { ...account, cookie };
+}
+
 export async function createCategory(slug = "cleaning") {
   return prisma.category.create({ data: { name: slug[0].toUpperCase() + slug.slice(1), slug } });
 }

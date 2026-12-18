@@ -276,9 +276,23 @@ one person keeps one history across services and rooms. **Both monthly and night
 - Stay reviews stay as they are: they're blind until both sides have written one, and editing
   after reading the other side's review would undo that
 
+## Phase 11 — Admin: categories ✅
+
+- ✅ `/admin/categories`: add a category (the link name is made from its name unless given),
+  edit its name, link name, description and icon, move it up or down, hide or show it, and
+  delete it when no service uses it, paused ones included
+- ✅ Hidden categories leave the public list and take no new services. Services already in
+  one keep working, and their pro can still edit them without moving them
+- ✅ Renaming keeps the link name, so links don't break; changing the link name is separate
+- ✅ Icons come from a fixed list shared by the API and the web app (`CATEGORY_ICONS`); the
+  web build fails if one has no picture
+- ✅ Every change goes in the admin audit trail (shown under "Recent changes"), readable even
+  after a delete. Deleting and reordering lock the rows, so a service added or a category
+  created at the same moment can't slip through
+- ✅ The home page's cached category list is refreshed as soon as an admin changes one
+
 ## Later / ideas
 
-- Admin area: manage categories
 - Drop the old `Service.durationEstimate` column once every deploy reads `durationMinutes`
 - Remove uploaded photos nobody uses any more (replaced, or never saved)
 - Several working windows a day (e.g. a lunch break), and working hours per service

@@ -52,6 +52,8 @@ export function toServiceRequest(values: ServiceFormValues): CreateServiceReques
 
 interface ServiceFormProps {
   defaultValues: ServiceFormValues;
+  /** The service's category when editing. It stays selectable even if an admin has hidden it. */
+  currentCategory?: { id: string; name: string };
   submitLabel: string;
   pending: boolean;
   error: Error | null;
@@ -59,8 +61,10 @@ interface ServiceFormProps {
   onSubmit: (values: ServiceFormValues) => Promise<unknown>;
 }
 
-export function ServiceForm({ defaultValues, submitLabel, pending, error, onSubmit }: ServiceFormProps) {
+export function ServiceForm({ defaultValues, currentCategory, submitLabel, pending, error, onSubmit }: ServiceFormProps) {
   const { data: categories, isPending: categoriesLoading } = useCategories();
+  const retiredCategory =
+    currentCategory && categories && !categories.some((c) => c.id === currentCategory.id) ? currentCategory : null;
   const {
     register,
     handleSubmit,
@@ -112,6 +116,9 @@ export function ServiceForm({ defaultValues, submitLabel, pending, error, onSubm
               {category.name}
             </option>
           ))}
+          {retiredCategory && (
+            <option value={retiredCategory.id}>{retiredCategory.name} (no longer offered to new services)</option>
+          )}
         </SelectField>
       </div>
 

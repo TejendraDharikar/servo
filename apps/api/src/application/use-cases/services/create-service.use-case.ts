@@ -26,8 +26,8 @@ export class CreateService implements CreateServiceUseCase {
   async execute({ userId, ...input }: CreateServiceInput): Promise<ServiceDto> {
     const provider = await requireProviderForUser(this.providers, userId);
 
-    if (!(await this.categories.exists(input.categoryId))) {
-      throw new ValidationError("Unknown category.");
+    if (!(await this.categories.isOpen(input.categoryId))) {
+      throw new ValidationError("Choose one of the listed categories.");
     }
 
     const now = new Date();

@@ -12,6 +12,7 @@ const TABS = [
   { href: "/admin", label: "Reports" },
   { href: "/admin/hosts", label: "Hosts" },
   { href: "/admin/providers", label: "Pros" },
+  { href: "/admin/categories", label: "Categories" },
 ];
 
 /** Admin pages: signed-in admins only. Others see a short refusal (the API refuses them too). */

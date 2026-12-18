@@ -135,7 +135,8 @@ const providerOrderBy: Record<NonNullable<ProviderFilters["sort"]>, Prisma.Provi
 export class PrismaCatalogQueryService implements CatalogQueryService {
   async listCategories(): Promise<CategoryDto[]> {
     const categories = await prisma.category.findMany({
-      orderBy: { name: "asc" },
+      where: { isHidden: false },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       include: { _count: { select: { services: { where: { isActive: true } } } } },
     });
     return categories.map((c) => ({

@@ -27,5 +27,10 @@ export function createAdminRoutes({ controller, adminOnly }: AdminRoutesDependen
   router.get("/providers/:id", controller.getProvider);
   router.post("/providers/:id/verify", controller.moderateProvider("verify"));
   router.post("/providers/:id/unverify", controller.moderateProvider("unverify"));
+  router.get("/categories", controller.listCategories);
+  router.post("/categories", controller.createCategory);
+  router.put("/categories/order", controller.reorderCategories);
+  router.patch("/categories/:id", controller.updateCategory);
+  router.delete("/categories/:id", controller.deleteCategory);
   return router;
 }

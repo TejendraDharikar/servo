@@ -1591,6 +1591,8 @@ export const CategoryScalarFieldEnum = {
   slug: 'slug',
   description: 'description',
   iconName: 'iconName',
+  sortOrder: 'sortOrder',
+  isHidden: 'isHidden',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1736,6 +1738,7 @@ export const AdminActionScalarFieldEnum = {
   listingId: 'listingId',
   hostId: 'hostId',
   providerId: 'providerId',
+  categoryId: 'categoryId',
   note: 'note',
   createdAt: 'createdAt'
 } as const
