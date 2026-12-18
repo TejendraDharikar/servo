@@ -2,7 +2,7 @@ import type { BookingDto, BookingScope, Paginated } from "@servo/contracts";
 import type { BookingStatus } from "../../domain/enums/booking-status.enum.js";
 
 /** A booking as shown to its participants, before the per-viewer fields are added. */
-export type BookingView = Omit<BookingDto, "allowedActions" | "canReview">;
+export type BookingView = Omit<BookingDto, "allowedActions" | "canReview" | "canEditReview" | "canReplyToReview">;
 
 export interface BookingFilters {
   status?: BookingStatus;

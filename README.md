@@ -44,7 +44,9 @@ host accepts some dates, nobody else can be accepted for the same nights.
   and completes the job; either side can cancel early on. A provider can't accept two jobs
   that overlap.
 - **Review:** after a completed job, the customer rates it from 1 to 5 stars and can add a
-  comment. Reviews appear on the provider's public profile.
+  comment. Reviews appear on the provider's public profile. The customer can edit or delete
+  their review later (edits are marked), and the provider can reply publicly; each side gets
+  an email about the other's review or reply.
 - **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
   job takes), working hours and time off, and incoming bookings.
 - **Error tracking:** unexpected errors in the API, the web server and browsers go to Sentry

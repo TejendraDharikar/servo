@@ -54,6 +54,24 @@ describe("EmailNotifications", () => {
     expect(sent[0].text).toContain("https://servo.test/bookings/b1");
   });
 
+  it("emails the pro about a new review and the customer about a reply, escaping what they wrote", async () => {
+    const { sent, sender } = memory();
+    const { notifications } = setup(sender);
+    notifications.reviewPosted(booking, { rating: 4, comment: "Great <b>work</b>" });
+    notifications.reviewPosted(booking, { rating: 5, comment: null });
+    notifications.reviewReplied(booking, "Thanks <3");
+    await notifications.idle();
+
+    expect(sent.map((m) => m.to)).toEqual(["pat@example.com", "pat@example.com", "cam@example.com"]);
+    expect(sent[0].text).toContain("4 out of 5 stars");
+    expect(sent[0].html).toContain("Great &lt;b&gt;work&lt;/b&gt;");
+    expect(sent[0].html).not.toContain("<b>work</b>");
+    expect(sent[0].text).toContain("https://servo.test/bookings/b1#review");
+    expect(sent[1].text).not.toContain('""');
+    expect(sent[2].subject).toBe("Pat Provider replied to your review");
+    expect(sent[2].html).toContain("Thanks &lt;3");
+  });
+
   it("emails whoever didn't cancel", async () => {
     const { sent, sender } = memory();
     const { notifications } = setup(sender);

@@ -6,8 +6,8 @@
 //
 // Fails on any Content-Security-Policy violation the browser reports along the way.
 // Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
-// (picking an offered start time), reviews, room rentals (with the agreement
-// summary and the deposit guide), stay reviews,
+// (picking an offered start time), reviews (edited, replied to and deleted), room rentals
+// (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host.
 // It creates its own provider, service and customer (unique emails); from the seed it only
@@ -368,6 +368,51 @@ async function bookingLifecycle({ providerToken, service }) {
   await signInAs(providerToken);
   await goto(`/bookings/${bookingId}`);
   check("provider sees the customer's review", await waitFor("Smoke Customer's review"));
+
+  // The provider replies publicly, then the customer edits their review.
+  await clickButton("Reply publicly", "#review");
+  await waitFor(`!!document.querySelector("textarea#reply")`, { expression: true });
+  await fill("#reply", `Thanks for having us ${stamp}`);
+  await clickButton("Post reply", "#review");
+  check(
+    "provider replies to the review",
+    (await waitFor("Reply from you")) && (await waitFor(`Thanks for having us ${stamp}`)),
+  );
+
+  await signInAs(customerToken);
+  await goto(`/bookings/${bookingId}`);
+  check("customer sees the reply", await waitFor("Reply from Smoke Provider"));
+  await clickButton("Edit", "#review");
+  check("customer can edit the review", await waitFor("Edit your review"));
+  await evaluate(`document.querySelector('input[name="rating"][value="5"]').click()`);
+  await fill("#comment", `Spotless windows, even after the rain ${stamp}`);
+  await clickButton("Save changes", "#review");
+  check(
+    "the edit is saved and marked as edited",
+    await waitFor(
+      `!document.querySelector("form textarea#comment") && document.body.innerText.includes(${JSON.stringify(`even after the rain ${stamp}`)}) && document.body.innerText.includes("· edited")`,
+      { expression: true },
+    ),
+  );
+
+  await signInAs(null);
+  await goto(`/providers/${service.provider.id}`);
+  check(
+    "the profile shows the edited review and the reply",
+    (await waitFor(`even after the rain ${stamp}`)) &&
+      (await waitFor("Reply from Smoke Provider")) &&
+      (await waitFor(`Thanks for having us ${stamp}`)),
+  );
+
+  await signInAs(customerToken);
+  await goto(`/bookings/${bookingId}`);
+  await waitFor("Your review");
+  await clickButton("Delete", "#review");
+  check("deleting a review asks for confirmation", await waitFor("Delete your review?"));
+  await clickButton("Delete review", '[data-slot="dialog-content"]');
+  check("customer deletes the review and can write a new one", await waitFor("How did Smoke Provider do?"));
+  await goto(`/providers/${service.provider.id}`);
+  check("the deleted review leaves the profile", await waitFor("No reviews yet."));
 
   await signInAs(customerToken);
 

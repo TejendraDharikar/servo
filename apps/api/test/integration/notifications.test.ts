@@ -66,6 +66,32 @@ const stayAction = (cookie: string, id: string, action: string) =>
   request(app).patch(`/api/rentals/${id}`).set("Cookie", cookie).send({ action });
 
 describe("booking emails", () => {
+  it("tells the pro about a review and the customer about the first reply", async () => {
+    const b = await booking();
+    for (const action of ["accept", "start", "complete"]) {
+      expect((await bookingAction(b.provider.cookie, b.id, action)).status).toBe(200);
+    }
+    await mail.reset();
+
+    const reviewed = await request(app)
+      .post(`/api/bookings/${b.id}/review`)
+      .set("Cookie", b.customer.cookie)
+      .send({ rating: 4, comment: "Quick and careful." });
+    expect(reviewed.status).toBe(201);
+    const toPro = await mail.to(b.provider.email);
+    expect(toPro.map((m) => m.subject)).toEqual(["Cam Customer reviewed your Window washing job"]);
+    expect(toPro[0].text).toContain('"Quick and careful."');
+    expect(toPro[0].text).toContain(`https://servo.test/bookings/${b.id}#review`);
+
+    const reply = (text: string) =>
+      request(app).put(`/api/bookings/${b.id}/review/reply`).set("Cookie", b.provider.cookie).send({ reply: text });
+    expect((await reply("Thanks, Cam!")).status).toBe(200);
+    expect((await reply("Thanks again, Cam!")).status).toBe(200);
+    const toCustomer = await mail.to(b.customer.email);
+    expect(toCustomer.map((m) => m.subject)).toEqual(["Pat Provider replied to your review"]);
+    expect(toCustomer[0].text).toContain('"Thanks, Cam!"');
+  });
+
   it("tells the pro about a new request and the customer when it's accepted", async () => {
     const b = await booking();
     const toPro = await mail.to(b.provider.email);

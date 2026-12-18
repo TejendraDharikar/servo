@@ -6,13 +6,15 @@ import { ReviewItem } from "./review-item";
 
 interface MoreProviderReviewsProps {
   providerId: string;
+  /** Shown on the provider's replies. */
+  providerName: string;
   /** How many reviews the server already rendered (the first page). */
   pageSize: number;
   total: number;
 }
 
 /** "Show more reviews" below the ones rendered on the server. */
-export function MoreProviderReviews({ providerId, pageSize, total }: MoreProviderReviewsProps) {
+export function MoreProviderReviews({ providerId, providerName, pageSize, total }: MoreProviderReviewsProps) {
   const [open, setOpen] = useState(false);
   const query = useMoreProviderReviews(providerId, pageSize, open);
 
@@ -28,7 +30,7 @@ export function MoreProviderReviews({ providerId, pageSize, total }: MoreProvide
         <ul className="divide-y divide-zinc-100 border-t border-zinc-100">
           {reviews.map((review) => (
             <li key={review.id} className="py-4 last:pb-0">
-              <ReviewItem {...review} author={review.customerName} />
+              <ReviewItem {...review} author={review.customerName} replyAuthor={providerName} />
             </li>
           ))}
         </ul>
