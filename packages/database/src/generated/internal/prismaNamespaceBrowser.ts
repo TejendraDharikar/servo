@@ -68,7 +68,9 @@ export const ModelName = {
   ListingReport: 'ListingReport',
   AdminAction: 'AdminAction',
   Message: 'Message',
-  UploadedPhoto: 'UploadedPhoto'
+  UploadedPhoto: 'UploadedPhoto',
+  SavedProvider: 'SavedProvider',
+  SavedRoom: 'SavedRoom'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -381,6 +383,24 @@ export const UploadedPhotoScalarFieldEnum = {
 } as const
 
 export type UploadedPhotoScalarFieldEnum = (typeof UploadedPhotoScalarFieldEnum)[keyof typeof UploadedPhotoScalarFieldEnum]
+
+
+export const SavedProviderScalarFieldEnum = {
+  userId: 'userId',
+  providerId: 'providerId',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedProviderScalarFieldEnum = (typeof SavedProviderScalarFieldEnum)[keyof typeof SavedProviderScalarFieldEnum]
+
+
+export const SavedRoomScalarFieldEnum = {
+  userId: 'userId',
+  listingId: 'listingId',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedRoomScalarFieldEnum = (typeof SavedRoomScalarFieldEnum)[keyof typeof SavedRoomScalarFieldEnum]
 
 
 export const SortOrder = {

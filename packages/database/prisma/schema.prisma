@@ -58,6 +58,8 @@ model User {
   passwordResets     PasswordReset[]
   emailVerifications EmailVerification[]
   sentMessages       Message[]
+  savedProviders     SavedProvider[]
+  savedRooms         SavedRoom[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -121,6 +123,7 @@ model Provider {
   reviews      Review[]
   workingHours WorkingHours[]
   timeOff      TimeOff[]
+  savedBy      SavedProvider[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -340,6 +343,7 @@ model RoomListing {
   rentals RentalRequest[]
   reviews StayReview[]
   reports ListingReport[]
+  savedBy SavedRoom[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -547,4 +551,28 @@ model UploadedPhoto {
   createdAt   DateTime  @default(now())
 
   @@index([unusedSince])
+}
+
+/// A pro someone saved (the heart on a pro), to find again on their Saved page.
+model SavedProvider {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, providerId])
+  @@index([providerId])
+}
+
+/// A room someone saved (the heart on a room).
+model SavedRoom {
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   RoomListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@id([userId, listingId])
+  @@index([listingId])
 }

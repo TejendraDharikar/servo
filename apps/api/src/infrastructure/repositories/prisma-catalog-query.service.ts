@@ -33,7 +33,7 @@ const serviceInclude = {
 
 type ServiceRecord = Prisma.ServiceGetPayload<{ include: typeof serviceInclude }>;
 
-const providerSummaryInclude = {
+export const providerSummaryInclude = {
   user: { select: { name: true, createdAt: true } },
   services: {
     where: { isActive: true },
@@ -67,7 +67,7 @@ function toServiceDto(record: ServiceRecord): ServiceDto {
   };
 }
 
-function toProviderSummaryDto(record: ProviderSummaryRecord): ProviderSummaryDto {
+export function toProviderSummaryDto(record: ProviderSummaryRecord): ProviderSummaryDto {
   const categories = new Map(record.services.map((s) => [s.category.id, s.category]));
   return {
     id: record.id,

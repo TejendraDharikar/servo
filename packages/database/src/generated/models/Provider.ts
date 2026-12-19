@@ -314,6 +314,7 @@ export type ProviderWhereInput = {
   reviews?: Prisma.ReviewListRelationFilter
   workingHours?: Prisma.WorkingHoursListRelationFilter
   timeOff?: Prisma.TimeOffListRelationFilter
+  savedBy?: Prisma.SavedProviderListRelationFilter
 }
 
 export type ProviderOrderByWithRelationInput = {
@@ -338,6 +339,7 @@ export type ProviderOrderByWithRelationInput = {
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
   workingHours?: Prisma.WorkingHoursOrderByRelationAggregateInput
   timeOff?: Prisma.TimeOffOrderByRelationAggregateInput
+  savedBy?: Prisma.SavedProviderOrderByRelationAggregateInput
 }
 
 export type ProviderWhereUniqueInput = Prisma.AtLeast<{
@@ -365,6 +367,7 @@ export type ProviderWhereUniqueInput = Prisma.AtLeast<{
   reviews?: Prisma.ReviewListRelationFilter
   workingHours?: Prisma.WorkingHoursListRelationFilter
   timeOff?: Prisma.TimeOffListRelationFilter
+  savedBy?: Prisma.SavedProviderListRelationFilter
 }, "id" | "userId">
 
 export type ProviderOrderByWithAggregationInput = {
@@ -432,6 +435,7 @@ export type ProviderCreateInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderUncheckedCreateInput = {
@@ -455,6 +459,7 @@ export type ProviderUncheckedCreateInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursUncheckedCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffUncheckedCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderUpdateInput = {
@@ -478,6 +483,7 @@ export type ProviderUpdateInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderUncheckedUpdateInput = {
@@ -501,6 +507,7 @@ export type ProviderUncheckedUpdateInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUncheckedUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUncheckedUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderCreateManyInput = {
@@ -752,6 +759,20 @@ export type ProviderUpdateOneRequiredWithoutReviewsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderUpdateToOneWithWhereWithoutReviewsInput, Prisma.ProviderUpdateWithoutReviewsInput>, Prisma.ProviderUncheckedUpdateWithoutReviewsInput>
 }
 
+export type ProviderCreateNestedOneWithoutSavedByInput = {
+  create?: Prisma.XOR<Prisma.ProviderCreateWithoutSavedByInput, Prisma.ProviderUncheckedCreateWithoutSavedByInput>
+  connectOrCreate?: Prisma.ProviderCreateOrConnectWithoutSavedByInput
+  connect?: Prisma.ProviderWhereUniqueInput
+}
+
+export type ProviderUpdateOneRequiredWithoutSavedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ProviderCreateWithoutSavedByInput, Prisma.ProviderUncheckedCreateWithoutSavedByInput>
+  connectOrCreate?: Prisma.ProviderCreateOrConnectWithoutSavedByInput
+  upsert?: Prisma.ProviderUpsertWithoutSavedByInput
+  connect?: Prisma.ProviderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderUpdateToOneWithWhereWithoutSavedByInput, Prisma.ProviderUpdateWithoutSavedByInput>, Prisma.ProviderUncheckedUpdateWithoutSavedByInput>
+}
+
 export type ProviderCreateWithoutUserInput = {
   id?: string
   profession?: string | null
@@ -772,6 +793,7 @@ export type ProviderCreateWithoutUserInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderUncheckedCreateWithoutUserInput = {
@@ -794,6 +816,7 @@ export type ProviderUncheckedCreateWithoutUserInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursUncheckedCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffUncheckedCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderCreateOrConnectWithoutUserInput = {
@@ -832,6 +855,7 @@ export type ProviderUpdateWithoutUserInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderUncheckedUpdateWithoutUserInput = {
@@ -854,6 +878,7 @@ export type ProviderUncheckedUpdateWithoutUserInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUncheckedUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUncheckedUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderCreateWithoutWorkingHoursInput = {
@@ -876,6 +901,7 @@ export type ProviderCreateWithoutWorkingHoursInput = {
   bookings?: Prisma.BookingCreateNestedManyWithoutProviderInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderUncheckedCreateWithoutWorkingHoursInput = {
@@ -898,6 +924,7 @@ export type ProviderUncheckedCreateWithoutWorkingHoursInput = {
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffUncheckedCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderCreateOrConnectWithoutWorkingHoursInput = {
@@ -936,6 +963,7 @@ export type ProviderUpdateWithoutWorkingHoursInput = {
   bookings?: Prisma.BookingUpdateManyWithoutProviderNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderUncheckedUpdateWithoutWorkingHoursInput = {
@@ -958,6 +986,7 @@ export type ProviderUncheckedUpdateWithoutWorkingHoursInput = {
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUncheckedUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderCreateWithoutTimeOffInput = {
@@ -980,6 +1009,7 @@ export type ProviderCreateWithoutTimeOffInput = {
   bookings?: Prisma.BookingCreateNestedManyWithoutProviderInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderUncheckedCreateWithoutTimeOffInput = {
@@ -1002,6 +1032,7 @@ export type ProviderUncheckedCreateWithoutTimeOffInput = {
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursUncheckedCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderCreateOrConnectWithoutTimeOffInput = {
@@ -1040,6 +1071,7 @@ export type ProviderUpdateWithoutTimeOffInput = {
   bookings?: Prisma.BookingUpdateManyWithoutProviderNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderUncheckedUpdateWithoutTimeOffInput = {
@@ -1062,6 +1094,7 @@ export type ProviderUncheckedUpdateWithoutTimeOffInput = {
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUncheckedUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderCreateWithoutServicesInput = {
@@ -1084,6 +1117,7 @@ export type ProviderCreateWithoutServicesInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderUncheckedCreateWithoutServicesInput = {
@@ -1106,6 +1140,7 @@ export type ProviderUncheckedCreateWithoutServicesInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursUncheckedCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffUncheckedCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderCreateOrConnectWithoutServicesInput = {
@@ -1144,6 +1179,7 @@ export type ProviderUpdateWithoutServicesInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderUncheckedUpdateWithoutServicesInput = {
@@ -1166,6 +1202,7 @@ export type ProviderUncheckedUpdateWithoutServicesInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUncheckedUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUncheckedUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderCreateWithoutBookingsInput = {
@@ -1188,6 +1225,7 @@ export type ProviderCreateWithoutBookingsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderUncheckedCreateWithoutBookingsInput = {
@@ -1210,6 +1248,7 @@ export type ProviderUncheckedCreateWithoutBookingsInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursUncheckedCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffUncheckedCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderCreateOrConnectWithoutBookingsInput = {
@@ -1248,6 +1287,7 @@ export type ProviderUpdateWithoutBookingsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderUncheckedUpdateWithoutBookingsInput = {
@@ -1270,6 +1310,7 @@ export type ProviderUncheckedUpdateWithoutBookingsInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUncheckedUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUncheckedUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderCreateWithoutReviewsInput = {
@@ -1292,6 +1333,7 @@ export type ProviderCreateWithoutReviewsInput = {
   bookings?: Prisma.BookingCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderUncheckedCreateWithoutReviewsInput = {
@@ -1314,6 +1356,7 @@ export type ProviderUncheckedCreateWithoutReviewsInput = {
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderInput
   workingHours?: Prisma.WorkingHoursUncheckedCreateNestedManyWithoutProviderInput
   timeOff?: Prisma.TimeOffUncheckedCreateNestedManyWithoutProviderInput
+  savedBy?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type ProviderCreateOrConnectWithoutReviewsInput = {
@@ -1352,6 +1395,7 @@ export type ProviderUpdateWithoutReviewsInput = {
   bookings?: Prisma.BookingUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUpdateManyWithoutProviderNestedInput
 }
 
 export type ProviderUncheckedUpdateWithoutReviewsInput = {
@@ -1374,6 +1418,115 @@ export type ProviderUncheckedUpdateWithoutReviewsInput = {
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderNestedInput
   workingHours?: Prisma.WorkingHoursUncheckedUpdateManyWithoutProviderNestedInput
   timeOff?: Prisma.TimeOffUncheckedUpdateManyWithoutProviderNestedInput
+  savedBy?: Prisma.SavedProviderUncheckedUpdateManyWithoutProviderNestedInput
+}
+
+export type ProviderCreateWithoutSavedByInput = {
+  id?: string
+  profession?: string | null
+  bio?: string | null
+  location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
+  verifiedAt?: Date | string | null
+  rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hoursSetAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProviderInput
+  services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutProviderInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutProviderInput
+  workingHours?: Prisma.WorkingHoursCreateNestedManyWithoutProviderInput
+  timeOff?: Prisma.TimeOffCreateNestedManyWithoutProviderInput
+}
+
+export type ProviderUncheckedCreateWithoutSavedByInput = {
+  id?: string
+  userId: string
+  profession?: string | null
+  bio?: string | null
+  location?: string | null
+  avatarUrl?: string | null
+  isVerified?: boolean
+  verifiedAt?: Date | string | null
+  rating?: number
+  reviewsCount?: number
+  completedJobs?: number
+  startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hoursSetAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProviderInput
+  workingHours?: Prisma.WorkingHoursUncheckedCreateNestedManyWithoutProviderInput
+  timeOff?: Prisma.TimeOffUncheckedCreateNestedManyWithoutProviderInput
+}
+
+export type ProviderCreateOrConnectWithoutSavedByInput = {
+  where: Prisma.ProviderWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProviderCreateWithoutSavedByInput, Prisma.ProviderUncheckedCreateWithoutSavedByInput>
+}
+
+export type ProviderUpsertWithoutSavedByInput = {
+  update: Prisma.XOR<Prisma.ProviderUpdateWithoutSavedByInput, Prisma.ProviderUncheckedUpdateWithoutSavedByInput>
+  create: Prisma.XOR<Prisma.ProviderCreateWithoutSavedByInput, Prisma.ProviderUncheckedCreateWithoutSavedByInput>
+  where?: Prisma.ProviderWhereInput
+}
+
+export type ProviderUpdateToOneWithWhereWithoutSavedByInput = {
+  where?: Prisma.ProviderWhereInput
+  data: Prisma.XOR<Prisma.ProviderUpdateWithoutSavedByInput, Prisma.ProviderUncheckedUpdateWithoutSavedByInput>
+}
+
+export type ProviderUpdateWithoutSavedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutProviderNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutProviderNestedInput
+  workingHours?: Prisma.WorkingHoursUpdateManyWithoutProviderNestedInput
+  timeOff?: Prisma.TimeOffUpdateManyWithoutProviderNestedInput
+}
+
+export type ProviderUncheckedUpdateWithoutSavedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  profession?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
+  startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProviderNestedInput
+  workingHours?: Prisma.WorkingHoursUncheckedUpdateManyWithoutProviderNestedInput
+  timeOff?: Prisma.TimeOffUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 
@@ -1387,6 +1540,7 @@ export type ProviderCountOutputType = {
   reviews: number
   workingHours: number
   timeOff: number
+  savedBy: number
 }
 
 export type ProviderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1395,6 +1549,7 @@ export type ProviderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   reviews?: boolean | ProviderCountOutputTypeCountReviewsArgs
   workingHours?: boolean | ProviderCountOutputTypeCountWorkingHoursArgs
   timeOff?: boolean | ProviderCountOutputTypeCountTimeOffArgs
+  savedBy?: boolean | ProviderCountOutputTypeCountSavedByArgs
 }
 
 /**
@@ -1442,6 +1597,13 @@ export type ProviderCountOutputTypeCountTimeOffArgs<ExtArgs extends runtime.Type
   where?: Prisma.TimeOffWhereInput
 }
 
+/**
+ * ProviderCountOutputType without action
+ */
+export type ProviderCountOutputTypeCountSavedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SavedProviderWhereInput
+}
+
 
 export type ProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1465,6 +1627,7 @@ export type ProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   reviews?: boolean | Prisma.Provider$reviewsArgs<ExtArgs>
   workingHours?: boolean | Prisma.Provider$workingHoursArgs<ExtArgs>
   timeOff?: boolean | Prisma.Provider$timeOffArgs<ExtArgs>
+  savedBy?: boolean | Prisma.Provider$savedByArgs<ExtArgs>
   _count?: boolean | Prisma.ProviderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["provider"]>
 
@@ -1532,6 +1695,7 @@ export type ProviderInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   reviews?: boolean | Prisma.Provider$reviewsArgs<ExtArgs>
   workingHours?: boolean | Prisma.Provider$workingHoursArgs<ExtArgs>
   timeOff?: boolean | Prisma.Provider$timeOffArgs<ExtArgs>
+  savedBy?: boolean | Prisma.Provider$savedByArgs<ExtArgs>
   _count?: boolean | Prisma.ProviderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProviderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1550,6 +1714,7 @@ export type $ProviderPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
     workingHours: Prisma.$WorkingHoursPayload<ExtArgs>[]
     timeOff: Prisma.$TimeOffPayload<ExtArgs>[]
+    savedBy: Prisma.$SavedProviderPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1973,6 +2138,7 @@ export interface Prisma__ProviderClient<T, Null = never, ExtArgs extends runtime
   reviews<T extends Prisma.Provider$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Provider$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workingHours<T extends Prisma.Provider$workingHoursArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Provider$workingHoursArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkingHoursPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   timeOff<T extends Prisma.Provider$timeOffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Provider$timeOffArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TimeOffPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  savedBy<T extends Prisma.Provider$savedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Provider$savedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedProviderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2535,6 +2701,30 @@ export type Provider$timeOffArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.TimeOffScalarFieldEnum | Prisma.TimeOffScalarFieldEnum[]
+}
+
+/**
+ * Provider.savedBy
+ */
+export type Provider$savedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SavedProvider
+   */
+  select?: Prisma.SavedProviderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SavedProvider
+   */
+  omit?: Prisma.SavedProviderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SavedProviderInclude<ExtArgs> | null
+  where?: Prisma.SavedProviderWhereInput
+  orderBy?: Prisma.SavedProviderOrderByWithRelationInput | Prisma.SavedProviderOrderByWithRelationInput[]
+  cursor?: Prisma.SavedProviderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SavedProviderScalarFieldEnum | Prisma.SavedProviderScalarFieldEnum[]
 }
 
 /**

@@ -414,7 +414,9 @@ export const ModelName = {
   ListingReport: 'ListingReport',
   AdminAction: 'AdminAction',
   Message: 'Message',
-  UploadedPhoto: 'UploadedPhoto'
+  UploadedPhoto: 'UploadedPhoto',
+  SavedProvider: 'SavedProvider',
+  SavedRoom: 'SavedRoom'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "timeOff" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto"
+    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "timeOff" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto" | "savedProvider" | "savedRoom"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1766,6 +1768,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SavedProvider: {
+      payload: Prisma.$SavedProviderPayload<ExtArgs>
+      fields: Prisma.SavedProviderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SavedProviderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SavedProviderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>
+        }
+        findFirst: {
+          args: Prisma.SavedProviderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SavedProviderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>
+        }
+        findMany: {
+          args: Prisma.SavedProviderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>[]
+        }
+        create: {
+          args: Prisma.SavedProviderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>
+        }
+        createMany: {
+          args: Prisma.SavedProviderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SavedProviderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>[]
+        }
+        delete: {
+          args: Prisma.SavedProviderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>
+        }
+        update: {
+          args: Prisma.SavedProviderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>
+        }
+        deleteMany: {
+          args: Prisma.SavedProviderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SavedProviderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SavedProviderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>[]
+        }
+        upsert: {
+          args: Prisma.SavedProviderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedProviderPayload>
+        }
+        aggregate: {
+          args: Prisma.SavedProviderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSavedProvider>
+        }
+        groupBy: {
+          args: Prisma.SavedProviderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedProviderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SavedProviderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedProviderCountAggregateOutputType> | number
+        }
+      }
+    }
+    SavedRoom: {
+      payload: Prisma.$SavedRoomPayload<ExtArgs>
+      fields: Prisma.SavedRoomFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SavedRoomFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SavedRoomFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>
+        }
+        findFirst: {
+          args: Prisma.SavedRoomFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SavedRoomFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>
+        }
+        findMany: {
+          args: Prisma.SavedRoomFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>[]
+        }
+        create: {
+          args: Prisma.SavedRoomCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>
+        }
+        createMany: {
+          args: Prisma.SavedRoomCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SavedRoomCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>[]
+        }
+        delete: {
+          args: Prisma.SavedRoomDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>
+        }
+        update: {
+          args: Prisma.SavedRoomUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>
+        }
+        deleteMany: {
+          args: Prisma.SavedRoomDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SavedRoomUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SavedRoomUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>[]
+        }
+        upsert: {
+          args: Prisma.SavedRoomUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedRoomPayload>
+        }
+        aggregate: {
+          args: Prisma.SavedRoomAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSavedRoom>
+        }
+        groupBy: {
+          args: Prisma.SavedRoomGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedRoomGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SavedRoomCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedRoomCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2099,6 +2249,24 @@ export const UploadedPhotoScalarFieldEnum = {
 } as const
 
 export type UploadedPhotoScalarFieldEnum = (typeof UploadedPhotoScalarFieldEnum)[keyof typeof UploadedPhotoScalarFieldEnum]
+
+
+export const SavedProviderScalarFieldEnum = {
+  userId: 'userId',
+  providerId: 'providerId',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedProviderScalarFieldEnum = (typeof SavedProviderScalarFieldEnum)[keyof typeof SavedProviderScalarFieldEnum]
+
+
+export const SavedRoomScalarFieldEnum = {
+  userId: 'userId',
+  listingId: 'listingId',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedRoomScalarFieldEnum = (typeof SavedRoomScalarFieldEnum)[keyof typeof SavedRoomScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2502,6 +2670,8 @@ export type GlobalOmitConfig = {
   adminAction?: Prisma.AdminActionOmit
   message?: Prisma.MessageOmit
   uploadedPhoto?: Prisma.UploadedPhotoOmit
+  savedProvider?: Prisma.SavedProviderOmit
+  savedRoom?: Prisma.SavedRoomOmit
 }
 
 /* Types for Logging */

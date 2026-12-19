@@ -23,3 +23,4 @@ export * from "./repositories/prisma-message.repository.js";
 export * from "./repositories/prisma-uploaded-photo.repository.js";
 export * from "./repositories/prisma-reminder.repository.js";
 export * from "./repositories/prisma-email-preference.repository.js";
+export * from "./repositories/prisma-saved.repository.js";
