@@ -433,6 +433,22 @@ one person keeps one history across services and rooms. **Both monthly and night
   `RoomListing.photoUrl` column is still left for a later migration
 - ✅ Smoke test: Tuesdays only, other days closed, shown to customers, then reset
 
+## Phase 23 — Calendar links ✅
+
+- ✅ "Add to calendar" on accepted and started bookings and stays downloads a calendar file
+  (`/api/calendar/bookings/:id.ics`, `/api/calendar/stays/:id.ics`), for either side; a job
+  lasts as long as the service takes, a stay covers move-in through move-out day
+- ✅ The "accepted" emails to the customer and the renter carry the same file
+- ✅ A private calendar feed (Account → Calendar) that Google Calendar, Apple Calendar and
+  Outlook can subscribe to: the person's accepted jobs and stays (finished ones stay), from
+  30 days ago on, as a pro, customer, host or renter. Off by default; "Get a new link" stops the old
+  one, and so does turning it off. The link is signed (HMAC with its own key), no sign-in
+- ✅ Migration `20261220210000_calendar_feed`: `User.calendarFeedOn` and
+  `User.calendarFeedVersion`. The old `RoomListing.photoUrl` column is still left
+- ✅ Fixed "not found" errors that read "… was not found. was not found." (unsubscribe links,
+  deleted accounts)
+- ✅ Smoke test: downloading the file, turning the feed on, reading it, a new link, turning off
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

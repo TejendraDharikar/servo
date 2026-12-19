@@ -10,4 +10,11 @@ export class NotFoundError extends DomainError {
         : `${entity} was not found.`,
     );
   }
+
+  /** One with exactly this message, where "<thing> was not found." would read badly. */
+  static saying(message: string): NotFoundError {
+    const error = new NotFoundError("");
+    error.message = message;
+    return error;
+  }
 }

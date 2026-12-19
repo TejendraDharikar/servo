@@ -10,6 +10,15 @@ const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001
 export const API_BASE_URL =
   typeof window === "undefined" ? (process.env.API_INTERNAL_URL ?? PUBLIC_API_URL) : PUBLIC_API_URL;
 
+/**
+ * A browser-facing API address for links people open directly (downloads, calendar feeds).
+ * Absolute when `origin` is given, as calendar apps need; else as configured (maybe "/api/...").
+ */
+export function publicApiUrl(path: string, origin?: string): string {
+  const url = `${PUBLIC_API_URL}${path}`;
+  return origin ? new URL(url, origin).toString() : url;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,

@@ -7,6 +7,7 @@ import { ArrowLeft, CalendarDays, CheckCircle2, Lock, MapPin, Phone, ScrollText,
 import type { RentalDto } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { RentalActions } from "@/components/rentals/rental-actions";
+import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { RentalStatusBadge } from "@/components/rentals/rental-status-badge";
 import { StayGuidance } from "@/components/rentals/stay-guidance";
 import { RenterReputation, StayReviews } from "@/components/rentals/stay-reviews";
@@ -131,6 +132,9 @@ function StayDetail({ id }: { id: string }) {
           <Detail icon={CalendarDays} label="Dates">
             {formatDay(rental.startDate)} → {formatDay(rental.endDate)}
             <span className="block text-xs font-normal text-brand-muted">{stayLength(rental.stayType, rental.units)}</span>
+            {(rental.status === "ACCEPTED" || rental.status === "ACTIVE") && rental.address && (
+              <AddToCalendar kind="stays" id={rental.id} />
+            )}
           </Detail>
           <Detail icon={MapPin} label="Where">
             {rental.address ?? (
