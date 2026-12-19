@@ -246,10 +246,18 @@ async function providerOnboarding() {
 
   await goto("/dashboard/availability");
   check("new providers start on the standard hours", await waitFor("You're on the standard hours"));
+  await clickButton("+ Add a break"); // Monday, the first day listed
+  check("a break splits the day in two", await waitFor("Break, then"));
   await clickButton("Save hours");
   check(
     "working hours save",
     (await waitFor("Working hours saved.")) && !(await evaluate(`document.body.innerText.includes("You're on the standard hours")`)),
+  );
+  const monday = (await apiAs(providerToken, "GET", "/providers/me/availability")).hours.filter((h) => h.weekday === 1);
+  check(
+    "the break is saved: 8:00–13:00 and 14:00–20:00",
+    JSON.stringify(monday.map((h) => [h.startMinute, h.endMinute])) === "[[480,780],[840,1200]]",
+    JSON.stringify(monday),
   );
   await fill("#timeoff-start", localDate(20));
   await fill("#timeoff-note", "Smoke holiday");
@@ -704,6 +712,9 @@ function clickInRow(rowText, text) {
 async function categories(adminToken) {
   const name = `Smoke Gardening ${stamp}`;
   const publicNames = async () => ((await getJson("/categories")).data ?? []).map((c) => c.name);
+  // The audit history may already hold "Hid a category" from an earlier run, so wait on this row instead.
+  const rowHasButton = (text) =>
+    `[...document.querySelectorAll("li")].some((li) => li.innerText.includes(${JSON.stringify(name)}) && [...li.querySelectorAll("button")].some((b) => b.innerText.trim() === ${JSON.stringify(text)}))`;
 
   await goto("/admin/categories");
   await waitFor("All categories");
@@ -721,13 +732,13 @@ async function categories(adminToken) {
   await goto("/admin/categories");
   await waitFor(name);
   await clickInRow(name, "Hide");
-  check("admin hides the category", await waitFor("Hid a category"));
+  check("admin hides the category", await waitFor(rowHasButton("Show"), { expression: true }));
   check("a hidden category leaves the public list", !(await publicNames()).includes(name));
 
   await clickInRow(name, "Delete");
   await waitFor(`Delete ${name}?`);
   await clickButton("Delete category", '[data-slot="dialog-content"]');
-  check("admin deletes the empty category", await waitFor("Deleted a category"));
+  check("admin deletes the empty category", await waitFor(`!(${rowHasButton("Delete")})`, { expression: true }));
   const { categories: left } = await apiAs(adminToken, "GET", "/admin/categories");
   check("the deleted category is gone", !left.some((c) => c.name === name));
 }
