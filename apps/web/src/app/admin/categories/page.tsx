@@ -122,7 +122,8 @@ function Categories() {
                   >
                     <CategoryIconImage name={category.iconName} className="h-5 w-5" />
                   </span>
-                  <div className="min-w-0 flex-1">
+                  {/* At least 10rem wide, so on phones the buttons wrap onto their own line instead. */}
+                  <div className="min-w-40 flex-1">
                     <p className="flex flex-wrap items-center gap-2 font-semibold">
                       {category.name}
                       {category.isHidden && <StatusPill tone="zinc">Hidden</StatusPill>}
@@ -132,7 +133,7 @@ function Categories() {
                       {category.servicesCount > 0 && ` (${category.activeServicesCount} bookable)`}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:pl-[5.25rem]">
                     <button type="button" onClick={() => setEditing(category.id)} className={smallButton}>
                       Edit
                     </button>

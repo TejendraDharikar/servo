@@ -124,7 +124,7 @@ function AdminHost({ id }: { id: string }) {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Panel title={`Rooms (${rooms.length})`}>
           {rooms.length === 0 ? (
             <p className="text-sm text-brand-muted">No rooms listed.</p>
