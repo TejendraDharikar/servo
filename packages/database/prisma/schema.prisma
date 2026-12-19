@@ -46,9 +46,26 @@ model User {
   /// Admins only: reports they reviewed and moderation actions they took
   reviewedReports ListingReport[] @relation("ReportReviewer")
   adminActions    AdminAction[]
+  passwordResets  PasswordReset[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// A "forgot password" link. Only a hash of its token is kept, so a copy of the database
+/// can't be used to reset anyone's password. Works once, until expiresAt.
+model PasswordReset {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the token in the emailed link, hex
+  tokenHash String    @unique
+  expiresAt DateTime
+  /// Set when the link is used, or when another link or a deletion makes it useless
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model Provider {

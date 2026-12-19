@@ -265,6 +265,7 @@ export type UserWhereInput = {
   listingReports?: Prisma.ListingReportListRelationFilter
   reviewedReports?: Prisma.ListingReportListRelationFilter
   adminActions?: Prisma.AdminActionListRelationFilter
+  passwordResets?: Prisma.PasswordResetListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -287,6 +288,7 @@ export type UserOrderByWithRelationInput = {
   listingReports?: Prisma.ListingReportOrderByRelationAggregateInput
   reviewedReports?: Prisma.ListingReportOrderByRelationAggregateInput
   adminActions?: Prisma.AdminActionOrderByRelationAggregateInput
+  passwordResets?: Prisma.PasswordResetOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -312,6 +314,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   listingReports?: Prisma.ListingReportListRelationFilter
   reviewedReports?: Prisma.ListingReportListRelationFilter
   adminActions?: Prisma.AdminActionListRelationFilter
+  passwordResets?: Prisma.PasswordResetListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -368,6 +371,7 @@ export type UserCreateInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -390,6 +394,7 @@ export type UserUncheckedCreateInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -412,6 +417,7 @@ export type UserUpdateInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -434,6 +440,7 @@ export type UserUncheckedUpdateInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -558,6 +565,20 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type UserCreateNestedOneWithoutPasswordResetsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetsInput, Prisma.UserUncheckedCreateWithoutPasswordResetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPasswordResetsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPasswordResetsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetsInput, Prisma.UserUncheckedCreateWithoutPasswordResetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPasswordResetsInput
+  upsert?: Prisma.UserUpsertWithoutPasswordResetsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPasswordResetsInput, Prisma.UserUpdateWithoutPasswordResetsInput>, Prisma.UserUncheckedUpdateWithoutPasswordResetsInput>
 }
 
 export type UserCreateNestedOneWithoutProviderInput = {
@@ -688,6 +709,110 @@ export type UserUpdateOneRequiredWithoutAdminActionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminActionsInput, Prisma.UserUpdateWithoutAdminActionsInput>, Prisma.UserUncheckedUpdateWithoutAdminActionsInput>
 }
 
+export type UserCreateWithoutPasswordResetsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  sessionVersion?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+}
+
+export type UserUncheckedCreateWithoutPasswordResetsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  sessionVersion?: number
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+}
+
+export type UserCreateOrConnectWithoutPasswordResetsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetsInput, Prisma.UserUncheckedCreateWithoutPasswordResetsInput>
+}
+
+export type UserUpsertWithoutPasswordResetsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPasswordResetsInput, Prisma.UserUncheckedUpdateWithoutPasswordResetsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetsInput, Prisma.UserUncheckedCreateWithoutPasswordResetsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPasswordResetsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPasswordResetsInput, Prisma.UserUncheckedUpdateWithoutPasswordResetsInput>
+}
+
+export type UserUpdateWithoutPasswordResetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPasswordResetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+}
+
 export type UserCreateWithoutProviderInput = {
   id?: string
   name: string
@@ -707,6 +832,7 @@ export type UserCreateWithoutProviderInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProviderInput = {
@@ -728,6 +854,7 @@ export type UserUncheckedCreateWithoutProviderInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProviderInput = {
@@ -765,6 +892,7 @@ export type UserUpdateWithoutProviderInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProviderInput = {
@@ -786,6 +914,7 @@ export type UserUncheckedUpdateWithoutProviderInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -807,6 +936,7 @@ export type UserCreateWithoutBookingsInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -828,6 +958,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -865,6 +996,7 @@ export type UserUpdateWithoutBookingsInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -886,6 +1018,7 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewsInput = {
@@ -907,6 +1040,7 @@ export type UserCreateWithoutReviewsInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewsInput = {
@@ -928,6 +1062,7 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewsInput = {
@@ -965,6 +1100,7 @@ export type UserUpdateWithoutReviewsInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewsInput = {
@@ -986,6 +1122,7 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHostInput = {
@@ -1007,6 +1144,7 @@ export type UserCreateWithoutHostInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHostInput = {
@@ -1028,6 +1166,7 @@ export type UserUncheckedCreateWithoutHostInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHostInput = {
@@ -1065,6 +1204,7 @@ export type UserUpdateWithoutHostInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHostInput = {
@@ -1086,6 +1226,7 @@ export type UserUncheckedUpdateWithoutHostInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRentalsInput = {
@@ -1107,6 +1248,7 @@ export type UserCreateWithoutRentalsInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRentalsInput = {
@@ -1128,6 +1270,7 @@ export type UserUncheckedCreateWithoutRentalsInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRentalsInput = {
@@ -1165,6 +1308,7 @@ export type UserUpdateWithoutRentalsInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRentalsInput = {
@@ -1186,6 +1330,7 @@ export type UserUncheckedUpdateWithoutRentalsInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStayReviewsInput = {
@@ -1207,6 +1352,7 @@ export type UserCreateWithoutStayReviewsInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStayReviewsInput = {
@@ -1228,6 +1374,7 @@ export type UserUncheckedCreateWithoutStayReviewsInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStayReviewsInput = {
@@ -1265,6 +1412,7 @@ export type UserUpdateWithoutStayReviewsInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStayReviewsInput = {
@@ -1286,6 +1434,7 @@ export type UserUncheckedUpdateWithoutStayReviewsInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutListingReportsInput = {
@@ -1307,6 +1456,7 @@ export type UserCreateWithoutListingReportsInput = {
   stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutListingReportsInput = {
@@ -1328,6 +1478,7 @@ export type UserUncheckedCreateWithoutListingReportsInput = {
   stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutListingReportsInput = {
@@ -1354,6 +1505,7 @@ export type UserCreateWithoutReviewedReportsInput = {
   stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedReportsInput = {
@@ -1375,6 +1527,7 @@ export type UserUncheckedCreateWithoutReviewedReportsInput = {
   stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedReportsInput = {
@@ -1412,6 +1565,7 @@ export type UserUpdateWithoutListingReportsInput = {
   stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingReportsInput = {
@@ -1433,6 +1587,7 @@ export type UserUncheckedUpdateWithoutListingReportsInput = {
   stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReviewedReportsInput = {
@@ -1465,6 +1620,7 @@ export type UserUpdateWithoutReviewedReportsInput = {
   stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedReportsInput = {
@@ -1486,6 +1642,7 @@ export type UserUncheckedUpdateWithoutReviewedReportsInput = {
   stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminActionsInput = {
@@ -1507,6 +1664,7 @@ export type UserCreateWithoutAdminActionsInput = {
   stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminActionsInput = {
@@ -1528,6 +1686,7 @@ export type UserUncheckedCreateWithoutAdminActionsInput = {
   stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminActionsInput = {
@@ -1565,6 +1724,7 @@ export type UserUpdateWithoutAdminActionsInput = {
   stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminActionsInput = {
@@ -1586,6 +1746,7 @@ export type UserUncheckedUpdateWithoutAdminActionsInput = {
   stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1601,6 +1762,7 @@ export type UserCountOutputType = {
   listingReports: number
   reviewedReports: number
   adminActions: number
+  passwordResets: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1611,6 +1773,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   listingReports?: boolean | UserCountOutputTypeCountListingReportsArgs
   reviewedReports?: boolean | UserCountOutputTypeCountReviewedReportsArgs
   adminActions?: boolean | UserCountOutputTypeCountAdminActionsArgs
+  passwordResets?: boolean | UserCountOutputTypeCountPasswordResetsArgs
 }
 
 /**
@@ -1672,6 +1835,13 @@ export type UserCountOutputTypeCountAdminActionsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.AdminActionWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPasswordResetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PasswordResetWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1693,6 +1863,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   listingReports?: boolean | Prisma.User$listingReportsArgs<ExtArgs>
   reviewedReports?: boolean | Prisma.User$reviewedReportsArgs<ExtArgs>
   adminActions?: boolean | Prisma.User$adminActionsArgs<ExtArgs>
+  passwordResets?: boolean | Prisma.User$passwordResetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1746,6 +1917,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   listingReports?: boolean | Prisma.User$listingReportsArgs<ExtArgs>
   reviewedReports?: boolean | Prisma.User$reviewedReportsArgs<ExtArgs>
   adminActions?: boolean | Prisma.User$adminActionsArgs<ExtArgs>
+  passwordResets?: boolean | Prisma.User$passwordResetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1772,6 +1944,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      */
     reviewedReports: Prisma.$ListingReportPayload<ExtArgs>[]
     adminActions: Prisma.$AdminActionPayload<ExtArgs>[]
+    passwordResets: Prisma.$PasswordResetPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2193,6 +2366,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   listingReports<T extends Prisma.User$listingReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$listingReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewedReports<T extends Prisma.User$reviewedReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   adminActions<T extends Prisma.User$adminActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  passwordResets<T extends Prisma.User$passwordResetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2828,6 +3002,30 @@ export type User$adminActionsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.AdminActionScalarFieldEnum | Prisma.AdminActionScalarFieldEnum[]
+}
+
+/**
+ * User.passwordResets
+ */
+export type User$passwordResetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PasswordReset
+   */
+  select?: Prisma.PasswordResetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PasswordReset
+   */
+  omit?: Prisma.PasswordResetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PasswordResetInclude<ExtArgs> | null
+  where?: Prisma.PasswordResetWhereInput
+  orderBy?: Prisma.PasswordResetOrderByWithRelationInput | Prisma.PasswordResetOrderByWithRelationInput[]
+  cursor?: Prisma.PasswordResetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PasswordResetScalarFieldEnum | Prisma.PasswordResetScalarFieldEnum[]
 }
 
 /**

@@ -118,6 +118,8 @@ import {
 } from "./presentation/routes/catalog.routes.js";
 import { createOptionalAuth, createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import type { AccountRepository } from "./application/ports/account-repository.port.js";
+import type { PasswordResetRepository } from "./application/ports/password-reset-repository.port.js";
+import { RequestPasswordReset, ResetPassword } from "./application/use-cases/auth/password-reset.use-cases.js";
 import type { SessionStore } from "./application/ports/session-store.port.js";
 import { noNotifications, type Notifications } from "./application/notifications/notifier.js";
 import { ChangePassword, DeleteAccount, UpdateAccount } from "./application/use-cases/account/account.use-cases.js";
@@ -147,6 +149,7 @@ export interface AppDependencies {
   moderationRepository: ModerationRepository;
   adminQueries: AdminQueryService;
   accountRepository: AccountRepository;
+  passwordResetRepository: PasswordResetRepository;
   sessionStore: SessionStore;
   availabilityRepository: AvailabilityRepository;
   /** Time zone of providers' working hours, and (for tests) a fixed clock. */
@@ -209,6 +212,8 @@ export function createApp(deps: AppDependencies): Express {
     updateAccount: new UpdateAccount(deps.userRepository, deps.accountRepository),
     changePassword: new ChangePassword(deps.userRepository, deps.accountRepository, deps.passwordHasher, deps.tokenService),
     deleteAccount: new DeleteAccount(deps.userRepository, deps.accountRepository, deps.passwordHasher),
+    requestPasswordReset: new RequestPasswordReset(deps.userRepository, deps.passwordResetRepository, notifications),
+    resetPassword: new ResetPassword(deps.userRepository, deps.passwordResetRepository, deps.passwordHasher, deps.tokenService),
     ...deps.auth,
   });
   const requireAuth = createRequireAuth({

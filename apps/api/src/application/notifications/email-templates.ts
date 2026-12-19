@@ -269,3 +269,18 @@ export const moderationEmails = {
       action: { label: "Open hosting", path: "/hosting" },
     }),
 };
+
+// ---------- Account ----------
+
+export const accountEmails = {
+  passwordReset: (token: string, minutes: number, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: "Reset your Servo password",
+      greeting: hi(to),
+      lines: [
+        `Someone (we hope you) asked to reset the password for your Servo account. The link below works once, for the next ${minutes} minutes.`,
+        "If you didn't ask, ignore this email: your password stays as it is.",
+      ],
+      action: { label: "Choose a new password", path: `/reset-password?token=${encodeURIComponent(token)}` },
+    }),
+};

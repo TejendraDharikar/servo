@@ -16,3 +16,4 @@ export * from "./email/resend-email-sender.js";
 export * from "./email/log-email-sender.js";
 export * from "./email/memory-email-sender.js";
 export * from "./repositories/prisma-recipient-directory.js";
+export * from "./repositories/prisma-password-reset.repository.js";

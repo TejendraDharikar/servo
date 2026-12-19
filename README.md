@@ -74,7 +74,9 @@ host accepts some dates, nobody else can be accepted for the same nights.
   decision is kept in a history.
 - **Hosting:** any account can become a host (a short profile and a phone number), list
   rooms (monthly or nightly), hide or edit them, and answer requests.
-- **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.
+- **Accounts:** sign up as a customer or a provider; sessions use a secure cookie. Forgot your
+  password? `/forgot-password` emails a link that works once, for an hour, and signs you out
+  everywhere else.
 
 Progress and next steps are tracked phase by phase in [ROADMAP.md](ROADMAP.md).
 
@@ -112,6 +114,9 @@ Demo accounts (password `password123`):
 - Provider: `clara.vance@servo.demo` (also hosts a garden studio)
 - Customer: `priya.raman@servo.demo` (has asked Emily for a room)
 - Host: `emily.chen@servo.demo` (a customer who hosts; has a request waiting)
+
+Without `RESEND_API_KEY` the API doesn't send email; it logs each one instead. Set
+`LOG_LEVEL=debug` in `apps/api/.env` to see the text, e.g. the link from "Forgot password?".
 
 There is no demo admin, so a deployed stack never has an admin with a known password.
 Create one with the CLI (the password comes from the environment, at least 12 characters):

@@ -747,6 +747,23 @@ async function categories(adminToken) {
 async function accountSettings() {
   const email = `smoke-leaver-${stamp}@example.com`;
   const token = await register(email, "Smoke Leaver", "CUSTOMER");
+
+  // Forgot password, signed out. The email itself is checked by the API's integration tests.
+  await signInAs(null);
+  await goto("/login");
+  await waitFor(`!!document.querySelector('a[href="/forgot-password"]')`, { expression: true });
+  await evaluate(`(() => { document.querySelector('a[href="/forgot-password"]').click(); return true; })()`);
+  await waitFor(`!!document.querySelector("#email")`, { expression: true });
+  await fill("#email", email);
+  await clickButton("Send reset link");
+  check("forgot password says to check your email", await waitFor("Check your email."));
+  await goto("/reset-password?token=made-up");
+  await waitFor(`!!document.querySelector("#confirm")`, { expression: true });
+  await fill("#password", "new-password-1");
+  await fill("#confirm", "new-password-1");
+  await clickButton("Save new password");
+  check("a made-up reset link is refused", await waitFor("run out or was already used"));
+
   await signInAs(token);
   await goto("/account");
   check("account page shows the details", await waitFor("Delete my account"));

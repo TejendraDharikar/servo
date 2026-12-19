@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 
 /** When the privacy policy and terms last changed. Update it with every change to either. */
-export const LEGAL_UPDATED = "December 18, 2026";
+export const LEGAL_UPDATED = "December 19, 2026";
 
 /**
  * Where people reach the people running Servo about their data or these terms. Set

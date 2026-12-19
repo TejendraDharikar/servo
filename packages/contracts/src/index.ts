@@ -56,6 +56,17 @@ export type LoginRequest = {
   password: string;
 };
 
+/** Emails a link to choose a new password, if an account uses the email. */
+export type ForgotPasswordRequest = {
+  email: string;
+};
+
+/** `token` comes from the emailed link. */
+export type ResetPasswordRequest = {
+  token: string;
+  password: string;
+};
+
 export type AuthUser = {
   id: string;
   name: string;
