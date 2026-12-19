@@ -85,7 +85,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
         </div>
 
         {/* Profile Card */}
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 sm:p-10 shadow-sm mb-8">
+        <div className="relative rounded-2xl border border-zinc-200/80 bg-white p-6 sm:p-10 shadow-sm mb-8">
           <div className="flex flex-col sm:flex-row items-start gap-6 pb-8 border-b border-zinc-100">
             {/* Avatar */}
             <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-brand-lavender bg-zinc-100 shadow-sm">
@@ -109,7 +109,14 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
                     Verified Specialist
                   </span>
                 )}
-                <SaveButton kind="providers" id={provider.id} name={provider.name} variant="labeled" className="ml-auto" />
+                {/* Phones: top right of the card, beside the photo, instead of on a line of its own. */}
+                <SaveButton
+                  kind="providers"
+                  id={provider.id}
+                  name={provider.name}
+                  variant="labeled"
+                  className="ml-auto max-sm:absolute max-sm:right-6 max-sm:top-6"
+                />
               </div>
 
               {provider.profession && (

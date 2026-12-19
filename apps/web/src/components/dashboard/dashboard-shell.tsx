@@ -88,7 +88,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-4">
-          <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto lg:flex-col">
+          {/* Phones: all five side by side, icon over label, so none hides off the edge. */}
+          <nav aria-label="Dashboard" className="grid grid-cols-5 gap-1 sm:flex sm:flex-wrap lg:flex-col">
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const active = href === "/dashboard" ? pathname === href : pathname.startsWith(href);
               return (
@@ -96,14 +97,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                  className={`flex min-w-0 flex-col items-center gap-1 rounded-lg px-1 py-2 text-[0.7rem] font-medium transition-colors sm:inline-flex sm:flex-row sm:gap-2 sm:px-3.5 sm:text-sm ${
                     active
                       ? "bg-brand-lavender font-semibold text-brand-primary"
                       : "text-zinc-600 hover:bg-zinc-100 hover:text-brand-text"
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
-                  {label}
+                  <Icon className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" />
+                  <span className="max-w-full truncate">{label}</span>
                 </Link>
               );
             })}
