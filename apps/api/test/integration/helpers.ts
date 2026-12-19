@@ -29,6 +29,7 @@ import { PrismaEmailVerificationRepository } from "../../src/infrastructure/repo
 import { PrismaMessageRepository } from "../../src/infrastructure/repositories/prisma-message.repository.js";
 import { PrismaUploadedPhotoRepository } from "../../src/infrastructure/repositories/prisma-uploaded-photo.repository.js";
 import { PrismaEmailPreferenceRepository } from "../../src/infrastructure/repositories/prisma-email-preference.repository.js";
+import { PrismaSavedRepository } from "../../src/infrastructure/repositories/prisma-saved.repository.js";
 import { HmacUnsubscribeLinks } from "../../src/infrastructure/email/hmac-unsubscribe-links.js";
 
 /** Signs unsubscribe links in tests; the app and the mailing notifier share it. */
@@ -85,6 +86,7 @@ export function buildApp(
     photoStorage: new MemoryPhotoStorage(),
     uploadedPhotoRepository: new PrismaUploadedPhotoRepository(),
     emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
+    savedRepository: new PrismaSavedRepository(),
     unsubscribeLinks,
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",

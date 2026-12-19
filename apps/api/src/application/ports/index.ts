@@ -19,3 +19,4 @@ export * from "./message-repository.port.js";
 export * from "./uploaded-photo-repository.port.js";
 export * from "./reminder-repository.port.js";
 export * from "./email-preferences.port.js";
+export * from "./saved-repository.port.js";

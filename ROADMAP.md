@@ -408,9 +408,21 @@ one person keeps one history across services and rooms. **Both monthly and night
   deploy doesn't break. Older clients that send one `photoUrl` replace just the cover
 - ✅ Smoke test: three photos uploaded at once, a new cover, one removed, and the gallery
 
+## Phase 21 — Saved pros and rooms ✅
+
+- ✅ A heart on pro and room cards, and a Save / Saved button on their pages. It changes at once
+  and changes back if saving fails; signed out, it leads to sign-in and back
+- ✅ A private Saved page (`/saved`, heart in the nav), newest first. A room its host hides or an
+  admin takes down is left off until it's back; it stays saved meanwhile
+- ✅ `/api/saved`: `GET /`, `GET /ids`, and `PUT` / `DELETE` on `/providers/:id` and
+  `/rooms/:id`, all safe to repeat. Up to 200 pros and 200 rooms each
+- ✅ Deleting an account forgets its saves, and other people's saves of its pro profile and rooms
+- ✅ Migration `20261220150000_saved`: `SavedProvider` and `SavedRoom`. The old
+  `RoomListing.photoUrl` column still isn't dropped, in case this deploys right after room photos
+- ✅ Smoke test: the signed-out heart, saving a room and a pro, the Saved page and unsaving
+
 ## Next phases (planned)
 
-- **Phase 21 — Saved pros and rooms:** a heart on pros and rooms, and a "Saved" page
 - **Phase 22 — Working hours per service:** a pro can offer some services only on certain days
   or hours
 

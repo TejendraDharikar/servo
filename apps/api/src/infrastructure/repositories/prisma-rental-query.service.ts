@@ -20,7 +20,7 @@ import { parseCalendarDate, toCalendarString } from "../../domain/values/calenda
 const OPEN_STATUSES = [RentalStatus.PENDING, RentalStatus.ACCEPTED, RentalStatus.ACTIVE];
 const CLOSED_STATUSES = [RentalStatus.DECLINED, RentalStatus.ENDED, RentalStatus.CANCELLED];
 
-const listingInclude = {
+export const listingInclude = {
   host: {
     select: {
       id: true,

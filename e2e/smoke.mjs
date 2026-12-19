@@ -9,7 +9,7 @@
 // Fails on any Content-Security-Policy violation the browser reports along the way.
 // Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
 // (picking an offered start time), messages on a booking and a stay (emails, unread counts,
-// read receipts), room photos (several uploaded at once, a new cover, the gallery), email settings (the unsubscribe link, its one-click post and the switches), reviews (edited, replied to and deleted), room rentals
+// read receipts), room photos (several uploaded at once, a new cover, the gallery), saved pros and rooms, email settings (the unsubscribe link, its one-click post and the switches), reviews (edited, replied to and deleted), room rentals
 // (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host,
@@ -1011,6 +1011,49 @@ async function emailChoices() {
   );
 }
 
+/** Saved pros and rooms: the hearts, signed out and in, and the Saved page. */
+async function savedItems() {
+  const customerToken = await login(customerEmail, "password123");
+  const providerId = (await apiAs(await login(providerEmail, "password123"), "GET", "/providers/me")).id;
+  const { data: rooms } = await getJson(`/rooms?area=${encodeURIComponent("Harbor District")}&limit=50`);
+  const roomId = rooms.items.find((room) => room.title === roomTitle)?.id;
+
+  await signInAs(null);
+  await goto(`/rooms/${roomId}`);
+  check(
+    "signed out, the heart asks to sign in",
+    await waitFor(`!!document.querySelector('a[aria-label=${JSON.stringify(`Sign in to save ${roomTitle}`)}][href^="/login?next="]')`, {
+      expression: true,
+    }),
+  );
+
+  await signInAs(customerToken);
+  await goto(`/rooms/${roomId}`);
+  await waitFor(roomTitle);
+  await waitFor(`[...document.querySelectorAll("button")].some((b) => b.innerText.trim() === "Save" && !b.disabled)`, { expression: true });
+  await clickButton("Save");
+  check("a room can be saved", await waitFor(`[...document.querySelectorAll("button")].some((b) => b.innerText.trim() === "Saved")`, { expression: true }));
+  await goto(`/providers/${providerId}`);
+  await waitFor(`[...document.querySelectorAll("button")].some((b) => b.innerText.trim() === "Save" && !b.disabled)`, { expression: true });
+  await clickButton("Save");
+  check("a pro can be saved", await waitFor(`[...document.querySelectorAll("button")].some((b) => b.innerText.trim() === "Saved")`, { expression: true }));
+  // The heart changes before the request finishes: give it a moment.
+  let ids;
+  for (let i = 0; i < 20; i++) {
+    ids = await apiAs(customerToken, "GET", "/saved/ids");
+    if (ids.rooms.includes(roomId) && ids.providers.includes(providerId)) break;
+    await sleep(250);
+  }
+  check("both are stored", ids.rooms.includes(roomId) && ids.providers.includes(providerId), JSON.stringify(ids));
+
+  await goto("/saved");
+  check("the Saved page lists the pro and the room", (await waitFor("Smoke Provider")) && (await waitFor(roomTitle)));
+  await evaluate(`document.querySelector(${JSON.stringify(`button[aria-label="Save ${roomTitle}"][aria-pressed="true"]`)}).click()`);
+  check("unsaving takes the room off the page", await waitFor("No saved rooms yet."));
+  await sleep(300);
+  check("and out of the saved list", !(await apiAs(customerToken, "GET", "/saved/ids")).rooms.includes(roomId));
+}
+
 /** What a search engine or a link preview sees: plain HTML, no browser. */
 async function searchEngines() {
   const robots = await (await fetch(`${WEB}/robots.txt`)).text();
@@ -1096,6 +1139,7 @@ try {
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
   await emailChoices();
+  await savedItems();
   await searchEngines();
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));

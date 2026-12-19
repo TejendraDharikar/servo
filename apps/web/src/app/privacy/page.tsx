@@ -45,6 +45,10 @@ const sections: LegalSection[] = [
             rooms.
           </li>
           <li>
+            <strong>Saved:</strong> the pros and rooms you save. Only you can see them; pros and hosts aren&apos;t
+            told.
+          </li>
+          <li>
             <strong>Technical data:</strong> our servers log each request (what was asked for, the result and
             the time) to keep Servo running and secure. The companies that host Servo may also record your IP
             address. Our servers use your IP address for a short time to limit repeated requests, such as many
@@ -193,7 +197,8 @@ const sections: LegalSection[] = [
         </ul>
         <p>
           Deleting your account wipes your name, email, phone and profiles, takes your services and rooms off
-          Servo and signs you out everywhere. Finished bookings, stays, messages and reviews stay in the other
+          Servo, forgets what you saved (and other people&apos;s saves of you and your rooms) and signs you out
+          everywhere. Finished bookings, stays, messages and reviews stay in the other
           person&apos;s history, shown as from &quot;Deleted user&quot;, and we keep records of reports and admin
           decisions.
         </p>

@@ -135,6 +135,10 @@ import {
   UpdateEmailPreferences,
 } from "./application/use-cases/account/email-preferences.use-cases.js";
 import type { EmailPreferenceRepository, UnsubscribeLinks } from "./application/ports/email-preferences.port.js";
+import type { SavedRepository } from "./application/ports/saved-repository.port.js";
+import { GetSaved, GetSavedIds, Save, Unsave } from "./application/use-cases/saved/saved.use-cases.js";
+import { SavedController } from "./presentation/controllers/saved.controller.js";
+import { createSavedRoutes } from "./presentation/routes/saved.routes.js";
 import { createMessageRoutes } from "./presentation/routes/message.routes.js";
 import type { EmailVerificationRepository } from "./application/ports/email-verification-repository.port.js";
 import {
@@ -184,6 +188,7 @@ export interface AppDependencies {
   photoStorage: PhotoStorage;
   uploadedPhotoRepository: UploadedPhotoRepository;
   emailPreferenceRepository: EmailPreferenceRepository;
+  savedRepository: SavedRepository;
   /** Signs the unsubscribe links in emails; the notifier must use the same one. */
   unsubscribeLinks: UnsubscribeLinks;
   /** Set when photos are stored on this machine, so the API serves them at /api/photos. */
@@ -389,6 +394,15 @@ export function createApp(deps: AppDependencies): Express {
         updateEmailPreferences: new UpdateEmailPreferences(deps.emailPreferenceRepository),
         readUnsubscribeLink: new ReadUnsubscribeLink(deps.unsubscribeLinks, deps.emailPreferenceRepository),
         unsubscribe: new Unsubscribe(deps.unsubscribeLinks, deps.emailPreferenceRepository),
+      }),
+      requireAuth,
+    }),
+    savedRoutes: createSavedRoutes({
+      controller: new SavedController({
+        getSaved: new GetSaved(deps.savedRepository),
+        getSavedIds: new GetSavedIds(deps.savedRepository),
+        save: new Save(deps.savedRepository),
+        unsave: new Unsave(deps.savedRepository),
       }),
       requireAuth,
     }),
