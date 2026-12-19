@@ -1935,6 +1935,8 @@ export const BookingScalarFieldEnum = {
   status: 'status',
   price: 'price',
   durationMinutes: 'durationMinutes',
+  reminderSentAt: 'reminderSentAt',
+  reviewNudgeSentAt: 'reviewNudgeSentAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2015,6 +2017,8 @@ export const RentalRequestScalarFieldEnum = {
   message: 'message',
   status: 'status',
   endedAt: 'endedAt',
+  reminderSentAt: 'reminderSentAt',
+  reviewNudgeSentAt: 'reviewNudgeSentAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

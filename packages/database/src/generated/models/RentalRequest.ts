@@ -53,6 +53,8 @@ export type RentalRequestMinAggregateOutputType = {
   message: string | null
   status: $Enums.RentalStatus | null
   endedAt: Date | null
+  reminderSentAt: Date | null
+  reviewNudgeSentAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +74,8 @@ export type RentalRequestMaxAggregateOutputType = {
   message: string | null
   status: $Enums.RentalStatus | null
   endedAt: Date | null
+  reminderSentAt: Date | null
+  reviewNudgeSentAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -91,6 +95,8 @@ export type RentalRequestCountAggregateOutputType = {
   message: number
   status: number
   endedAt: number
+  reminderSentAt: number
+  reviewNudgeSentAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -124,6 +130,8 @@ export type RentalRequestMinAggregateInputType = {
   message?: true
   status?: true
   endedAt?: true
+  reminderSentAt?: true
+  reviewNudgeSentAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -143,6 +151,8 @@ export type RentalRequestMaxAggregateInputType = {
   message?: true
   status?: true
   endedAt?: true
+  reminderSentAt?: true
+  reviewNudgeSentAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -162,6 +172,8 @@ export type RentalRequestCountAggregateInputType = {
   message?: true
   status?: true
   endedAt?: true
+  reminderSentAt?: true
+  reviewNudgeSentAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -268,6 +280,8 @@ export type RentalRequestGroupByOutputType = {
   message: string | null
   status: $Enums.RentalStatus
   endedAt: Date | null
+  reminderSentAt: Date | null
+  reviewNudgeSentAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: RentalRequestCountAggregateOutputType | null
@@ -310,6 +324,8 @@ export type RentalRequestWhereInput = {
   message?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   status?: Prisma.EnumRentalStatusFilter<"RentalRequest"> | $Enums.RentalStatus
   endedAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
+  reviewNudgeSentAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"RentalRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RentalRequest"> | Date | string
   listing?: Prisma.XOR<Prisma.RoomListingScalarRelationFilter, Prisma.RoomListingWhereInput>
@@ -334,6 +350,8 @@ export type RentalRequestOrderByWithRelationInput = {
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewNudgeSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   listing?: Prisma.RoomListingOrderByWithRelationInput
@@ -361,6 +379,8 @@ export type RentalRequestWhereUniqueInput = Prisma.AtLeast<{
   message?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   status?: Prisma.EnumRentalStatusFilter<"RentalRequest"> | $Enums.RentalStatus
   endedAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
+  reviewNudgeSentAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"RentalRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RentalRequest"> | Date | string
   listing?: Prisma.XOR<Prisma.RoomListingScalarRelationFilter, Prisma.RoomListingWhereInput>
@@ -385,6 +405,8 @@ export type RentalRequestOrderByWithAggregationInput = {
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewNudgeSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.RentalRequestCountOrderByAggregateInput
@@ -412,6 +434,8 @@ export type RentalRequestScalarWhereWithAggregatesInput = {
   message?: Prisma.StringNullableWithAggregatesFilter<"RentalRequest"> | string | null
   status?: Prisma.EnumRentalStatusWithAggregatesFilter<"RentalRequest"> | $Enums.RentalStatus
   endedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RentalRequest"> | Date | string | null
+  reminderSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RentalRequest"> | Date | string | null
+  reviewNudgeSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RentalRequest"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RentalRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"RentalRequest"> | Date | string
 }
@@ -428,6 +452,8 @@ export type RentalRequestCreateInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listing: Prisma.RoomListingCreateNestedOneWithoutRentalsInput
@@ -452,6 +478,8 @@ export type RentalRequestUncheckedCreateInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
@@ -470,6 +498,8 @@ export type RentalRequestUpdateInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.RoomListingUpdateOneRequiredWithoutRentalsNestedInput
@@ -494,6 +524,8 @@ export type RentalRequestUncheckedUpdateInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
@@ -515,6 +547,8 @@ export type RentalRequestCreateManyInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -531,6 +565,8 @@ export type RentalRequestUpdateManyMutationInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -550,6 +586,8 @@ export type RentalRequestUncheckedUpdateManyInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -579,6 +617,8 @@ export type RentalRequestCountOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
+  reviewNudgeSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -604,6 +644,8 @@ export type RentalRequestMaxOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
+  reviewNudgeSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -623,6 +665,8 @@ export type RentalRequestMinOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
+  reviewNudgeSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -815,6 +859,8 @@ export type RentalRequestCreateWithoutRenterInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listing: Prisma.RoomListingCreateNestedOneWithoutRentalsInput
@@ -837,6 +883,8 @@ export type RentalRequestUncheckedCreateWithoutRenterInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
@@ -887,6 +935,8 @@ export type RentalRequestScalarWhereInput = {
   message?: Prisma.StringNullableFilter<"RentalRequest"> | string | null
   status?: Prisma.EnumRentalStatusFilter<"RentalRequest"> | $Enums.RentalStatus
   endedAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
+  reviewNudgeSentAt?: Prisma.DateTimeNullableFilter<"RentalRequest"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"RentalRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RentalRequest"> | Date | string
 }
@@ -903,6 +953,8 @@ export type RentalRequestCreateWithoutHostInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listing: Prisma.RoomListingCreateNestedOneWithoutRentalsInput
@@ -925,6 +977,8 @@ export type RentalRequestUncheckedCreateWithoutHostInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
@@ -969,6 +1023,8 @@ export type RentalRequestCreateWithoutListingInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   renter: Prisma.UserCreateNestedOneWithoutRentalsInput
@@ -991,6 +1047,8 @@ export type RentalRequestUncheckedCreateWithoutListingInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
@@ -1035,6 +1093,8 @@ export type RentalRequestCreateWithoutReviewsInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listing: Prisma.RoomListingCreateNestedOneWithoutRentalsInput
@@ -1058,6 +1118,8 @@ export type RentalRequestUncheckedCreateWithoutReviewsInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRentalInput
@@ -1091,6 +1153,8 @@ export type RentalRequestUpdateWithoutReviewsInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.RoomListingUpdateOneRequiredWithoutRentalsNestedInput
@@ -1114,6 +1178,8 @@ export type RentalRequestUncheckedUpdateWithoutReviewsInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRentalNestedInput
@@ -1131,6 +1197,8 @@ export type RentalRequestCreateWithoutMessagesInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   listing: Prisma.RoomListingCreateNestedOneWithoutRentalsInput
@@ -1154,6 +1222,8 @@ export type RentalRequestUncheckedCreateWithoutMessagesInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
@@ -1187,6 +1257,8 @@ export type RentalRequestUpdateWithoutMessagesInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.RoomListingUpdateOneRequiredWithoutRentalsNestedInput
@@ -1210,6 +1282,8 @@ export type RentalRequestUncheckedUpdateWithoutMessagesInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
@@ -1229,6 +1303,8 @@ export type RentalRequestCreateManyRenterInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1245,6 +1321,8 @@ export type RentalRequestUpdateWithoutRenterInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.RoomListingUpdateOneRequiredWithoutRentalsNestedInput
@@ -1267,6 +1345,8 @@ export type RentalRequestUncheckedUpdateWithoutRenterInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
@@ -1287,6 +1367,8 @@ export type RentalRequestUncheckedUpdateManyWithoutRenterInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1305,6 +1387,8 @@ export type RentalRequestCreateManyHostInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1321,6 +1405,8 @@ export type RentalRequestUpdateWithoutHostInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.RoomListingUpdateOneRequiredWithoutRentalsNestedInput
@@ -1343,6 +1429,8 @@ export type RentalRequestUncheckedUpdateWithoutHostInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
@@ -1363,6 +1451,8 @@ export type RentalRequestUncheckedUpdateManyWithoutHostInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1381,6 +1471,8 @@ export type RentalRequestCreateManyListingInput = {
   message?: string | null
   status?: $Enums.RentalStatus
   endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1397,6 +1489,8 @@ export type RentalRequestUpdateWithoutListingInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   renter?: Prisma.UserUpdateOneRequiredWithoutRentalsNestedInput
@@ -1419,6 +1513,8 @@ export type RentalRequestUncheckedUpdateWithoutListingInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
@@ -1439,6 +1535,8 @@ export type RentalRequestUncheckedUpdateManyWithoutListingInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1498,6 +1596,8 @@ export type RentalRequestSelect<ExtArgs extends runtime.Types.Extensions.Interna
   message?: boolean
   status?: boolean
   endedAt?: boolean
+  reminderSentAt?: boolean
+  reviewNudgeSentAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
@@ -1523,6 +1623,8 @@ export type RentalRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   message?: boolean
   status?: boolean
   endedAt?: boolean
+  reminderSentAt?: boolean
+  reviewNudgeSentAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
@@ -1545,6 +1647,8 @@ export type RentalRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   message?: boolean
   status?: boolean
   endedAt?: boolean
+  reminderSentAt?: boolean
+  reviewNudgeSentAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
@@ -1567,11 +1671,13 @@ export type RentalRequestSelectScalar = {
   message?: boolean
   status?: boolean
   endedAt?: boolean
+  reminderSentAt?: boolean
+  reviewNudgeSentAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RentalRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "renterId" | "hostId" | "startDate" | "endDate" | "stayType" | "price" | "total" | "deposit" | "houseRules" | "message" | "status" | "endedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["rentalRequest"]>
+export type RentalRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "renterId" | "hostId" | "startDate" | "endDate" | "stayType" | "price" | "total" | "deposit" | "houseRules" | "message" | "status" | "endedAt" | "reminderSentAt" | "reviewNudgeSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["rentalRequest"]>
 export type RentalRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.RoomListingDefaultArgs<ExtArgs>
   renter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1633,6 +1739,14 @@ export type $RentalRequestPayload<ExtArgs extends runtime.Types.Extensions.Inter
      * When the host ended the stay; the review window runs from here
      */
     endedAt: Date | null
+    /**
+     * When the day-before move-in reminder went to both sides; set once, by the reminder job
+     */
+    reminderSentAt: Date | null
+    /**
+     * When whoever hadn't reviewed the stay was reminded; set once, by the reminder job
+     */
+    reviewNudgeSentAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["rentalRequest"]>
@@ -2077,6 +2191,8 @@ export interface RentalRequestFieldRefs {
   readonly message: Prisma.FieldRef<"RentalRequest", 'String'>
   readonly status: Prisma.FieldRef<"RentalRequest", 'RentalStatus'>
   readonly endedAt: Prisma.FieldRef<"RentalRequest", 'DateTime'>
+  readonly reminderSentAt: Prisma.FieldRef<"RentalRequest", 'DateTime'>
+  readonly reviewNudgeSentAt: Prisma.FieldRef<"RentalRequest", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"RentalRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"RentalRequest", 'DateTime'>
 }
