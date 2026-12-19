@@ -9,7 +9,7 @@
 // Fails on any Content-Security-Policy violation the browser reports along the way.
 // Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
 // (picking an offered start time), messages on a booking and a stay (emails, unread counts,
-// read receipts), email settings (the unsubscribe link, its one-click post and the switches), reviews (edited, replied to and deleted), room rentals
+// read receipts), room photos (several uploaded at once, a new cover, the gallery), email settings (the unsubscribe link, its one-click post and the switches), reviews (edited, replied to and deleted), room rentals
 // (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host,
@@ -236,12 +236,12 @@ function clickButton(text, scope = "") {
   })()`);
 }
 
-/** Puts a file from disk into a file input, as choosing it in the file picker would. */
+/** Puts a file (or several) from disk into a file input, as choosing them in the file picker would. */
 async function setFile(selector, path) {
   const { root } = await send("DOM.getDocument", { depth: 0 });
   const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
   if (!nodeId) throw new Error("missing file input " + selector);
-  await send("DOM.setFileInputFiles", { nodeId, files: [path] });
+  await send("DOM.setFileInputFiles", { nodeId, files: [path].flat() });
 }
 
 /** Chooses the first start time offered on the booking form. */
@@ -592,15 +592,36 @@ async function roomRentals({ customerToken }) {
   await fill("#minStay", "2");
   await fill("#area", "Harbor District");
   await fill("#address", roomAddress);
+  const roomPhotos = [1, 2, 3].map((n) => join(tmpdir(), `servo-smoke-${stamp}-room-${n}.png`));
+  for (const path of roomPhotos) await writeFile(path, PNG);
+  await setFile("#photos", roomPhotos);
+  const photoSources = `[...document.querySelectorAll('ul[aria-label="Photos"] li img')].map((img) => img.getAttribute("src"))`;
+  check(
+    "three room photos upload at once",
+    await waitFor(`${photoSources}.length === 3 && !document.querySelector('[aria-label="Uploading"]')`, { expression: true }),
+  );
+  for (const path of roomPhotos) await rm(path, { force: true });
+  const uploaded = await evaluate(photoSources);
+  await evaluate(`document.querySelector('[aria-label="Make photo 3 the cover"]').click()`);
+  await evaluate(`document.querySelector('[aria-label="Remove photo 2"]').click()`);
   await clickButton("Publish room");
   check("room is published", (await waitFor("This is your room.")) && (await waitFor(roomTitle)));
   const roomId = (await location()).split("/")[2];
+  const saved = await apiAs(hostToken, "GET", `/hosting/listings/${roomId}`);
+  check(
+    "the photos keep their order: the chosen cover first, the removed one gone",
+    JSON.stringify(saved.photos) === JSON.stringify([uploaded[2], uploaded[1]]) && saved.photoUrl === uploaded[2],
+    JSON.stringify(saved.photos),
+  );
 
   await signInAs(null);
   await goto(`/rooms?area=${encodeURIComponent("Harbor District")}`);
   check("room shows in the search", await waitFor(roomTitle));
   await goto(`/rooms/${roomId}`);
   await waitFor(roomTitle);
+  check("the room page shows a gallery", await waitFor("1 / 2"));
+  await evaluate(`document.querySelector('[aria-label="Next photo"]').click()`);
+  check("the gallery moves to the next photo", await waitFor("2 / 2"));
   check(
     "the address stays private",
     !(await evaluate(`document.body.innerText.includes(${JSON.stringify(roomAddress)})`)) &&

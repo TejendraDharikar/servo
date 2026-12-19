@@ -378,7 +378,7 @@ export const rentalSeedData = {
       minStay: 2,
       furnished: true,
       houseRules: "No smoking. Quiet after 10 pm. Check-in from 3 pm.",
-      photoUrl: photo("1522708323590-d24dbb6b0267"),
+      photos: [photo("1522708323590-d24dbb6b0267"), photo("1484154218962-a197022b5858"), photo("1552321554-5fefe8c9ef14"), photo("1513694203232-719a280e022f")],
     },
     {
       hostEmail: "emily.chen@servo.demo",
@@ -395,7 +395,7 @@ export const rentalSeedData = {
       minStay: 6,
       furnished: true,
       houseRules: "No pets. Guests overnight by arrangement. We split cleaning weekly.",
-      photoUrl: photo("1505693416388-ac5ce068fe85"),
+      photos: [photo("1505693416388-ac5ce068fe85"), photo("1493809842364-78817add7ffb"), photo("1556909114-f6e7ad7d3136")],
     },
     {
       hostEmail: "daniel.okafor@servo.demo",
@@ -412,7 +412,7 @@ export const rentalSeedData = {
       minStay: 3,
       furnished: true,
       houseRules: "Quiet hours 11 pm to 7 am during term. No parties.",
-      photoUrl: photo("1540518614846-7eded433c457"),
+      photos: [photo("1540518614846-7eded433c457"), photo("1598928506311-c55ded91a20c"), photo("1584622650111-993a426fbf0a")],
     },
     {
       hostEmail: "daniel.okafor@servo.demo",
@@ -429,7 +429,7 @@ export const rentalSeedData = {
       minStay: 1,
       furnished: true,
       houseRules: "Same-gender rooms. No smoking anywhere in the house.",
-      photoUrl: photo("1586023492125-27b2c045efd7"),
+      photos: [photo("1586023492125-27b2c045efd7"), photo("1554995207-c18c203602cb"), photo("1631049307264-da0ec9d70304")],
     },
     {
       hostEmail: "daniel.okafor@servo.demo",
@@ -446,7 +446,7 @@ export const rentalSeedData = {
       minStay: 12,
       furnished: false,
       houseRules: null,
-      photoUrl: photo("1560448204-e02f11c3d0e2"),
+      photos: [photo("1560448204-e02f11c3d0e2"), photo("1502672260266-1c1ef2d93688"), photo("1617806118233-18e1de247200")],
     },
   ],
   /** Fixed dates; the seed matches on renter, room and move-in day so it can run again. */

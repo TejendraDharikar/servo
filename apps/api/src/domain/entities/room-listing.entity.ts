@@ -17,6 +17,9 @@ export function stayUnits(stayType: StayType, count: number): string {
   return `${count} ${count === 1 ? unit.one : unit.many}`;
 }
 
+/** Most photos a room can have (MAX_ROOM_PHOTOS in the contracts). */
+export const MAX_ROOM_PHOTOS = 8;
+
 export interface RoomListingProps {
   id: string;
   hostId: string;
@@ -32,7 +35,8 @@ export interface RoomListingProps {
   minStay: number;
   furnished: boolean;
   houseRules: string | null;
-  photoUrl: string | null;
+  /** Photo addresses in the host's order; the first is the cover. */
+  photos: string[];
   isActive: boolean;
 }
 
@@ -43,7 +47,7 @@ export class RoomListing {
   private props: RoomListingProps;
 
   constructor(props: RoomListingProps) {
-    this.props = { ...props };
+    this.props = { ...props, photos: [...props.photos] };
     this.validate();
   }
 
@@ -80,6 +84,15 @@ export class RoomListing {
     this.props = next;
   }
 
+  /**
+   * Puts `url` in place of the cover (the first photo), keeping the rest; null removes the
+   * cover. For older clients that only know one photo per room.
+   */
+  replaceCover(url: string | null): void {
+    const rest = this.props.photos.slice(1).filter((photo) => photo !== url);
+    this.update({ photos: url ? [url, ...rest] : rest });
+  }
+
   private validate(): void {
     const { price, deposit, minStay, stayType, roomType } = this.props;
     if (!Object.values(StayType).includes(stayType)) throw new ValidationError("Choose monthly or nightly.");
@@ -93,9 +106,12 @@ export class RoomListing {
       throw new ValidationError(`Minimum stay must be between 1 and ${stayUnits(stayType, max)}.`);
     }
     if (Number.isNaN(this.props.availableFrom.getTime())) throw new ValidationError("Enter a valid date.");
+    const { photos } = this.props;
+    if (photos.length > MAX_ROOM_PHOTOS) throw new ValidationError(`A room can have up to ${MAX_ROOM_PHOTOS} photos.`);
+    if (new Set(photos).size !== photos.length) throw new ValidationError("Each photo can only be added once.");
   }
 
   toJSON(): RoomListingProps {
-    return { ...this.props };
+    return { ...this.props, photos: [...this.props.photos] };
   }
 }

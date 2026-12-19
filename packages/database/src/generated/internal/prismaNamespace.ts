@@ -1994,7 +1994,7 @@ export const RoomListingScalarFieldEnum = {
   minStay: 'minStay',
   furnished: 'furnished',
   houseRules: 'houseRules',
-  photoUrl: 'photoUrl',
+  photos: 'photos',
   isActive: 'isActive',
   suspendedAt: 'suspendedAt',
   suspensionReason: 'suspensionReason',

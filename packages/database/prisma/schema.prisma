@@ -329,7 +329,8 @@ model RoomListing {
   minStay          Int
   furnished        Boolean   @default(false)
   houseRules       String?
-  photoUrl         String?
+  /// Up to 8 photo addresses in the host's order; the first is the cover
+  photos           String[]  @default([])
   /// The host's own on/off switch
   isActive         Boolean   @default(true)
   /// Set by an admin ("taken down"); the host can't switch the room back on

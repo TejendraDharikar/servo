@@ -176,7 +176,7 @@ async function seedRentals() {
   >();
   for (const { hostEmail, availableFrom, ...listing } of rentalSeedData.listings) {
     const hostId = hostIds.get(hostEmail)!;
-    const data = { ...listing, availableFrom: day(availableFrom), isActive: true };
+    const data = { ...listing, photos: [...listing.photos], availableFrom: day(availableFrom), isActive: true };
     const existing = await prisma.roomListing.findFirst({ where: { hostId, title: listing.title } });
     const record = existing
       ? await prisma.roomListing.update({ where: { id: existing.id }, data })

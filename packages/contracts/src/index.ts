@@ -486,7 +486,10 @@ export type RoomListingDto = {
   minStay: number;
   furnished: boolean;
   houseRules: string | null;
+  /** The cover: the first of `photos`, or null when there are none. */
   photoUrl: string | null;
+  /** Up to MAX_ROOM_PHOTOS, in the host's order. */
+  photos: string[];
   isActive: boolean;
   /** Average of this room's published renter reviews (0 when none). */
   rating: number;
@@ -521,8 +524,12 @@ export type CreateListingRequest = {
   minStay: number;
   furnished?: boolean;
   houseRules?: string | null;
-  photoUrl?: string | null;
+  /** Photo addresses in order, the first is the cover; at most MAX_ROOM_PHOTOS. */
+  photos?: string[];
 };
+
+/** Most photos a room can have. */
+export const MAX_ROOM_PHOTOS = 8;
 
 export type UpdateListingRequest = Partial<CreateListingRequest> & { isActive?: boolean };
 

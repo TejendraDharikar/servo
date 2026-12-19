@@ -65,6 +65,9 @@ host accepts some dates, nobody else can be accepted for the same nights.
   the browser and stored in Cloudinary or a bucket (Cloudflare R2 or S3), or on the API's
   disk locally. Photos nobody uses (never saved, replaced, or left by a deleted service or
   room) are deleted from storage a day later by an hourly sweep in the API.
+- **Room photos:** up to 8 per room, uploaded several at a time. The host orders them and
+  picks the cover (shown on cards and in link previews); the room page has a swipeable
+  gallery with thumbnails.
 - **Rooms:** search rooms by area, price, stay type, room type and move-in date. Ask a host
   for your dates with a short introduction; they accept or decline, then mark the stay
   started and ended. Either side can cancel before it starts.

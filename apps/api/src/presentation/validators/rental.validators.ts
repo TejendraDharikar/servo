@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_ROOM_PHOTOS } from "@servo/contracts";
 import { parseCalendarDate } from "../../domain/values/calendar-date.js";
 
 const calendarDate = z
@@ -27,6 +28,13 @@ const optionalUrl = z
   .transform((v) => (v === "" ? null : v))
   .nullable()
   .optional();
+
+const photoList = z
+  .array(z.url({ protocol: /^https?$/, message: "Each photo needs a full link starting with https://" }).max(2048), {
+    message: "Send the photos as a list.",
+  })
+  .max(MAX_ROOM_PHOTOS, `A room can have up to ${MAX_ROOM_PHOTOS} photos.`)
+  .refine((photos) => new Set(photos).size === photos.length, "Each photo can only be added once.");
 
 const money = (label: string) =>
   z
@@ -59,17 +67,19 @@ const listingFields = {
   minStay: z.number({ message: "Enter the minimum stay." }).int("Use a whole number.").min(1, "At least 1."),
   furnished: z.boolean().optional(),
   houseRules: optionalText(2000, "the house rules"),
+  photos: photoList,
+  /** The single photo older clients send; becomes the cover. */
   photoUrl: optionalUrl,
 };
 
 export const createListingSchema = z
-  .object(listingFields)
-  .transform((v) => ({
+  .object({ ...listingFields, photos: photoList.optional() })
+  .transform(({ photoUrl, ...v }) => ({
     ...v,
     deposit: v.deposit ?? null,
     furnished: v.furnished ?? false,
     houseRules: v.houseRules ?? null,
-    photoUrl: v.photoUrl ?? null,
+    photos: v.photos ?? (photoUrl ? [photoUrl] : []),
   }));
 
 export const updateListingSchema = z
@@ -77,7 +87,8 @@ export const updateListingSchema = z
   .partial()
   .refine((body) => Object.values(body).some((v) => v !== undefined), {
     message: "Provide at least one field to update.",
-  });
+  })
+  .transform(({ photoUrl, ...changes }) => ({ ...changes, cover: photoUrl }));
 
 export const searchListingsQuerySchema = z
   .object({
