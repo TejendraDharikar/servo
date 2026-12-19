@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { ProvidersDiscoveryView } from "@/components/providers/providers-discovery-view";
+
+export const metadata: Metadata = {
+  title: "Local pros",
+  description: "Find trusted local pros: see their services, prices, reviews and completed jobs, and book the one you like.",
+  alternates: { canonical: "/providers" },
+};
 
 export default function ProvidersPage() {
   return (

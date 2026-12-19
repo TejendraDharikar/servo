@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ContactLine, LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
-  title: "Privacy policy | Servo",
+  title: "Privacy policy",
+  alternates: { canonical: "/privacy" },
   description: "What Servo collects, who sees it, and what you can ask us to do with it.",
 };
 

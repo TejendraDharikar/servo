@@ -81,6 +81,7 @@ import {
 } from "./application/use-cases/reviews/change-review.use-cases.js";
 import { ListProviderReviews } from "./application/use-cases/reviews/list-provider-reviews.use-case.js";
 import { GetHighlights } from "./application/use-cases/catalog/get-highlights.use-case.js";
+import { GetSitemap } from "./application/use-cases/catalog/get-sitemap.use-case.js";
 import {
   CreateListing,
   DeleteListing,
@@ -113,6 +114,7 @@ import { createApiRouter } from "./presentation/routes/api.router.js";
 import {
   createCategoryRoutes,
   createHighlightsRoutes,
+  createSitemapRoutes,
   createProviderRoutes,
   createServiceRoutes,
 } from "./presentation/routes/catalog.routes.js";
@@ -240,6 +242,7 @@ export function createApp(deps: AppDependencies): Express {
     getProvider: new GetProvider(catalogQueries),
     listProviderReviews: new ListProviderReviews(catalogQueries),
     getHighlights: new GetHighlights(catalogQueries),
+    getSitemap: new GetSitemap(catalogQueries),
     getServiceAvailability: new GetServiceAvailability(serviceRepository, availabilityRepository, scheduling),
   });
   const workspaceController = new ProviderWorkspaceController({
@@ -335,6 +338,7 @@ export function createApp(deps: AppDependencies): Express {
     authRoutes: createAuthRoutes(authController, requireAuth, deps.rateLimiters),
     categoryRoutes: createCategoryRoutes(catalogRouteDeps),
     highlightsRoutes: createHighlightsRoutes(catalogRouteDeps),
+    sitemapRoutes: createSitemapRoutes(catalogRouteDeps),
     serviceRoutes: createServiceRoutes(catalogRouteDeps),
     providerRoutes: createProviderRoutes(catalogRouteDeps),
     bookingRoutes: createBookingRoutes({

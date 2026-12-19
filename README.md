@@ -49,6 +49,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
   an email about the other's review or reply.
 - **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
   job takes), working hours with breaks, time off, and incoming bookings.
+- **Search engines:** `sitemap.xml` (pros, rooms, categories), `robots.txt`, a title and
+  description on every page, and link previews with the pro's or the room's photo.
 - **Error tracking:** unexpected errors in the API, the web server and browsers go to Sentry
   when it's set up (no personal details), and every page sends a Content-Security-Policy.
 - **Photos:** upload profile, service and room photos from your device. They're resized in
