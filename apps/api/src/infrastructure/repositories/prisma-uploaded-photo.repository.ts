@@ -8,7 +8,7 @@ import type {
 const IN_USE = Prisma.sql`(
   EXISTS (SELECT 1 FROM "Provider" p WHERE p."avatarUrl" = u."url")
   OR EXISTS (SELECT 1 FROM "Service" s WHERE s."imageUrl" = u."url")
-  OR EXISTS (SELECT 1 FROM "RoomListing" r WHERE r."photoUrl" = u."url")
+  OR EXISTS (SELECT 1 FROM "RoomListing" r WHERE u."url" = ANY(r."photos"))
 )`;
 
 export class PrismaUploadedPhotoRepository implements UploadedPhotoRepository {
@@ -21,7 +21,7 @@ export class PrismaUploadedPhotoRepository implements UploadedPhotoRepository {
       SELECT DISTINCT used."url" FROM (
         SELECT "avatarUrl" AS "url" FROM "Provider"
         UNION SELECT "imageUrl" FROM "Service"
-        UNION SELECT "photoUrl" FROM "RoomListing"
+        UNION SELECT unnest("photos") FROM "RoomListing"
       ) used
       WHERE used."url" IS NOT NULL
         AND NOT EXISTS (SELECT 1 FROM "UploadedPhoto" t WHERE t."url" = used."url")`;

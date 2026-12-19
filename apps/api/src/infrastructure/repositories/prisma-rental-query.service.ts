@@ -98,7 +98,8 @@ export function toListingDto(record: ListingRecord, ratings: Ratings): RoomListi
     minStay: record.minStay,
     furnished: record.furnished,
     houseRules: record.houseRules,
-    photoUrl: record.photoUrl,
+    photoUrl: record.photos[0] ?? null,
+    photos: record.photos,
     isActive: record.isActive,
     takenDown: record.suspendedAt !== null || record.host.suspendedAt !== null,
     rating: room.rating,
@@ -138,7 +139,7 @@ export function toHostListingDto(record: HostListingRecord, ratings: Ratings): H
 }
 
 const rentalInclude = {
-  listing: { select: { id: true, title: true, area: true, address: true, roomType: true, photoUrl: true } },
+  listing: { select: { id: true, title: true, area: true, address: true, roomType: true, photos: true } },
   host: { select: { id: true, userId: true, user: { select: { name: true, phone: true } } } },
   renter: { select: { id: true, name: true, phone: true } },
   reviews: { select: { id: true, author: true, rating: true, comment: true, createdAt: true, publishedAt: true } },
@@ -194,7 +195,7 @@ function toRentalView(record: RentalRecord): RentalView {
       title: listing.title,
       area: listing.area,
       roomType: listing.roomType as RoomType,
-      photoUrl: listing.photoUrl,
+      photoUrl: listing.photos[0] ?? null,
     },
     deposit: record.deposit === null ? null : Number(record.deposit),
     houseRules: record.houseRules,

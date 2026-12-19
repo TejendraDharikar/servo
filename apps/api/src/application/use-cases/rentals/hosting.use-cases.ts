@@ -10,15 +10,19 @@ import type { UserRepository } from "../../ports/user-repository.port.js";
 import { requireConfirmedEmail } from "../auth/email-verification.use-cases.js";
 
 /** Listing fields after validation: dates parsed, optional fields normalised. */
-export type ListingInput = Omit<CreateListingRequest, "availableFrom" | "deposit" | "houseRules" | "photoUrl" | "furnished"> & {
+export type ListingInput = Omit<CreateListingRequest, "availableFrom" | "deposit" | "houseRules" | "photos" | "furnished"> & {
   availableFrom: Date;
   deposit: number | null;
   furnished: boolean;
   houseRules: string | null;
-  photoUrl: string | null;
+  photos: string[];
 };
 
-export type ListingChangesInput = Partial<ListingInput> & Pick<UpdateListingRequest, "isActive">;
+export type ListingChangesInput = Partial<ListingInput> &
+  Pick<UpdateListingRequest, "isActive"> & {
+    /** From older clients' single `photoUrl`: replaces the cover, unless `photos` is given. */
+    cover?: string | null;
+  };
 
 export class GetMyHostProfile {
   constructor(private readonly queries: RentalQueryService) {}
@@ -122,7 +126,9 @@ export class UpdateListing {
     changes: ListingChangesInput;
   }): Promise<HostListingDto> {
     const listing = await ownListing(this.hosts, this.listings, userId, listingId, { activeHost: true });
-    listing.update(changes);
+    const { cover, ...rest } = changes;
+    listing.update(rest);
+    if (cover !== undefined && rest.photos === undefined) listing.replaceCover(cover);
     await this.listings.save(listing);
     return hostListingView(this.queries, listing.id);
   }

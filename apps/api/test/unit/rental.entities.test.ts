@@ -155,7 +155,7 @@ describe("RoomListing", () => {
     minStay: 3,
     furnished: true,
     houseRules: null,
-    photoUrl: null,
+    photos: [],
     isActive: true,
   };
 
@@ -171,5 +171,19 @@ describe("RoomListing", () => {
     listing.update({ price: 700, title: undefined });
     expect(listing.price).toBe(700);
     expect(listing.toJSON().title).toBe("Sunny room");
+  });
+
+  it("holds up to 8 different photos, and can swap just the cover", () => {
+    const urls = Array.from({ length: 9 }, (_, i) => `https://cdn.example.com/${i}.jpg`);
+    expect(() => new RoomListing({ ...props, photos: urls })).toThrow("up to 8 photos");
+    expect(() => new RoomListing({ ...props, photos: [urls[0], urls[0]] })).toThrow("only be added once");
+
+    const listing = new RoomListing({ ...props, photos: urls.slice(0, 3) });
+    listing.replaceCover(urls[5]);
+    expect(listing.toJSON().photos).toEqual([urls[5], urls[1], urls[2]]);
+    listing.replaceCover(urls[2]); // already further down: moves up instead of appearing twice
+    expect(listing.toJSON().photos).toEqual([urls[2], urls[1]]);
+    listing.replaceCover(null);
+    expect(listing.toJSON().photos).toEqual([urls[1]]);
   });
 });

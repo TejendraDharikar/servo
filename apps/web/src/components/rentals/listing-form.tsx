@@ -5,13 +5,11 @@ import Link from "next/link";
 import { useController, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import type { CreateListingRequest, HostListingDto } from "@servo/contracts";
+import { MAX_ROOM_PHOTOS, type CreateListingRequest, type HostListingDto } from "@servo/contracts";
 import { FormAlert, FormField, SelectField, TextareaField } from "@/components/auth/form-field";
-import { PhotoInput } from "@/components/ui/photo-input";
+import { PhotoGalleryInput } from "@/components/ui/photo-gallery-input";
 import { applyApiFieldErrors } from "@/lib/form-errors";
 import { MAX_STAY, ROOM_TYPE_LABEL } from "@/lib/rentals";
-
-const isHttpUrl = (value: string) => /^https?:\/\/\S+$/i.test(value);
 
 const listingSchema = z
   .object({
@@ -34,11 +32,7 @@ const listingSchema = z
     minStay: z.number({ error: "Enter the minimum stay." }).int("Use a whole number.").min(1, "At least 1."),
     furnished: z.boolean(),
     houseRules: z.string().trim().max(2000, "Keep the house rules under 2000 characters."),
-    photoUrl: z
-      .string()
-      .trim()
-      .max(2048)
-      .refine((v) => v === "" || isHttpUrl(v), "Enter a full link starting with https://"),
+    photos: z.array(z.string()).max(MAX_ROOM_PHOTOS, `A room can have up to ${MAX_ROOM_PHOTOS} photos.`),
   })
   .refine((v) => v.minStay <= MAX_STAY[v.stayType], {
     message: "That's longer than renters can ask for (24 months or 90 nights).",
@@ -58,7 +52,7 @@ const FIELDS = [
   "availableFrom",
   "minStay",
   "houseRules",
-  "photoUrl",
+  "photos",
 ] as const;
 
 export function emptyListingValues(today: string): ListingFormValues {
@@ -75,7 +69,7 @@ export function emptyListingValues(today: string): ListingFormValues {
     minStay: 1,
     furnished: true,
     houseRules: "",
-    photoUrl: "",
+    photos: [],
   };
 }
 
@@ -93,7 +87,7 @@ export function listingToValues(listing: HostListingDto): ListingFormValues {
     minStay: listing.minStay,
     furnished: listing.furnished,
     houseRules: listing.houseRules ?? "",
-    photoUrl: listing.photoUrl ?? "",
+    photos: listing.photos,
   };
 }
 
@@ -103,7 +97,6 @@ export function toListingRequest(values: ListingFormValues): CreateListingReques
     ...values,
     deposit: values.deposit === "" ? null : Number(values.deposit),
     houseRules: values.houseRules || null,
-    photoUrl: values.photoUrl || null,
   };
 }
 
@@ -125,7 +118,7 @@ export function ListingForm({ defaultValues, submitLabel, pending, error, onSubm
   } = useForm<ListingFormValues>({ resolver: zodResolver(listingSchema), defaultValues });
 
   const stayType = useWatch({ control, name: "stayType" });
-  const photo = useController({ control, name: "photoUrl" });
+  const photos = useController({ control, name: "photos" });
   const [uploading, setUploading] = useState(false);
   const unit = stayType === "MONTHLY" ? "month" : "night";
 
@@ -249,14 +242,15 @@ export function ListingForm({ defaultValues, submitLabel, pending, error, onSubm
         {...register("houseRules")}
       />
 
-      <PhotoInput
-        id="photoUrl"
-        label="Photo"
-        value={isHttpUrl(photo.field.value ?? "") ? photo.field.value : ""}
-        onChange={photo.field.onChange}
+      <PhotoGalleryInput
+        id="photos"
+        label="Photos"
+        value={photos.field.value}
+        onChange={photos.field.onChange}
+        max={MAX_ROOM_PHOTOS}
         onUploadingChange={setUploading}
-        hint="Optional. A landscape photo of the room works best."
-        error={errors.photoUrl?.message}
+        hint="Optional, but rooms with photos get more requests. The first is the cover; landscape photos work best."
+        error={errors.photos?.message ?? errors.photos?.root?.message}
       />
 
       <div className="flex justify-end gap-3 border-t border-zinc-100 pt-5">

@@ -113,6 +113,17 @@ function AdminRoom({ id }: { id: string }) {
             )}
           </div>
         </div>
+        {room.photos.length > 1 && (
+          <ul aria-label={`All ${room.photos.length} photos`} className="mt-4 flex flex-wrap gap-2">
+            {room.photos.map((src, i) => (
+              <li key={src} className="relative h-20 w-28 overflow-hidden rounded-lg bg-zinc-100">
+                <a href={src} target="_blank" rel="noreferrer" aria-label={`Open photo ${i + 1}`}>
+                  <RemoteImage src={src} alt="" sizes="112px" className="object-cover" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="mt-4 whitespace-pre-line text-sm text-zinc-700">{room.description}</p>
         {room.houseRules && <p className="mt-2 whitespace-pre-line text-sm text-zinc-600">House rules: {room.houseRules}</p>}
         <div className="mt-5 space-y-2">
