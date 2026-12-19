@@ -26,6 +26,7 @@ import { PrismaAdminQueryService } from "../../src/infrastructure/repositories/p
 import { PrismaAccountRepository } from "../../src/infrastructure/repositories/prisma-account.repository.js";
 import { PrismaPasswordResetRepository } from "../../src/infrastructure/repositories/prisma-password-reset.repository.js";
 import { PrismaEmailVerificationRepository } from "../../src/infrastructure/repositories/prisma-email-verification.repository.js";
+import { PrismaMessageRepository } from "../../src/infrastructure/repositories/prisma-message.repository.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
 import { EmailNotifications } from "../../src/application/notifications/notifier.js";
@@ -69,6 +70,8 @@ export function buildApp(
     accountRepository: accounts,
     passwordResetRepository: new PrismaPasswordResetRepository(),
     emailVerificationRepository: new PrismaEmailVerificationRepository(),
+    messageRepository: new PrismaMessageRepository(),
+    recipientDirectory: new PrismaRecipientDirectory(),
     sessionStore: accounts,
     availabilityRepository: new PrismaAvailabilityRepository(),
     // UTC, so the default hours (8:00 to 20:00) are easy to aim at with jobAt().

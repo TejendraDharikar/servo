@@ -50,6 +50,7 @@ model User {
   adminActions       AdminAction[]
   passwordResets     PasswordReset[]
   emailVerifications EmailVerification[]
+  sentMessages       Message[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -219,7 +220,8 @@ model Booking {
   /// from scheduledAt for this many minutes
   durationMinutes Int           @default(120)
 
-  review Review?
+  review   Review?
+  messages Message[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -364,7 +366,8 @@ model RentalRequest {
   /// When the host ended the stay; the review window runs from here
   endedAt    DateTime?
 
-  reviews StayReview[]
+  reviews  StayReview[]
+  messages Message[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -495,4 +498,24 @@ model AdminAction {
   @@index([hostId, createdAt])
   @@index([providerId, createdAt])
   @@index([categoryId, createdAt])
+}
+
+/// A message between the two people on a booking (customer and pro) or a stay (renter and
+/// host). Exactly one of bookingId and rentalId is set (a CHECK constraint in the migration).
+model Message {
+  id        String         @id @default(uuid())
+  bookingId String?
+  booking   Booking?       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  rentalId  String?
+  rental    RentalRequest? @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User           @relation(fields: [senderId], references: [id])
+  body      String
+  /// When the other person first saw it
+  readAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([bookingId, createdAt])
+  @@index([rentalId, createdAt])
+  @@index([senderId, readAt])
 }

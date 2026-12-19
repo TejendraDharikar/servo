@@ -89,6 +89,9 @@ async function main(): Promise<void> {
           price: service.price,
           durationMinutes: service.durationMinutes,
           status: "COMPLETED",
+          // Booked a few days ahead, completed when the visit ended: messages close 14 days after.
+          createdAt: new Date(when.getTime() - 3 * DAY_MS),
+          updatedAt: new Date(when.getTime() + service.durationMinutes * 60_000),
         },
       }));
     const reviewedAt = new Date(when.getTime() + DAY_MS);

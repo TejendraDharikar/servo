@@ -7,6 +7,7 @@ export * from "./auth/login-user.use-case.js";
 export * from "./auth/get-current-user.use-case.js";
 export * from "./auth/password-reset.use-cases.js";
 export * from "./auth/email-verification.use-cases.js";
+export * from "./messages/messages.use-cases.js";
 export * from "./catalog/list-categories.use-case.js";
 export * from "./catalog/list-services.use-case.js";
 export * from "./catalog/get-service.use-case.js";

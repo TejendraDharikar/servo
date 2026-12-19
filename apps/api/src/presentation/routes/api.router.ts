@@ -14,12 +14,15 @@ interface ApiRouterDependencies {
   rentalRoutes: Router;
   adminRoutes: Router;
   uploadRoutes: Router;
+  messageRoutes: Router;
 }
 
 export function createApiRouter(deps: ApiRouterDependencies): Router {
   const router = Router();
 
   router.use("/health", deps.healthRoutes);
+  // Before /bookings and /rentals, whose routers check the sign-in for all their paths.
+  router.use(deps.messageRoutes);
   router.use("/auth", deps.authRoutes);
   router.use("/categories", deps.categoryRoutes);
   router.use("/highlights", deps.highlightsRoutes);

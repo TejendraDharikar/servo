@@ -47,6 +47,9 @@ host accepts some dates, nobody else can be accepted for the same nights.
   comment. Reviews appear on the provider's public profile. The customer can edit or delete
   their review later (edits are marked), and the provider can reply publicly; each side gets
   an email about the other's review or reply.
+- **Messages:** the customer and pro (or renter and host) can message each other on a booking
+  or stay, from the request until 14 days after it's done. New messages are emailed, counted
+  in the nav and marked "Seen" once read.
 - **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
   job takes), working hours with breaks, time off, and incoming bookings.
 - **Search engines:** `sitemap.xml` (pros, rooms, categories), `robots.txt`, a title and
