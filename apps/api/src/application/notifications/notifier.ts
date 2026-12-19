@@ -34,6 +34,8 @@ export interface Notifications {
   hostingSuspended(input: { hostUserId: string; reason: string }): void;
   /** A "forgot password" link. Sent only to accounts that aren't deleted. */
   passwordReset(input: { userId: string; token: string; minutes: number }): void;
+  /** A "confirm your email" link, at sign-up or when asked for again. */
+  emailConfirmation(input: { userId: string; token: string; hours: number }): void;
 }
 
 /** For tests and scripts that don't care about email. */
@@ -47,6 +49,7 @@ export const noNotifications: Notifications = {
   roomTakenDown: () => {},
   hostingSuspended: () => {},
   passwordReset: () => {},
+  emailConfirmation: () => {},
 };
 
 const bookingFacts = (b: BookingInfo): BookingFacts => ({
@@ -188,6 +191,13 @@ export class EmailNotifications implements Notifications {
     this.dispatch(
       () => this.directory.user(userId),
       (to) => accountEmails.passwordReset(token, minutes, to.name, this.settings),
+    );
+  }
+
+  emailConfirmation({ userId, token, hours }: { userId: string; token: string; hours: number }): void {
+    this.dispatch(
+      () => this.directory.user(userId),
+      (to) => accountEmails.confirmEmail(token, hours, to.name, this.settings),
     );
   }
 }

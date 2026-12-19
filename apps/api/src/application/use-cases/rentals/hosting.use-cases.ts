@@ -6,6 +6,8 @@ import { RoomListing } from "../../../domain/entities/room-listing.entity.js";
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 import { requireActiveHost, requireHost } from "./rental-access.js";
+import type { UserRepository } from "../../ports/user-repository.port.js";
+import { requireConfirmedEmail } from "../auth/email-verification.use-cases.js";
 
 /** Listing fields after validation: dates parsed, optional fields normalised. */
 export type ListingInput = Omit<CreateListingRequest, "availableFrom" | "deposit" | "houseRules" | "photoUrl" | "furnished"> & {
@@ -91,10 +93,12 @@ export class CreateListing {
     private readonly hosts: HostRepository,
     private readonly listings: ListingRepository,
     private readonly queries: RentalQueryService,
+    private readonly users: UserRepository,
   ) {}
 
   async execute({ userId, ...input }: ListingInput & { userId: string }): Promise<HostListingDto> {
     const host = await requireActiveHost(this.hosts, userId);
+    await requireConfirmedEmail(this.users, userId, "list rooms");
     const listing = new RoomListing({ ...input, id: randomUUID(), hostId: host.id, isActive: true });
     await this.listings.create(listing);
     return hostListingView(this.queries, listing.id);

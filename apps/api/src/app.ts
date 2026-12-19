@@ -119,6 +119,12 @@ import {
 import { createOptionalAuth, createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import type { AccountRepository } from "./application/ports/account-repository.port.js";
 import type { PasswordResetRepository } from "./application/ports/password-reset-repository.port.js";
+import type { EmailVerificationRepository } from "./application/ports/email-verification-repository.port.js";
+import {
+  ConfirmEmail,
+  EmailConfirmations,
+  ResendEmailConfirmation,
+} from "./application/use-cases/auth/email-verification.use-cases.js";
 import { RequestPasswordReset, ResetPassword } from "./application/use-cases/auth/password-reset.use-cases.js";
 import type { SessionStore } from "./application/ports/session-store.port.js";
 import { noNotifications, type Notifications } from "./application/notifications/notifier.js";
@@ -150,6 +156,7 @@ export interface AppDependencies {
   adminQueries: AdminQueryService;
   accountRepository: AccountRepository;
   passwordResetRepository: PasswordResetRepository;
+  emailVerificationRepository: EmailVerificationRepository;
   sessionStore: SessionStore;
   availabilityRepository: AvailabilityRepository;
   /** Time zone of providers' working hours, and (for tests) a fixed clock. */
@@ -176,7 +183,6 @@ export interface AppDependencies {
 export function createApp(deps: AppDependencies): Express {
   // Application use cases
   const getSystemHealth = new GetSystemHealth();
-  const registerUser = new RegisterUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
   const loginUser = new LoginUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
   const getCurrentUser = new GetCurrentUser(deps.userRepository);
   const {
@@ -199,6 +205,8 @@ export function createApp(deps: AppDependencies): Express {
     scheduling,
   } = deps;
   const notifications = deps.notifications ?? noNotifications;
+  const emailConfirmations = new EmailConfirmations(deps.emailVerificationRepository, notifications);
+  const registerUser = new RegisterUser(deps.userRepository, deps.passwordHasher, deps.tokenService, emailConfirmations);
 
   // Presentation controllers & middleware
   const healthController = new HealthController({
@@ -214,6 +222,8 @@ export function createApp(deps: AppDependencies): Express {
     deleteAccount: new DeleteAccount(deps.userRepository, deps.accountRepository, deps.passwordHasher),
     requestPasswordReset: new RequestPasswordReset(deps.userRepository, deps.passwordResetRepository, notifications),
     resetPassword: new ResetPassword(deps.userRepository, deps.passwordResetRepository, deps.passwordHasher, deps.tokenService),
+    confirmEmail: new ConfirmEmail(deps.userRepository, deps.emailVerificationRepository),
+    resendEmailConfirmation: new ResendEmailConfirmation(deps.userRepository, emailConfirmations),
     ...deps.auth,
   });
   const requireAuth = createRequireAuth({
@@ -235,7 +245,7 @@ export function createApp(deps: AppDependencies): Express {
   const workspaceController = new ProviderWorkspaceController({
     getMyProviderProfile: new GetMyProviderProfile(providerRepository, catalogQueries),
     updateMyProviderProfile: new UpdateMyProviderProfile(providerRepository, catalogQueries),
-    createService: new CreateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
+    createService: new CreateService(providerRepository, serviceRepository, categoryRepository, catalogQueries, deps.userRepository),
     updateService: new UpdateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
     deleteService: new DeleteService(providerRepository, serviceRepository),
     getMyAvailability: new GetMyAvailability(providerRepository, availabilityRepository, scheduling),
@@ -273,7 +283,7 @@ export function createApp(deps: AppDependencies): Express {
     upsertMyHostProfile: new UpsertMyHostProfile(hostRepository, rentalQueries),
     listMyListings: new ListMyListings(hostRepository, rentalQueries),
     getMyListing: new GetMyListing(hostRepository, listingRepository, rentalQueries),
-    createListing: new CreateListing(hostRepository, listingRepository, rentalQueries),
+    createListing: new CreateListing(hostRepository, listingRepository, rentalQueries, deps.userRepository),
     updateListing: new UpdateListing(hostRepository, listingRepository, rentalQueries),
     deleteListing: new DeleteListing(hostRepository, listingRepository),
     searchListings: new SearchListings(rentalQueries),

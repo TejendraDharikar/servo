@@ -103,6 +103,23 @@ export function useResetPassword() {
   });
 }
 
+/** Opens a "confirm your email" link. Works signed out too; a signed-in user is refreshed. */
+export function useConfirmEmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { token: string }) =>
+      apiFetch<{ email: string }>("/auth/email/confirm", { method: "POST", body: JSON.stringify(input) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: currentUserQueryKey }),
+  });
+}
+
+/** Emails a new "confirm your email" link to the signed-in user. */
+export function useResendEmailConfirmation() {
+  return useMutation({
+    mutationFn: () => apiFetch<{ email: string }>("/auth/email/resend", { method: "POST" }),
+  });
+}
+
 /** The caller reloads the app afterwards, which clears everything cached for the old session. */
 export function useDeleteAccount() {
   return useMutation({

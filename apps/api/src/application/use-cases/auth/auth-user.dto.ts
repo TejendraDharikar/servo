@@ -8,6 +8,8 @@ export interface AuthUserDto {
   email: string;
   phone: string | null;
   role: UserRole;
+  /** Pros and hosts need it before they can publish services or list rooms. */
+  emailVerified: boolean;
   createdAt: string;
 }
 
@@ -18,6 +20,7 @@ export function toAuthUserDto(user: User): AuthUserDto {
     email: user.email,
     phone: user.phone ?? null,
     role: user.role,
+    emailVerified: user.isEmailVerified,
     createdAt: user.createdAt.toISOString(),
   };
 }

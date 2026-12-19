@@ -43,6 +43,7 @@ export type UserMinAggregateOutputType = {
   role: $Enums.UserRole | null
   sessionVersion: number | null
   deletedAt: Date | null
+  emailVerifiedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +57,7 @@ export type UserMaxAggregateOutputType = {
   role: $Enums.UserRole | null
   sessionVersion: number | null
   deletedAt: Date | null
+  emailVerifiedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +71,7 @@ export type UserCountAggregateOutputType = {
   role: number
   sessionVersion: number
   deletedAt: number
+  emailVerifiedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +95,7 @@ export type UserMinAggregateInputType = {
   role?: true
   sessionVersion?: true
   deletedAt?: true
+  emailVerifiedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +109,7 @@ export type UserMaxAggregateInputType = {
   role?: true
   sessionVersion?: true
   deletedAt?: true
+  emailVerifiedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +123,7 @@ export type UserCountAggregateInputType = {
   role?: true
   sessionVersion?: true
   deletedAt?: true
+  emailVerifiedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +224,7 @@ export type UserGroupByOutputType = {
   role: $Enums.UserRole
   sessionVersion: number
   deletedAt: Date | null
+  emailVerifiedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -254,6 +261,7 @@ export type UserWhereInput = {
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   sessionVersion?: Prisma.IntFilter<"User"> | number
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   provider?: Prisma.XOR<Prisma.ProviderNullableScalarRelationFilter, Prisma.ProviderWhereInput> | null
@@ -266,6 +274,7 @@ export type UserWhereInput = {
   reviewedReports?: Prisma.ListingReportListRelationFilter
   adminActions?: Prisma.AdminActionListRelationFilter
   passwordResets?: Prisma.PasswordResetListRelationFilter
+  emailVerifications?: Prisma.EmailVerificationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -277,6 +286,7 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   provider?: Prisma.ProviderOrderByWithRelationInput
@@ -289,6 +299,7 @@ export type UserOrderByWithRelationInput = {
   reviewedReports?: Prisma.ListingReportOrderByRelationAggregateInput
   adminActions?: Prisma.AdminActionOrderByRelationAggregateInput
   passwordResets?: Prisma.PasswordResetOrderByRelationAggregateInput
+  emailVerifications?: Prisma.EmailVerificationOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -303,6 +314,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   sessionVersion?: Prisma.IntFilter<"User"> | number
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   provider?: Prisma.XOR<Prisma.ProviderNullableScalarRelationFilter, Prisma.ProviderWhereInput> | null
@@ -315,6 +327,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   reviewedReports?: Prisma.ListingReportListRelationFilter
   adminActions?: Prisma.AdminActionListRelationFilter
   passwordResets?: Prisma.PasswordResetListRelationFilter
+  emailVerifications?: Prisma.EmailVerificationListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -326,6 +339,7 @@ export type UserOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -347,6 +361,7 @@ export type UserScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -360,6 +375,7 @@ export type UserCreateInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -372,6 +388,7 @@ export type UserCreateInput = {
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -383,6 +400,7 @@ export type UserUncheckedCreateInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -395,6 +413,7 @@ export type UserUncheckedCreateInput = {
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -406,6 +425,7 @@ export type UserUpdateInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -418,6 +438,7 @@ export type UserUpdateInput = {
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -429,6 +450,7 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -441,6 +463,7 @@ export type UserUncheckedUpdateInput = {
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -452,6 +475,7 @@ export type UserCreateManyInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -465,6 +489,7 @@ export type UserUpdateManyMutationInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -478,6 +503,7 @@ export type UserUncheckedUpdateManyInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -491,6 +517,7 @@ export type UserCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -508,6 +535,7 @@ export type UserMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -521,6 +549,7 @@ export type UserMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -579,6 +608,20 @@ export type UserUpdateOneRequiredWithoutPasswordResetsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutPasswordResetsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPasswordResetsInput, Prisma.UserUpdateWithoutPasswordResetsInput>, Prisma.UserUncheckedUpdateWithoutPasswordResetsInput>
+}
+
+export type UserCreateNestedOneWithoutEmailVerificationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationsInput, Prisma.UserUncheckedCreateWithoutEmailVerificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailVerificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEmailVerificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationsInput, Prisma.UserUncheckedCreateWithoutEmailVerificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailVerificationsInput
+  upsert?: Prisma.UserUpsertWithoutEmailVerificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailVerificationsInput, Prisma.UserUpdateWithoutEmailVerificationsInput>, Prisma.UserUncheckedUpdateWithoutEmailVerificationsInput>
 }
 
 export type UserCreateNestedOneWithoutProviderInput = {
@@ -718,6 +761,7 @@ export type UserCreateWithoutPasswordResetsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -729,6 +773,7 @@ export type UserCreateWithoutPasswordResetsInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetsInput = {
@@ -740,6 +785,7 @@ export type UserUncheckedCreateWithoutPasswordResetsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -751,6 +797,7 @@ export type UserUncheckedCreateWithoutPasswordResetsInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetsInput = {
@@ -778,6 +825,7 @@ export type UserUpdateWithoutPasswordResetsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -789,6 +837,7 @@ export type UserUpdateWithoutPasswordResetsInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetsInput = {
@@ -800,6 +849,7 @@ export type UserUncheckedUpdateWithoutPasswordResetsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -811,9 +861,10 @@ export type UserUncheckedUpdateWithoutPasswordResetsInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateWithoutProviderInput = {
+export type UserCreateWithoutEmailVerificationsInput = {
   id?: string
   name: string
   email: string
@@ -822,8 +873,10 @@ export type UserCreateWithoutProviderInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
   bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
   host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
@@ -835,6 +888,118 @@ export type UserCreateWithoutProviderInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
+export type UserUncheckedCreateWithoutEmailVerificationsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  sessionVersion?: number
+  deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutEmailVerificationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationsInput, Prisma.UserUncheckedCreateWithoutEmailVerificationsInput>
+}
+
+export type UserUpsertWithoutEmailVerificationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEmailVerificationsInput, Prisma.UserUncheckedUpdateWithoutEmailVerificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationsInput, Prisma.UserUncheckedCreateWithoutEmailVerificationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEmailVerificationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEmailVerificationsInput, Prisma.UserUncheckedUpdateWithoutEmailVerificationsInput>
+}
+
+export type UserUpdateWithoutEmailVerificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutProviderInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  sessionVersion?: number
+  deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+}
+
 export type UserUncheckedCreateWithoutProviderInput = {
   id?: string
   name: string
@@ -844,6 +1009,7 @@ export type UserUncheckedCreateWithoutProviderInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
@@ -855,6 +1021,7 @@ export type UserUncheckedCreateWithoutProviderInput = {
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProviderInput = {
@@ -882,6 +1049,7 @@ export type UserUpdateWithoutProviderInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
@@ -893,6 +1061,7 @@ export type UserUpdateWithoutProviderInput = {
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProviderInput = {
@@ -904,6 +1073,7 @@ export type UserUncheckedUpdateWithoutProviderInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
@@ -915,6 +1085,7 @@ export type UserUncheckedUpdateWithoutProviderInput = {
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -926,6 +1097,7 @@ export type UserCreateWithoutBookingsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -937,6 +1109,7 @@ export type UserCreateWithoutBookingsInput = {
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -948,6 +1121,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -959,6 +1133,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -986,6 +1161,7 @@ export type UserUpdateWithoutBookingsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -997,6 +1173,7 @@ export type UserUpdateWithoutBookingsInput = {
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -1008,6 +1185,7 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1019,6 +1197,7 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewsInput = {
@@ -1030,6 +1209,7 @@ export type UserCreateWithoutReviewsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1041,6 +1221,7 @@ export type UserCreateWithoutReviewsInput = {
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewsInput = {
@@ -1052,6 +1233,7 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1063,6 +1245,7 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewsInput = {
@@ -1090,6 +1273,7 @@ export type UserUpdateWithoutReviewsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1101,6 +1285,7 @@ export type UserUpdateWithoutReviewsInput = {
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewsInput = {
@@ -1112,6 +1297,7 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1123,6 +1309,7 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHostInput = {
@@ -1134,6 +1321,7 @@ export type UserCreateWithoutHostInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1145,6 +1333,7 @@ export type UserCreateWithoutHostInput = {
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHostInput = {
@@ -1156,6 +1345,7 @@ export type UserUncheckedCreateWithoutHostInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1167,6 +1357,7 @@ export type UserUncheckedCreateWithoutHostInput = {
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHostInput = {
@@ -1194,6 +1385,7 @@ export type UserUpdateWithoutHostInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1205,6 +1397,7 @@ export type UserUpdateWithoutHostInput = {
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHostInput = {
@@ -1216,6 +1409,7 @@ export type UserUncheckedUpdateWithoutHostInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1227,6 +1421,7 @@ export type UserUncheckedUpdateWithoutHostInput = {
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRentalsInput = {
@@ -1238,6 +1433,7 @@ export type UserCreateWithoutRentalsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1249,6 +1445,7 @@ export type UserCreateWithoutRentalsInput = {
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRentalsInput = {
@@ -1260,6 +1457,7 @@ export type UserUncheckedCreateWithoutRentalsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1271,6 +1469,7 @@ export type UserUncheckedCreateWithoutRentalsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRentalsInput = {
@@ -1298,6 +1497,7 @@ export type UserUpdateWithoutRentalsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1309,6 +1509,7 @@ export type UserUpdateWithoutRentalsInput = {
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRentalsInput = {
@@ -1320,6 +1521,7 @@ export type UserUncheckedUpdateWithoutRentalsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1331,6 +1533,7 @@ export type UserUncheckedUpdateWithoutRentalsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStayReviewsInput = {
@@ -1342,6 +1545,7 @@ export type UserCreateWithoutStayReviewsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1353,6 +1557,7 @@ export type UserCreateWithoutStayReviewsInput = {
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStayReviewsInput = {
@@ -1364,6 +1569,7 @@ export type UserUncheckedCreateWithoutStayReviewsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1375,6 +1581,7 @@ export type UserUncheckedCreateWithoutStayReviewsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStayReviewsInput = {
@@ -1402,6 +1609,7 @@ export type UserUpdateWithoutStayReviewsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1413,6 +1621,7 @@ export type UserUpdateWithoutStayReviewsInput = {
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStayReviewsInput = {
@@ -1424,6 +1633,7 @@ export type UserUncheckedUpdateWithoutStayReviewsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1435,6 +1645,7 @@ export type UserUncheckedUpdateWithoutStayReviewsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutListingReportsInput = {
@@ -1446,6 +1657,7 @@ export type UserCreateWithoutListingReportsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1457,6 +1669,7 @@ export type UserCreateWithoutListingReportsInput = {
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutListingReportsInput = {
@@ -1468,6 +1681,7 @@ export type UserUncheckedCreateWithoutListingReportsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1479,6 +1693,7 @@ export type UserUncheckedCreateWithoutListingReportsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutListingReportsInput = {
@@ -1495,6 +1710,7 @@ export type UserCreateWithoutReviewedReportsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1506,6 +1722,7 @@ export type UserCreateWithoutReviewedReportsInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedReportsInput = {
@@ -1517,6 +1734,7 @@ export type UserUncheckedCreateWithoutReviewedReportsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1528,6 +1746,7 @@ export type UserUncheckedCreateWithoutReviewedReportsInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedReportsInput = {
@@ -1555,6 +1774,7 @@ export type UserUpdateWithoutListingReportsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1566,6 +1786,7 @@ export type UserUpdateWithoutListingReportsInput = {
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingReportsInput = {
@@ -1577,6 +1798,7 @@ export type UserUncheckedUpdateWithoutListingReportsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1588,6 +1810,7 @@ export type UserUncheckedUpdateWithoutListingReportsInput = {
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReviewedReportsInput = {
@@ -1610,6 +1833,7 @@ export type UserUpdateWithoutReviewedReportsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1621,6 +1845,7 @@ export type UserUpdateWithoutReviewedReportsInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedReportsInput = {
@@ -1632,6 +1857,7 @@ export type UserUncheckedUpdateWithoutReviewedReportsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1643,6 +1869,7 @@ export type UserUncheckedUpdateWithoutReviewedReportsInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminActionsInput = {
@@ -1654,6 +1881,7 @@ export type UserCreateWithoutAdminActionsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1665,6 +1893,7 @@ export type UserCreateWithoutAdminActionsInput = {
   listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminActionsInput = {
@@ -1676,6 +1905,7 @@ export type UserUncheckedCreateWithoutAdminActionsInput = {
   role?: $Enums.UserRole
   sessionVersion?: number
   deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1687,6 +1917,7 @@ export type UserUncheckedCreateWithoutAdminActionsInput = {
   listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
   reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminActionsInput = {
@@ -1714,6 +1945,7 @@ export type UserUpdateWithoutAdminActionsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1725,6 +1957,7 @@ export type UserUpdateWithoutAdminActionsInput = {
   listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminActionsInput = {
@@ -1736,6 +1969,7 @@ export type UserUncheckedUpdateWithoutAdminActionsInput = {
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1747,6 +1981,7 @@ export type UserUncheckedUpdateWithoutAdminActionsInput = {
   listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
   reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1763,6 +1998,7 @@ export type UserCountOutputType = {
   reviewedReports: number
   adminActions: number
   passwordResets: number
+  emailVerifications: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1774,6 +2010,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   reviewedReports?: boolean | UserCountOutputTypeCountReviewedReportsArgs
   adminActions?: boolean | UserCountOutputTypeCountAdminActionsArgs
   passwordResets?: boolean | UserCountOutputTypeCountPasswordResetsArgs
+  emailVerifications?: boolean | UserCountOutputTypeCountEmailVerificationsArgs
 }
 
 /**
@@ -1842,6 +2079,13 @@ export type UserCountOutputTypeCountPasswordResetsArgs<ExtArgs extends runtime.T
   where?: Prisma.PasswordResetWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEmailVerificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailVerificationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1852,6 +2096,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   sessionVersion?: boolean
   deletedAt?: boolean
+  emailVerifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   provider?: boolean | Prisma.User$providerArgs<ExtArgs>
@@ -1864,6 +2109,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   reviewedReports?: boolean | Prisma.User$reviewedReportsArgs<ExtArgs>
   adminActions?: boolean | Prisma.User$adminActionsArgs<ExtArgs>
   passwordResets?: boolean | Prisma.User$passwordResetsArgs<ExtArgs>
+  emailVerifications?: boolean | Prisma.User$emailVerificationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1876,6 +2122,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   sessionVersion?: boolean
   deletedAt?: boolean
+  emailVerifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -1889,6 +2136,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   sessionVersion?: boolean
   deletedAt?: boolean
+  emailVerifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -1902,11 +2150,12 @@ export type UserSelectScalar = {
   role?: boolean
   sessionVersion?: boolean
   deletedAt?: boolean
+  emailVerifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "phone" | "role" | "sessionVersion" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "phone" | "role" | "sessionVersion" | "deletedAt" | "emailVerifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   provider?: boolean | Prisma.User$providerArgs<ExtArgs>
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
@@ -1918,6 +2167,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   reviewedReports?: boolean | Prisma.User$reviewedReportsArgs<ExtArgs>
   adminActions?: boolean | Prisma.User$adminActionsArgs<ExtArgs>
   passwordResets?: boolean | Prisma.User$passwordResetsArgs<ExtArgs>
+  emailVerifications?: boolean | Prisma.User$emailVerificationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1945,6 +2195,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     reviewedReports: Prisma.$ListingReportPayload<ExtArgs>[]
     adminActions: Prisma.$AdminActionPayload<ExtArgs>[]
     passwordResets: Prisma.$PasswordResetPayload<ExtArgs>[]
+    emailVerifications: Prisma.$EmailVerificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1961,6 +2212,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * Set when the person deletes their account: personal details are wiped, history kept
      */
     deletedAt: Date | null
+    /**
+     * When they opened the link we emailed at sign-up. Pros and hosts need it to go public.
+     */
+    emailVerifiedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -2367,6 +2622,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   reviewedReports<T extends Prisma.User$reviewedReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   adminActions<T extends Prisma.User$adminActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResets<T extends Prisma.User$passwordResetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emailVerifications<T extends Prisma.User$emailVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2404,6 +2660,7 @@ export interface UserFieldRefs {
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly sessionVersion: Prisma.FieldRef<"User", 'Int'>
   readonly deletedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
@@ -3026,6 +3283,30 @@ export type User$passwordResetsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.PasswordResetScalarFieldEnum | Prisma.PasswordResetScalarFieldEnum[]
+}
+
+/**
+ * User.emailVerifications
+ */
+export type User$emailVerificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailVerification
+   */
+  select?: Prisma.EmailVerificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailVerification
+   */
+  omit?: Prisma.EmailVerificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailVerificationInclude<ExtArgs> | null
+  where?: Prisma.EmailVerificationWhereInput
+  orderBy?: Prisma.EmailVerificationOrderByWithRelationInput | Prisma.EmailVerificationOrderByWithRelationInput[]
+  cursor?: Prisma.EmailVerificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailVerificationScalarFieldEnum | Prisma.EmailVerificationScalarFieldEnum[]
 }
 
 /**

@@ -44,7 +44,8 @@ ADMIN_PASSWORD='a long passphrase' docker compose --profile seed run --build --r
 | `seed`    | same `tools` image                      | Only with `--profile seed`; `up --build` skips it, so pass `--build` to `run`. Never in production. |
 | `api`     | `apps/api/Dockerfile` (`runtime`)       | esbuild bundle + production dependencies, runs as `node`, health check on `/api/health`. |
 | `web`     | `apps/web/Dockerfile`                   | Next.js standalone output, runs as `node`. |
-| `proxy`   | `caddy:2-alpine` + `deploy/Caddyfile`   | The only published port (`HTTP_PORT`, default 8080). |
+| `proxy`   | `caddy:2-alpine` + `deploy/Caddyfile`   | The public port (`HTTP_PORT`, default 8080). |
+| `mailpit` | `axllent/mailpit`                       | Catches every email when there's no Resend key; inbox on `127.0.0.1:MAILPIT_PORT` (default 8025). Delivers nothing. |
 
 ## Configuration
 
@@ -56,6 +57,8 @@ ADMIN_PASSWORD='a long passphrase' docker compose --profile seed run --build --r
 | `API_INTERNAL_URL` | web (runtime) | How the Next.js server reaches the API, e.g. `http://api:3001/api`. |
 | `NEXT_PUBLIC_API_URL` | web (**build arg**) | Compiled into browser code. Default `/api` (same origin via the proxy). |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | web (**build arg**) | Contact address on the privacy and terms pages. Compose sets it from `CONTACT_EMAIL`. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | api | Send real email through Resend. Without them emails go to `SMTP_URL`. |
+| `SMTP_URL` | api | Default `smtp://mailpit:1025` (the local inbox). Point it at a real SMTP server to send through that instead. |
 | `APP_TIME_ZONE` | api | Time zone of providers' working hours (and times in emails), e.g. `Asia/Kathmandu`. Default `UTC`. |
 | `PHOTO_PUBLIC_URL` | api | Where uploaded photos are seen. Default `PUBLIC_URL` + `/api/photos`, served by the API from the `photos` volume. |
 | `CLOUDINARY_URL` | api | Optional: keep photos in Cloudinary instead (`cloudinary://<api key>:<api secret>@<cloud name>`). |

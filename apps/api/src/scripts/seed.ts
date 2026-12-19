@@ -37,7 +37,7 @@ async function main(): Promise<void> {
     const updated = profile.isVerified ? profile : { ...profile, verifiedAt: null };
     const user = await prisma.user.upsert({
       where: { email },
-      create: { name, email, passwordHash, role: "PROVIDER", provider: { create: created } },
+      create: { name, email, passwordHash, role: "PROVIDER", emailVerifiedAt: new Date(), provider: { create: created } },
       update: { name, role: "PROVIDER", provider: { upsert: { create: created, update: updated } } },
       include: { provider: true },
     });
@@ -64,7 +64,7 @@ async function main(): Promise<void> {
   for (const { key, name, email, phone, address } of seedData.customers) {
     const user = await prisma.user.upsert({
       where: { email },
-      create: { name, email, phone, passwordHash, role: "CUSTOMER" },
+      create: { name, email, phone, passwordHash, role: "CUSTOMER", emailVerifiedAt: new Date() },
       update: { name, phone, role: "CUSTOMER" },
     });
     customers.set(key, { id: user.id, address });

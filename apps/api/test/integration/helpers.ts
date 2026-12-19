@@ -25,6 +25,7 @@ import { PrismaModerationRepository } from "../../src/infrastructure/repositorie
 import { PrismaAdminQueryService } from "../../src/infrastructure/repositories/prisma-admin-query.service.js";
 import { PrismaAccountRepository } from "../../src/infrastructure/repositories/prisma-account.repository.js";
 import { PrismaPasswordResetRepository } from "../../src/infrastructure/repositories/prisma-password-reset.repository.js";
+import { PrismaEmailVerificationRepository } from "../../src/infrastructure/repositories/prisma-email-verification.repository.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
 import { EmailNotifications } from "../../src/application/notifications/notifier.js";
@@ -67,6 +68,7 @@ export function buildApp(
     adminQueries: new PrismaAdminQueryService(),
     accountRepository: accounts,
     passwordResetRepository: new PrismaPasswordResetRepository(),
+    emailVerificationRepository: new PrismaEmailVerificationRepository(),
     sessionStore: accounts,
     availabilityRepository: new PrismaAvailabilityRepository(),
     // UTC, so the default hours (8:00 to 20:00) are easy to aim at with jobAt().
@@ -124,13 +126,22 @@ export async function resetDatabase(): Promise<void> {
 
 let counter = 0;
 
-/** Registers a user and returns their session cookie ("servo_token=..."). */
-export async function signUp(app: Express, role: "CUSTOMER" | "PROVIDER", name = `${role} ${++counter}`) {
+/**
+ * Registers a user and returns their session cookie ("servo_token=..."). The email counts as
+ * confirmed, as if they'd opened the link, unless `confirmed` is false.
+ */
+export async function signUp(
+  app: Express,
+  role: "CUSTOMER" | "PROVIDER",
+  name = `${role} ${++counter}`,
+  { confirmed = true }: { confirmed?: boolean } = {},
+) {
   const email = `${role.toLowerCase()}-${Date.now()}-${++counter}@example.com`;
   const res = await request(app).post("/api/auth/register").send({ name, email, password: "password123", role });
   if (res.status !== 201) throw new Error(`sign-up failed: ${res.status} ${JSON.stringify(res.body)}`);
   const cookie = res.headers["set-cookie"]?.[0]?.split(";")[0];
   if (!cookie) throw new Error("no session cookie");
+  if (confirmed) await prisma.user.update({ where: { email }, data: { emailVerifiedAt: new Date() } });
   return { cookie, email, user: res.body.data };
 }
 

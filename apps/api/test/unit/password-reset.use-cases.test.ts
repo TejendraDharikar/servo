@@ -12,8 +12,8 @@ import {
   RESET_LINKS_PER_HOUR,
   RequestPasswordReset,
   ResetPassword,
-  hashResetToken,
 } from "../../src/application/use-cases/auth/password-reset.use-cases.js";
+import { hashLinkToken } from "../../src/application/use-cases/auth/link-tokens.js";
 import { User } from "../../src/domain/entities/user.entity.js";
 import { UserRole } from "../../src/domain/enums/user-role.enum.js";
 import { accountEmails } from "../../src/application/notifications/email-templates.js";
@@ -92,7 +92,7 @@ describe("RequestPasswordReset", () => {
     const token = lastToken();
     expect(token.length).toBeGreaterThanOrEqual(43);
     expect(resets.rows).toHaveLength(1);
-    expect(resets.rows[0].tokenHash).toBe(hashResetToken(token));
+    expect(resets.rows[0].tokenHash).toBe(hashLinkToken(token));
     expect(resets.rows[0].tokenHash).not.toContain(token);
     expect(resets.rows[0].expiresAt).toEqual(new Date(NOW.getTime() + RESET_LINK_MINUTES * MINUTE));
   });
@@ -147,7 +147,7 @@ describe("ResetPassword", () => {
     await expect(reset.execute({ token, password: "new-password" })).rejects.toThrow("run out");
 
     const deleted = setup(user({ deletedAt: NOW }));
-    await deleted.resets.create({ id: "r1", userId: "u1", tokenHash: hashResetToken("t"), expiresAt: new Date(NOW.getTime() + MINUTE) });
+    await deleted.resets.create({ id: "r1", userId: "u1", tokenHash: hashLinkToken("t"), expiresAt: new Date(NOW.getTime() + MINUTE) });
     await expect(deleted.reset.execute({ token: "t", password: "new-password" })).rejects.toThrow("run out");
   });
 });

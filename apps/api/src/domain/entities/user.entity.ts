@@ -11,6 +11,8 @@ export interface UserProps {
   /** Raised to sign the account out everywhere. */
   sessionVersion?: number;
   deletedAt?: Date | null;
+  /** When they opened the "confirm your email" link. */
+  emailVerifiedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,6 +48,10 @@ export class User {
 
   get sessionVersion(): number {
     return this.props.sessionVersion ?? 0;
+  }
+
+  get isEmailVerified(): boolean {
+    return Boolean(this.props.emailVerifiedAt);
   }
 
   get isDeleted(): boolean {

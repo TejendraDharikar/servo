@@ -32,8 +32,10 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   /** Set to "false" only for load tests; rate limits are on by default. */
   RATE_LIMIT: z.enum(["true", "false"]).default("true"),
-  /** Emails go through Resend when set; without it they are written to the log. */
+  /** Emails go through Resend when set; otherwise through SMTP_URL, or else into the log. */
   RESEND_API_KEY: optionalText,
+  /** An SMTP server, e.g. smtp://localhost:1025 for Mailpit. Used when RESEND_API_KEY isn't set. */
+  SMTP_URL: optionalText.refine((v) => v === undefined || /^smtps?:\/\//.test(v), "SMTP_URL must start with smtp:// or smtps://"),
   /** Sender, e.g. "Servo <notifications@example.com>". The domain must be verified in Resend. */
   EMAIL_FROM: optionalText,
   /** Where the web app runs; links in emails point here. */
