@@ -421,10 +421,21 @@ one person keeps one history across services and rooms. **Both monthly and night
   `RoomListing.photoUrl` column still isn't dropped, in case this deploys right after room photos
 - ✅ Smoke test: the signed-out heart, saving a room and a pro, the Saved page and unsaving
 
+## Phase 22 — Working hours per service ✅
+
+- ✅ A service can be offered "whenever I'm working" (the default) or only on some days or at
+  some times, set on its form with the same editor as working hours (breaks included)
+- ✅ A service's own hours only narrow the pro's: start times and bookings must fit both, and
+  time off still applies. They must include at least one stretch long enough for one job
+- ✅ Customers see "Offered only Tue: 10:00–14:00" when booking; the pro's services list shows
+  it too
+- ✅ Migration `20261220180000_service_hours`: `ServiceHours`, one row per stretch. The old
+  `RoomListing.photoUrl` column is still left for a later migration
+- ✅ Smoke test: Tuesdays only, other days closed, shown to customers, then reset
+
 ## Next phases (planned)
 
-- **Phase 22 — Working hours per service:** a pro can offer some services only on certain days
-  or hours
+All planned phases are done. Payments are on hold (below).
 
 ## Later / ideas
 

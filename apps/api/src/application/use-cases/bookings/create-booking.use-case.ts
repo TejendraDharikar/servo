@@ -8,7 +8,7 @@ import type { ServiceRepository } from "../../ports/service-repository.port.js";
 import type { AvailabilityRepository, SchedulingSettings } from "../../ports/availability.port.js";
 import { loadSchedule } from "../availability/availability.use-cases.js";
 import { Booking } from "../../../domain/entities/booking.entity.js";
-import { slotProblem } from "../../../domain/scheduling/availability.js";
+import { slotProblem, type DayHours } from "../../../domain/scheduling/availability.js";
 import { zonedParts } from "../../../domain/values/zoned-time.js";
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
@@ -53,7 +53,7 @@ export class CreateBooking implements CreateBookingUseCase {
       durationMinutes: service.durationMinutes,
       now: this.scheduling.now?.(),
     });
-    await this.checkProviderIsFree(booking);
+    await this.checkProviderIsFree(booking, service.hours);
     await this.bookings.create(booking);
 
     const view = await this.bookingQueries.getById(booking.id);
@@ -63,7 +63,7 @@ export class CreateBooking implements CreateBookingUseCase {
   }
 
   /** Inside the provider's hours, not on their time off, and not over a job they've accepted. */
-  private async checkProviderIsFree(booking: Booking): Promise<void> {
+  private async checkProviderIsFree(booking: Booking, serviceHours: DayHours[] | null): Promise<void> {
     const schedule = await loadSchedule(
       this.availability,
       booking.providerId,
@@ -73,6 +73,7 @@ export class CreateBooking implements CreateBookingUseCase {
         to: new Date(booking.endsAt.getTime() + DAY_MS),
       },
       zonedParts(booking.scheduledAt, this.scheduling.timeZone).date,
+      serviceHours,
     );
     switch (slotProblem(schedule, booking.scheduledAt, booking.durationMinutes)) {
       case "away":

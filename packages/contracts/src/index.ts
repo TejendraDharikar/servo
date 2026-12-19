@@ -151,6 +151,11 @@ export type ServiceDto = {
   durationMinutes: number;
   imageUrl: string | null;
   isActive: boolean;
+  /**
+   * When this service can be booked, or null for whenever the provider works. It only
+   * narrows the provider's own hours: a job must fit both.
+   */
+  hours: DayHoursDto[] | null;
   rating: number;
   reviewsCount: number;
   category: CategoryRef;
@@ -257,6 +262,8 @@ export type CreateServiceRequest = {
   /** Whole quarter hours, 30 minutes to 10 hours. Defaults to 120. */
   durationMinutes?: number;
   imageUrl?: string | null;
+  /** Only these times (inside the provider's hours); null or left out: whenever they work. */
+  hours?: DayHoursDto[] | null;
 };
 
 export type UpdateServiceRequest = Partial<CreateServiceRequest> & {

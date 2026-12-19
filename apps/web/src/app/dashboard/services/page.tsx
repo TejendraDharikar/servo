@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { useDeleteService, useMyProviderProfile, useUpdateService } from "@/hooks/use-provider-workspace";
 import { ApiError } from "@/lib/api-client";
-import { formatDuration, formatPrice } from "@/lib/format";
+import { formatDuration, formatPrice, formatWeeklyHours } from "@/lib/format";
 
 export default function DashboardServicesPage() {
   const profileQuery = useMyProviderProfile();
@@ -82,6 +82,7 @@ export default function DashboardServicesPage() {
                   <p className="text-xs text-brand-muted">
                     {service.category.name} · {formatPrice(service.price)}
                     {` · ${formatDuration(service.durationMinutes)}`}
+                    {service.hours && ` · only ${formatWeeklyHours(service.hours).join("; ")}`}
                   </p>
                 </div>
 

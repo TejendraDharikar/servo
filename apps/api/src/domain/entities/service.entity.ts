@@ -1,5 +1,5 @@
 import { ValidationError } from "../errors/validation.error.js";
-import { assertValidJobLength } from "../scheduling/availability.js";
+import { assertValidJobLength, normalizeWeeklyHours, type DayHours } from "../scheduling/availability.js";
 
 export interface ServiceProps {
   id: string;
@@ -12,12 +12,14 @@ export interface ServiceProps {
   durationMinutes: number;
   imageUrl?: string | null;
   isActive: boolean;
+  /** When it can be booked (inside the provider's own hours); null: whenever they work. */
+  hours: DayHours[] | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export type ServiceChanges = Partial<
-  Pick<ServiceProps, "categoryId" | "name" | "description" | "price" | "durationMinutes" | "imageUrl" | "isActive">
+  Pick<ServiceProps, "categoryId" | "name" | "description" | "price" | "durationMinutes" | "imageUrl" | "isActive" | "hours">
 >;
 
 export class Service {
@@ -64,6 +66,10 @@ export class Service {
     return this.props.isActive;
   }
 
+  get hours(): DayHours[] | null {
+    return this.props.hours;
+  }
+
   get createdAt(): Date {
     return this.props.createdAt;
   }
@@ -95,9 +101,18 @@ export class Service {
       throw new ValidationError("Service must belong to a category.");
     }
     assertValidJobLength(this.props.durationMinutes);
+    if (this.props.hours !== null) {
+      this.props.hours = normalizeWeeklyHours(this.props.hours);
+      if (this.props.hours.length === 0) {
+        throw new ValidationError("Choose at least one time for this service, or offer it whenever you work.");
+      }
+      if (!this.props.hours.some((h) => h.endMinute - h.startMinute >= this.props.durationMinutes)) {
+        throw new ValidationError("None of those times is long enough for one job. Make one longer, or the job shorter.");
+      }
+    }
   }
 
   toJSON(): ServiceProps {
-    return { ...this.props };
+    return { ...this.props, hours: this.props.hours && this.props.hours.map((h) => ({ ...h })) };
   }
 }

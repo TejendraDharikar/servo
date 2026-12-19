@@ -67,6 +67,11 @@ export type Provider = Prisma.ProviderModel
  */
 export type WorkingHours = Prisma.WorkingHoursModel
 /**
+ * Model ServiceHours
+ * A window a service can be booked in. Jobs must also fit the provider's own hours: these only narrow them.
+ */
+export type ServiceHours = Prisma.ServiceHoursModel
+/**
  * Model TimeOff
  * Days a provider can't take jobs (holidays, sick days). Both days are included.
  */

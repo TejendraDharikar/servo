@@ -34,6 +34,7 @@ export default function EditServicePage({ params }: { params: Promise<{ id: stri
               price: service.price,
               durationMinutes: service.durationMinutes,
               imageUrl: service.imageUrl ?? "",
+              hours: service.hours,
             }}
             submitLabel="Save changes"
             pending={updateService.isPending}
