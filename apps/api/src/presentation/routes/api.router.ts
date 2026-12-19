@@ -15,6 +15,7 @@ interface ApiRouterDependencies {
   adminRoutes: Router;
   uploadRoutes: Router;
   messageRoutes: Router;
+  emailPreferenceRoutes: Router;
 }
 
 export function createApiRouter(deps: ApiRouterDependencies): Router {
@@ -35,6 +36,7 @@ export function createApiRouter(deps: ApiRouterDependencies): Router {
   router.use("/rentals", deps.rentalRoutes);
   router.use("/admin", deps.adminRoutes);
   router.use("/uploads", deps.uploadRoutes);
+  router.use("/email-preferences", deps.emailPreferenceRoutes);
 
   return router;
 }

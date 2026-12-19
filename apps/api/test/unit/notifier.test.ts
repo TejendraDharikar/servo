@@ -3,11 +3,14 @@ import { EmailNotifications, type BookingInfo } from "../../src/application/noti
 import { formatJobTime } from "../../src/application/notifications/email-templates.js";
 import type { EmailMessage, EmailSender } from "../../src/application/ports/email-sender.port.js";
 import type { Recipient, RecipientDirectory } from "../../src/application/ports/recipient-directory.port.js";
+import { HmacUnsubscribeLinks } from "../../src/infrastructure/email/hmac-unsubscribe-links.js";
 
+const everything = { messages: true, reminders: true, reviews: true };
 const people: Record<string, Recipient> = {
-  "user-customer": { name: "Cam Customer", email: "cam@example.com" },
-  "provider-1": { name: "Pat Provider", email: "pat@example.com" },
+  "user-customer": { userId: "customer", name: "Cam Customer", email: "cam@example.com", emailPreferences: { ...everything } },
+  "provider-1": { userId: "pat", name: "Pat Provider", email: "pat@example.com", emailPreferences: { ...everything } },
 };
+const links = new HmacUnsubscribeLinks("unit-test-secret");
 
 const directory: RecipientDirectory = {
   user: async (id) => people[`user-${id}`] ?? null,
@@ -32,6 +35,7 @@ function setup(sender: EmailSender) {
     directory,
     { appUrl: "https://servo.test", timeZone: "Asia/Kathmandu" },
     (error) => errors.push(error),
+    links,
   );
   return { notifications, errors };
 }
@@ -101,5 +105,47 @@ describe("EmailNotifications", () => {
 
   it("shows job times in the app's time zone", () => {
     expect(formatJobTime("2026-12-20T09:30:00.000Z", "Asia/Kathmandu")).toContain("3:15");
+  });
+
+  it("skips kinds of email people turned off, but never booking updates", async () => {
+    const { sent, sender } = memory();
+    const { notifications } = setup(sender);
+    people["provider-1"].emailPreferences = { messages: false, reminders: false, reviews: false };
+    try {
+      notifications.reviewPosted(booking, { rating: 5, comment: null });
+      notifications.jobReminder(booking);
+      notifications.messageReceived({ providerId: "1" }, { from: "Cam Customer", about: "Window washing", path: "/bookings/b1", body: "Hi" });
+      notifications.bookingRequested(booking);
+      await notifications.idle();
+    } finally {
+      people["provider-1"].emailPreferences = { ...everything };
+    }
+    // Only the request to the pro, and the customer's own reminder.
+    expect(sent.map((m) => [m.to, m.subject.split(":")[0]])).toEqual([
+      ["cam@example.com", "Reminder"],
+      ["pat@example.com", "New booking request"],
+    ]);
+  });
+
+  it("puts a signed unsubscribe link in the footer and the headers of optional emails only", async () => {
+    const { sent, sender } = memory();
+    const { notifications } = setup(sender);
+    notifications.reviewPosted(booking, { rating: 5, comment: null });
+    notifications.bookingRequested(booking);
+    await notifications.idle();
+    const [review, request] = sent;
+
+    const token = /unsubscribe\?token=([^\s"&]+)/.exec(review.text)?.[1];
+    expect(token && links.read(decodeURIComponent(token))).toEqual({ userId: "pat", topic: "reviews" });
+    expect(review.text).toContain("You're getting this because you get emails about reviews and replies on Servo.");
+    expect(review.text).toContain("Email settings: https://servo.test/account#emails");
+    expect(review.html).toContain(">Unsubscribe</a>");
+    expect(review.headers).toEqual({
+      "List-Unsubscribe": `<https://servo.test/unsubscribe/one-click?token=${token}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    });
+
+    expect(request.headers).toBeUndefined();
+    expect(request.text).not.toContain("Unsubscribe");
   });
 });

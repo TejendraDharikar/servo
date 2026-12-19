@@ -97,6 +97,9 @@ export const UserScalarFieldEnum = {
   sessionVersion: 'sessionVersion',
   deletedAt: 'deletedAt',
   emailVerifiedAt: 'emailVerifiedAt',
+  emailMessages: 'emailMessages',
+  emailReminders: 'emailReminders',
+  emailReviews: 'emailReviews',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
