@@ -69,13 +69,36 @@ describe("weekly hours", () => {
     ]);
   });
 
-  it("refuses a day twice, odd minutes, and windows shorter than half an hour", () => {
+  it("refuses overlapping windows, odd minutes, and windows shorter than half an hour", () => {
     const day = { weekday: 1, startMinute: 480, endMinute: 720 };
-    expect(() => normalizeWeeklyHours([day, day])).toThrow(/Monday is listed twice/);
+    expect(() => normalizeWeeklyHours([day, day])).toThrow("Monday: 8:00–12:00 and 8:00–12:00 overlap.");
+    expect(() => normalizeWeeklyHours([day, { weekday: 1, startMinute: 690, endMinute: 900 }])).toThrow(
+      "Monday: 8:00–12:00 and 11:30–15:00 overlap.",
+    );
     expect(() => normalizeWeeklyHours([{ ...day, startMinute: 485 }])).toThrow(/quarter past/);
     expect(() => normalizeWeeklyHours([{ ...day, endMinute: 495 }])).toThrow(/at least 30 minutes/);
     expect(() => normalizeWeeklyHours([{ ...day, weekday: 7 }])).toThrow(ValidationError);
     expect(normalizeWeeklyHours([])).toEqual([]);
+  });
+
+  it("keeps several windows a day in order, and joins windows that touch", () => {
+    const hours = normalizeWeeklyHours([
+      { weekday: 1, startMinute: 13 * 60, endMinute: 18 * 60 },
+      { weekday: 1, startMinute: 8 * 60, endMinute: 12 * 60 },
+      { weekday: 2, startMinute: 8 * 60, endMinute: 12 * 60 },
+      { weekday: 2, startMinute: 12 * 60, endMinute: 17 * 60 },
+    ]);
+    expect(hours).toEqual([
+      { weekday: 1, startMinute: 480, endMinute: 720 },
+      { weekday: 1, startMinute: 780, endMinute: 1080 },
+      { weekday: 2, startMinute: 480, endMinute: 1020 },
+    ]);
+  });
+
+  it("allows at most four windows a day", () => {
+    const window = (hour: number) => ({ weekday: 3, startMinute: hour * 60, endMinute: hour * 60 + 60 });
+    expect(normalizeWeeklyHours([8, 10, 12, 14].map(window))).toHaveLength(4);
+    expect(() => normalizeWeeklyHours([8, 10, 12, 14, 16].map(window))).toThrow("Wednesday: at most 4 working windows a day.");
   });
 });
 
@@ -154,6 +177,26 @@ describe("a day's start times", () => {
     expect(dayAvailability(schedule({ timeOff: [away] }), "2026-06-02", 60, NOW).status).toBe("away");
     expect(dayAvailability(schedule({ hours: noTuesdays }), "2026-06-02", 60, NOW).status).toBe("closed");
     expect(dayAvailability(schedule({ busy: allDay }), "2026-06-02", 60, NOW)).toEqual({ status: "full", slots: [] });
+  });
+
+  it("offers times in each window around a break, never across it", () => {
+    // Tuesday: 8:00–12:00, lunch, then 13:15–17:00.
+    const lunch = schedule({
+      hours: [
+        { weekday: 2, startMinute: 8 * 60, endMinute: 12 * 60 },
+        { weekday: 2, startMinute: 13 * 60 + 15, endMinute: 17 * 60 },
+      ],
+    });
+    const times = clock(dayAvailability(lunch, "2026-06-02", 60, NOW).slots);
+    expect(times).toEqual([
+      "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00",
+      "13:15", "13:45", "14:15", "14:45", "15:15", "15:45",
+    ]);
+    expect(slotProblem(lunch, at("2026-06-02", "11:30"), 60)).toBe("outside-hours");
+    expect(slotProblem(lunch, at("2026-06-02", "12:30"), 30)).toBe("outside-hours");
+    expect(slotProblem(lunch, at("2026-06-02", "13:15"), 60)).toBeNull();
+    // A job longer than either window fits nowhere that day.
+    expect(dayAvailability(lunch, "2026-06-02", 300, NOW)).toEqual({ status: "full", slots: [] });
   });
 
   it("leaves out clock times that daylight saving skips", () => {

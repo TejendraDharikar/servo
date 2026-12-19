@@ -92,10 +92,11 @@ model WorkingHours {
 
   /// 0 = Sunday ... 6 = Saturday
   weekday     Int
+  /// A day can have several windows (e.g. a lunch break between two); they never overlap.
   startMinute Int
   endMinute   Int
 
-  @@unique([providerId, weekday])
+  @@unique([providerId, weekday, startMinute])
 }
 
 /// Days a provider can't take jobs (holidays, sick days). Both days are included.

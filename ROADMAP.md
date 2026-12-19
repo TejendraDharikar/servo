@@ -291,9 +291,20 @@ one person keeps one history across services and rooms. **Both monthly and night
   created at the same moment can't slip through
 - ✅ The home page's cached category list is refreshed as soon as an admin changes one
 
+## Phase 12 — Breaks in working hours ✅
+
+- ✅ A day can have up to 4 working stretches, e.g. 8:00–13:00 and 14:00–20:00 for a lunch
+  break. "Add a break" on `/dashboard/availability` splits the day's last stretch around an
+  hour in its middle; each stretch can be changed or removed
+- ✅ A job only fits inside one stretch, so it never runs across a break; times on offer
+  restart at the start of each stretch
+- ✅ Stretches that overlap are refused with a clear message; ones that touch are joined
+- ✅ `WorkingHours` is unique per pro, weekday and start time (migration
+  `20261218210000_working_hour_breaks`); existing hours carry over unchanged
+
 ## Later / ideas
 
 - Drop the old `Service.durationEstimate` column once every deploy reads `durationMinutes`
 - Remove uploaded photos nobody uses any more (replaced, or never saved)
-- Several working windows a day (e.g. a lunch break), and working hours per service
+- Working hours per service
 - Payments

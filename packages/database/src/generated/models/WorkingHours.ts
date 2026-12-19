@@ -239,7 +239,7 @@ export type WorkingHoursOrderByWithRelationInput = {
 
 export type WorkingHoursWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  providerId_weekday?: Prisma.WorkingHoursProviderIdWeekdayCompoundUniqueInput
+  providerId_weekday_startMinute?: Prisma.WorkingHoursProviderIdWeekdayStartMinuteCompoundUniqueInput
   AND?: Prisma.WorkingHoursWhereInput | Prisma.WorkingHoursWhereInput[]
   OR?: Prisma.WorkingHoursWhereInput[]
   NOT?: Prisma.WorkingHoursWhereInput | Prisma.WorkingHoursWhereInput[]
@@ -248,7 +248,7 @@ export type WorkingHoursWhereUniqueInput = Prisma.AtLeast<{
   startMinute?: Prisma.IntFilter<"WorkingHours"> | number
   endMinute?: Prisma.IntFilter<"WorkingHours"> | number
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
-}, "id" | "providerId_weekday">
+}, "id" | "providerId_weekday_startMinute">
 
 export type WorkingHoursOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -339,9 +339,10 @@ export type WorkingHoursOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type WorkingHoursProviderIdWeekdayCompoundUniqueInput = {
+export type WorkingHoursProviderIdWeekdayStartMinuteCompoundUniqueInput = {
   providerId: string
   weekday: number
+  startMinute: number
 }
 
 export type WorkingHoursCountOrderByAggregateInput = {
@@ -561,6 +562,9 @@ export type $WorkingHoursPayload<ExtArgs extends runtime.Types.Extensions.Intern
      * 0 = Sunday ... 6 = Saturday
      */
     weekday: number
+    /**
+     * A day can have several windows (e.g. a lunch break between two); they never overlap.
+     */
     startMinute: number
     endMinute: number
   }, ExtArgs["result"]["workingHours"]>
