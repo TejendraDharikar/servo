@@ -14,6 +14,7 @@ async function booking() {
   const category = await createCategory();
   const provider = await signUp(app, "PROVIDER", "Pat Provider");
   const customer = await signUp(app, "CUSTOMER", "Cam Customer");
+  await mail.reset(); // forget the "confirm your email" messages
   const service = await request(app)
     .post("/api/services")
     .set("Cookie", provider.cookie)
@@ -33,6 +34,7 @@ const bookingAction = (cookie: string, id: string, action: string) =>
 async function stay() {
   const host = await signUp(app, "CUSTOMER", "Hana Host");
   const renter = await signUp(app, "CUSTOMER", "Remy Renter");
+  await mail.reset();
   const profile = await request(app)
     .put("/api/hosting/profile")
     .set("Cookie", host.cookie)

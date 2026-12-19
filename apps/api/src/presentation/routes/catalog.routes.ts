@@ -15,6 +15,13 @@ export function createCategoryRoutes({ catalog }: CatalogRoutesDependencies): Ro
   return router;
 }
 
+/** /api/sitemap: public pro profiles and rooms, for the web app's sitemap.xml. */
+export function createSitemapRoutes({ catalog }: CatalogRoutesDependencies): Router {
+  const router = Router();
+  router.get("/", catalog.getSitemap);
+  return router;
+}
+
 /** /api/highlights: real numbers and recent reviews for the home page. */
 export function createHighlightsRoutes({ catalog }: CatalogRoutesDependencies): Router {
   const router = Router();

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Figtree, Fraunces } from "next/font/google";
 import "./globals.css";
 import AppProviders from "@/components/app-providers";
+import { ALLOW_INDEXING, NO_INDEX, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Self-hosted at build time by next/font: no request to Google from the browser, no layout shift.
 const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -13,8 +14,14 @@ const display = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Servo - On-Demand Services",
-  description: "Connect with verified local service providers quickly and reliably.",
+  metadataBase: new URL(SITE_URL),
+  // Pages set their own title; " | Servo" is added to it.
+  title: { default: "Servo · Book local pros and rent rooms", template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+  robots: ALLOW_INDEXING ? undefined : NO_INDEX,
 };
 
 export default function RootLayout({

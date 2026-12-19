@@ -182,6 +182,7 @@ In the project you already have, **Settings > Environment Variables** (Productio
 |---|---|
 | `NEXT_PUBLIC_API_URL` | `https://api.servo.tejendradharikar.com.np/api` |
 | `API_INTERNAL_URL` | `https://api.servo.tejendradharikar.com.np/api` |
+| `NEXT_PUBLIC_SITE_URL` | `https://servo.tejendradharikar.com.np` (the public address, for the sitemap and link previews; without it Vercel's production domain is used) |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | the address for data and account requests |
 | `NEXT_PUBLIC_SENTRY_DSN` | the web project's DSN from Sentry (see "Error tracking" below); optional |
 | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | optional: uploads source maps so browser errors show the original code |
@@ -190,6 +191,8 @@ In the project you already have, **Settings > Environment Variables** (Productio
 
 Preview deployments (`*.vercel.app`) can't sign in against the production API: CORS only
 allows the real domain. That's intended.
+They also tell search engines to stay away (`robots.txt` disallows everything there), so
+only the production site is indexed.
 
 To have production deploys wait for the API (recommended), **Settings > Git > Deploy Hooks**:
 create a hook for `main` and save it in GitHub as `VERCEL_DEPLOY_HOOK_URL`. Then stop Vercel's

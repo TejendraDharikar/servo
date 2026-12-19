@@ -5,6 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Star, UserRound } from
 import type { BookingDto, Paginated } from "@servo/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { RemoteImage } from "@/components/ui/remote-image";
+import { UnreadMessagesBadge } from "@/components/messages/unread-messages-badge";
 import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
 import { BookingActions } from "./booking-actions";
 import { BookingStatusBadge } from "./booking-status-badge";
@@ -29,6 +30,7 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
             {booking.service.name}
           </Link>
           <BookingStatusBadge status={booking.status} />
+          <UnreadMessagesBadge kind="booking" id={booking.id} />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-muted">
           <span className="inline-flex items-center gap-1">

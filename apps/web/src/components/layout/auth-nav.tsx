@@ -4,6 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BedDouble, CalendarDays, Home, LayoutDashboard, LogOut, ShieldCheck, UserCircle2 } from "lucide-react";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
+import { useUnreadMessages } from "@/hooks/use-messages";
+
+/** Unread messages waiting behind a link. */
+function NavCount({ count }: { count: number | undefined }) {
+  if (!count) return null;
+  return (
+    <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-bold leading-5 text-white">
+      <span className="sr-only">, unread messages: </span>
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
 
 interface AuthNavProps {
   variant: "desktop" | "mobile";
@@ -14,6 +26,7 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
   const router = useRouter();
   const { data: user, isPending } = useCurrentUser();
   const logout = useLogout();
+  const unread = useUnreadMessages(Boolean(user)).data?.byArea;
 
   const handleLogout = () => {
     logout.mutate(undefined, {
@@ -52,6 +65,7 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             >
               <CalendarDays className="h-4 w-4" />
               My bookings
+              <NavCount count={unread?.bookings} />
             </Link>
           )}
           {isProvider && (
@@ -61,16 +75,19 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             >
               <LayoutDashboard className="h-4 w-4" />
               Dashboard
+              <NavCount count={unread?.bookings} />
             </Link>
           )}
           {/* Any account can rent a room or host one. */}
           <Link href="/stays" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text">
             <BedDouble className="h-4 w-4" />
             Stays
+            <NavCount count={unread?.stays} />
           </Link>
           <Link href="/hosting" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text">
             <Home className="h-4 w-4" />
             Hosting
+            <NavCount count={unread?.hosting} />
           </Link>
           <Link
             href="/account"
@@ -118,7 +135,7 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             onClick={onNavigate}
             className="w-full text-center rounded-lg bg-brand-primary py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover shadow-sm"
           >
-            My bookings
+            My bookings <NavCount count={unread?.bookings} />
           </Link>
         )}
         {isProvider && (
@@ -127,7 +144,7 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             onClick={onNavigate}
             className="w-full text-center rounded-lg bg-brand-primary py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover shadow-sm"
           >
-            Dashboard
+            Dashboard <NavCount count={unread?.bookings} />
           </Link>
         )}
         <div className="grid grid-cols-2 gap-2">
@@ -136,14 +153,14 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             onClick={onNavigate}
             className="text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
           >
-            My stays
+            My stays <NavCount count={unread?.stays} />
           </Link>
           <Link
             href="/hosting"
             onClick={onNavigate}
             className="text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
           >
-            Hosting
+            Hosting <NavCount count={unread?.hosting} />
           </Link>
         </div>
         <Link

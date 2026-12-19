@@ -3,12 +3,15 @@ import type { EmailSender } from "../ports/email-sender.port.js";
 import type { Recipient, RecipientDirectory } from "../ports/recipient-directory.port.js";
 import type { RentalView } from "../ports/rental-query.port.js";
 import {
+  accountEmails,
   bookingEmails,
+  messageEmails,
   moderationEmails,
   stayEmails,
   type BookingFacts,
   type Email,
   type EmailSettings,
+  type MessageFacts,
   type StayFacts,
 } from "./email-templates.js";
 
@@ -31,7 +34,16 @@ export interface Notifications {
   stayChanged(stay: RentalView, action: RentalAction, by: "renter" | "host"): void;
   roomTakenDown(input: { hostUserId: string; title: string; reason: string }): void;
   hostingSuspended(input: { hostUserId: string; reason: string }): void;
+  /** A "forgot password" link. Sent only to accounts that aren't deleted. */
+  passwordReset(input: { userId: string; token: string; minutes: number }): void;
+  /** A "confirm your email" link, at sign-up or when asked for again. */
+  emailConfirmation(input: { userId: string; token: string; hours: number }): void;
+  /** A new message on a booking or stay, for the other person. */
+  messageReceived(to: MessageRecipient, message: MessageFacts): void;
 }
+
+/** Who gets a message email: a user, or the person behind a pro or host profile. */
+export type MessageRecipient = { userId: string } | { providerId: string } | { hostId: string };
 
 /** For tests and scripts that don't care about email. */
 export const noNotifications: Notifications = {
@@ -43,6 +55,9 @@ export const noNotifications: Notifications = {
   stayChanged: () => {},
   roomTakenDown: () => {},
   hostingSuspended: () => {},
+  passwordReset: () => {},
+  emailConfirmation: () => {},
+  messageReceived: () => {},
 };
 
 const bookingFacts = (b: BookingInfo): BookingFacts => ({
@@ -178,5 +193,29 @@ export class EmailNotifications implements Notifications {
       () => this.directory.user(hostUserId),
       (to) => moderationEmails.hostingSuspended(reason, to.name, this.settings),
     );
+  }
+
+  passwordReset({ userId, token, minutes }: { userId: string; token: string; minutes: number }): void {
+    this.dispatch(
+      () => this.directory.user(userId),
+      (to) => accountEmails.passwordReset(token, minutes, to.name, this.settings),
+    );
+  }
+
+  emailConfirmation({ userId, token, hours }: { userId: string; token: string; hours: number }): void {
+    this.dispatch(
+      () => this.directory.user(userId),
+      (to) => accountEmails.confirmEmail(token, hours, to.name, this.settings),
+    );
+  }
+
+  messageReceived(to: MessageRecipient, message: MessageFacts): void {
+    const find =
+      "userId" in to
+        ? () => this.directory.user(to.userId)
+        : "providerId" in to
+          ? () => this.directory.provider(to.providerId)
+          : () => this.directory.host(to.hostId);
+    this.dispatch(find, (recipient) => messageEmails.received(message, recipient.name, this.settings));
   }
 }

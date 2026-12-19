@@ -43,7 +43,15 @@ async function main(): Promise<number> {
     return 1;
   }
   await prisma.user.create({
-    data: { id: randomUUID(), email, name, role: "ADMIN", passwordHash: await new BcryptPasswordHasher().hash(password) },
+    data: {
+      id: randomUUID(),
+      email,
+      name,
+      role: "ADMIN",
+      // Made by someone with server access, so the address is taken as confirmed.
+      emailVerifiedAt: new Date(),
+      passwordHash: await new BcryptPasswordHasher().hash(password),
+    },
   });
   console.log(`Created admin ${email}. Sign in and open /admin.`);
   return 0;

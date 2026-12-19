@@ -81,6 +81,7 @@ import {
 } from "./application/use-cases/reviews/change-review.use-cases.js";
 import { ListProviderReviews } from "./application/use-cases/reviews/list-provider-reviews.use-case.js";
 import { GetHighlights } from "./application/use-cases/catalog/get-highlights.use-case.js";
+import { GetSitemap } from "./application/use-cases/catalog/get-sitemap.use-case.js";
 import {
   CreateListing,
   DeleteListing,
@@ -113,11 +114,25 @@ import { createApiRouter } from "./presentation/routes/api.router.js";
 import {
   createCategoryRoutes,
   createHighlightsRoutes,
+  createSitemapRoutes,
   createProviderRoutes,
   createServiceRoutes,
 } from "./presentation/routes/catalog.routes.js";
 import { createOptionalAuth, createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import type { AccountRepository } from "./application/ports/account-repository.port.js";
+import type { PasswordResetRepository } from "./application/ports/password-reset-repository.port.js";
+import type { MessageRepository } from "./application/ports/message-repository.port.js";
+import type { RecipientDirectory } from "./application/ports/recipient-directory.port.js";
+import { GetMessages, GetUnreadMessages, SendMessage, Threads } from "./application/use-cases/messages/messages.use-cases.js";
+import { MessageController } from "./presentation/controllers/message.controller.js";
+import { createMessageRoutes } from "./presentation/routes/message.routes.js";
+import type { EmailVerificationRepository } from "./application/ports/email-verification-repository.port.js";
+import {
+  ConfirmEmail,
+  EmailConfirmations,
+  ResendEmailConfirmation,
+} from "./application/use-cases/auth/email-verification.use-cases.js";
+import { RequestPasswordReset, ResetPassword } from "./application/use-cases/auth/password-reset.use-cases.js";
 import type { SessionStore } from "./application/ports/session-store.port.js";
 import { noNotifications, type Notifications } from "./application/notifications/notifier.js";
 import { ChangePassword, DeleteAccount, UpdateAccount } from "./application/use-cases/account/account.use-cases.js";
@@ -147,6 +162,11 @@ export interface AppDependencies {
   moderationRepository: ModerationRepository;
   adminQueries: AdminQueryService;
   accountRepository: AccountRepository;
+  passwordResetRepository: PasswordResetRepository;
+  emailVerificationRepository: EmailVerificationRepository;
+  messageRepository: MessageRepository;
+  /** Who to email; also tells whether the other side of a booking still has an account. */
+  recipientDirectory: RecipientDirectory;
   sessionStore: SessionStore;
   availabilityRepository: AvailabilityRepository;
   /** Time zone of providers' working hours, and (for tests) a fixed clock. */
@@ -173,7 +193,6 @@ export interface AppDependencies {
 export function createApp(deps: AppDependencies): Express {
   // Application use cases
   const getSystemHealth = new GetSystemHealth();
-  const registerUser = new RegisterUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
   const loginUser = new LoginUser(deps.userRepository, deps.passwordHasher, deps.tokenService);
   const getCurrentUser = new GetCurrentUser(deps.userRepository);
   const {
@@ -196,6 +215,8 @@ export function createApp(deps: AppDependencies): Express {
     scheduling,
   } = deps;
   const notifications = deps.notifications ?? noNotifications;
+  const emailConfirmations = new EmailConfirmations(deps.emailVerificationRepository, notifications);
+  const registerUser = new RegisterUser(deps.userRepository, deps.passwordHasher, deps.tokenService, emailConfirmations);
 
   // Presentation controllers & middleware
   const healthController = new HealthController({
@@ -209,6 +230,10 @@ export function createApp(deps: AppDependencies): Express {
     updateAccount: new UpdateAccount(deps.userRepository, deps.accountRepository),
     changePassword: new ChangePassword(deps.userRepository, deps.accountRepository, deps.passwordHasher, deps.tokenService),
     deleteAccount: new DeleteAccount(deps.userRepository, deps.accountRepository, deps.passwordHasher),
+    requestPasswordReset: new RequestPasswordReset(deps.userRepository, deps.passwordResetRepository, notifications),
+    resetPassword: new ResetPassword(deps.userRepository, deps.passwordResetRepository, deps.passwordHasher, deps.tokenService),
+    confirmEmail: new ConfirmEmail(deps.userRepository, deps.emailVerificationRepository),
+    resendEmailConfirmation: new ResendEmailConfirmation(deps.userRepository, emailConfirmations),
     ...deps.auth,
   });
   const requireAuth = createRequireAuth({
@@ -225,12 +250,13 @@ export function createApp(deps: AppDependencies): Express {
     getProvider: new GetProvider(catalogQueries),
     listProviderReviews: new ListProviderReviews(catalogQueries),
     getHighlights: new GetHighlights(catalogQueries),
+    getSitemap: new GetSitemap(catalogQueries),
     getServiceAvailability: new GetServiceAvailability(serviceRepository, availabilityRepository, scheduling),
   });
   const workspaceController = new ProviderWorkspaceController({
     getMyProviderProfile: new GetMyProviderProfile(providerRepository, catalogQueries),
     updateMyProviderProfile: new UpdateMyProviderProfile(providerRepository, catalogQueries),
-    createService: new CreateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
+    createService: new CreateService(providerRepository, serviceRepository, categoryRepository, catalogQueries, deps.userRepository),
     updateService: new UpdateService(providerRepository, serviceRepository, categoryRepository, catalogQueries),
     deleteService: new DeleteService(providerRepository, serviceRepository),
     getMyAvailability: new GetMyAvailability(providerRepository, availabilityRepository, scheduling),
@@ -268,7 +294,7 @@ export function createApp(deps: AppDependencies): Express {
     upsertMyHostProfile: new UpsertMyHostProfile(hostRepository, rentalQueries),
     listMyListings: new ListMyListings(hostRepository, rentalQueries),
     getMyListing: new GetMyListing(hostRepository, listingRepository, rentalQueries),
-    createListing: new CreateListing(hostRepository, listingRepository, rentalQueries),
+    createListing: new CreateListing(hostRepository, listingRepository, rentalQueries, deps.userRepository),
     updateListing: new UpdateListing(hostRepository, listingRepository, rentalQueries),
     deleteListing: new DeleteListing(hostRepository, listingRepository),
     searchListings: new SearchListings(rentalQueries),
@@ -314,12 +340,15 @@ export function createApp(deps: AppDependencies): Express {
     providerOnly: [requireAuth, requireRole(UserRole.PROVIDER)],
   };
 
+  const threads = new Threads(bookingQueries, providerRepository, rentalQueries, deps.recipientDirectory);
+
   // Presentation routes
   const apiRouter = createApiRouter({
     healthRoutes: createHealthRoutes(healthController),
     authRoutes: createAuthRoutes(authController, requireAuth, deps.rateLimiters),
     categoryRoutes: createCategoryRoutes(catalogRouteDeps),
     highlightsRoutes: createHighlightsRoutes(catalogRouteDeps),
+    sitemapRoutes: createSitemapRoutes(catalogRouteDeps),
     serviceRoutes: createServiceRoutes(catalogRouteDeps),
     providerRoutes: createProviderRoutes(catalogRouteDeps),
     bookingRoutes: createBookingRoutes({
@@ -331,6 +360,15 @@ export function createApp(deps: AppDependencies): Express {
     roomRoutes: createRoomRoutes(rentalRouteDeps),
     rentalRoutes: createRentalRoutes(rentalRouteDeps),
     adminRoutes: createAdminRoutes({ controller: adminController, adminOnly: [requireAuth, requireRole(UserRole.ADMIN)] }),
+    messageRoutes: createMessageRoutes({
+      controller: new MessageController({
+        getMessages: new GetMessages(threads, deps.messageRepository),
+        sendMessage: new SendMessage(threads, deps.messageRepository, notifications),
+        getUnreadMessages: new GetUnreadMessages(deps.messageRepository),
+      }),
+      requireAuth,
+      sendLimit: deps.rateLimiters.messages,
+    }),
     uploadRoutes: createUploadRoutes({
       controller: new PhotoController({ uploadPhoto: new UploadPhoto(deps.photoStorage) }),
       requireAuth,

@@ -47,8 +47,13 @@ host accepts some dates, nobody else can be accepted for the same nights.
   comment. Reviews appear on the provider's public profile. The customer can edit or delete
   their review later (edits are marked), and the provider can reply publicly; each side gets
   an email about the other's review or reply.
+- **Messages:** the customer and pro (or renter and host) can message each other on a booking
+  or stay, from the request until 14 days after it's done. New messages are emailed, counted
+  in the nav and marked "Seen" once read.
 - **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
-  job takes), working hours and time off, and incoming bookings.
+  job takes), working hours with breaks, time off, and incoming bookings.
+- **Search engines:** `sitemap.xml` (pros, rooms, categories), `robots.txt`, a title and
+  description on every page, and link previews with the pro's or the room's photo.
 - **Error tracking:** unexpected errors in the API, the web server and browsers go to Sentry
   when it's set up (no personal details), and every page sends a Content-Security-Policy.
 - **Photos:** upload profile, service and room photos from your device. They're resized in
@@ -74,7 +79,11 @@ host accepts some dates, nobody else can be accepted for the same nights.
   decision is kept in a history.
 - **Hosting:** any account can become a host (a short profile and a phone number), list
   rooms (monthly or nightly), hide or edit them, and answer requests.
-- **Accounts:** sign up as a customer or a provider; sessions use a secure cookie.
+- **Accounts:** sign up as a customer or a provider; sessions use a secure cookie. Sign-up
+  emails a "confirm your email" link: pros and hosts need it before their services or rooms
+  go public, and a bar at the top of every page reminds them (with "Send it again"). Forgot
+  your password? `/forgot-password` emails a link that works once, for an hour, and signs you
+  out everywhere else.
 
 Progress and next steps are tracked phase by phase in [ROADMAP.md](ROADMAP.md).
 
@@ -112,6 +121,11 @@ Demo accounts (password `password123`):
 - Provider: `clara.vance@servo.demo` (also hosts a garden studio)
 - Customer: `priya.raman@servo.demo` (has asked Emily for a room)
 - Host: `emily.chen@servo.demo` (a customer who hosts; has a request waiting)
+
+Without `RESEND_API_KEY` the API doesn't send email. With `SMTP_URL=smtp://localhost:1025` in
+`apps/api/.env` and a local [Mailpit](https://mailpit.axllent.org) running, every email lands in
+its inbox (http://localhost:8025), e.g. the sign-up and "Forgot password?" links. Otherwise
+they're logged: set `LOG_LEVEL=debug` to see their text. The Docker stack includes Mailpit.
 
 There is no demo admin, so a deployed stack never has an admin with a known password.
 Create one with the CLI (the password comes from the environment, at least 12 characters):

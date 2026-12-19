@@ -21,6 +21,9 @@ import { PrismaRentalQueryService } from "./infrastructure/repositories/prisma-r
 import { PrismaModerationRepository } from "./infrastructure/repositories/prisma-moderation.repository.js";
 import { PrismaAdminQueryService } from "./infrastructure/repositories/prisma-admin-query.service.js";
 import { PrismaAccountRepository } from "./infrastructure/repositories/prisma-account.repository.js";
+import { PrismaPasswordResetRepository } from "./infrastructure/repositories/prisma-password-reset.repository.js";
+import { PrismaEmailVerificationRepository } from "./infrastructure/repositories/prisma-email-verification.repository.js";
+import { PrismaMessageRepository } from "./infrastructure/repositories/prisma-message.repository.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
@@ -37,6 +40,7 @@ import {
 import { EmailNotifications } from "./application/notifications/notifier.js";
 import { ResendEmailSender } from "./infrastructure/email/resend-email-sender.js";
 import { LogEmailSender } from "./infrastructure/email/log-email-sender.js";
+import { SmtpEmailSender } from "./infrastructure/email/smtp-email-sender.js";
 import { PrismaRecipientDirectory } from "./infrastructure/repositories/prisma-recipient-directory.js";
 import { PrismaAvailabilityRepository } from "./infrastructure/repositories/prisma-availability.repository.js";
 import path from "node:path";
@@ -75,11 +79,16 @@ const accounts = new PrismaAccountRepository();
 const emailSender =
   env.RESEND_API_KEY && env.EMAIL_FROM
     ? new ResendEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM)
-    : new LogEmailSender(logger);
-if (!env.RESEND_API_KEY) logger.warn("RESEND_API_KEY is not set: emails will be logged, not sent");
+    : env.SMTP_URL
+      ? new SmtpEmailSender(env.SMTP_URL, env.EMAIL_FROM ?? "Servo <no-reply@servo.localhost>")
+      : new LogEmailSender(logger);
+if (!env.RESEND_API_KEY) {
+  logger.warn(env.SMTP_URL ? "RESEND_API_KEY is not set: emails go through SMTP_URL" : "RESEND_API_KEY is not set: emails will be logged, not sent");
+}
+const recipientDirectory = new PrismaRecipientDirectory();
 const notifications = new EmailNotifications(
   emailSender,
-  new PrismaRecipientDirectory(),
+  recipientDirectory,
   { appUrl: env.APP_URL, timeZone: env.APP_TIME_ZONE },
   (err, { subject }) => logger.error({ err, subject }, "Email failed to send"),
 );
@@ -139,6 +148,10 @@ const app = createApp({
   moderationRepository: new PrismaModerationRepository(),
   adminQueries: new PrismaAdminQueryService(),
   accountRepository: accounts,
+  passwordResetRepository: new PrismaPasswordResetRepository(),
+  emailVerificationRepository: new PrismaEmailVerificationRepository(),
+  messageRepository: new PrismaMessageRepository(),
+  recipientDirectory,
   sessionStore: accounts,
   availabilityRepository: new PrismaAvailabilityRepository(),
   scheduling: { timeZone: env.APP_TIME_ZONE },

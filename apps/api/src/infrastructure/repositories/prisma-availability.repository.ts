@@ -37,7 +37,10 @@ export class PrismaAvailabilityRepository implements AvailabilityRepository {
         where: { id: providerId },
         select: {
           hoursSetAt: true,
-          workingHours: { select: { weekday: true, startMinute: true, endMinute: true }, orderBy: { weekday: "asc" } },
+          workingHours: {
+            select: { weekday: true, startMinute: true, endMinute: true },
+            orderBy: [{ weekday: "asc" }, { startMinute: "asc" }],
+          },
         },
       }),
       prisma.timeOff.findMany({

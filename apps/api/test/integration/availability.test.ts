@@ -67,6 +67,47 @@ describe("working hours", () => {
     expect((await book(ctx, jobAt(3, 11))).status).toBe(201);
   });
 
+  it("can have a break: two windows a day, and a job can't run across it", async () => {
+    const ctx = await setUp();
+    const weekday = new Date(jobAt(3)).getUTCDay();
+    // 8:00–12:00, lunch, 13:00–17:00 (sent out of order: the API sorts them).
+    const saved = await request(app)
+      .put("/api/providers/me/availability/hours")
+      .set("Cookie", ctx.provider.cookie)
+      .send({
+        hours: [
+          { weekday, startMinute: 13 * 60, endMinute: 17 * 60 },
+          { weekday, startMinute: 8 * 60, endMinute: 12 * 60 },
+        ],
+      });
+    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+    expect(saved.body.data.hours).toEqual([
+      { weekday, startMinute: 480, endMinute: 720 },
+      { weekday, startMinute: 780, endMinute: 1020 },
+    ]);
+
+    // Two-hour jobs: 8:00 to 10:00 in the morning, 13:00 to 15:00 after lunch.
+    expect((await slotsOn(ctx, day(3))).slots).toEqual([
+      jobAt(3, 8), jobAt(3, 8, 30), jobAt(3, 9), jobAt(3, 9, 30), jobAt(3, 10),
+      jobAt(3, 13), jobAt(3, 13, 30), jobAt(3, 14), jobAt(3, 14, 30), jobAt(3, 15),
+    ]);
+    expect((await book(ctx, jobAt(3, 11))).status).toBe(400);
+    expect((await book(ctx, jobAt(3, 12))).status).toBe(400);
+    expect((await book(ctx, jobAt(3, 13))).status).toBe(201);
+
+    const overlapping = await request(app)
+      .put("/api/providers/me/availability/hours")
+      .set("Cookie", ctx.provider.cookie)
+      .send({
+        hours: [
+          { weekday, startMinute: 8 * 60, endMinute: 12 * 60 },
+          { weekday, startMinute: 11 * 60, endMinute: 15 * 60 },
+        ],
+      });
+    expect(overlapping.status).toBe(400);
+    expect(overlapping.body.message).toContain("8:00–12:00 and 11:00–15:00 overlap");
+  });
+
   it("are validated and only for providers", async () => {
     const ctx = await setUp();
     const odd = await request(app)

@@ -41,6 +41,19 @@ export const changePasswordSchema = z.object({
   newPassword,
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.email("Enter a valid email address.").max(254),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, "This link is missing its code. Open the link from the email again.").max(200),
+  password: newPassword,
+});
+
+export const confirmEmailSchema = z.object({
+  token: z.string().min(1, "This link is missing its code. Open the link from the email again.").max(200),
+});
+
 export const deleteAccountSchema = z.object({
   password: z.string().min(1, "Enter your password to confirm."),
 });

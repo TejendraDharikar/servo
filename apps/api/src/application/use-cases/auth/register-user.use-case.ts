@@ -6,6 +6,7 @@ import type { TokenService } from "../../ports/token-service.port.js";
 import { User } from "../../../domain/entities/user.entity.js";
 import { UserRole } from "../../../domain/enums/user-role.enum.js";
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
+import type { EmailConfirmations } from "./email-verification.use-cases.js";
 import { toAuthUserDto, type AuthResult } from "./auth-user.dto.js";
 
 export interface RegisterUserInput {
@@ -23,6 +24,8 @@ export class RegisterUser implements RegisterUserUseCase {
     private readonly users: UserRepository,
     private readonly passwordHasher: PasswordHasher,
     private readonly tokens: TokenService,
+    /** Emails the "confirm your email" link. */
+    private readonly confirmations?: EmailConfirmations,
   ) {}
 
   async execute(input: RegisterUserInput): Promise<AuthResult> {
@@ -45,6 +48,7 @@ export class RegisterUser implements RegisterUserUseCase {
     });
 
     const created = await this.users.create(user);
+    await this.confirmations?.send(created);
 
     return {
       user: toAuthUserDto(created),

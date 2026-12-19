@@ -14,6 +14,7 @@ import { ApiError } from "@/lib/api-client";
 import { catalogApi } from "@/lib/catalog-api";
 import { providerTag } from "@/lib/cache-tags";
 import { formatMonthYear, formatPrice } from "@/lib/format";
+import { snippet } from "@/lib/site";
 
 /** The API includes this many recent reviews with the profile. */
 const RECENT_REVIEWS = 5;
@@ -34,10 +35,32 @@ const loadProvider = cache(async (id: string) => {
 });
 
 export async function generateMetadata({ params }: ProviderDetailsPageProps): Promise<Metadata> {
-  const provider = await loadProvider((await params).id);
+  const { id } = await params;
+  const provider = await loadProvider(id);
+  const title = [provider.name, provider.profession, provider.location && `in ${provider.location}`]
+    .filter(Boolean)
+    .join(" · ");
+  const rating = provider.reviewsCount > 0 ? ` Rated ${provider.rating.toFixed(1)}/5 from ${provider.reviewsCount} reviews.` : "";
+  const description =
+    snippet(provider.bio) ??
+    snippet(
+      `Book ${provider.name}${provider.profession ? `, ${provider.profession.toLowerCase()}` : ""} on Servo: ${
+        provider.servicesOffered.slice(0, 3).join(", ") || "local services"
+      }.${rating}`,
+    );
   return {
-    title: `${provider.name}${provider.profession ? ` · ${provider.profession}` : ""} | Servo`,
-    description: provider.bio ?? undefined,
+    title,
+    description,
+    alternates: { canonical: `/providers/${id}` },
+    openGraph: {
+      type: "profile",
+      title,
+      description,
+      url: `/providers/${id}`,
+      // Without a photo, the site-wide picture is used.
+      ...(provider.avatarUrl && { images: [{ url: provider.avatarUrl, alt: provider.name }] }),
+    },
+    twitter: provider.avatarUrl ? { card: "summary" } : undefined,
   };
 }
 

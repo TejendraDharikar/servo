@@ -4,8 +4,8 @@
 #   docker compose up --build -d     # http://localhost:8080
 #   docker compose --profile seed run --rm seed   # optional demo data
 #
-# Only the proxy is published on the host; Postgres, the API and the web server stay
-# on the private compose network.
+# Only the proxy is published on the host, plus Mailpit's inbox on 127.0.0.1; Postgres,
+# the API and the web server stay on the private compose network.
 
 name: servo
 
@@ -67,8 +67,10 @@ services:
       # One proxy (Caddy) in front: trust its X-Forwarded-For for the client IP.
       TRUST_PROXY: "1"
       RATE_LIMIT: ${RATE_LIMIT:-true}
-      # Without a Resend key, emails are written to the API log instead of sent.
+      # With a Resend key, emails are really sent. Without one they go to Mailpit, a local
+      # inbox at http://localhost:8025 (MAILPIT_PORT) that never delivers anything.
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
       EMAIL_FROM: ${EMAIL_FROM:-}
       APP_URL: ${PUBLIC_URL:-http://localhost:8080}
       APP_TIME_ZONE: ${APP_TIME_ZONE:-UTC}
@@ -89,6 +91,18 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  # Catches every email the API sends when there's no Resend key. Read them at
+  # http://localhost:8025, or through its API (the smoke test does).
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    environment:
+      MP_MAX_MESSAGES: 1000
     restart: unless-stopped
 
   web:
@@ -100,6 +114,8 @@ services:
         NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
         # Error tracking in the browser and the web server (a Sentry DSN; off when empty).
         NEXT_PUBLIC_SENTRY_DSN: ${WEB_SENTRY_DSN:-}
+        # For the sitemap, canonical links and link previews.
+        NEXT_PUBLIC_SITE_URL: ${PUBLIC_URL:-http://localhost:8080}
     environment:
       API_INTERNAL_URL: http://api:3001/api
     depends_on:

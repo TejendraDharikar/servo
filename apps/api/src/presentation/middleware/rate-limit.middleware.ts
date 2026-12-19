@@ -9,8 +9,12 @@ export interface RateLimiters {
   login: RequestHandler;
   /** Account creation. */
   register: RequestHandler;
+  /** Emailed links: asking for them and using them (forgot password, confirm email). */
+  accountLinks: RequestHandler;
   /** Photo uploads: each one is stored, so keep a lid on them. */
   upload: RequestHandler;
+  /** Messages sent on bookings and stays. */
+  messages: RequestHandler;
 }
 
 const MINUTE = 60 * 1000;
@@ -40,7 +44,9 @@ export function createRateLimiters(): RateLimiters {
       skipSuccessfulRequests: true,
     }),
     register: limiter(30, 60 * MINUTE, "Too many accounts created from this network. Try again later."),
+    accountLinks: limiter(10, 60 * MINUTE, "Too many requests for email links from this network. Try again in an hour."),
     upload: limiter(60, 60 * MINUTE, "Too many photos uploaded. Try again in an hour."),
+    messages: limiter(120, 60 * MINUTE, "Too many messages sent from this network. Try again later."),
   };
 }
 
@@ -49,5 +55,7 @@ export const noRateLimits: RateLimiters = {
   api: (_req, _res, next) => next(),
   login: (_req, _res, next) => next(),
   register: (_req, _res, next) => next(),
+  accountLinks: (_req, _res, next) => next(),
   upload: (_req, _res, next) => next(),
+  messages: (_req, _res, next) => next(),
 };

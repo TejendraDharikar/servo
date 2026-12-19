@@ -77,6 +77,11 @@ function LoginCard() {
           error={errors.password?.message}
           {...register("password")}
         />
+        <p className="-mt-2 text-right text-xs">
+          <Link href="/forgot-password" className="text-muted-foreground hover:text-foreground hover:underline">
+            Forgot password?
+          </Link>
+        </p>
 
         <button
           type="submit"
