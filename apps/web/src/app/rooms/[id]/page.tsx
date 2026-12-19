@@ -21,7 +21,7 @@ import { RequestStayForm } from "@/components/rentals/request-stay-form";
 import { ReportRoom } from "@/components/rentals/report-room";
 import { RoomReviews } from "@/components/rentals/room-reviews";
 import { RoomRating } from "@/components/rentals/stay-reviews";
-import { RemoteImage } from "@/components/ui/remote-image";
+import { RoomGallery } from "@/components/rentals/room-gallery";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useHostProfile, useRoom } from "@/hooks/use-rentals";
 import { ApiError } from "@/lib/api-client";
@@ -99,9 +99,7 @@ function Room({ id }: { id: string }) {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-zinc-100">
-            <RemoteImage src={room.photoUrl} alt={room.title} sizes="(max-width: 1024px) 100vw, 700px" className="object-cover" priority />
-          </div>
+          <RoomGallery photos={room.photos} title={room.title} />
 
           <div>
             <div className="mb-2 flex flex-wrap gap-2 text-xs font-semibold">

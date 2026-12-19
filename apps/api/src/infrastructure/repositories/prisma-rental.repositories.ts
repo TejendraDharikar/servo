@@ -56,7 +56,7 @@ function toListing(record: PrismaRoomListing): RoomListing {
     minStay: record.minStay,
     furnished: record.furnished,
     houseRules: record.houseRules,
-    photoUrl: record.photoUrl,
+    photos: record.photos,
     isActive: record.isActive,
   });
 }
