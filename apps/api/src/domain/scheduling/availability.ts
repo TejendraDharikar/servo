@@ -129,6 +129,23 @@ export function normalizeWeeklyHours(hours: readonly DayHours[]): DayHours[] {
   return result;
 }
 
+/**
+ * The times two weekly schedules share, e.g. a service's own hours inside the provider's
+ * working hours: Monday 9:00–17:00 and Monday 12:00–20:00 give Monday 12:00–17:00.
+ */
+export function intersectHours(a: readonly DayHours[], b: readonly DayHours[]): DayHours[] {
+  const shared: DayHours[] = [];
+  for (const x of a) {
+    for (const y of b) {
+      if (x.weekday !== y.weekday) continue;
+      const startMinute = Math.max(x.startMinute, y.startMinute);
+      const endMinute = Math.min(x.endMinute, y.endMinute);
+      if (endMinute > startMinute) shared.push({ weekday: x.weekday, startMinute, endMinute });
+    }
+  }
+  return shared.sort((p, q) => p.weekday - q.weekday || p.startMinute - q.startMinute);
+}
+
 /** Checks new time off: real days, in order, not already over, at most a year long. */
 export function newTimeOff(input: {
   id: string;

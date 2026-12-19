@@ -72,6 +72,18 @@ export const createServiceSchema = z.object({
     .multipleOf(15, "Use steps of 15 minutes.")
     .optional(),
   imageUrl: optionalUrl,
+  /** The domain checks the rules (quarter hours, no overlaps, long enough for a job). */
+  hours: z
+    .array(
+      z.object({
+        weekday: z.number().int().min(0).max(6),
+        startMinute: z.number().int().min(0).max(24 * 60),
+        endMinute: z.number().int().min(0).max(24 * 60),
+      }),
+    )
+    .max(28, "That's more windows than a week can hold.")
+    .nullable()
+    .optional(),
 });
 
 export const updateServiceSchema = createServiceSchema

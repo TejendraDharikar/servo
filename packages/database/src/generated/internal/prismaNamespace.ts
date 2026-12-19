@@ -402,6 +402,7 @@ export const ModelName = {
   EmailVerification: 'EmailVerification',
   Provider: 'Provider',
   WorkingHours: 'WorkingHours',
+  ServiceHours: 'ServiceHours',
   TimeOff: 'TimeOff',
   Service: 'Service',
   Category: 'Category',
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "timeOff" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto" | "savedProvider" | "savedRoom"
+    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "serviceHours" | "timeOff" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto" | "savedProvider" | "savedRoom"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -803,6 +804,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WorkingHoursCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WorkingHoursCountAggregateOutputType> | number
+        }
+      }
+    }
+    ServiceHours: {
+      payload: Prisma.$ServiceHoursPayload<ExtArgs>
+      fields: Prisma.ServiceHoursFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ServiceHoursFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ServiceHoursFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>
+        }
+        findFirst: {
+          args: Prisma.ServiceHoursFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ServiceHoursFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>
+        }
+        findMany: {
+          args: Prisma.ServiceHoursFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>[]
+        }
+        create: {
+          args: Prisma.ServiceHoursCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>
+        }
+        createMany: {
+          args: Prisma.ServiceHoursCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ServiceHoursCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>[]
+        }
+        delete: {
+          args: Prisma.ServiceHoursDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>
+        }
+        update: {
+          args: Prisma.ServiceHoursUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>
+        }
+        deleteMany: {
+          args: Prisma.ServiceHoursDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ServiceHoursUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ServiceHoursUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>[]
+        }
+        upsert: {
+          args: Prisma.ServiceHoursUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceHoursPayload>
+        }
+        aggregate: {
+          args: Prisma.ServiceHoursAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateServiceHours>
+        }
+        groupBy: {
+          args: Prisma.ServiceHoursGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServiceHoursGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ServiceHoursCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServiceHoursCountAggregateOutputType> | number
         }
       }
     }
@@ -2031,6 +2106,17 @@ export const WorkingHoursScalarFieldEnum = {
 export type WorkingHoursScalarFieldEnum = (typeof WorkingHoursScalarFieldEnum)[keyof typeof WorkingHoursScalarFieldEnum]
 
 
+export const ServiceHoursScalarFieldEnum = {
+  id: 'id',
+  serviceId: 'serviceId',
+  weekday: 'weekday',
+  startMinute: 'startMinute',
+  endMinute: 'endMinute'
+} as const
+
+export type ServiceHoursScalarFieldEnum = (typeof ServiceHoursScalarFieldEnum)[keyof typeof ServiceHoursScalarFieldEnum]
+
+
 export const TimeOffScalarFieldEnum = {
   id: 'id',
   providerId: 'providerId',
@@ -2657,6 +2743,7 @@ export type GlobalOmitConfig = {
   emailVerification?: Prisma.EmailVerificationOmit
   provider?: Prisma.ProviderOmit
   workingHours?: Prisma.WorkingHoursOmit
+  serviceHours?: Prisma.ServiceHoursOmit
   timeOff?: Prisma.TimeOffOmit
   service?: Prisma.ServiceOmit
   category?: Prisma.CategoryOmit

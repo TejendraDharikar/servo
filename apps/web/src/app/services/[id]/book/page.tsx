@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useForm, useWatch, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, Clock, Loader2, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CalendarClock, Clock, Loader2, MapPin, ShieldCheck } from "lucide-react";
 import type { ServiceAvailabilityDto, ServiceDto } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { FormAlert, FormField, TextareaField } from "@/components/auth/form-field";
@@ -18,7 +18,7 @@ import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { catalogApi } from "@/lib/catalog-api";
 import { ApiError } from "@/lib/api-client";
 import { applyApiFieldErrors } from "@/lib/form-errors";
-import { formatCalendarDay, formatClockTime, formatDuration, formatPrice, timeZoneLabel } from "@/lib/format";
+import { formatCalendarDay, formatClockTime, formatDuration, formatPrice, formatWeeklyHours, timeZoneLabel } from "@/lib/format";
 
 /** "YYYY-MM-DD", `days` from today in the visitor's time zone (for the date input's range). */
 function localDay(days = 0): string {
@@ -151,6 +151,19 @@ function BookingForm({ service }: { service: ServiceDto }) {
               <p className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5" /> About {formatDuration(service.durationMinutes)}
               </p>
+              {service.hours && (
+                <div className="flex items-start gap-1.5">
+                  <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <div>
+                    Offered only{" "}
+                    {formatWeeklyHours(service.hours).map((line) => (
+                      <span key={line} className="block font-medium text-brand-text">
+                        {line}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
               {service.provider.location && (
                 <p className="flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5" /> Serves {service.provider.location}

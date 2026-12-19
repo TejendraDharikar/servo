@@ -8,6 +8,8 @@ import { z } from "zod";
 import type { CreateServiceRequest } from "@servo/contracts";
 import { FormAlert, FormField, SelectField, TextareaField } from "@/components/auth/form-field";
 import { PhotoInput } from "@/components/ui/photo-input";
+import { WeeklyHoursEditor, rowProblem, rowsToHours, toRows, type DayRow } from "@/components/dashboard/weekly-hours-editor";
+import { useMyAvailability } from "@/hooks/use-availability";
 import { useCategories } from "@/hooks/use-catalog";
 import { applyApiFieldErrors } from "@/lib/form-errors";
 import { formatDuration } from "@/lib/format";
@@ -31,10 +33,12 @@ const serviceSchema = z.object({
     .trim()
     .max(2048)
     .refine((v) => v === "" || isHttpUrl(v), "Enter a full link starting with https://"),
+  /** Set from the "When customers can book it" section, outside the fields above. */
+  hours: z.array(z.object({ weekday: z.number(), startMinute: z.number(), endMinute: z.number() })).nullable(),
 });
 
 export type ServiceFormValues = z.infer<typeof serviceSchema>;
-const FIELDS = ["categoryId", "name", "description", "price", "durationMinutes", "imageUrl"] as const;
+const FIELDS = ["categoryId", "name", "description", "price", "durationMinutes", "imageUrl", "hours"] as const;
 
 export const emptyServiceValues: ServiceFormValues = {
   categoryId: "",
@@ -43,6 +47,7 @@ export const emptyServiceValues: ServiceFormValues = {
   price: Number.NaN,
   durationMinutes: 120,
   imageUrl: "",
+  hours: null,
 };
 
 /** Form values -> API body. Empty optional text clears the field (the API stores null). */
@@ -77,13 +82,29 @@ export function ServiceForm({ defaultValues, currentCategory, submitLabel, pendi
   });
 
   const photo = useController({ control, name: "imageUrl" });
+  const hours = useController({ control, name: "hours" });
   const [uploading, setUploading] = useState(false);
+  const myHours = useMyAvailability().data?.hours;
+  const [limited, setLimited] = useState(defaultValues.hours !== null);
+  const [rows, setRows] = useState<DayRow[] | null>(() => (defaultValues.hours ? toRows(defaultValues.hours) : null));
+  const hoursProblem = !limited
+    ? null
+    : rows?.some(rowProblem)
+      ? "Fix the times above."
+      : rows && !rows.some((row) => row.open)
+        ? "Tick at least one day, or choose whenever you're working."
+        : null;
+  const setHours = (next: DayRow[] | null, on = limited) => {
+    setRows(next);
+    hours.field.onChange(on && next && !next.some(rowProblem) ? rowsToHours(next) : null);
+  };
   // A length saved before this list existed still shows up as a choice.
   const durations = DURATIONS.includes(defaultValues.durationMinutes)
     ? DURATIONS
     : [...DURATIONS, defaultValues.durationMinutes].sort((a, b) => a - b);
 
   const submit = handleSubmit(async (values) => {
+    if (hoursProblem) return;
     try {
       await onSubmit(values);
     } catch (err) {
@@ -157,6 +178,56 @@ export function ServiceForm({ defaultValues, currentCategory, submitLabel, pendi
           ))}
         </SelectField>
       </div>
+
+      <fieldset className="space-y-3">
+        <legend className="mb-2 text-sm font-medium">When customers can book it</legend>
+        <label className="flex items-center gap-2.5 text-sm">
+          <input
+            type="radio"
+            name="service-hours-mode"
+            id="service-hours-any"
+            checked={!limited}
+            onChange={() => {
+              setLimited(false);
+              setHours(rows, false);
+            }}
+            className="h-4 w-4 accent-brand-primary"
+          />
+          Whenever I&apos;m working
+        </label>
+        <label className="flex items-center gap-2.5 text-sm">
+          <input
+            type="radio"
+            name="service-hours-mode"
+            id="service-hours-limited"
+            checked={limited}
+            onChange={() => {
+              setLimited(true);
+              // Start from the provider's own hours: they can only narrow those.
+              setHours(rows ?? toRows(myHours ?? [], { start: "09:00", end: "17:00" }), true);
+            }}
+            className="h-4 w-4 accent-brand-primary"
+          />
+          Only on some days or at some times
+        </label>
+        {limited && rows && (
+          <div className="rounded-xl border border-zinc-200 px-4 py-1">
+            <p className="pt-3 text-xs text-brand-muted">
+              These only narrow your{" "}
+              <Link href="/dashboard/availability" className="font-semibold text-brand-primary hover:underline">
+                working hours
+              </Link>
+              : a job has to fit both, and your time off still applies.
+            </p>
+            <WeeklyHoursEditor rows={rows} onChange={(next) => setHours(next)} idPrefix="service-hours" closedLabel="Not offered" />
+          </div>
+        )}
+        {(hoursProblem || errors.hours?.message) && (
+          <p role="alert" className="text-xs text-red-600">
+            {hoursProblem ?? errors.hours?.message}
+          </p>
+        )}
+      </fieldset>
 
       <PhotoInput
         id="imageUrl"
