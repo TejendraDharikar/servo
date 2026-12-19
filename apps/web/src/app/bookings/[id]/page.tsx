@@ -10,6 +10,7 @@ import { BookingActions } from "@/components/bookings/booking-actions";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { BookingReview } from "@/components/reviews/booking-review";
+import { MessageThread } from "@/components/messages/message-thread";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useBooking } from "@/hooks/use-bookings";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
@@ -152,6 +153,13 @@ function BookingDetail({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      <MessageThread
+        kind="booking"
+        id={booking.id}
+        status={booking.status}
+        otherName={viewer === "customer" ? booking.provider.name : booking.customer.name}
+      />
 
       {booking.review ? (
         <section

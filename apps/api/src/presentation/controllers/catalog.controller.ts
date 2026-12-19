@@ -1,4 +1,5 @@
 import type { GetHighlightsUseCase } from "../../application/use-cases/catalog/get-highlights.use-case.js";
+import type { GetSitemap } from "../../application/use-cases/catalog/get-sitemap.use-case.js";
 import type { Request, Response, NextFunction } from "express";
 import type { ListCategoriesUseCase } from "../../application/use-cases/catalog/list-categories.use-case.js";
 import type { ListServicesUseCase } from "../../application/use-cases/catalog/list-services.use-case.js";
@@ -23,6 +24,7 @@ interface CatalogControllerDependencies {
   getProvider: GetProviderUseCase;
   listProviderReviews: ListProviderReviewsUseCase;
   getHighlights: GetHighlightsUseCase;
+  getSitemap: GetSitemap;
   getServiceAvailability: GetServiceAvailabilityUseCase;
 }
 
@@ -80,6 +82,14 @@ export class CatalogController {
   getProvider = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       sendSuccess(res, { data: await this.deps.getProvider.execute({ id: String(req.params.id) }) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getSitemap = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      sendSuccess(res, { data: await this.deps.getSitemap.execute() });
     } catch (error) {
       next(error);
     }

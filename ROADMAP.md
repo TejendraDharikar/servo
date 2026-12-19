@@ -181,7 +181,7 @@ one person keeps one history across services and rooms. **Both monthly and night
 
 **Done when:** a host can list a room and a renter can find it, request it, and get an answer. ✅
 
-## Phase 7 — Look and feel 🚧
+## Phase 7 — Look and feel ✅
 
 - ✅ Real fonts, self-hosted with `next/font`: Fraunces for headings, Figtree for text. Before
   this, a broken `--font-sans` variable meant every page fell back to the browser's serif
@@ -291,9 +291,76 @@ one person keeps one history across services and rooms. **Both monthly and night
   created at the same moment can't slip through
 - ✅ The home page's cached category list is refreshed as soon as an admin changes one
 
+## Phase 12 — Breaks in working hours ✅
+
+- ✅ A day can have up to 4 working stretches, e.g. 8:00–13:00 and 14:00–20:00 for a lunch
+  break. "Add a break" on `/dashboard/availability` splits the day's last stretch around an
+  hour in its middle; each stretch can be changed or removed
+- ✅ A job only fits inside one stretch, so it never runs across a break; times on offer
+  restart at the start of each stretch
+- ✅ Stretches that overlap are refused with a clear message; ones that touch are joined
+- ✅ `WorkingHours` is unique per pro, weekday and start time (migration
+  `20261218210000_working_hour_breaks`); existing hours carry over unchanged
+
+## Phase 13 — Forgot password ✅
+
+- ✅ "Forgot password?" on the sign-in page (`/forgot-password`) emails a link to
+  `/reset-password`. It works once, for an hour; only a SHA-256 hash of its code is stored
+- ✅ The answer is the same whether or not an account uses the email, and the email goes out
+  in the background, so the form can't be used to find out who has an account
+- ✅ At most 3 links an account an hour, and 10 requests a network an hour
+- ✅ Setting the new password stops the account's other links, signs out every device and
+  signs in this one. Deleted accounts get no email, and their links stop working
+
+## Phase 14 — Email verification ✅
+
+- ✅ Sign-up emails a "confirm your email" link (`/confirm-email`); opening it confirms, on any
+  device, signed in or not. Links work for 3 days; only a hash of their code is stored
+- ✅ Pros can't publish services, and hosts can't list rooms, until they confirm; customers can
+  book straight away. Accounts from before this rule count as confirmed (the migration
+  `20261219120000_email_verification` backfills them), as do seeded and CLI-made accounts
+- ✅ A bar under the navigation reminds signed-in people who haven't confirmed, with "Send it
+  again" (3 links an hour)
+- ✅ Without a Resend key the API can send through any SMTP server (`SMTP_URL`). The Docker stack
+  includes Mailpit, a local inbox, and the smoke test reads the sign-up and password links
+  from it
+
+## Phase 15 — Search engines ✅
+
+- ✅ `sitemap.xml`: the main pages, each category with services, every listed pro and every
+  public room (from a new `GET /api/sitemap`), refreshed hourly
+- ✅ `robots.txt` keeps crawlers out of private pages and the API and points to the sitemap;
+  Vercel preview deployments disallow everything
+- ✅ Every page has a title ("… | Servo") and the public ones a description and a canonical
+  link. Category pages (`/services?category=…`) get their own title; other filters point
+  back to the category. Signed-in pages and emailed-link pages are marked noindex
+- ✅ Link previews: a branded default picture (`/opengraph-image`), a pro's photo on their
+  profile and a room's photo on its page
+- ✅ The public address comes from `NEXT_PUBLIC_SITE_URL` (compose sets it from `PUBLIC_URL`;
+  on Vercel the production domain is the fallback)
+
+## Phase 16 — Messages on a booking ✅
+
+- ✅ A thread on each booking (customer and pro) and each stay (renter and host), only for
+  the two of them: `GET`/`POST /api/bookings/:id/messages` and `/api/rentals/:id/messages`
+- ✅ Open while the booking or stay is live and for 14 days after it's completed or ends;
+  closed once it's declined or cancelled, or if the other person deletes their account. The
+  history stays readable, and a deleted sender shows as "Deleted user"
+- ✅ An email when a message arrives, once per burst: no more until the recipient reads the
+  thread. Up to 2,000 characters a message; at most 120 messages an hour per network
+- ✅ Unread counts (`GET /api/messages/unread`): a red count on My bookings / Dashboard,
+  Stays and Hosting in the nav, and "N new messages" on each booking and stay in the lists.
+  Opening the thread marks it read, and the sender sees "Seen"
+- ✅ The thread checks for new messages every 10 seconds while the page is open
+- ✅ Smoke test: messages on a booking and a stay, end to end. The smoke stack runs with
+  `RATE_LIMIT=false`, since it plays many people from one IP
+
+## Next phases (planned)
+
+- **Phase 17 — Housekeeping:** drop `Service.durationEstimate`, remove uploaded photos nobody
+  uses any more
+
 ## Later / ideas
 
-- Drop the old `Service.durationEstimate` column once every deploy reads `durationMinutes`
-- Remove uploaded photos nobody uses any more (replaced, or never saved)
-- Several working windows a day (e.g. a lunch break), and working hours per service
+- Working hours per service
 - Payments

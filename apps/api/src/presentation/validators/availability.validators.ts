@@ -17,7 +17,8 @@ export const setWorkingHoursSchema = z.object({
         endMinute: minuteOfDay,
       }),
     )
-    .max(7),
+    // Up to four windows on each of the seven days (the domain checks the per-day limit).
+    .max(28, "That's more working windows than a week can hold."),
 });
 
 export const addTimeOffSchema = z.object({

@@ -6,8 +6,9 @@ import { CenteredSpinner } from "@/components/layout/page-shell";
 import { RoomsDiscoveryView } from "@/components/rentals/rooms-discovery-view";
 
 export const metadata: Metadata = {
-  title: "Rooms to rent | Servo",
-  description: "Spare rooms from local hosts, by the month or by the night.",
+  title: "Rooms to rent",
+  description: "Spare rooms from local hosts, by the month or by the night. See the price, deposit and house rules before you ask.",
+  alternates: { canonical: "/rooms" },
 };
 
 export default function RoomsPage() {

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ContactLine, LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
-  title: "Terms of service | Servo",
+  title: "Terms of service",
+  alternates: { canonical: "/terms" },
   description: "The rules for booking pros, renting rooms and hosting on Servo.",
 };
 

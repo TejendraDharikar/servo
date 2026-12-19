@@ -1,18 +1,23 @@
 #!/usr/bin/env node
 // End-to-end smoke test: drives a real (headless) Chrome through the main flows.
+// Start the stack with RATE_LIMIT=false: the test plays many people from one IP, faster than the
+// per-IP limits allow (they have their own integration test).
 //
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
 // Fails on any Content-Security-Policy violation the browser reports along the way.
 // Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
-// (picking an offered start time), reviews (edited, replied to and deleted), room rentals
+// (picking an offered start time), messages on a booking and a stay (emails, unread counts,
+// read receipts), reviews (edited, replied to and deleted), room rentals
 // (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host,
 // and adding, hiding and deleting a category.
 // It creates its own provider, service and customer (unique emails); from the seed it only
 // needs the categories (a fresh stack: docker compose --profile seed run --build --rm seed).
+// Emailed links (confirm your email, forgot password) are read from the stack's Mailpit
+// (MAIL_API_URL, default http://localhost:8025), so the API must not have a Resend key.
 // Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
 
@@ -25,6 +30,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const WEB = (process.env.WEB_URL ?? "http://localhost:8080").replace(/\/$/, "");
 const API = (process.env.API_URL ?? `${WEB}/api`).replace(/\/$/, "");
 const CHROME = process.env.CHROME_BIN ?? "google-chrome";
+const MAIL_API = (process.env.MAIL_API_URL ?? "http://localhost:8025").replace(/\/$/, "");
 const DEBUG_PORT = Number(process.env.CHROME_DEBUG_PORT ?? 9335);
 const COOKIE_DOMAIN = new URL(WEB).hostname;
 
@@ -54,6 +60,38 @@ async function register(email, name, role) {
   return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
 }
 const getJson = async (path) => (await fetch(API + path)).json();
+
+/** The path of the newest emailed link to `to` (e.g. "/confirm-email?token=..."), read from Mailpit. */
+async function emailedLink(to, path) {
+  const query = encodeURIComponent(`to:"${to}"`);
+  for (let i = 0; i < 60; i++) {
+    const res = await fetch(`${MAIL_API}/api/v1/search?query=${query}`).catch(() => null);
+    for (const { ID } of res?.ok ? (await res.json()).messages ?? [] : []) {
+      const { Text } = await (await fetch(`${MAIL_API}/api/v1/message/${ID}`)).json();
+      const match = new RegExp(`${path}\\?token=[\\w-]+`).exec(Text ?? "");
+      if (match) return match[0]; // newest first
+    }
+    await sleep(250);
+  }
+  throw new Error(`no ${path} link emailed to ${to} (is Mailpit at ${MAIL_API}?)`);
+}
+
+/** Whether an email to `to` whose subject contains `subject` arrived in Mailpit. */
+async function emailed(to, subject) {
+  const query = encodeURIComponent(`to:"${to}" subject:"${subject}"`);
+  for (let i = 0; i < 60; i++) {
+    const res = await fetch(`${MAIL_API}/api/v1/search?query=${query}`).catch(() => null);
+    if (res?.ok && ((await res.json()).messages ?? []).length) return true;
+    await sleep(250);
+  }
+  return false;
+}
+
+/** Opens the "confirm your email" link sent at sign-up, as the person would. */
+async function confirmEmail(email) {
+  await goto(await emailedLink(email, "/confirm-email"));
+  return waitFor("Email confirmed");
+}
 /** Calls the API as a signed-in user. */
 async function apiAs(token, method, path, body) {
   const res = await fetch(API + path, {
@@ -228,6 +266,20 @@ async function providerOnboarding() {
   await goto("/dashboard");
   check("new provider sees the dashboard", await waitFor("Welcome, Smoke"));
   check("unlisted warning is shown", await waitFor("You're not listed yet"));
+  check("a new pro is asked to confirm their email", await waitFor("Confirm your email: open the link we sent to"));
+  const early = await fetch(`${API}/services`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: `servo_token=${providerToken}` },
+    body: JSON.stringify({ name: "Too early", categoryId: (await getJson("/categories")).data[0].id, price: 10 }),
+  });
+  check("services can't go public before the email is confirmed", early.status === 403, `status ${early.status}`);
+  check("the sign-up email's link confirms it", await confirmEmail(providerEmail));
+  await goto("/dashboard");
+  await waitFor("Welcome, Smoke");
+  check(
+    "the confirm bar goes away",
+    !(await evaluate(`document.body.innerText.includes("Confirm your email: open the link")`)),
+  );
 
   await goto("/dashboard/profile");
   await waitFor(`!!document.querySelector("#profession")`, { expression: true });
@@ -246,10 +298,18 @@ async function providerOnboarding() {
 
   await goto("/dashboard/availability");
   check("new providers start on the standard hours", await waitFor("You're on the standard hours"));
+  await clickButton("+ Add a break"); // Monday, the first day listed
+  check("a break splits the day in two", await waitFor("Break, then"));
   await clickButton("Save hours");
   check(
     "working hours save",
     (await waitFor("Working hours saved.")) && !(await evaluate(`document.body.innerText.includes("You're on the standard hours")`)),
+  );
+  const monday = (await apiAs(providerToken, "GET", "/providers/me/availability")).hours.filter((h) => h.weekday === 1);
+  check(
+    "the break is saved: 8:00–13:00 and 14:00–20:00",
+    JSON.stringify(monday.map((h) => [h.startMinute, h.endMinute])) === "[[480,780],[840,1200]]",
+    JSON.stringify(monday),
   );
   await fill("#timeoff-start", localDate(20));
   await fill("#timeoff-note", "Smoke holiday");
@@ -325,6 +385,19 @@ async function bookingLifecycle({ providerToken, service }) {
   check("provider accepts", await waitFor("No new requests."));
   await goto(`/bookings/${bookingId}`);
   check("provider sees the details", await waitFor("Two floors. Dog is friendly."));
+
+  await talk({
+    label: "booking",
+    path: `/bookings/${bookingId}`,
+    list: "/dashboard/bookings",
+    tab: "Upcoming", // accepted bookings leave the Requests tab
+    navLink: "Dashboard",
+    sender: { token: customerToken, name: "Smoke Customer" },
+    recipient: { token: providerToken, email: providerEmail },
+  });
+  await signInAs(providerToken);
+  await goto(`/bookings/${bookingId}`);
+  await waitFor("Start job");
   await clickButton("Start job");
   check("provider starts the job", await waitFor("In progress"));
   await clickButton("Mark completed");
@@ -436,10 +509,58 @@ async function bookingLifecycle({ providerToken, service }) {
   return { customerToken };
 }
 
+/**
+ * Messages on an accepted booking or stay: the sender writes, the other side is emailed, sees the
+ * unread count in the nav and on the list, reads (which clears it) and replies, and the sender sees
+ * the reply and that their message was seen.
+ */
+async function talk({ label, path, list, tab, navLink, sender, recipient }) {
+  const first = `Gate code is 4321, ${label} ${stamp}`;
+  const reply = `Thanks, see you then (${label} ${stamp})`;
+  const inThread = (text) =>
+    waitFor(`document.querySelector("#messages")?.innerText.includes(${JSON.stringify(text)})`, { expression: true });
+
+  await signInAs(sender.token);
+  await goto(path);
+  check(`${label}: an empty thread invites a first message`, await waitFor("No messages yet."));
+  await fill("#message-body", first);
+  await clickButton("Send", "#messages");
+  check(`${label}: the message is sent`, await inThread(first));
+  check(`${label}: the other side is emailed`, await emailed(recipient.email, `New message from ${sender.name}`));
+
+  await signInAs(recipient.token);
+  await goto(list);
+  if (tab) {
+    await waitFor(tab);
+    await clickButton(tab);
+  }
+  check(`${label}: the list shows "1 new message"`, await waitFor("1 new message"));
+  check(
+    `${label}: the nav shows the unread count`,
+    await waitFor(
+      `[...document.querySelectorAll("a")].some((a) => a.textContent.includes(${JSON.stringify(navLink)}) && a.textContent.includes("unread messages: 1"))`,
+      { expression: true },
+    ),
+  );
+  await goto(path);
+  check(`${label}: the other side reads it`, await inThread(first));
+  await sleep(500);
+  const unread = await apiAs(recipient.token, "GET", "/messages/unread");
+  check(`${label}: reading clears the unread count`, unread.total === 0, JSON.stringify(unread.byArea));
+  await fill("#message-body", reply);
+  await clickButton("Send", "#messages");
+  check(`${label}: the other side replies`, await inThread(reply));
+
+  await signInAs(sender.token);
+  await goto(path);
+  check(`${label}: the sender sees the reply and "Seen"`, (await inThread(reply)) && (await inThread("Seen")));
+}
+
 async function roomRentals({ customerToken }) {
   // Any account can host: this one signed up as a customer.
   const hostToken = await register(hostEmail, "Smoke Host", "CUSTOMER");
   await signInAs(hostToken);
+  check("the host confirms their email", await confirmEmail(hostEmail));
   await goto("/hosting");
   check("hosting starts with the host profile", await waitFor("Set up your host profile"));
   await fill("#about", "I live alone with a cat and work from home most days.");
@@ -503,6 +624,15 @@ async function roomRentals({ customerToken }) {
   );
   await goto(`/stays/${stayId}`);
   check("host sees it accepted", await waitFor("Mark the stay started when they move in."));
+
+  await talk({
+    label: "stay",
+    path: `/stays/${stayId}`,
+    list: "/hosting",
+    navLink: "Hosting",
+    sender: { token: customerToken, name: "Smoke Customer" },
+    recipient: { token: hostToken, email: hostEmail },
+  });
 
   await signInAs(customerToken);
   await goto(`/stays/${stayId}`);
@@ -613,7 +743,7 @@ async function login(email, password) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  if (!res.ok) throw new Error(`admin login ${email}: ${res.status}`);
+  if (!res.ok) throw new Error(`login ${email}: ${res.status}`);
   return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
 }
 
@@ -625,7 +755,12 @@ async function moderation({ hostToken, customerToken, roomId }) {
   }
   await signInAs(customerToken);
   await goto("/admin");
-  check("non-admins can't open the admin area", await waitFor("Admins only"));
+  const refused = await waitFor("Admins only");
+  check(
+    "non-admins can't open the admin area",
+    refused,
+    refused ? "" : `${await location()}: ${await evaluate("document.body.innerText.slice(0, 200)")}`,
+  );
 
   const adminToken = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
   await signInAs(adminToken);
@@ -704,6 +839,9 @@ function clickInRow(rowText, text) {
 async function categories(adminToken) {
   const name = `Smoke Gardening ${stamp}`;
   const publicNames = async () => ((await getJson("/categories")).data ?? []).map((c) => c.name);
+  // The audit history may already hold "Hid a category" from an earlier run, so wait on this row instead.
+  const rowHasButton = (text) =>
+    `[...document.querySelectorAll("li")].some((li) => li.innerText.includes(${JSON.stringify(name)}) && [...li.querySelectorAll("button")].some((b) => b.innerText.trim() === ${JSON.stringify(text)}))`;
 
   await goto("/admin/categories");
   await waitFor("All categories");
@@ -721,13 +859,13 @@ async function categories(adminToken) {
   await goto("/admin/categories");
   await waitFor(name);
   await clickInRow(name, "Hide");
-  check("admin hides the category", await waitFor("Hid a category"));
+  check("admin hides the category", await waitFor(rowHasButton("Show"), { expression: true }));
   check("a hidden category leaves the public list", !(await publicNames()).includes(name));
 
   await clickInRow(name, "Delete");
   await waitFor(`Delete ${name}?`);
   await clickButton("Delete category", '[data-slot="dialog-content"]');
-  check("admin deletes the empty category", await waitFor("Deleted a category"));
+  check("admin deletes the empty category", await waitFor(`!(${rowHasButton("Delete")})`, { expression: true }));
   const { categories: left } = await apiAs(adminToken, "GET", "/admin/categories");
   check("the deleted category is gone", !left.some((c) => c.name === name));
 }
@@ -735,7 +873,34 @@ async function categories(adminToken) {
 // ---------- account settings ----------
 async function accountSettings() {
   const email = `smoke-leaver-${stamp}@example.com`;
-  const token = await register(email, "Smoke Leaver", "CUSTOMER");
+  const oldToken = await register(email, "Smoke Leaver", "CUSTOMER");
+
+  // Forgot password, signed out, with the link from the email.
+  await signInAs(null);
+  await goto("/login");
+  await waitFor(`!!document.querySelector('a[href="/forgot-password"]')`, { expression: true });
+  await evaluate(`(() => { document.querySelector('a[href="/forgot-password"]').click(); return true; })()`);
+  await waitFor(`!!document.querySelector("#email")`, { expression: true });
+  await fill("#email", email);
+  await clickButton("Send reset link");
+  check("forgot password says to check your email", await waitFor("Check your email."));
+  const resetLink = await emailedLink(email, "/reset-password");
+  await goto(resetLink);
+  await waitFor(`!!document.querySelector("#confirm")`, { expression: true });
+  await fill("#password", "new-password-1");
+  await fill("#confirm", "new-password-1");
+  await clickButton("Save new password");
+  check("the emailed link sets a new password and signs in", await waitFor(`location.pathname === "/"`, { expression: true }));
+  const oldSession = await fetch(`${API}/auth/me`, { headers: { Cookie: `servo_token=${oldToken}` } });
+  check("resetting signs out the other sessions", oldSession.status === 401, `status ${oldSession.status}`);
+  await goto(resetLink);
+  await waitFor(`!!document.querySelector("#confirm")`, { expression: true });
+  await fill("#password", "new-password-2");
+  await fill("#confirm", "new-password-2");
+  await clickButton("Save new password");
+  check("the link works only once", await waitFor("run out or was already used"));
+  const token = await login(email, "new-password-1");
+
   await signInAs(token);
   await goto("/account");
   check("account page shows the details", await waitFor("Delete my account"));
@@ -747,12 +912,73 @@ async function accountSettings() {
   const me = await apiAs(token, "GET", "/auth/me");
   check("new name and phone are stored", me.user.name === "Smoke Leaver Renamed" && me.user.phone === "+1 555 0199");
 
-  await fill("#delete-password", "password123");
+  await fill("#delete-password", "new-password-1");
   await evaluate(`(() => { document.querySelector('input[type="checkbox"]').click(); return true; })()`);
   await clickButton("Delete my account");
   check("deleting signs out and leaves the page", await waitFor(`location.pathname === "/"`, { expression: true }));
   const after = await fetch(`${API}/auth/me`, { headers: { Cookie: `servo_token=${token}` } });
   check("the old session no longer works", after.status === 401, `status ${after.status}`);
+}
+
+/** What a search engine or a link preview sees: plain HTML, no browser. */
+async function searchEngines() {
+  const robots = await (await fetch(`${WEB}/robots.txt`)).text();
+  check(
+    "robots.txt points to the sitemap and keeps private pages out",
+    robots.includes(`Sitemap: ${WEB}/sitemap.xml`) && robots.includes("Disallow: /dashboard") && robots.includes("Disallow: /api/"),
+    robots.split("\n").slice(0, 3).join(" "),
+  );
+
+  // By this run's service: every run's pro is called "Smoke Provider".
+  const { data: listed } = await getJson(`/services?query=${encodeURIComponent(serviceName)}`);
+  const providerId = listed.items[0]?.provider.id;
+  const { data: pages } = await getJson("/sitemap");
+  let roomId = null;
+  for (const { id } of pages.rooms) if ((await getJson(`/rooms/${id}`)).data?.title === roomTitle) roomId = id;
+  check(
+    "the sitemap data has the new pro and the room",
+    Boolean(roomId) && pages.providers.some(({ id }) => id === providerId),
+  );
+  // sitemap.xml caches that data for an hour, so on a rerun it can predate this run's pro and room.
+  const sitemap = await (await fetch(`${WEB}/sitemap.xml`)).text();
+  check(
+    "sitemap.xml lists pros, rooms and the category pages",
+    new RegExp(`${WEB}/providers/[\\w-]{36}<`).test(sitemap) &&
+      new RegExp(`${WEB}/rooms/[\\w-]{36}<`).test(sitemap) &&
+      sitemap.includes(`${WEB}/services?category=`),
+  );
+
+  const head = async (path) => {
+    const html = await (await fetch(WEB + path)).text();
+    return html.slice(0, html.indexOf("</head>"));
+  };
+  const meta = (html, attr, name) =>
+    new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`).exec(html)?.[1]?.replace(/&amp;/g, "&") ?? null;
+  const pro = await head(`/providers/${providerId}`);
+  check(
+    "a pro's page has a title, description, canonical link and preview",
+    /<title>Smoke Provider · Window Specialist · in Harbor District \| Servo<\/title>/.test(pro) &&
+      meta(pro, "name", "description") === "Streak-free windows since 2015." &&
+      pro.includes(`<link rel="canonical" href="${WEB}/providers/${providerId}"`) &&
+      meta(pro, "property", "og:type") === "profile" &&
+      Boolean(meta(pro, "property", "og:image")),
+    meta(pro, "property", "og:title") ?? "no og:title",
+  );
+  const room = await head(`/rooms/${roomId}`);
+  check(
+    "a room's page has its own title and preview",
+    room.includes(`<title>${roomTitle}`) && (meta(room, "property", "og:title") ?? "").startsWith(roomTitle),
+  );
+  const services = await head("/services?category=cleaning&sort=newest");
+  check(
+    "a category page has its own title and canonical link",
+    /<title>[^<]+ near you \| Servo<\/title>/.test(services) &&
+      services.includes(`<link rel="canonical" href="${WEB}/services?category=cleaning"`),
+  );
+  check("private pages ask not to be indexed", (await head("/dashboard")).includes('<meta name="robots" content="noindex, nofollow"'));
+  check("public pages don't", !(await head("/providers")).includes('name="robots"'));
+  const image = await fetch(`${WEB}/opengraph-image`);
+  check("the site's preview picture is served", image.ok && image.headers.get("content-type") === "image/png");
 }
 
 // ---------- run ----------
@@ -778,6 +1004,7 @@ try {
   const renter = await bookingLifecycle(fixture);
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
+  await searchEngines();
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));
 } catch (error) {

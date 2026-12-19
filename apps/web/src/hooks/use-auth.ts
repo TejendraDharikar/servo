@@ -1,7 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from "@servo/contracts";
+import type {
+  AuthResponse,
+  AuthUser,
+  ForgotPasswordRequest,
+  LoginRequest,
+  RegisterRequest,
+  ResetPasswordRequest,
+} from "@servo/contracts";
 import { ApiError, apiFetch } from "@/lib/api-client";
 
 export const currentUserQueryKey = ["auth", "me"] as const;
@@ -71,6 +78,45 @@ export function useChangePassword() {
   return useMutation({
     mutationFn: (input: { currentPassword: string; newPassword: string }) =>
       apiFetch<AuthResponse>("/auth/password", { method: "POST", body: JSON.stringify(input) }),
+  });
+}
+
+/** Always succeeds for a well-formed email: the answer doesn't say whether an account uses it. */
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (input: ForgotPasswordRequest) =>
+      apiFetch<void>("/auth/password/forgot", { method: "POST", body: JSON.stringify(input) }),
+  });
+}
+
+/** Sets a new password from an emailed link and signs in; every other device is signed out. */
+export function useResetPassword() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ResetPasswordRequest) =>
+      apiFetch<AuthResponse>("/auth/password/reset", { method: "POST", body: JSON.stringify(input) }),
+    onSuccess: ({ user }) => {
+      // Anything cached may belong to whoever was signed in on this browser before.
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== currentUserQueryKey[0] });
+      queryClient.setQueryData(currentUserQueryKey, user);
+    },
+  });
+}
+
+/** Opens a "confirm your email" link. Works signed out too; a signed-in user is refreshed. */
+export function useConfirmEmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { token: string }) =>
+      apiFetch<{ email: string }>("/auth/email/confirm", { method: "POST", body: JSON.stringify(input) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: currentUserQueryKey }),
+  });
+}
+
+/** Emails a new "confirm your email" link to the signed-in user. */
+export function useResendEmailConfirmation() {
+  return useMutation({
+    mutationFn: () => apiFetch<{ email: string }>("/auth/email/resend", { method: "POST" }),
   });
 }
 

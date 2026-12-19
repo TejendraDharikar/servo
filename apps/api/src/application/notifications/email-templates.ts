@@ -269,3 +269,58 @@ export const moderationEmails = {
       action: { label: "Open hosting", path: "/hosting" },
     }),
 };
+
+// ---------- Account ----------
+
+export const accountEmails = {
+  confirmEmail: (token: string, hours: number, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: "Confirm your email for Servo",
+      greeting: hi(to),
+      lines: [
+        "Welcome to Servo! Please confirm this is your email address, so booking updates reach you.",
+        `Pros and hosts need this before their services or rooms go public. The link works for ${hours / 24} days.`,
+        "If you didn't sign up for Servo, ignore this email.",
+      ],
+      action: { label: "Confirm my email", path: `/confirm-email?token=${encodeURIComponent(token)}` },
+    }),
+  passwordReset: (token: string, minutes: number, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: "Reset your Servo password",
+      greeting: hi(to),
+      lines: [
+        `Someone (we hope you) asked to reset the password for your Servo account. The link below works once, for the next ${minutes} minutes.`,
+        "If you didn't ask, ignore this email: your password stays as it is.",
+      ],
+      action: { label: "Choose a new password", path: `/reset-password?token=${encodeURIComponent(token)}` },
+    }),
+};
+
+// ---------- Messages ----------
+
+export interface MessageFacts {
+  /** Who wrote it. */
+  from: string;
+  /** The service or room it's about. */
+  about: string;
+  /** Where to read and reply, e.g. "/bookings/<id>". */
+  path: string;
+  body: string;
+}
+
+/** Long messages are cut in the email; the whole thread is a click away. */
+const PREVIEW_LENGTH = 500;
+
+export const messageEmails = {
+  received: (m: MessageFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `New message from ${m.from} about ${m.about}`,
+      greeting: hi(to),
+      lines: [
+        `${m.from} sent you a message about ${m.about}:`,
+        m.body.length > PREVIEW_LENGTH ? `${m.body.slice(0, PREVIEW_LENGTH)}…` : m.body,
+        "We'll email you again once you've read it and they write more.",
+      ],
+      action: { label: "Read and reply", path: m.path },
+    }),
+};

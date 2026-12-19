@@ -23,32 +23,68 @@ enum BookingStatus {
 }
 
 model User {
-  id             String    @id @default(uuid())
-  name           String
-  email          String    @unique
-  passwordHash   String
-  phone          String?
-  role           UserRole  @default(CUSTOMER)
+  id              String    @id @default(uuid())
+  name            String
+  email           String    @unique
+  passwordHash    String
+  phone           String?
+  role            UserRole  @default(CUSTOMER)
   /// Part of every sign-in token; raising it signs the account out everywhere
-  sessionVersion Int       @default(0)
+  sessionVersion  Int       @default(0)
   /// Set when the person deletes their account: personal details are wiped, history kept
-  deletedAt      DateTime?
+  deletedAt       DateTime?
+  /// When they opened the link we emailed at sign-up. Pros and hosts need it to go public.
+  emailVerifiedAt DateTime?
 
-  provider        Provider?
-  bookings        Booking[]
-  reviews         Review[]
+  provider           Provider?
+  bookings           Booking[]
+  reviews            Review[]
   /// Any account can host rooms (Phase 6); this profile exists once they opt in.
-  host            HostProfile?
-  rentals         RentalRequest[]
+  host               HostProfile?
+  rentals            RentalRequest[]
   /// Reviews of this user's stays as a renter, from both sides
-  stayReviews     StayReview[]
-  listingReports  ListingReport[] @relation("ReportReporter")
+  stayReviews        StayReview[]
+  listingReports     ListingReport[]     @relation("ReportReporter")
   /// Admins only: reports they reviewed and moderation actions they took
-  reviewedReports ListingReport[] @relation("ReportReviewer")
-  adminActions    AdminAction[]
+  reviewedReports    ListingReport[]     @relation("ReportReviewer")
+  adminActions       AdminAction[]
+  passwordResets     PasswordReset[]
+  emailVerifications EmailVerification[]
+  sentMessages       Message[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// A "forgot password" link. Only a hash of its token is kept, so a copy of the database
+/// can't be used to reset anyone's password. Works once, until expiresAt.
+model PasswordReset {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the token in the emailed link, hex
+  tokenHash String    @unique
+  expiresAt DateTime
+  /// Set when the link is used, or when another link or a deletion makes it useless
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/// A "confirm your email" link. Like PasswordReset, only a hash of its token is kept.
+model EmailVerification {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the token in the emailed link, hex
+  tokenHash String    @unique
+  expiresAt DateTime
+  /// Set when the link is used, or when another link confirms the email first
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model Provider {
@@ -92,10 +128,11 @@ model WorkingHours {
 
   /// 0 = Sunday ... 6 = Saturday
   weekday     Int
+  /// A day can have several windows (e.g. a lunch break between two); they never overlap.
   startMinute Int
   endMinute   Int
 
-  @@unique([providerId, weekday])
+  @@unique([providerId, weekday, startMinute])
 }
 
 /// Days a provider can't take jobs (holidays, sick days). Both days are included.
@@ -173,17 +210,18 @@ model Booking {
   provider Provider @relation(fields: [providerId], references: [id])
   service  Service  @relation(fields: [serviceId], references: [id])
 
-  scheduledAt DateTime
-  address     String
-  details     String?
-  status      BookingStatus @default(PENDING)
+  scheduledAt     DateTime
+  address         String
+  details         String?
+  status          BookingStatus @default(PENDING)
   /// Service price when the booking was made, so later price changes don't affect it
-  price       Decimal       @db.Decimal(10, 2)
+  price           Decimal       @db.Decimal(10, 2)
   /// Service length when the booking was made; the job holds the provider's time
   /// from scheduledAt for this many minutes
-  durationMinutes Int       @default(120)
+  durationMinutes Int           @default(120)
 
-  review Review?
+  review   Review?
+  messages Message[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -202,8 +240,8 @@ model Review {
   provider Provider @relation(fields: [providerId], references: [id])
   booking  Booking  @relation(fields: [bookingId], references: [id])
 
-  rating  Int
-  comment String?
+  rating   Int
+  comment  String?
   /// When the customer last changed the rating or comment; null if never.
   editedAt DateTime?
 
@@ -328,7 +366,8 @@ model RentalRequest {
   /// When the host ended the stay; the review window runs from here
   endedAt    DateTime?
 
-  reviews StayReview[]
+  reviews  StayReview[]
+  messages Message[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -459,4 +498,24 @@ model AdminAction {
   @@index([hostId, createdAt])
   @@index([providerId, createdAt])
   @@index([categoryId, createdAt])
+}
+
+/// A message between the two people on a booking (customer and pro) or a stay (renter and
+/// host). Exactly one of bookingId and rentalId is set (a CHECK constraint in the migration).
+model Message {
+  id        String         @id @default(uuid())
+  bookingId String?
+  booking   Booking?       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  rentalId  String?
+  rental    RentalRequest? @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User           @relation(fields: [senderId], references: [id])
+  body      String
+  /// When the other person first saw it
+  readAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([bookingId, createdAt])
+  @@index([rentalId, createdAt])
+  @@index([senderId, readAt])
 }

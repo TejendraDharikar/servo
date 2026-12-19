@@ -10,6 +10,7 @@ import { RentalActions } from "@/components/rentals/rental-actions";
 import { RentalStatusBadge } from "@/components/rentals/rental-status-badge";
 import { StayGuidance } from "@/components/rentals/stay-guidance";
 import { RenterReputation, StayReviews } from "@/components/rentals/stay-reviews";
+import { MessageThread } from "@/components/messages/message-thread";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useRental } from "@/hooks/use-rentals";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
@@ -191,6 +192,8 @@ function StayDetail({ id }: { id: string }) {
       {asHost && rental.renterReputation && (
         <RenterReputation name={rental.renter.name} reputation={rental.renterReputation} />
       )}
+
+      <MessageThread kind="stay" id={rental.id} status={rental.status} otherName={other.name} />
 
       <StayReviews rental={rental} />
 

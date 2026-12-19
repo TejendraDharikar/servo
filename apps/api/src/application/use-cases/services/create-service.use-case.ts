@@ -5,6 +5,8 @@ import type { CatalogQueryService } from "../../ports/catalog-query.port.js";
 import type { CategoryRepository } from "../../ports/category-repository.port.js";
 import type { ProviderRepository } from "../../ports/provider-repository.port.js";
 import type { ServiceRepository } from "../../ports/service-repository.port.js";
+import type { UserRepository } from "../../ports/user-repository.port.js";
+import { requireConfirmedEmail } from "../auth/email-verification.use-cases.js";
 import { Service } from "../../../domain/entities/service.entity.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 import { ValidationError } from "../../../domain/errors/validation.error.js";
@@ -21,10 +23,12 @@ export class CreateService implements CreateServiceUseCase {
     private readonly services: ServiceRepository,
     private readonly categories: CategoryRepository,
     private readonly catalog: CatalogQueryService,
+    private readonly users: UserRepository,
   ) {}
 
   async execute({ userId, ...input }: CreateServiceInput): Promise<ServiceDto> {
     const provider = await requireProviderForUser(this.providers, userId);
+    await requireConfirmedEmail(this.users, userId, "publish services");
 
     if (!(await this.categories.isOpen(input.categoryId))) {
       throw new ValidationError("Choose one of the listed categories.");

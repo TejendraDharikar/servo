@@ -56,12 +56,25 @@ export type LoginRequest = {
   password: string;
 };
 
+/** Emails a link to choose a new password, if an account uses the email. */
+export type ForgotPasswordRequest = {
+  email: string;
+};
+
+/** `token` comes from the emailed link. */
+export type ResetPasswordRequest = {
+  token: string;
+  password: string;
+};
+
 export type AuthUser = {
   id: string;
   name: string;
   email: string;
   phone: string | null;
   role: UserRole;
+  /** Opened the link we emailed at sign-up. Needed to publish services or list rooms. */
+  emailVerified: boolean;
   createdAt: string;
 };
 
@@ -198,6 +211,14 @@ export type ProviderDetailDto = ProviderSummaryDto & {
   services: ServiceDto[];
   recentReviews: ProviderReviewDto[];
   memberSince: string;
+};
+
+/** Public pages that change with the data, for the web app's sitemap.xml. */
+export type SitemapDto = {
+  /** Pros customers can find: they have at least one active service. */
+  providers: { id: string; updatedAt: string }[];
+  /** Rooms anyone can see. */
+  rooms: { id: string; updatedAt: string }[];
 };
 
 export type ServiceSort = "rating" | "popular" | "price-asc" | "price-desc" | "newest";
@@ -822,3 +843,43 @@ export type UpdateCategoryRequest = Partial<CreateCategoryRequest> & { isHidden?
 
 /** PUT /admin/categories/order: every category id, in the new order. */
 export type ReorderCategoriesRequest = { ids: string[] };
+
+// ---------- Messages ----------
+
+/** Longest message, in characters. */
+export const MESSAGE_MAX_LENGTH = 2000;
+
+export type MessageDto = {
+  id: string;
+  body: string;
+  /** Sent by the signed-in user. */
+  mine: boolean;
+  /** "Deleted user" once the sender deletes their account. */
+  senderName: string;
+  /** When the other person first saw it. */
+  readAt: string | null;
+  createdAt: string;
+};
+
+/**
+ * The messages on one booking or stay, oldest first. Fetching it marks the other person's messages
+ * read, but they come back as they were before: `readAt: null` on one of theirs means it was new.
+ */
+export type MessageThreadDto = {
+  messages: MessageDto[];
+  /** Whether the signed-in user can send a message now. */
+  canSend: boolean;
+  /** Why not, when they can't. */
+  closedReason: string | null;
+};
+
+export type SendMessageRequest = { body: string };
+
+/** Unread messages for the signed-in user, by booking and by stay. */
+export type UnreadMessagesDto = {
+  total: number;
+  bookings: Record<string, number>;
+  stays: Record<string, number>;
+  /** Totals for where they're listed: bookings, stays as a renter (/stays), as a host (/hosting). */
+  byArea: { bookings: number; stays: number; hosting: number };
+};

@@ -2,6 +2,7 @@ import { prisma, type Prisma } from "@servo/database";
 import { publicListingWhere } from "./prisma-rental-query.service.js";
 import type {
   HighlightsDto,
+  SitemapDto,
   CategoryDto,
   Paginated,
   ProviderDetailDto,
@@ -258,6 +259,25 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
       recentReviews: record.reviews.map(toProviderReviewDto),
       memberSince: record.user.createdAt.toISOString(),
     };
+  }
+
+  async getSitemap(limit: number): Promise<SitemapDto> {
+    const [providers, rooms] = await Promise.all([
+      prisma.provider.findMany({
+        where: { services: { some: { isActive: true } }, user: { deletedAt: null } },
+        select: { id: true, updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+        take: limit,
+      }),
+      prisma.roomListing.findMany({
+        where: publicListingWhere,
+        select: { id: true, updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+        take: limit,
+      }),
+    ]);
+    const page = (r: { id: string; updatedAt: Date }) => ({ id: r.id, updatedAt: r.updatedAt.toISOString() });
+    return { providers: providers.map(page), rooms: rooms.map(page) };
   }
 
   async getHighlights(reviewsLimit: number): Promise<HighlightsDto> {

@@ -4,11 +4,16 @@ import type { LoginUserUseCase } from "../../application/use-cases/auth/login-us
 import type { GetCurrentUserUseCase } from "../../application/use-cases/auth/get-current-user.use-case.js";
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
 import type { ChangePassword, DeleteAccount, UpdateAccount } from "../../application/use-cases/account/account.use-cases.js";
+import type { RequestPasswordReset, ResetPassword } from "../../application/use-cases/auth/password-reset.use-cases.js";
+import type { ConfirmEmail, ResendEmailConfirmation } from "../../application/use-cases/auth/email-verification.use-cases.js";
 import {
   changePasswordSchema,
+  confirmEmailSchema,
   deleteAccountSchema,
+  forgotPasswordSchema,
   loginSchema,
   registerSchema,
+  resetPasswordSchema,
   updateAccountSchema,
 } from "../validators/auth.validators.js";
 import { sendSuccess } from "../responses/api-response.helper.js";
@@ -20,6 +25,10 @@ interface AuthControllerDependencies {
   updateAccount: UpdateAccount;
   changePassword: ChangePassword;
   deleteAccount: DeleteAccount;
+  requestPasswordReset: RequestPasswordReset;
+  resetPassword: ResetPassword;
+  confirmEmail: ConfirmEmail;
+  resendEmailConfirmation: ResendEmailConfirmation;
   cookieName: string;
   cookieMaxAgeMs: number;
   secureCookies: boolean;
@@ -93,6 +102,50 @@ export class AuthController {
       res.cookie(this.deps.cookieName, token, { ...this.cookieOptions, maxAge: this.deps.cookieMaxAgeMs });
       req.log.info({ userId: req.auth.sub }, "Password changed");
       sendSuccess(res, { message: "Password changed. Other devices are signed out.", data: { user } });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /** Same answer whether or not the email has an account, so it can't be used to find out. */
+  forgotPassword = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      await this.deps.requestPasswordReset.execute(forgotPasswordSchema.parse(req.body));
+      sendSuccess(res, {
+        statusCode: 202,
+        message: "If an account uses that email, we've sent it a link to choose a new password.",
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /** Every device is signed out; this one is signed in with the new password. */
+  resetPassword = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { user, token } = await this.deps.resetPassword.execute(resetPasswordSchema.parse(req.body));
+      res.cookie(this.deps.cookieName, token, { ...this.cookieOptions, maxAge: this.deps.cookieMaxAgeMs });
+      req.log.info({ userId: user.id }, "Password reset");
+      sendSuccess(res, { message: "Password changed. You're signed in, and other devices are signed out.", data: { user } });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  confirmEmail = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { email } = await this.deps.confirmEmail.execute(confirmEmailSchema.parse(req.body));
+      sendSuccess(res, { message: `Thanks! ${email} is confirmed.`, data: { email } });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  resendEmailConfirmation = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.auth) throw new UnauthorizedError();
+      const { email } = await this.deps.resendEmailConfirmation.execute({ userId: req.auth.sub });
+      sendSuccess(res, { statusCode: 202, message: `We've sent a new link to ${email}.`, data: { email } });
     } catch (error) {
       next(error);
     }

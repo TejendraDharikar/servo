@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ContactLine, LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
-  title: "Privacy policy | Servo",
+  title: "Privacy policy",
+  alternates: { canonical: "/privacy" },
   description: "What Servo collects, who sees it, and what you can ask us to do with it.",
 };
 
@@ -34,6 +35,10 @@ const sections: LegalSection[] = [
           <li>
             <strong>Stay requests:</strong> dates, your message to the host, the price, deposit and house rules at
             the time you asked.
+          </li>
+          <li>
+            <strong>Messages:</strong> what you write to the other person on a booking or stay, when you sent it
+            and when they read it.
           </li>
           <li>
             <strong>Reviews and reports:</strong> ratings and comments you write, and reports you make about
@@ -70,6 +75,10 @@ const sections: LegalSection[] = [
             once the host accepts the stay.
           </li>
           <li>
+            <strong>Messages:</strong> only you and the other person on that booking or stay can read them, and
+            they can see when you&apos;ve read theirs.
+          </li>
+          <li>
             <strong>Reports:</strong> the host never learns who reported their room.
           </li>
           <li>
@@ -92,8 +101,11 @@ const sections: LegalSection[] = [
       <>
         <p>
           We email you when something needs your attention: a new booking or stay request, when the other side
-          accepts, declines, cancels or finishes one, and if Servo&apos;s team takes down your room or suspends
-          your hosting. We don&apos;t send newsletters or marketing.
+          accepts, declines, cancels or finishes one, when someone sends you a message, when a customer reviews your work or a pro replies to your
+          review, and if Servo&apos;s team takes down your room or suspends your hosting. When you sign up, we
+          email a link to confirm your address; when you ask to reset your password, we email a link that works
+          once, for an hour. For both we keep only a scrambled copy of the link&apos;s code.
+          We don&apos;t send newsletters or marketing.
         </p>
         <p>
           These emails go through an email delivery company, which receives your email address, your name and
@@ -144,8 +156,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          We keep your account and what you&apos;ve added while your account exists. Bookings, stays and reviews
-          stay attached to the other person&apos;s history too, so they can see what was agreed.
+          We keep your account and what you&apos;ve added while your account exists. Bookings, stays, messages
+          and reviews stay attached to the other person&apos;s history too, so they can see what was agreed.
         </p>
         <p>
           Records of admin decisions are kept after a room is deleted, so decisions can be checked later. Server
@@ -174,7 +186,7 @@ const sections: LegalSection[] = [
         </ul>
         <p>
           Deleting your account wipes your name, email, phone and profiles, takes your services and rooms off
-          Servo and signs you out everywhere. Finished bookings, stays and reviews stay in the other
+          Servo and signs you out everywhere. Finished bookings, stays, messages and reviews stay in the other
           person&apos;s history, shown as from &quot;Deleted user&quot;, and we keep records of reports and admin
           decisions.
         </p>

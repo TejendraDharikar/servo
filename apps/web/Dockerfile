@@ -30,6 +30,9 @@ ARG NEXT_PUBLIC_CONTACT_EMAIL=
 ENV NEXT_PUBLIC_CONTACT_EMAIL=${NEXT_PUBLIC_CONTACT_EMAIL}
 ARG NEXT_PUBLIC_SENTRY_DSN=
 ENV NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN}
+# The public address, for the sitemap, canonical links and link previews.
+ARG NEXT_PUBLIC_SITE_URL=
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 COPY apps/web apps/web
 COPY packages/contracts packages/contracts
 RUN npm run build -w apps/web
