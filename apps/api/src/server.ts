@@ -26,6 +26,8 @@ import { PrismaEmailVerificationRepository } from "./infrastructure/repositories
 import { PrismaMessageRepository } from "./infrastructure/repositories/prisma-message.repository.js";
 import { PrismaUploadedPhotoRepository } from "./infrastructure/repositories/prisma-uploaded-photo.repository.js";
 import { SweepPhotos } from "./application/use-cases/photos/sweep-photos.use-case.js";
+import { SendReminders } from "./application/use-cases/reminders/send-reminders.use-case.js";
+import { PrismaReminderRepository } from "./infrastructure/repositories/prisma-reminder.repository.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
@@ -179,21 +181,33 @@ const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, env: env.NODE_ENV }, `Servo API listening on http://localhost:${env.PORT}`);
 });
 
-// Deletes uploaded photos nobody has used for a day: shortly after start, then every hour.
+// Hourly jobs, first run shortly after start: delete uploaded photos nobody has used for a day,
+// and email the reminders that are due.
 const photoSweep = new SweepPhotos(photoStorage, uploadedPhotoRepository, undefined, (error, photo) =>
   logger.warn({ err: error, photo: photo.name }, "Couldn't delete an unused photo; trying again tomorrow"),
 );
-async function sweepPhotos() {
+const reminders = new SendReminders(
+  new PrismaReminderRepository(),
+  new PrismaBookingQueryService(),
+  new PrismaRentalQueryService(),
+  notifications,
+  env.APP_TIME_ZONE,
+);
+async function hourly(name: string, job: () => Promise<object>) {
   try {
-    const result = await photoSweep.execute();
-    if (result.adopted || result.removed || result.failed) logger.info(result, "Photo sweep done");
+    const result = await job();
+    if (Object.values(result).some(Boolean)) logger.info(result, `${name} done`);
   } catch (error) {
     // Logged, and sent to Sentry when it's set up.
-    errorReporter.report(error, { path: "photo sweep" });
+    errorReporter.report(error, { path: name });
   }
 }
-setTimeout(sweepPhotos, 60_000).unref();
-setInterval(sweepPhotos, 60 * 60_000).unref();
+async function runHourlyJobs() {
+  await hourly("Photo sweep", () => photoSweep.execute());
+  await hourly("Reminders", () => reminders.execute());
+}
+setTimeout(runHourlyJobs, 60_000).unref();
+setInterval(runHourlyJobs, 60 * 60_000).unref();
 
 // Graceful shutdown handling
 function gracefulShutdown(signal: string) {
