@@ -325,10 +325,22 @@ one person keeps one history across services and rooms. **Both monthly and night
   includes Mailpit, a local inbox, and the smoke test reads the sign-up and password links
   from it
 
+## Phase 15 — Search engines ✅
+
+- ✅ `sitemap.xml`: the main pages, each category with services, every listed pro and every
+  public room (from a new `GET /api/sitemap`), refreshed hourly
+- ✅ `robots.txt` keeps crawlers out of private pages and the API and points to the sitemap;
+  Vercel preview deployments disallow everything
+- ✅ Every page has a title ("… | Servo") and the public ones a description and a canonical
+  link. Category pages (`/services?category=…`) get their own title; other filters point
+  back to the category. Signed-in pages and emailed-link pages are marked noindex
+- ✅ Link previews: a branded default picture (`/opengraph-image`), a pro's photo on their
+  profile and a room's photo on its page
+- ✅ The public address comes from `NEXT_PUBLIC_SITE_URL` (compose sets it from `PUBLIC_URL`;
+  on Vercel the production domain is the fallback)
+
 ## Next phases (planned)
 
-- **Phase 15 — Search engines:** `sitemap.xml`, `robots.txt`, a title and description for each
-  page, and link previews for providers, services and rooms
 - **Phase 16 — Messages on a booking:** a thread between customer and pro (and renter and
   host) on each booking or stay, with an email when a message arrives
 - **Phase 17 — Housekeeping:** drop `Service.durationEstimate`, remove uploaded photos nobody

@@ -114,6 +114,8 @@ services:
         NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
         # Error tracking in the browser and the web server (a Sentry DSN; off when empty).
         NEXT_PUBLIC_SENTRY_DSN: ${WEB_SENTRY_DSN:-}
+        # For the sitemap, canonical links and link previews.
+        NEXT_PUBLIC_SITE_URL: ${PUBLIC_URL:-http://localhost:8080}
     environment:
       API_INTERNAL_URL: http://api:3001/api
     depends_on:

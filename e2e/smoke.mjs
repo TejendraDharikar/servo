@@ -832,6 +832,61 @@ async function accountSettings() {
   check("the old session no longer works", after.status === 401, `status ${after.status}`);
 }
 
+/** What a search engine or a link preview sees: plain HTML, no browser. */
+async function searchEngines() {
+  const robots = await (await fetch(`${WEB}/robots.txt`)).text();
+  check(
+    "robots.txt points to the sitemap and keeps private pages out",
+    robots.includes(`Sitemap: ${WEB}/sitemap.xml`) && robots.includes("Disallow: /dashboard") && robots.includes("Disallow: /api/"),
+    robots.split("\n").slice(0, 3).join(" "),
+  );
+
+  const { data: listed } = await getJson(`/providers?query=${encodeURIComponent("Smoke Provider")}`);
+  const providerId = listed.items[0]?.id;
+  const { data: pages } = await getJson("/sitemap");
+  let roomId = null;
+  for (const { id } of pages.rooms) if ((await getJson(`/rooms/${id}`)).data?.title === roomTitle) roomId = id;
+  const sitemap = await (await fetch(`${WEB}/sitemap.xml`)).text();
+  check(
+    "sitemap.xml lists the new pro, the room and the category pages",
+    sitemap.includes(`${WEB}/providers/${providerId}`) &&
+      sitemap.includes(`${WEB}/rooms/${roomId}`) &&
+      sitemap.includes(`${WEB}/services?category=`),
+  );
+
+  const head = async (path) => {
+    const html = await (await fetch(WEB + path)).text();
+    return html.slice(0, html.indexOf("</head>"));
+  };
+  const meta = (html, attr, name) =>
+    new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`).exec(html)?.[1]?.replace(/&amp;/g, "&") ?? null;
+  const pro = await head(`/providers/${providerId}`);
+  check(
+    "a pro's page has a title, description, canonical link and preview",
+    /<title>Smoke Provider · Window Specialist · in Harbor District \| Servo<\/title>/.test(pro) &&
+      meta(pro, "name", "description") === "Streak-free windows since 2015." &&
+      pro.includes(`<link rel="canonical" href="${WEB}/providers/${providerId}"`) &&
+      meta(pro, "property", "og:type") === "profile" &&
+      Boolean(meta(pro, "property", "og:image")),
+    meta(pro, "property", "og:title") ?? "no og:title",
+  );
+  const room = await head(`/rooms/${roomId}`);
+  check(
+    "a room's page has its own title and preview",
+    room.includes(`<title>${roomTitle}`) && (meta(room, "property", "og:title") ?? "").startsWith(roomTitle),
+  );
+  const services = await head("/services?category=cleaning&sort=newest");
+  check(
+    "a category page has its own title and canonical link",
+    /<title>[^<]+ near you \| Servo<\/title>/.test(services) &&
+      services.includes(`<link rel="canonical" href="${WEB}/services?category=cleaning"`),
+  );
+  check("private pages ask not to be indexed", (await head("/dashboard")).includes('<meta name="robots" content="noindex, nofollow"'));
+  check("public pages don't", !(await head("/providers")).includes('name="robots"'));
+  const image = await fetch(`${WEB}/opengraph-image`);
+  check("the site's preview picture is served", image.ok && image.headers.get("content-type") === "image/png");
+}
+
 // ---------- run ----------
 const profileDir = await mkdtemp(join(tmpdir(), "servo-smoke-"));
 const chrome = spawn(
@@ -855,6 +910,7 @@ try {
   const renter = await bookingLifecycle(fixture);
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
+  await searchEngines();
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));
 } catch (error) {

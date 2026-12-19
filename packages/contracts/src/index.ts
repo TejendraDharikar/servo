@@ -213,6 +213,14 @@ export type ProviderDetailDto = ProviderSummaryDto & {
   memberSince: string;
 };
 
+/** Public pages that change with the data, for the web app's sitemap.xml. */
+export type SitemapDto = {
+  /** Pros customers can find: they have at least one active service. */
+  providers: { id: string; updatedAt: string }[];
+  /** Rooms anyone can see. */
+  rooms: { id: string; updatedAt: string }[];
+};
+
 export type ServiceSort = "rating" | "popular" | "price-asc" | "price-desc" | "newest";
 export type ProviderSort = "rating" | "reviews" | "jobs" | "price-asc";
 

@@ -4,7 +4,8 @@ import { CheckCircle2, FileText, Flag, Home, KeyRound, Wallet } from "lucide-rea
 import { PageShell } from "@/components/layout/page-shell";
 
 export const metadata: Metadata = {
-  title: "Deposits and agreements | Servo",
+  title: "Deposits and agreements",
+  alternates: { canonical: "/rooms/guide" },
   description: "How to handle deposits and put your stay in writing when you rent or host a room on Servo.",
 };
 
