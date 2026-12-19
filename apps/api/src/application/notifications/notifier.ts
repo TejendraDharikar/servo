@@ -40,6 +40,14 @@ export interface Notifications {
   emailConfirmation(input: { userId: string; token: string; hours: number }): void;
   /** A new message on a booking or stay, for the other person. */
   messageReceived(to: MessageRecipient, message: MessageFacts): void;
+  /** The day before an accepted job, to the customer and the pro. */
+  jobReminder(booking: BookingInfo): void;
+  /** The day before move-in, to the renter and the host. */
+  moveInReminder(stay: RentalView): void;
+  /** A few days after a job, to a customer who hasn't reviewed it. */
+  jobReviewNudge(booking: BookingInfo): void;
+  /** A few days after a stay ended, to the sides that haven't reviewed it; `deadline` is when reviews close. */
+  stayReviewNudge(stay: RentalView, to: { renter: boolean; host: boolean }, deadline: Date): void;
 }
 
 /** Who gets a message email: a user, or the person behind a pro or host profile. */
@@ -58,6 +66,10 @@ export const noNotifications: Notifications = {
   passwordReset: () => {},
   emailConfirmation: () => {},
   messageReceived: () => {},
+  jobReminder: () => {},
+  moveInReminder: () => {},
+  jobReviewNudge: () => {},
+  stayReviewNudge: () => {},
 };
 
 const bookingFacts = (b: BookingInfo): BookingFacts => ({
@@ -217,5 +229,53 @@ export class EmailNotifications implements Notifications {
           ? () => this.directory.provider(to.providerId)
           : () => this.directory.host(to.hostId);
     this.dispatch(find, (recipient) => messageEmails.received(message, recipient.name, this.settings));
+  }
+
+  jobReminder(booking: BookingInfo): void {
+    const facts = bookingFacts(booking);
+    this.dispatch(
+      () => this.directory.user(booking.customer.id),
+      (to) => bookingEmails.reminderForCustomer(facts, to.name, this.settings),
+    );
+    this.dispatch(
+      () => this.directory.provider(booking.provider.id),
+      (to) => bookingEmails.reminderForProvider(facts, to.name, this.settings),
+    );
+  }
+
+  moveInReminder(stay: RentalView): void {
+    const facts = stayFacts(stay);
+    this.dispatch(
+      () => this.directory.user(stay.renter.id),
+      (to) => stayEmails.moveInForRenter(facts, to.name, this.settings),
+    );
+    this.dispatch(
+      () => this.directory.host(stay.host.id),
+      (to) => stayEmails.moveInForHost(facts, to.name, this.settings),
+    );
+  }
+
+  jobReviewNudge(booking: BookingInfo): void {
+    const facts = bookingFacts(booking);
+    this.dispatch(
+      () => this.directory.user(booking.customer.id),
+      (to) => bookingEmails.reviewNudge(facts, to.name, this.settings),
+    );
+  }
+
+  stayReviewNudge(stay: RentalView, to: { renter: boolean; host: boolean }, deadline: Date): void {
+    const facts = stayFacts(stay);
+    if (to.renter) {
+      this.dispatch(
+        () => this.directory.user(stay.renter.id),
+        (r) => stayEmails.reviewNudge(facts, facts.hostName, deadline, r.name, this.settings),
+      );
+    }
+    if (to.host) {
+      this.dispatch(
+        () => this.directory.host(stay.host.id),
+        (h) => stayEmails.reviewNudge(facts, facts.renterName, deadline, h.name, this.settings),
+      );
+    }
   }
 }

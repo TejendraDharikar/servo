@@ -47,6 +47,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
   comment. Reviews appear on the provider's public profile. The customer can edit or delete
   their review later (edits are marked), and the provider can reply publicly; each side gets
   an email about the other's review or reply.
+- **Reminders:** the day before a job or move-in, both sides get an email; a few days after a
+  job or stay, whoever hasn't reviewed it gets one reminder.
 - **Messages:** the customer and pro (or renter and host) can message each other on a booking
   or stay, from the request until 14 days after it's done. New messages are emailed, counted
   in the nav and marked "Seen" once read.

@@ -163,9 +163,6 @@ model Service {
   price            Decimal @db.Decimal(10, 2)
   /// How long a job takes; a booking blocks this much of the provider's time
   durationMinutes  Int     @default(120)
-  // The table still has an unused "durationEstimate" column (replaced by durationMinutes).
-  // It's off the schema so no API reads it any more; the next migration made from this
-  // schema drops it, once no running API version still expects it.
   imageUrl         String?
   isActive         Boolean @default(true)
 
@@ -219,6 +216,10 @@ model Booking {
   /// Service length when the booking was made; the job holds the provider's time
   /// from scheduledAt for this many minutes
   durationMinutes Int           @default(120)
+  /// When the day-before reminder went to both sides; set once, by the reminder job
+  reminderSentAt    DateTime?
+  /// When the customer was reminded to review the finished job; set once, by the reminder job
+  reviewNudgeSentAt DateTime?
 
   review   Review?
   messages Message[]
@@ -365,6 +366,10 @@ model RentalRequest {
   status     RentalStatus @default(PENDING)
   /// When the host ended the stay; the review window runs from here
   endedAt    DateTime?
+  /// When the day-before move-in reminder went to both sides; set once, by the reminder job
+  reminderSentAt    DateTime?
+  /// When whoever hadn't reviewed the stay was reminded; set once, by the reminder job
+  reviewNudgeSentAt DateTime?
 
   reviews  StayReview[]
   messages Message[]

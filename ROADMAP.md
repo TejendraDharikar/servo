@@ -364,11 +364,29 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ `Service.durationEstimate` is off the schema, so no API reads it. The column itself goes
   in the next migration, so the API still running during this deploy doesn't break
 
+## Phase 19 — Reminders ✅
+
+- ✅ The day before an accepted job, the customer and the pro each get a reminder with the time
+  and address (only for jobs booked at least a day ahead)
+- ✅ The day before move-in, from 9:00 in the app's time zone, the renter and the host each get
+  a reminder
+- ✅ One review reminder, 3 days after a job is completed or a stay ends, to whoever hasn't
+  reviewed it yet (stays say when reviews close). Only for jobs and stays finished in the last
+  week, so turning this on doesn't email about old ones
+- ✅ Runs hourly in the API next to the photo sweep; each reminder is claimed and marked sent in
+  one statement, so it goes out once even with several API instances
+- ✅ The old `Service.durationEstimate` column is dropped (migration `20261219230000_reminders`)
+
 ## Next phases (planned)
 
-All planned phases are done. Pick the next ones from the list below.
+- **Phase 18 — Room photo gallery:** up to 8 photos per room, a cover photo, reordering, and a
+  swipeable gallery on the room page
+- **Phase 20 — Email preferences:** turn off kinds of emails (messages, reminders, review
+  replies) and an unsubscribe link in each; account and security emails always send
+- **Phase 21 — Saved pros and rooms:** a heart on pros and rooms, and a "Saved" page
+- **Phase 22 — Working hours per service:** a pro can offer some services only on certain days
+  or hours
 
 ## Later / ideas
 
-- Working hours per service
 - Payments
