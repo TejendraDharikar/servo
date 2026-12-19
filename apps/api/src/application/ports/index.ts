@@ -13,3 +13,4 @@ export * from "./rental-repositories.port.js";
 export * from "./rental-query.port.js";
 export * from "./availability.port.js";
 export * from "./photo-storage.port.js";
+export * from "./password-reset-repository.port.js";

@@ -21,6 +21,7 @@ import { PrismaRentalQueryService } from "./infrastructure/repositories/prisma-r
 import { PrismaModerationRepository } from "./infrastructure/repositories/prisma-moderation.repository.js";
 import { PrismaAdminQueryService } from "./infrastructure/repositories/prisma-admin-query.service.js";
 import { PrismaAccountRepository } from "./infrastructure/repositories/prisma-account.repository.js";
+import { PrismaPasswordResetRepository } from "./infrastructure/repositories/prisma-password-reset.repository.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
@@ -139,6 +140,7 @@ const app = createApp({
   moderationRepository: new PrismaModerationRepository(),
   adminQueries: new PrismaAdminQueryService(),
   accountRepository: accounts,
+  passwordResetRepository: new PrismaPasswordResetRepository(),
   sessionStore: accounts,
   availabilityRepository: new PrismaAvailabilityRepository(),
   scheduling: { timeZone: env.APP_TIME_ZONE },

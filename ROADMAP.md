@@ -181,7 +181,7 @@ one person keeps one history across services and rooms. **Both monthly and night
 
 **Done when:** a host can list a room and a renter can find it, request it, and get an answer. ✅
 
-## Phase 7 — Look and feel 🚧
+## Phase 7 — Look and feel ✅
 
 - ✅ Real fonts, self-hosted with `next/font`: Fraunces for headings, Figtree for text. Before
   this, a broken `--font-sans` variable meant every page fell back to the browser's serif
@@ -302,9 +302,28 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ `WorkingHours` is unique per pro, weekday and start time (migration
   `20261218210000_working_hour_breaks`); existing hours carry over unchanged
 
+## Phase 13 — Forgot password ✅
+
+- ✅ "Forgot password?" on the sign-in page (`/forgot-password`) emails a link to
+  `/reset-password`. It works once, for an hour; only a SHA-256 hash of its code is stored
+- ✅ The answer is the same whether or not an account uses the email, and the email goes out
+  in the background, so the form can't be used to find out who has an account
+- ✅ At most 3 links an account an hour, and 10 requests a network an hour
+- ✅ Setting the new password stops the account's other links, signs out every device and
+  signs in this one. Deleted accounts get no email, and their links stop working
+
+## Next phases (planned)
+
+- **Phase 14 — Email verification:** a "confirm your email" link at sign-up; pros and hosts
+  confirm before they're listed
+- **Phase 15 — Search engines:** `sitemap.xml`, `robots.txt`, a title and description for each
+  page, and link previews for providers, services and rooms
+- **Phase 16 — Messages on a booking:** a thread between customer and pro (and renter and
+  host) on each booking or stay, with an email when a message arrives
+- **Phase 17 — Housekeeping:** drop `Service.durationEstimate`, remove uploaded photos nobody
+  uses any more
+
 ## Later / ideas
 
-- Drop the old `Service.durationEstimate` column once every deploy reads `durationMinutes`
-- Remove uploaded photos nobody uses any more (replaced, or never saved)
 - Working hours per service
 - Payments

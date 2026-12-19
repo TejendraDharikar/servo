@@ -3,6 +3,7 @@ import type { EmailSender } from "../ports/email-sender.port.js";
 import type { Recipient, RecipientDirectory } from "../ports/recipient-directory.port.js";
 import type { RentalView } from "../ports/rental-query.port.js";
 import {
+  accountEmails,
   bookingEmails,
   moderationEmails,
   stayEmails,
@@ -31,6 +32,8 @@ export interface Notifications {
   stayChanged(stay: RentalView, action: RentalAction, by: "renter" | "host"): void;
   roomTakenDown(input: { hostUserId: string; title: string; reason: string }): void;
   hostingSuspended(input: { hostUserId: string; reason: string }): void;
+  /** A "forgot password" link. Sent only to accounts that aren't deleted. */
+  passwordReset(input: { userId: string; token: string; minutes: number }): void;
 }
 
 /** For tests and scripts that don't care about email. */
@@ -43,6 +46,7 @@ export const noNotifications: Notifications = {
   stayChanged: () => {},
   roomTakenDown: () => {},
   hostingSuspended: () => {},
+  passwordReset: () => {},
 };
 
 const bookingFacts = (b: BookingInfo): BookingFacts => ({
@@ -177,6 +181,13 @@ export class EmailNotifications implements Notifications {
     this.dispatch(
       () => this.directory.user(hostUserId),
       (to) => moderationEmails.hostingSuspended(reason, to.name, this.settings),
+    );
+  }
+
+  passwordReset({ userId, token, minutes }: { userId: string; token: string; minutes: number }): void {
+    this.dispatch(
+      () => this.directory.user(userId),
+      (to) => accountEmails.passwordReset(token, minutes, to.name, this.settings),
     );
   }
 }

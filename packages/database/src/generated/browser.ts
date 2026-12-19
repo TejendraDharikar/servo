@@ -23,6 +23,12 @@ export * from './enums.js';
  */
 export type User = Prisma.UserModel
 /**
+ * Model PasswordReset
+ * A "forgot password" link. Only a hash of its token is kept, so a copy of the database
+ * can't be used to reset anyone's password. Works once, until expiresAt.
+ */
+export type PasswordReset = Prisma.PasswordResetModel
+/**
  * Model Provider
  * 
  */

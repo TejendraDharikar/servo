@@ -92,8 +92,10 @@ const sections: LegalSection[] = [
       <>
         <p>
           We email you when something needs your attention: a new booking or stay request, when the other side
-          accepts, declines, cancels or finishes one, and if Servo&apos;s team takes down your room or suspends
-          your hosting. We don&apos;t send newsletters or marketing.
+          accepts, declines, cancels or finishes one, when a customer reviews your work or a pro replies to your
+          review, and if Servo&apos;s team takes down your room or suspends your hosting. When you ask to reset
+          your password, we email a link that works once, for an hour; we keep only a scrambled copy of its code.
+          We don&apos;t send newsletters or marketing.
         </p>
         <p>
           These emails go through an email delivery company, which receives your email address, your name and

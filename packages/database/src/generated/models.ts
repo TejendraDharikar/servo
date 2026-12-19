@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.js'
+export type * from './models/PasswordReset.js'
 export type * from './models/Provider.js'
 export type * from './models/WorkingHours.js'
 export type * from './models/TimeOff.js'
