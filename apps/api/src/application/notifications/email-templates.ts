@@ -273,6 +273,17 @@ export const moderationEmails = {
 // ---------- Account ----------
 
 export const accountEmails = {
+  confirmEmail: (token: string, hours: number, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: "Confirm your email for Servo",
+      greeting: hi(to),
+      lines: [
+        "Welcome to Servo! Please confirm this is your email address, so booking updates reach you.",
+        `Pros and hosts need this before their services or rooms go public. The link works for ${hours / 24} days.`,
+        "If you didn't sign up for Servo, ignore this email.",
+      ],
+      action: { label: "Confirm my email", path: `/confirm-email?token=${encodeURIComponent(token)}` },
+    }),
   passwordReset: (token: string, minutes: number, to: string, s: EmailSettings) =>
     render(s, {
       subject: "Reset your Servo password",

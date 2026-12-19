@@ -13,6 +13,7 @@ function toDomain(record: PrismaUser): User {
     role: record.role as UserRole,
     sessionVersion: record.sessionVersion,
     deletedAt: record.deletedAt,
+    emailVerifiedAt: record.emailVerifiedAt,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });

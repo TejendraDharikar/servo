@@ -73,6 +73,8 @@ export type AuthUser = {
   email: string;
   phone: string | null;
   role: UserRole;
+  /** Opened the link we emailed at sign-up. Needed to publish services or list rooms. */
+  emailVerified: boolean;
   createdAt: string;
 };
 

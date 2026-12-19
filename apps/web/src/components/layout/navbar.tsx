@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import AuthNav from "./auth-nav";
+import { EmailConfirmBar } from "./email-confirm-bar";
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -103,6 +104,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
+      <EmailConfirmBar />
     </header>
   );
 }

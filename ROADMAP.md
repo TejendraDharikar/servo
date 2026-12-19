@@ -312,10 +312,21 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Setting the new password stops the account's other links, signs out every device and
   signs in this one. Deleted accounts get no email, and their links stop working
 
+## Phase 14 — Email verification ✅
+
+- ✅ Sign-up emails a "confirm your email" link (`/confirm-email`); opening it confirms, on any
+  device, signed in or not. Links work for 3 days; only a hash of their code is stored
+- ✅ Pros can't publish services, and hosts can't list rooms, until they confirm; customers can
+  book straight away. Accounts from before this rule count as confirmed (the migration
+  `20261219120000_email_verification` backfills them), as do seeded and CLI-made accounts
+- ✅ A bar under the navigation reminds signed-in people who haven't confirmed, with "Send it
+  again" (3 links an hour)
+- ✅ Without a Resend key the API can send through any SMTP server (`SMTP_URL`). The Docker stack
+  includes Mailpit, a local inbox, and the smoke test reads the sign-up and password links
+  from it
+
 ## Next phases (planned)
 
-- **Phase 14 — Email verification:** a "confirm your email" link at sign-up; pros and hosts
-  confirm before they're listed
 - **Phase 15 — Search engines:** `sitemap.xml`, `robots.txt`, a title and description for each
   page, and link previews for providers, services and rooms
 - **Phase 16 — Messages on a booking:** a thread between customer and pro (and renter and

@@ -13,6 +13,8 @@
 // and adding, hiding and deleting a category.
 // It creates its own provider, service and customer (unique emails); from the seed it only
 // needs the categories (a fresh stack: docker compose --profile seed run --build --rm seed).
+// Emailed links (confirm your email, forgot password) are read from the stack's Mailpit
+// (MAIL_API_URL, default http://localhost:8025), so the API must not have a Resend key.
 // Those accounts stay in the database: run it against local or test stacks only.
 // Requires Google Chrome / Chromium (set CHROME_BIN if it isn't "google-chrome") and Node 22+.
 
@@ -25,6 +27,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const WEB = (process.env.WEB_URL ?? "http://localhost:8080").replace(/\/$/, "");
 const API = (process.env.API_URL ?? `${WEB}/api`).replace(/\/$/, "");
 const CHROME = process.env.CHROME_BIN ?? "google-chrome";
+const MAIL_API = (process.env.MAIL_API_URL ?? "http://localhost:8025").replace(/\/$/, "");
 const DEBUG_PORT = Number(process.env.CHROME_DEBUG_PORT ?? 9335);
 const COOKIE_DOMAIN = new URL(WEB).hostname;
 
@@ -54,6 +57,27 @@ async function register(email, name, role) {
   return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
 }
 const getJson = async (path) => (await fetch(API + path)).json();
+
+/** The path of the newest emailed link to `to` (e.g. "/confirm-email?token=..."), read from Mailpit. */
+async function emailedLink(to, path) {
+  const query = encodeURIComponent(`to:"${to}"`);
+  for (let i = 0; i < 60; i++) {
+    const res = await fetch(`${MAIL_API}/api/v1/search?query=${query}`).catch(() => null);
+    for (const { ID } of res?.ok ? (await res.json()).messages ?? [] : []) {
+      const { Text } = await (await fetch(`${MAIL_API}/api/v1/message/${ID}`)).json();
+      const match = new RegExp(`${path}\\?token=[\\w-]+`).exec(Text ?? "");
+      if (match) return match[0]; // newest first
+    }
+    await sleep(250);
+  }
+  throw new Error(`no ${path} link emailed to ${to} (is Mailpit at ${MAIL_API}?)`);
+}
+
+/** Opens the "confirm your email" link sent at sign-up, as the person would. */
+async function confirmEmail(email) {
+  await goto(await emailedLink(email, "/confirm-email"));
+  return waitFor("Email confirmed");
+}
 /** Calls the API as a signed-in user. */
 async function apiAs(token, method, path, body) {
   const res = await fetch(API + path, {
@@ -228,6 +252,20 @@ async function providerOnboarding() {
   await goto("/dashboard");
   check("new provider sees the dashboard", await waitFor("Welcome, Smoke"));
   check("unlisted warning is shown", await waitFor("You're not listed yet"));
+  check("a new pro is asked to confirm their email", await waitFor("Confirm your email: open the link we sent to"));
+  const early = await fetch(`${API}/services`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: `servo_token=${providerToken}` },
+    body: JSON.stringify({ name: "Too early", categoryId: (await getJson("/categories")).data[0].id, price: 10 }),
+  });
+  check("services can't go public before the email is confirmed", early.status === 403, `status ${early.status}`);
+  check("the sign-up email's link confirms it", await confirmEmail(providerEmail));
+  await goto("/dashboard");
+  await waitFor("Welcome, Smoke");
+  check(
+    "the confirm bar goes away",
+    !(await evaluate(`document.body.innerText.includes("Confirm your email: open the link")`)),
+  );
 
   await goto("/dashboard/profile");
   await waitFor(`!!document.querySelector("#profession")`, { expression: true });
@@ -448,6 +486,7 @@ async function roomRentals({ customerToken }) {
   // Any account can host: this one signed up as a customer.
   const hostToken = await register(hostEmail, "Smoke Host", "CUSTOMER");
   await signInAs(hostToken);
+  check("the host confirms their email", await confirmEmail(hostEmail));
   await goto("/hosting");
   check("hosting starts with the host profile", await waitFor("Set up your host profile"));
   await fill("#about", "I live alone with a cat and work from home most days.");
@@ -621,7 +660,7 @@ async function login(email, password) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  if (!res.ok) throw new Error(`admin login ${email}: ${res.status}`);
+  if (!res.ok) throw new Error(`login ${email}: ${res.status}`);
   return /servo_token=([^;]+)/.exec(res.headers.get("set-cookie") ?? "")?.[1];
 }
 
@@ -746,9 +785,9 @@ async function categories(adminToken) {
 // ---------- account settings ----------
 async function accountSettings() {
   const email = `smoke-leaver-${stamp}@example.com`;
-  const token = await register(email, "Smoke Leaver", "CUSTOMER");
+  const oldToken = await register(email, "Smoke Leaver", "CUSTOMER");
 
-  // Forgot password, signed out. The email itself is checked by the API's integration tests.
+  // Forgot password, signed out, with the link from the email.
   await signInAs(null);
   await goto("/login");
   await waitFor(`!!document.querySelector('a[href="/forgot-password"]')`, { expression: true });
@@ -757,12 +796,22 @@ async function accountSettings() {
   await fill("#email", email);
   await clickButton("Send reset link");
   check("forgot password says to check your email", await waitFor("Check your email."));
-  await goto("/reset-password?token=made-up");
+  const resetLink = await emailedLink(email, "/reset-password");
+  await goto(resetLink);
   await waitFor(`!!document.querySelector("#confirm")`, { expression: true });
   await fill("#password", "new-password-1");
   await fill("#confirm", "new-password-1");
   await clickButton("Save new password");
-  check("a made-up reset link is refused", await waitFor("run out or was already used"));
+  check("the emailed link sets a new password and signs in", await waitFor(`location.pathname === "/"`, { expression: true }));
+  const oldSession = await fetch(`${API}/auth/me`, { headers: { Cookie: `servo_token=${oldToken}` } });
+  check("resetting signs out the other sessions", oldSession.status === 401, `status ${oldSession.status}`);
+  await goto(resetLink);
+  await waitFor(`!!document.querySelector("#confirm")`, { expression: true });
+  await fill("#password", "new-password-2");
+  await fill("#confirm", "new-password-2");
+  await clickButton("Save new password");
+  check("the link works only once", await waitFor("run out or was already used"));
+  const token = await login(email, "new-password-1");
 
   await signInAs(token);
   await goto("/account");
@@ -775,7 +824,7 @@ async function accountSettings() {
   const me = await apiAs(token, "GET", "/auth/me");
   check("new name and phone are stored", me.user.name === "Smoke Leaver Renamed" && me.user.phone === "+1 555 0199");
 
-  await fill("#delete-password", "password123");
+  await fill("#delete-password", "new-password-1");
   await evaluate(`(() => { document.querySelector('input[type="checkbox"]').click(); return true; })()`);
   await clickButton("Delete my account");
   check("deleting signs out and leaves the page", await waitFor(`location.pathname === "/"`, { expression: true }));

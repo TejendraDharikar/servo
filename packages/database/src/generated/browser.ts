@@ -29,6 +29,11 @@ export type User = Prisma.UserModel
  */
 export type PasswordReset = Prisma.PasswordResetModel
 /**
+ * Model EmailVerification
+ * A "confirm your email" link. Like PasswordReset, only a hash of its token is kept.
+ */
+export type EmailVerification = Prisma.EmailVerificationModel
+/**
  * Model Provider
  * 
  */

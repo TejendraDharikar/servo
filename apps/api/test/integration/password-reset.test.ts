@@ -3,6 +3,13 @@ import { buildApp, buildMailingApp, createRateLimiters, prisma, request, resetDa
 
 const { app, mail } = buildMailingApp();
 
+/** A signed-up customer, with the "confirm your email" message already cleared away. */
+async function customer(name?: string) {
+  const account = await signUp(app, "CUSTOMER", name);
+  await mail.reset();
+  return account;
+}
+
 beforeEach(async () => {
   await resetDatabase();
   await mail.reset();
@@ -22,7 +29,7 @@ async function tokenSentTo(email: string): Promise<string> {
 
 describe("forgot password", () => {
   it("emails a link; it sets a new password, signs out other devices and signs in here", async () => {
-    const account = await signUp(app, "CUSTOMER", "Cam Customer");
+    const account = await customer("Cam Customer");
     const res = await forgot(account.email.toUpperCase());
     expect(res.status).toBe(202);
     expect(res.body.message).toContain("If an account uses that email");
@@ -57,7 +64,7 @@ describe("forgot password", () => {
   });
 
   it("works once; a newer link's use stops older ones", async () => {
-    const account = await signUp(app, "CUSTOMER");
+    const account = await customer();
     await forgot(account.email);
     const older = await tokenSentTo(account.email);
     await forgot(account.email);
@@ -73,7 +80,7 @@ describe("forgot password", () => {
   });
 
   it("refuses a link that has run out, and a weak password", async () => {
-    const account = await signUp(app, "CUSTOMER");
+    const account = await customer();
     await forgot(account.email);
     const token = await tokenSentTo(account.email);
 
@@ -86,7 +93,7 @@ describe("forgot password", () => {
   });
 
   it("sends nothing to deleted accounts, and their links stop working", async () => {
-    const account = await signUp(app, "CUSTOMER");
+    const account = await customer();
     await forgot(account.email);
     const token = await tokenSentTo(account.email);
     expect(
@@ -100,7 +107,7 @@ describe("forgot password", () => {
   });
 
   it("caps links per account and requests per network", async () => {
-    const account = await signUp(app, "CUSTOMER");
+    const account = await customer();
     for (let i = 0; i < 5; i++) await forgot(account.email);
     expect(await mail.to(account.email)).toHaveLength(3);
 

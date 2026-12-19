@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type { Notifications } from "../../notifications/notifier.js";
 import type { PasswordHasher } from "../../ports/password-hasher.port.js";
 import type { PasswordResetRepository } from "../../ports/password-reset-repository.port.js";
@@ -6,6 +6,7 @@ import type { TokenService } from "../../ports/token-service.port.js";
 import type { UserRepository } from "../../ports/user-repository.port.js";
 import { ValidationError } from "../../../domain/errors/validation.error.js";
 import { toAuthUserDto, type AuthResult } from "./auth-user.dto.js";
+import { hashLinkToken, newLinkToken } from "./link-tokens.js";
 
 /** How long an emailed link works. */
 export const RESET_LINK_MINUTES = 60;
@@ -13,9 +14,6 @@ export const RESET_LINK_MINUTES = 60;
 export const RESET_LINKS_PER_HOUR = 3;
 
 const MINUTE = 60_000;
-
-/** What we store for a token: never the token itself. */
-export const hashResetToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /**
  * Emails a link to reset the password. Says nothing about whether the account exists: the
@@ -35,12 +33,11 @@ export class RequestPasswordReset {
     const now = this.now();
     if ((await this.resets.countSince(user.id, new Date(now.getTime() - 60 * MINUTE))) >= RESET_LINKS_PER_HOUR) return;
 
-    // 256 random bits: can't be guessed, and fits in a link.
-    const token = randomBytes(32).toString("base64url");
+    const token = newLinkToken();
     await this.resets.create({
       id: randomUUID(),
       userId: user.id,
-      tokenHash: hashResetToken(token),
+      tokenHash: hashLinkToken(token),
       expiresAt: new Date(now.getTime() + RESET_LINK_MINUTES * MINUTE),
     });
     this.notifications.passwordReset({ userId: user.id, token, minutes: RESET_LINK_MINUTES });
@@ -61,7 +58,7 @@ export class ResetPassword {
 
   async execute({ token, password }: { token: string; password: string }): Promise<AuthResult> {
     const now = this.now();
-    const reset = await this.resets.findByTokenHash(hashResetToken(token));
+    const reset = await this.resets.findByTokenHash(hashLinkToken(token));
     if (!reset || reset.usedAt || reset.expiresAt <= now) throw new ValidationError(LINK_DEAD);
     const user = await this.users.findById(reset.userId);
     if (!user || user.isDeleted) throw new ValidationError(LINK_DEAD);

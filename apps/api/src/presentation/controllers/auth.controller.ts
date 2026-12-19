@@ -5,8 +5,10 @@ import type { GetCurrentUserUseCase } from "../../application/use-cases/auth/get
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
 import type { ChangePassword, DeleteAccount, UpdateAccount } from "../../application/use-cases/account/account.use-cases.js";
 import type { RequestPasswordReset, ResetPassword } from "../../application/use-cases/auth/password-reset.use-cases.js";
+import type { ConfirmEmail, ResendEmailConfirmation } from "../../application/use-cases/auth/email-verification.use-cases.js";
 import {
   changePasswordSchema,
+  confirmEmailSchema,
   deleteAccountSchema,
   forgotPasswordSchema,
   loginSchema,
@@ -25,6 +27,8 @@ interface AuthControllerDependencies {
   deleteAccount: DeleteAccount;
   requestPasswordReset: RequestPasswordReset;
   resetPassword: ResetPassword;
+  confirmEmail: ConfirmEmail;
+  resendEmailConfirmation: ResendEmailConfirmation;
   cookieName: string;
   cookieMaxAgeMs: number;
   secureCookies: boolean;
@@ -123,6 +127,25 @@ export class AuthController {
       res.cookie(this.deps.cookieName, token, { ...this.cookieOptions, maxAge: this.deps.cookieMaxAgeMs });
       req.log.info({ userId: user.id }, "Password reset");
       sendSuccess(res, { message: "Password changed. You're signed in, and other devices are signed out.", data: { user } });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  confirmEmail = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { email } = await this.deps.confirmEmail.execute(confirmEmailSchema.parse(req.body));
+      sendSuccess(res, { message: `Thanks! ${email} is confirmed.`, data: { email } });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  resendEmailConfirmation = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.auth) throw new UnauthorizedError();
+      const { email } = await this.deps.resendEmailConfirmation.execute({ userId: req.auth.sub });
+      sendSuccess(res, { statusCode: 202, message: `We've sent a new link to ${email}.`, data: { email } });
     } catch (error) {
       next(error);
     }
