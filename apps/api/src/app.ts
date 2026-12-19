@@ -126,6 +126,15 @@ import type { MessageRepository } from "./application/ports/message-repository.p
 import type { RecipientDirectory } from "./application/ports/recipient-directory.port.js";
 import { GetMessages, GetUnreadMessages, SendMessage, Threads } from "./application/use-cases/messages/messages.use-cases.js";
 import { MessageController } from "./presentation/controllers/message.controller.js";
+import { EmailPreferenceController } from "./presentation/controllers/email-preference.controller.js";
+import { createEmailPreferenceRoutes } from "./presentation/routes/email-preference.routes.js";
+import {
+  GetEmailPreferences,
+  ReadUnsubscribeLink,
+  Unsubscribe,
+  UpdateEmailPreferences,
+} from "./application/use-cases/account/email-preferences.use-cases.js";
+import type { EmailPreferenceRepository, UnsubscribeLinks } from "./application/ports/email-preferences.port.js";
 import { createMessageRoutes } from "./presentation/routes/message.routes.js";
 import type { EmailVerificationRepository } from "./application/ports/email-verification-repository.port.js";
 import {
@@ -174,6 +183,9 @@ export interface AppDependencies {
   scheduling: SchedulingSettings;
   photoStorage: PhotoStorage;
   uploadedPhotoRepository: UploadedPhotoRepository;
+  emailPreferenceRepository: EmailPreferenceRepository;
+  /** Signs the unsubscribe links in emails; the notifier must use the same one. */
+  unsubscribeLinks: UnsubscribeLinks;
   /** Set when photos are stored on this machine, so the API serves them at /api/photos. */
   photoDirectory?: string;
   auth: {
@@ -370,6 +382,15 @@ export function createApp(deps: AppDependencies): Express {
       }),
       requireAuth,
       sendLimit: deps.rateLimiters.messages,
+    }),
+    emailPreferenceRoutes: createEmailPreferenceRoutes({
+      controller: new EmailPreferenceController({
+        getEmailPreferences: new GetEmailPreferences(deps.emailPreferenceRepository),
+        updateEmailPreferences: new UpdateEmailPreferences(deps.emailPreferenceRepository),
+        readUnsubscribeLink: new ReadUnsubscribeLink(deps.unsubscribeLinks, deps.emailPreferenceRepository),
+        unsubscribe: new Unsubscribe(deps.unsubscribeLinks, deps.emailPreferenceRepository),
+      }),
+      requireAuth,
     }),
     uploadRoutes: createUploadRoutes({
       controller: new PhotoController({ uploadPhoto: new UploadPhoto(deps.photoStorage, deps.uploadedPhotoRepository) }),

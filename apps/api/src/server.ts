@@ -28,6 +28,8 @@ import { PrismaUploadedPhotoRepository } from "./infrastructure/repositories/pri
 import { SweepPhotos } from "./application/use-cases/photos/sweep-photos.use-case.js";
 import { SendReminders } from "./application/use-cases/reminders/send-reminders.use-case.js";
 import { PrismaReminderRepository } from "./infrastructure/repositories/prisma-reminder.repository.js";
+import { PrismaEmailPreferenceRepository } from "./infrastructure/repositories/prisma-email-preference.repository.js";
+import { HmacUnsubscribeLinks } from "./infrastructure/email/hmac-unsubscribe-links.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
@@ -90,11 +92,13 @@ if (!env.RESEND_API_KEY) {
   logger.warn(env.SMTP_URL ? "RESEND_API_KEY is not set: emails go through SMTP_URL" : "RESEND_API_KEY is not set: emails will be logged, not sent");
 }
 const recipientDirectory = new PrismaRecipientDirectory();
+const unsubscribeLinks = new HmacUnsubscribeLinks(env.JWT_SECRET);
 const notifications = new EmailNotifications(
   emailSender,
   recipientDirectory,
   { appUrl: env.APP_URL, timeZone: env.APP_TIME_ZONE },
   (err, { subject }) => logger.error({ err, subject }, "Email failed to send"),
+  unsubscribeLinks,
 );
 
 // Photos: Cloudinary or a bucket when one is configured, else a folder on this machine
@@ -163,6 +167,8 @@ const app = createApp({
   scheduling: { timeZone: env.APP_TIME_ZONE },
   photoStorage,
   uploadedPhotoRepository,
+  emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
+  unsubscribeLinks,
   photoDirectory,
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,

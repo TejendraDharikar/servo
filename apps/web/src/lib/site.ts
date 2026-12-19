@@ -27,6 +27,7 @@ export const PRIVATE_PATHS = [
   "/services/*/book",
   "/reset-password",
   "/confirm-email",
+  "/unsubscribe",
 ];
 
 /** For a page's metadata: keep it out of search results. */

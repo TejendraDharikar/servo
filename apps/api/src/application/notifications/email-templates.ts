@@ -6,6 +6,15 @@ export interface EmailSettings {
   appUrl: string;
   /** IANA time zone for job times, e.g. "Asia/Kathmandu" */
   timeZone: string;
+  /** On emails people can turn off: what kind it is, and links that turn it off. */
+  unsubscribe?: {
+    /** e.g. "new messages" */
+    what: string;
+    /** The page with an Unsubscribe button. */
+    url: string;
+    /** For mail apps' own Unsubscribe button (RFC 8058): a POST here unsubscribes at once. */
+    oneClickUrl: string;
+  };
 }
 
 export type Email = Omit<EmailMessage, "to">;
@@ -49,7 +58,11 @@ interface Layout {
 /** One simple, readable layout for every notification, as HTML and as plain text. */
 function render(settings: EmailSettings, { subject, greeting, lines, facts = [], action }: Layout): Email {
   const url = `${settings.appUrl}${action.path}`;
-  const footer = "You're getting this because of activity on your Servo account.";
+  const { unsubscribe } = settings;
+  const footer = unsubscribe
+    ? `You're getting this because you get emails about ${unsubscribe.what} on Servo.`
+    : "You're getting this because of activity on your Servo account.";
+  const settingsUrl = `${settings.appUrl}/account#emails`;
 
   const text = [
     greeting,
@@ -61,6 +74,7 @@ function render(settings: EmailSettings, { subject, greeting, lines, facts = [],
     "",
     "Servo",
     footer,
+    ...(unsubscribe ? [`Unsubscribe: ${unsubscribe.url}`, `Email settings: ${settingsUrl}`] : []),
   ].join("\n");
 
   const factRows = facts
@@ -83,14 +97,21 @@ function render(settings: EmailSettings, { subject, greeting, lines, facts = [],
           ${factRows ? `<table role="presentation" style="margin:0 0 20px;font-size:15px">${factRows}</table>` : ""}
           <a href="${escape(url)}" style="display:inline-block;background:#6041A5;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">${escape(action.label)}</a>
         </td></tr>
-        <tr><td style="padding:16px 32px 28px;border-top:1px solid #F0EDF4;font-size:13px;color:#5E5A6B">${escape(footer)}</td></tr>
+        <tr><td style="padding:16px 32px 28px;border-top:1px solid #F0EDF4;font-size:13px;color:#5E5A6B">${escape(footer)}${
+          unsubscribe
+            ? ` <a href="${escape(unsubscribe.url)}" style="color:#5E5A6B">Unsubscribe</a> · <a href="${escape(settingsUrl)}" style="color:#5E5A6B">Email settings</a>`
+            : ""
+        }</td></tr>
       </table>
     </td></tr>
   </table>
 </body>
 </html>`;
 
-  return { subject, text, html };
+  const headers = unsubscribe
+    ? { "List-Unsubscribe": `<${unsubscribe.oneClickUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
+    : undefined;
+  return { subject, text, html, ...(headers ? { headers } : {}) };
 }
 
 const hi = (name: string) => `Hi ${name.split(" ")[0]},`;

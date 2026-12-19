@@ -44,6 +44,9 @@ export type UserMinAggregateOutputType = {
   sessionVersion: number | null
   deletedAt: Date | null
   emailVerifiedAt: Date | null
+  emailMessages: boolean | null
+  emailReminders: boolean | null
+  emailReviews: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +61,9 @@ export type UserMaxAggregateOutputType = {
   sessionVersion: number | null
   deletedAt: Date | null
   emailVerifiedAt: Date | null
+  emailMessages: boolean | null
+  emailReminders: boolean | null
+  emailReviews: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +78,9 @@ export type UserCountAggregateOutputType = {
   sessionVersion: number
   deletedAt: number
   emailVerifiedAt: number
+  emailMessages: number
+  emailReminders: number
+  emailReviews: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,6 +105,9 @@ export type UserMinAggregateInputType = {
   sessionVersion?: true
   deletedAt?: true
   emailVerifiedAt?: true
+  emailMessages?: true
+  emailReminders?: true
+  emailReviews?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,6 +122,9 @@ export type UserMaxAggregateInputType = {
   sessionVersion?: true
   deletedAt?: true
   emailVerifiedAt?: true
+  emailMessages?: true
+  emailReminders?: true
+  emailReviews?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +139,9 @@ export type UserCountAggregateInputType = {
   sessionVersion?: true
   deletedAt?: true
   emailVerifiedAt?: true
+  emailMessages?: true
+  emailReminders?: true
+  emailReviews?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -225,6 +243,9 @@ export type UserGroupByOutputType = {
   sessionVersion: number
   deletedAt: Date | null
   emailVerifiedAt: Date | null
+  emailMessages: boolean
+  emailReminders: boolean
+  emailReviews: boolean
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -262,6 +283,9 @@ export type UserWhereInput = {
   sessionVersion?: Prisma.IntFilter<"User"> | number
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  emailMessages?: Prisma.BoolFilter<"User"> | boolean
+  emailReminders?: Prisma.BoolFilter<"User"> | boolean
+  emailReviews?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   provider?: Prisma.XOR<Prisma.ProviderNullableScalarRelationFilter, Prisma.ProviderWhereInput> | null
@@ -288,6 +312,9 @@ export type UserOrderByWithRelationInput = {
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailMessages?: Prisma.SortOrder
+  emailReminders?: Prisma.SortOrder
+  emailReviews?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   provider?: Prisma.ProviderOrderByWithRelationInput
@@ -317,6 +344,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessionVersion?: Prisma.IntFilter<"User"> | number
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  emailMessages?: Prisma.BoolFilter<"User"> | boolean
+  emailReminders?: Prisma.BoolFilter<"User"> | boolean
+  emailReviews?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   provider?: Prisma.XOR<Prisma.ProviderNullableScalarRelationFilter, Prisma.ProviderWhereInput> | null
@@ -343,6 +373,9 @@ export type UserOrderByWithAggregationInput = {
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailMessages?: Prisma.SortOrder
+  emailReminders?: Prisma.SortOrder
+  emailReviews?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -365,6 +398,9 @@ export type UserScalarWhereWithAggregatesInput = {
   sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  emailMessages?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  emailReminders?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  emailReviews?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -379,6 +415,9 @@ export type UserCreateInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -405,6 +444,9 @@ export type UserUncheckedCreateInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -431,6 +473,9 @@ export type UserUpdateInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -457,6 +502,9 @@ export type UserUncheckedUpdateInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -483,6 +531,9 @@ export type UserCreateManyInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -497,6 +548,9 @@ export type UserUpdateManyMutationInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -511,6 +565,9 @@ export type UserUncheckedUpdateManyInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -525,6 +582,9 @@ export type UserCountOrderByAggregateInput = {
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  emailMessages?: Prisma.SortOrder
+  emailReminders?: Prisma.SortOrder
+  emailReviews?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -543,6 +603,9 @@ export type UserMaxOrderByAggregateInput = {
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  emailMessages?: Prisma.SortOrder
+  emailReminders?: Prisma.SortOrder
+  emailReviews?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -557,6 +620,9 @@ export type UserMinOrderByAggregateInput = {
   sessionVersion?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  emailMessages?: Prisma.SortOrder
+  emailReminders?: Prisma.SortOrder
+  emailReviews?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -597,6 +663,10 @@ export type IntFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -783,6 +853,9 @@ export type UserCreateWithoutPasswordResetsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -808,6 +881,9 @@ export type UserUncheckedCreateWithoutPasswordResetsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -849,6 +925,9 @@ export type UserUpdateWithoutPasswordResetsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -874,6 +953,9 @@ export type UserUncheckedUpdateWithoutPasswordResetsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -899,6 +981,9 @@ export type UserCreateWithoutEmailVerificationsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -924,6 +1009,9 @@ export type UserUncheckedCreateWithoutEmailVerificationsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -965,6 +1053,9 @@ export type UserUpdateWithoutEmailVerificationsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -990,6 +1081,9 @@ export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1015,6 +1109,9 @@ export type UserCreateWithoutProviderInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
@@ -1040,6 +1137,9 @@ export type UserUncheckedCreateWithoutProviderInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
@@ -1081,6 +1181,9 @@ export type UserUpdateWithoutProviderInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
@@ -1106,6 +1209,9 @@ export type UserUncheckedUpdateWithoutProviderInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
@@ -1131,6 +1237,9 @@ export type UserCreateWithoutBookingsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1156,6 +1265,9 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1197,6 +1309,9 @@ export type UserUpdateWithoutBookingsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1222,6 +1337,9 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1247,6 +1365,9 @@ export type UserCreateWithoutReviewsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1272,6 +1393,9 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1313,6 +1437,9 @@ export type UserUpdateWithoutReviewsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1338,6 +1465,9 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1363,6 +1493,9 @@ export type UserCreateWithoutHostInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1388,6 +1521,9 @@ export type UserUncheckedCreateWithoutHostInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1429,6 +1565,9 @@ export type UserUpdateWithoutHostInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1454,6 +1593,9 @@ export type UserUncheckedUpdateWithoutHostInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1479,6 +1621,9 @@ export type UserCreateWithoutRentalsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1504,6 +1649,9 @@ export type UserUncheckedCreateWithoutRentalsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1545,6 +1693,9 @@ export type UserUpdateWithoutRentalsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1570,6 +1721,9 @@ export type UserUncheckedUpdateWithoutRentalsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1595,6 +1749,9 @@ export type UserCreateWithoutStayReviewsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1620,6 +1777,9 @@ export type UserUncheckedCreateWithoutStayReviewsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1661,6 +1821,9 @@ export type UserUpdateWithoutStayReviewsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1686,6 +1849,9 @@ export type UserUncheckedUpdateWithoutStayReviewsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1711,6 +1877,9 @@ export type UserCreateWithoutListingReportsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1736,6 +1905,9 @@ export type UserUncheckedCreateWithoutListingReportsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1766,6 +1938,9 @@ export type UserCreateWithoutReviewedReportsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1791,6 +1966,9 @@ export type UserUncheckedCreateWithoutReviewedReportsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -1832,6 +2010,9 @@ export type UserUpdateWithoutListingReportsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1857,6 +2038,9 @@ export type UserUncheckedUpdateWithoutListingReportsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1893,6 +2077,9 @@ export type UserUpdateWithoutReviewedReportsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -1918,6 +2105,9 @@ export type UserUncheckedUpdateWithoutReviewedReportsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -1943,6 +2133,9 @@ export type UserCreateWithoutAdminActionsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -1968,6 +2161,9 @@ export type UserUncheckedCreateWithoutAdminActionsInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -2009,6 +2205,9 @@ export type UserUpdateWithoutAdminActionsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -2034,6 +2233,9 @@ export type UserUncheckedUpdateWithoutAdminActionsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -2059,6 +2261,9 @@ export type UserCreateWithoutSentMessagesInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
@@ -2084,6 +2289,9 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   sessionVersion?: number
   deletedAt?: Date | string | null
   emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
@@ -2125,6 +2333,9 @@ export type UserUpdateWithoutSentMessagesInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
@@ -2150,6 +2361,9 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
@@ -2287,6 +2501,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessionVersion?: boolean
   deletedAt?: boolean
   emailVerifiedAt?: boolean
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   provider?: boolean | Prisma.User$providerArgs<ExtArgs>
@@ -2314,6 +2531,9 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   sessionVersion?: boolean
   deletedAt?: boolean
   emailVerifiedAt?: boolean
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -2328,6 +2548,9 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   sessionVersion?: boolean
   deletedAt?: boolean
   emailVerifiedAt?: boolean
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -2342,11 +2565,14 @@ export type UserSelectScalar = {
   sessionVersion?: boolean
   deletedAt?: boolean
   emailVerifiedAt?: boolean
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "phone" | "role" | "sessionVersion" | "deletedAt" | "emailVerifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "phone" | "role" | "sessionVersion" | "deletedAt" | "emailVerifiedAt" | "emailMessages" | "emailReminders" | "emailReviews" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   provider?: boolean | Prisma.User$providerArgs<ExtArgs>
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
@@ -2409,6 +2635,19 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * When they opened the link we emailed at sign-up. Pros and hosts need it to go public.
      */
     emailVerifiedAt: Date | null
+    /**
+     * Optional emails they get (Phase 20). Account, security, booking and stay updates always send.
+     * New messages on their bookings and stays
+     */
+    emailMessages: boolean
+    /**
+     * Day-before reminders and the one review reminder
+     */
+    emailReminders: boolean
+    /**
+     * A customer reviewed their work, or a pro replied to their review
+     */
+    emailReviews: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -2855,6 +3094,9 @@ export interface UserFieldRefs {
   readonly sessionVersion: Prisma.FieldRef<"User", 'Int'>
   readonly deletedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly emailMessages: Prisma.FieldRef<"User", 'Boolean'>
+  readonly emailReminders: Prisma.FieldRef<"User", 'Boolean'>
+  readonly emailReviews: Prisma.FieldRef<"User", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }

@@ -35,6 +35,13 @@ model User {
   deletedAt       DateTime?
   /// When they opened the link we emailed at sign-up. Pros and hosts need it to go public.
   emailVerifiedAt DateTime?
+  /// Optional emails they get (Phase 20). Account, security, booking and stay updates always send.
+  /// New messages on their bookings and stays
+  emailMessages   Boolean   @default(true)
+  /// Day-before reminders and the one review reminder
+  emailReminders  Boolean   @default(true)
+  /// A customer reviewed their work, or a pro replied to their review
+  emailReviews    Boolean   @default(true)
 
   provider           Provider?
   bookings           Booking[]
