@@ -56,7 +56,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
   the account page, or with the unsubscribe link at the bottom of each one (mail apps' own
   Unsubscribe button works too). Emails about the account, bookings and stays always arrive.
 - **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
-  job takes), working hours with breaks, time off, and incoming bookings.
+  job takes, and optionally only on some days or at some times), working hours with breaks,
+  time off, and incoming bookings.
 - **Search engines:** `sitemap.xml` (pros, rooms, categories), `robots.txt`, a title and
   description on every page, and link previews with the pro's or the room's photo.
 - **Error tracking:** unexpected errors in the API, the web server and browsers go to Sentry

@@ -108,6 +108,34 @@ describe("working hours", () => {
     expect(overlapping.body.message).toContain("8:00–12:00 and 11:00–15:00 overlap");
   });
 
+  it("can be narrowed for one service, and reset to whenever the provider works", async () => {
+    const ctx = await setUp();
+    const weekday = new Date(jobAt(3)).getUTCDay();
+    const edit = (body: object) => request(app).patch(`/api/services/${ctx.service.id}`).set("Cookie", ctx.provider.cookie).send(body);
+
+    // Only 14:00 to 18:00 on that weekday, inside the default 8:00 to 20:00.
+    const narrowed = await edit({ hours: [{ weekday, startMinute: 14 * 60, endMinute: 18 * 60 }] });
+    expect(narrowed.status, JSON.stringify(narrowed.body)).toBe(200);
+    expect(narrowed.body.data.hours).toEqual([{ weekday, startMinute: 840, endMinute: 1080 }]);
+    expect((await request(app).get(`/api/services/${ctx.service.id}`)).body.data.hours).toHaveLength(1);
+    expect((await slotsOn(ctx, day(3))).slots).toEqual([jobAt(3, 14), jobAt(3, 14, 30), jobAt(3, 15), jobAt(3, 15, 30), jobAt(3, 16)]);
+    expect((await slotsOn(ctx, day(4))).status).toBe("closed");
+    expect((await book(ctx, jobAt(3, 10))).status).toBe(400);
+
+    // The provider's own hours still apply: they stop at 16:00 that day.
+    await request(app)
+      .put("/api/providers/me/availability/hours")
+      .set("Cookie", ctx.provider.cookie)
+      .send({ hours: [{ weekday, startMinute: 9 * 60, endMinute: 16 * 60 }] })
+      .expect(200);
+    expect((await slotsOn(ctx, day(3))).slots).toEqual([jobAt(3, 14)]);
+
+    expect((await edit({ hours: [] })).status).toBe(400);
+    expect((await edit({ hours: [{ weekday, startMinute: 14 * 60, endMinute: 15 * 60 }] })).body.message).toContain("long enough");
+    expect((await edit({ hours: null })).body.data.hours).toBeNull();
+    expect((await slotsOn(ctx, day(3))).slots[0]).toBe(jobAt(3, 9));
+  });
+
   it("are validated and only for providers", async () => {
     const ctx = await setUp();
     const odd = await request(app)

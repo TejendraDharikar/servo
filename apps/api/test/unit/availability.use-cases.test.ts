@@ -40,6 +40,7 @@ class FakeServiceRepository implements ServiceRepository {
       price: 50,
       durationMinutes: 90,
       isActive: true,
+      hours: null,
       createdAt: NOW,
       updatedAt: NOW,
       ...overrides,
@@ -143,6 +144,26 @@ describe("GetServiceAvailability", () => {
     services.add({ isActive: false });
     await expect(get("2026-06-02")).rejects.toThrow(NotFoundError);
   });
+
+  it("offers a service with its own hours only when both it and the provider are available", async () => {
+    // The provider works 8:00–12:00 and 13:00–20:00 on Tuesdays (2 June 2026 is a Tuesday).
+    await availability.replaceHours("provider-1", [
+      { weekday: 2, startMinute: 8 * 60, endMinute: 12 * 60 },
+      { weekday: 2, startMinute: 13 * 60, endMinute: 20 * 60 },
+    ]);
+    // The service only runs 10:00–16:00 on Tuesdays and Wednesdays.
+    services.add({
+      hours: [
+        { weekday: 2, startMinute: 10 * 60, endMinute: 16 * 60 },
+        { weekday: 3, startMinute: 10 * 60, endMinute: 16 * 60 },
+      ],
+    });
+    const tuesday = await get("2026-06-02");
+    expect(tuesday.slots.map((s) => s.slice(11, 16))).toEqual(["10:00", "10:30", "13:00", "13:30", "14:00", "14:30"]);
+    // The provider doesn't work Wednesdays, whatever the service says; Mondays the service is off.
+    expect(await get("2026-06-03")).toMatchObject({ status: "closed", slots: [] });
+    expect(await get("2026-06-08")).toMatchObject({ status: "closed", slots: [] });
+  });
 });
 
 describe("CreateBooking", () => {
@@ -167,6 +188,12 @@ describe("CreateBooking", () => {
       { id: "t", startDate: new Date("2026-06-02T00:00:00Z"), endDate: new Date("2026-06-02T00:00:00Z"), note: null },
     ];
     await expect(book("2026-06-02T10:00:00Z")).rejects.toThrow(/away that day/);
+  });
+
+  it("refuses a time outside the service's own hours", async () => {
+    services.add({ hours: [{ weekday: 2, startMinute: 14 * 60, endMinute: 18 * 60 }] });
+    await expect(book("2026-06-02T10:00:00Z")).rejects.toThrow(/doesn't take jobs at that time/);
+    expect((await book("2026-06-02T14:00:00Z")).status).toBe(BookingStatus.PENDING);
   });
 
   it("refuses a time the provider has already given to someone", async () => {
