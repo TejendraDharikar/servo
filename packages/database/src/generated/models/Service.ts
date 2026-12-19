@@ -48,7 +48,6 @@ export type ServiceMinAggregateOutputType = {
   description: string | null
   price: runtime.Decimal | null
   durationMinutes: number | null
-  durationEstimate: string | null
   imageUrl: string | null
   isActive: boolean | null
   rating: number | null
@@ -65,7 +64,6 @@ export type ServiceMaxAggregateOutputType = {
   description: string | null
   price: runtime.Decimal | null
   durationMinutes: number | null
-  durationEstimate: string | null
   imageUrl: string | null
   isActive: boolean | null
   rating: number | null
@@ -82,7 +80,6 @@ export type ServiceCountAggregateOutputType = {
   description: number
   price: number
   durationMinutes: number
-  durationEstimate: number
   imageUrl: number
   isActive: number
   rating: number
@@ -115,7 +112,6 @@ export type ServiceMinAggregateInputType = {
   description?: true
   price?: true
   durationMinutes?: true
-  durationEstimate?: true
   imageUrl?: true
   isActive?: true
   rating?: true
@@ -132,7 +128,6 @@ export type ServiceMaxAggregateInputType = {
   description?: true
   price?: true
   durationMinutes?: true
-  durationEstimate?: true
   imageUrl?: true
   isActive?: true
   rating?: true
@@ -149,7 +144,6 @@ export type ServiceCountAggregateInputType = {
   description?: true
   price?: true
   durationMinutes?: true
-  durationEstimate?: true
   imageUrl?: true
   isActive?: true
   rating?: true
@@ -253,7 +247,6 @@ export type ServiceGroupByOutputType = {
   description: string | null
   price: runtime.Decimal
   durationMinutes: number
-  durationEstimate: string | null
   imageUrl: string | null
   isActive: boolean
   rating: number
@@ -293,7 +286,6 @@ export type ServiceWhereInput = {
   description?: Prisma.StringNullableFilter<"Service"> | string | null
   price?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
-  durationEstimate?: Prisma.StringNullableFilter<"Service"> | string | null
   imageUrl?: Prisma.StringNullableFilter<"Service"> | string | null
   isActive?: Prisma.BoolFilter<"Service"> | boolean
   rating?: Prisma.FloatFilter<"Service"> | number
@@ -313,7 +305,6 @@ export type ServiceOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
-  durationEstimate?: Prisma.SortOrderInput | Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   rating?: Prisma.SortOrder
@@ -336,7 +327,6 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Service"> | string | null
   price?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
-  durationEstimate?: Prisma.StringNullableFilter<"Service"> | string | null
   imageUrl?: Prisma.StringNullableFilter<"Service"> | string | null
   isActive?: Prisma.BoolFilter<"Service"> | boolean
   rating?: Prisma.FloatFilter<"Service"> | number
@@ -356,7 +346,6 @@ export type ServiceOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
-  durationEstimate?: Prisma.SortOrderInput | Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   rating?: Prisma.SortOrder
@@ -381,7 +370,6 @@ export type ServiceScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
   price?: Prisma.DecimalWithAggregatesFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntWithAggregatesFilter<"Service"> | number
-  durationEstimate?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Service"> | boolean
   rating?: Prisma.FloatWithAggregatesFilter<"Service"> | number
@@ -396,7 +384,6 @@ export type ServiceCreateInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -416,7 +403,6 @@ export type ServiceUncheckedCreateInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -432,7 +418,6 @@ export type ServiceUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -452,7 +437,6 @@ export type ServiceUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -470,7 +454,6 @@ export type ServiceCreateManyInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -485,7 +468,6 @@ export type ServiceUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -502,7 +484,6 @@ export type ServiceUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -529,7 +510,6 @@ export type ServiceCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
-  durationEstimate?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   rating?: Prisma.SortOrder
@@ -553,7 +533,6 @@ export type ServiceMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
-  durationEstimate?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   rating?: Prisma.SortOrder
@@ -570,7 +549,6 @@ export type ServiceMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
-  durationEstimate?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   rating?: Prisma.SortOrder
@@ -703,7 +681,6 @@ export type ServiceCreateWithoutProviderInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -721,7 +698,6 @@ export type ServiceUncheckedCreateWithoutProviderInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -768,7 +744,6 @@ export type ServiceScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Service"> | string | null
   price?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
-  durationEstimate?: Prisma.StringNullableFilter<"Service"> | string | null
   imageUrl?: Prisma.StringNullableFilter<"Service"> | string | null
   isActive?: Prisma.BoolFilter<"Service"> | boolean
   rating?: Prisma.FloatFilter<"Service"> | number
@@ -783,7 +758,6 @@ export type ServiceCreateWithoutCategoryInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -801,7 +775,6 @@ export type ServiceUncheckedCreateWithoutCategoryInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -843,7 +816,6 @@ export type ServiceCreateWithoutBookingsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -862,7 +834,6 @@ export type ServiceUncheckedCreateWithoutBookingsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -893,7 +864,6 @@ export type ServiceUpdateWithoutBookingsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -912,7 +882,6 @@ export type ServiceUncheckedUpdateWithoutBookingsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -928,7 +897,6 @@ export type ServiceCreateManyProviderInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -943,7 +911,6 @@ export type ServiceUpdateWithoutProviderInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -961,7 +928,6 @@ export type ServiceUncheckedUpdateWithoutProviderInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -978,7 +944,6 @@ export type ServiceUncheckedUpdateManyWithoutProviderInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -994,7 +959,6 @@ export type ServiceCreateManyCategoryInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: number
-  durationEstimate?: string | null
   imageUrl?: string | null
   isActive?: boolean
   rating?: number
@@ -1009,7 +973,6 @@ export type ServiceUpdateWithoutCategoryInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1027,7 +990,6 @@ export type ServiceUncheckedUpdateWithoutCategoryInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1044,7 +1006,6 @@ export type ServiceUncheckedUpdateManyWithoutCategoryInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  durationEstimate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1092,7 +1053,6 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   description?: boolean
   price?: boolean
   durationMinutes?: boolean
-  durationEstimate?: boolean
   imageUrl?: boolean
   isActive?: boolean
   rating?: boolean
@@ -1113,7 +1073,6 @@ export type ServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   description?: boolean
   price?: boolean
   durationMinutes?: boolean
-  durationEstimate?: boolean
   imageUrl?: boolean
   isActive?: boolean
   rating?: boolean
@@ -1132,7 +1091,6 @@ export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   description?: boolean
   price?: boolean
   durationMinutes?: boolean
-  durationEstimate?: boolean
   imageUrl?: boolean
   isActive?: boolean
   rating?: boolean
@@ -1151,7 +1109,6 @@ export type ServiceSelectScalar = {
   description?: boolean
   price?: boolean
   durationMinutes?: boolean
-  durationEstimate?: boolean
   imageUrl?: boolean
   isActive?: boolean
   rating?: boolean
@@ -1160,7 +1117,7 @@ export type ServiceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "categoryId" | "name" | "description" | "price" | "durationMinutes" | "durationEstimate" | "imageUrl" | "isActive" | "rating" | "reviewsCount" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
+export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "categoryId" | "name" | "description" | "price" | "durationMinutes" | "imageUrl" | "isActive" | "rating" | "reviewsCount" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
 export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1194,11 +1151,6 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * How long a job takes; a booking blocks this much of the provider's time
      */
     durationMinutes: number
-    /**
-     * Replaced by durationMinutes and no longer read. Kept so the API version still running
-     * during a deploy doesn't break; drop it in a later migration.
-     */
-    durationEstimate: string | null
     imageUrl: string | null
     isActive: boolean
     rating: number
@@ -1638,7 +1590,6 @@ export interface ServiceFieldRefs {
   readonly description: Prisma.FieldRef<"Service", 'String'>
   readonly price: Prisma.FieldRef<"Service", 'Decimal'>
   readonly durationMinutes: Prisma.FieldRef<"Service", 'Int'>
-  readonly durationEstimate: Prisma.FieldRef<"Service", 'String'>
   readonly imageUrl: Prisma.FieldRef<"Service", 'String'>
   readonly isActive: Prisma.FieldRef<"Service", 'Boolean'>
   readonly rating: Prisma.FieldRef<"Service", 'Float'>

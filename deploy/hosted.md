@@ -132,12 +132,17 @@ and logs a warning at start-up, and they disappear at the next deploy.
 Uploads are signed with the secret on the API, so browsers never see it and nobody can upload
 to the account without going through Servo's checks.
 
+Once an hour the API also deletes photos nobody has used for a day (never saved, replaced, or
+left by a deleted service or room), with the same key. The log says "Photo sweep done" when it
+deleted something, and warns if Cloudinary refused.
+
 **Moving to Cloudflare R2 later:** create a bucket with a public custom domain and an
 **Object Read & Write** token, then set `S3_BUCKET`, `S3_ENDPOINT`
 (`https://<account id>.r2.cloudflarestorage.com`), `S3_ACCESS_KEY_ID`,
 `S3_SECRET_ACCESS_KEY` and `PHOTO_PUBLIC_URL` (the bucket's domain), and remove
 `CLOUDINARY_URL`; the API refuses to start with both. Photos uploaded before keep their
-Cloudinary addresses and still load.
+Cloudinary addresses and still load, but unused ones are no longer deleted from Cloudinary.
+The token must allow deletes (Object Read & Write does), for the hourly photo sweep.
 
 The browser shrinks photos to at most 1600 px and re-encodes them, which also removes
 metadata such as location. The API accepts only JPEG, PNG and WebP up to 5 MB, and checks

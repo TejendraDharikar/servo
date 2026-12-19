@@ -27,6 +27,7 @@ import { PrismaAccountRepository } from "../../src/infrastructure/repositories/p
 import { PrismaPasswordResetRepository } from "../../src/infrastructure/repositories/prisma-password-reset.repository.js";
 import { PrismaEmailVerificationRepository } from "../../src/infrastructure/repositories/prisma-email-verification.repository.js";
 import { PrismaMessageRepository } from "../../src/infrastructure/repositories/prisma-message.repository.js";
+import { PrismaUploadedPhotoRepository } from "../../src/infrastructure/repositories/prisma-uploaded-photo.repository.js";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
 import { EmailNotifications } from "../../src/application/notifications/notifier.js";
@@ -77,6 +78,7 @@ export function buildApp(
     // UTC, so the default hours (8:00 to 20:00) are easy to aim at with jobAt().
     scheduling: { timeZone: "UTC" },
     photoStorage: new MemoryPhotoStorage(),
+    uploadedPhotoRepository: new PrismaUploadedPhotoRepository(),
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",
     trustProxy: options.trustProxy ?? 0,

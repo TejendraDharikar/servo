@@ -163,9 +163,9 @@ model Service {
   price            Decimal @db.Decimal(10, 2)
   /// How long a job takes; a booking blocks this much of the provider's time
   durationMinutes  Int     @default(120)
-  /// Replaced by durationMinutes and no longer read. Kept so the API version still running
-  /// during a deploy doesn't break; drop it in a later migration.
-  durationEstimate String?
+  // The table still has an unused "durationEstimate" column (replaced by durationMinutes).
+  // It's off the schema so no API reads it any more; the next migration made from this
+  // schema drops it, once no running API version still expects it.
   imageUrl         String?
   isActive         Boolean @default(true)
 
@@ -518,4 +518,20 @@ model Message {
   @@index([bookingId, createdAt])
   @@index([rentalId, createdAt])
   @@index([senderId, readAt])
+}
+
+/// A photo someone uploaded, so photos nobody uses can be deleted from storage. A photo is
+/// in use while a pro's avatar, a service or a room has its address. The photo sweep marks
+/// the rest unused and deletes them once they've been unused for a day.
+model UploadedPhoto {
+  id          String    @id @default(uuid())
+  /// The name it's stored under, e.g. "<uuid>.webp".
+  name        String    @unique
+  /// The public address the API handed out.
+  url         String    @unique
+  /// When it was last found unused (from the upload until it's saved somewhere); null while in use.
+  unusedSince DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([unusedSince])
 }
