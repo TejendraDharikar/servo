@@ -1,4 +1,5 @@
-import type { BookingAction, BookingDto, RentalAction } from "@servo/contracts";
+import { EMAIL_TOPIC_INFO, type BookingAction, type BookingDto, type EmailTopic, type RentalAction } from "@servo/contracts";
+import type { UnsubscribeLinks } from "../ports/email-preferences.port.js";
 import type { EmailSender } from "../ports/email-sender.port.js";
 import type { Recipient, RecipientDirectory } from "../ports/recipient-directory.port.js";
 import type { RentalView } from "../ports/rental-query.port.js";
@@ -100,6 +101,7 @@ export class EmailNotifications implements Notifications {
     private readonly directory: RecipientDirectory,
     private readonly settings: EmailSettings,
     private readonly onError: (error: unknown, context: { subject: string }) => void,
+    private readonly unsubscribeLinks: UnsubscribeLinks,
   ) {}
 
   /** Resolves once every email started so far has been sent or has failed. */
@@ -107,12 +109,33 @@ export class EmailNotifications implements Notifications {
     while (this.pending.size > 0) await Promise.allSettled([...this.pending]);
   }
 
-  private dispatch(find: () => Promise<Recipient | null>, build: (recipient: Recipient) => Email): void {
+  private withUnsubscribe(recipient: Recipient, topic: EmailTopic): EmailSettings {
+    const token = encodeURIComponent(this.unsubscribeLinks.token(recipient.userId, topic));
+    return {
+      ...this.settings,
+      unsubscribe: {
+        what: EMAIL_TOPIC_INFO[topic].label.toLowerCase(),
+        url: `${this.settings.appUrl}/unsubscribe?token=${token}`,
+        oneClickUrl: `${this.settings.appUrl}/unsubscribe/one-click?token=${token}`,
+      },
+    };
+  }
+
+  /**
+   * Sends one email in the background. `topic` marks the kinds people can turn off: those are
+   * skipped for people who did, and carry an unsubscribe link (in the footer and as headers).
+   */
+  private dispatch(
+    find: () => Promise<Recipient | null>,
+    build: (recipient: Recipient, settings: EmailSettings) => Email,
+    topic?: EmailTopic,
+  ): void {
     let subject = "";
     const job = (async () => {
       const recipient = await find();
       if (!recipient) return;
-      const email = build(recipient);
+      if (topic && !recipient.emailPreferences[topic]) return;
+      const email = build(recipient, topic ? this.withUnsubscribe(recipient, topic) : this.settings);
       subject = email.subject;
       await this.sender.send({ to: recipient.email, ...email });
     })()
@@ -125,7 +148,7 @@ export class EmailNotifications implements Notifications {
     const facts = bookingFacts(booking);
     this.dispatch(
       () => this.directory.provider(booking.provider.id),
-      (to) => bookingEmails.requested(facts, to.name, this.settings),
+      (to, s) => bookingEmails.requested(facts, to.name, s),
     );
   }
 
@@ -135,15 +158,15 @@ export class EmailNotifications implements Notifications {
     const provider = () => this.directory.provider(booking.provider.id);
     switch (action) {
       case "accept":
-        return this.dispatch(customer, (to) => bookingEmails.accepted(facts, to.name, this.settings));
+        return this.dispatch(customer, (to, s) => bookingEmails.accepted(facts, to.name, s));
       case "reject":
-        return this.dispatch(customer, (to) => bookingEmails.rejected(facts, to.name, this.settings));
+        return this.dispatch(customer, (to, s) => bookingEmails.rejected(facts, to.name, s));
       case "complete":
-        return this.dispatch(customer, (to) => bookingEmails.completed(facts, to.name, this.settings));
+        return this.dispatch(customer, (to, s) => bookingEmails.completed(facts, to.name, s));
       case "cancel":
         return by === "customer"
-          ? this.dispatch(provider, (to) => bookingEmails.cancelled(facts, to.name, facts.customerName, this.settings))
-          : this.dispatch(customer, (to) => bookingEmails.cancelled(facts, to.name, facts.providerName, this.settings));
+          ? this.dispatch(provider, (to, s) => bookingEmails.cancelled(facts, to.name, facts.customerName, s))
+          : this.dispatch(customer, (to, s) => bookingEmails.cancelled(facts, to.name, facts.providerName, s));
       case "start":
         return; // they're together when it starts
     }
@@ -153,7 +176,8 @@ export class EmailNotifications implements Notifications {
     const facts = bookingFacts(booking);
     this.dispatch(
       () => this.directory.provider(booking.provider.id),
-      (to) => bookingEmails.reviewed(facts, review, to.name, this.settings),
+      (to, s) => bookingEmails.reviewed(facts, review, to.name, s),
+      "reviews",
     );
   }
 
@@ -161,7 +185,8 @@ export class EmailNotifications implements Notifications {
     const facts = bookingFacts(booking);
     this.dispatch(
       () => this.directory.user(booking.customer.id),
-      (to) => bookingEmails.replied(facts, reply, to.name, this.settings),
+      (to, s) => bookingEmails.replied(facts, reply, to.name, s),
+      "reviews",
     );
   }
 
@@ -169,7 +194,7 @@ export class EmailNotifications implements Notifications {
     const facts = stayFacts(stay);
     this.dispatch(
       () => this.directory.host(stay.host.id),
-      (to) => stayEmails.requested(facts, to.name, stay.message, this.settings),
+      (to, s) => stayEmails.requested(facts, to.name, stay.message, s),
     );
   }
 
@@ -179,15 +204,15 @@ export class EmailNotifications implements Notifications {
     const host = () => this.directory.host(stay.host.id);
     switch (action) {
       case "accept":
-        return this.dispatch(renter, (to) => stayEmails.accepted(facts, to.name, this.settings));
+        return this.dispatch(renter, (to, s) => stayEmails.accepted(facts, to.name, s));
       case "decline":
-        return this.dispatch(renter, (to) => stayEmails.declined(facts, to.name, this.settings));
+        return this.dispatch(renter, (to, s) => stayEmails.declined(facts, to.name, s));
       case "end":
-        return this.dispatch(renter, (to) => stayEmails.ended(facts, to.name, this.settings));
+        return this.dispatch(renter, (to, s) => stayEmails.ended(facts, to.name, s));
       case "cancel":
         return by === "renter"
-          ? this.dispatch(host, (to) => stayEmails.cancelled(facts, to.name, facts.renterName, this.settings))
-          : this.dispatch(renter, (to) => stayEmails.cancelled(facts, to.name, facts.hostName, this.settings));
+          ? this.dispatch(host, (to, s) => stayEmails.cancelled(facts, to.name, facts.renterName, s))
+          : this.dispatch(renter, (to, s) => stayEmails.cancelled(facts, to.name, facts.hostName, s));
       case "start":
         return; // the host does this when the renter moves in
     }
@@ -196,28 +221,28 @@ export class EmailNotifications implements Notifications {
   roomTakenDown({ hostUserId, title, reason }: { hostUserId: string; title: string; reason: string }): void {
     this.dispatch(
       () => this.directory.user(hostUserId),
-      (to) => moderationEmails.roomTakenDown({ title }, reason, to.name, this.settings),
+      (to, s) => moderationEmails.roomTakenDown({ title }, reason, to.name, s),
     );
   }
 
   hostingSuspended({ hostUserId, reason }: { hostUserId: string; reason: string }): void {
     this.dispatch(
       () => this.directory.user(hostUserId),
-      (to) => moderationEmails.hostingSuspended(reason, to.name, this.settings),
+      (to, s) => moderationEmails.hostingSuspended(reason, to.name, s),
     );
   }
 
   passwordReset({ userId, token, minutes }: { userId: string; token: string; minutes: number }): void {
     this.dispatch(
       () => this.directory.user(userId),
-      (to) => accountEmails.passwordReset(token, minutes, to.name, this.settings),
+      (to, s) => accountEmails.passwordReset(token, minutes, to.name, s),
     );
   }
 
   emailConfirmation({ userId, token, hours }: { userId: string; token: string; hours: number }): void {
     this.dispatch(
       () => this.directory.user(userId),
-      (to) => accountEmails.confirmEmail(token, hours, to.name, this.settings),
+      (to, s) => accountEmails.confirmEmail(token, hours, to.name, s),
     );
   }
 
@@ -228,18 +253,20 @@ export class EmailNotifications implements Notifications {
         : "providerId" in to
           ? () => this.directory.provider(to.providerId)
           : () => this.directory.host(to.hostId);
-    this.dispatch(find, (recipient) => messageEmails.received(message, recipient.name, this.settings));
+    this.dispatch(find, (recipient, s) => messageEmails.received(message, recipient.name, s), "messages");
   }
 
   jobReminder(booking: BookingInfo): void {
     const facts = bookingFacts(booking);
     this.dispatch(
       () => this.directory.user(booking.customer.id),
-      (to) => bookingEmails.reminderForCustomer(facts, to.name, this.settings),
+      (to, s) => bookingEmails.reminderForCustomer(facts, to.name, s),
+      "reminders",
     );
     this.dispatch(
       () => this.directory.provider(booking.provider.id),
-      (to) => bookingEmails.reminderForProvider(facts, to.name, this.settings),
+      (to, s) => bookingEmails.reminderForProvider(facts, to.name, s),
+      "reminders",
     );
   }
 
@@ -247,11 +274,13 @@ export class EmailNotifications implements Notifications {
     const facts = stayFacts(stay);
     this.dispatch(
       () => this.directory.user(stay.renter.id),
-      (to) => stayEmails.moveInForRenter(facts, to.name, this.settings),
+      (to, s) => stayEmails.moveInForRenter(facts, to.name, s),
+      "reminders",
     );
     this.dispatch(
       () => this.directory.host(stay.host.id),
-      (to) => stayEmails.moveInForHost(facts, to.name, this.settings),
+      (to, s) => stayEmails.moveInForHost(facts, to.name, s),
+      "reminders",
     );
   }
 
@@ -259,7 +288,8 @@ export class EmailNotifications implements Notifications {
     const facts = bookingFacts(booking);
     this.dispatch(
       () => this.directory.user(booking.customer.id),
-      (to) => bookingEmails.reviewNudge(facts, to.name, this.settings),
+      (to, s) => bookingEmails.reviewNudge(facts, to.name, s),
+      "reminders",
     );
   }
 
@@ -268,13 +298,15 @@ export class EmailNotifications implements Notifications {
     if (to.renter) {
       this.dispatch(
         () => this.directory.user(stay.renter.id),
-        (r) => stayEmails.reviewNudge(facts, facts.hostName, deadline, r.name, this.settings),
+        (r, s) => stayEmails.reviewNudge(facts, facts.hostName, deadline, r.name, s),
+        "reminders",
       );
     }
     if (to.host) {
       this.dispatch(
         () => this.directory.host(stay.host.id),
-        (h) => stayEmails.reviewNudge(facts, facts.renterName, deadline, h.name, this.settings),
+        (h, s) => stayEmails.reviewNudge(facts, facts.renterName, deadline, h.name, s),
+        "reminders",
       );
     }
   }

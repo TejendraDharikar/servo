@@ -1,10 +1,35 @@
 import { prisma } from "@servo/database";
 import type { Recipient, RecipientDirectory } from "../../application/ports/recipient-directory.port.js";
 
-const RECIPIENT = { name: true, email: true, deletedAt: true } as const;
+const RECIPIENT = {
+  id: true,
+  name: true,
+  email: true,
+  deletedAt: true,
+  emailMessages: true,
+  emailReminders: true,
+  emailReviews: true,
+} as const;
 
-const live = (user: { name: string; email: string; deletedAt: Date | null } | null | undefined): Recipient | null =>
-  user && !user.deletedAt ? { name: user.name, email: user.email } : null;
+type Row = {
+  id: string;
+  name: string;
+  email: string;
+  deletedAt: Date | null;
+  emailMessages: boolean;
+  emailReminders: boolean;
+  emailReviews: boolean;
+};
+
+const live = (user: Row | null | undefined): Recipient | null =>
+  user && !user.deletedAt
+    ? {
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        emailPreferences: { messages: user.emailMessages, reminders: user.emailReminders, reviews: user.emailReviews },
+      }
+    : null;
 
 export class PrismaRecipientDirectory implements RecipientDirectory {
   async user(userId: string): Promise<Recipient | null> {

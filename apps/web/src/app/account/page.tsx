@@ -2,11 +2,12 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, KeyRound, Trash2, UserRound } from "lucide-react";
-import type { AuthUser } from "@servo/contracts";
+import { CheckCircle2, KeyRound, Mail, Trash2, UserRound } from "lucide-react";
+import { EMAIL_TOPICS, EMAIL_TOPIC_INFO, type AuthUser } from "@servo/contracts";
 import { FormField } from "@/components/auth/form-field";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { useChangePassword, useDeleteAccount, useUpdateAccount } from "@/hooks/use-auth";
+import { useEmailPreferences, useUpdateEmailPreferences } from "@/hooks/use-email-preferences";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { formatMonthYear } from "@/lib/format";
 
@@ -33,6 +34,7 @@ function Account() {
         </p>
       </div>
       <ProfileSection user={user} />
+      <EmailsSection />
       <PasswordSection />
       <DeleteSection isAdmin={user.role === "ADMIN"} />
     </div>
@@ -40,12 +42,14 @@ function Account() {
 }
 
 function Section({
+  id,
   icon: Icon,
   title,
   description,
   tone = "default",
   children,
 }: {
+  id?: string;
   icon: React.ComponentType<{ className?: string }>;
   title: string;
   description: React.ReactNode;
@@ -54,6 +58,7 @@ function Section({
 }) {
   return (
     <section
+      id={id}
       className={`rounded-2xl border bg-white p-6 shadow-xs sm:p-8 ${tone === "danger" ? "border-red-200" : "border-zinc-200/80"}`}
     >
       <h2 className="flex items-center gap-2 text-xl">
@@ -129,6 +134,54 @@ function ProfileSection({ user }: { user: AuthUser }) {
         </div>
         {update.isError && <ErrorText>{update.error.message}</ErrorText>}
       </form>
+    </Section>
+  );
+}
+
+/** Optional emails, each saved as soon as it's switched. */
+function EmailsSection() {
+  const preferences = useEmailPreferences();
+  const update = useUpdateEmailPreferences();
+
+  return (
+    <Section
+      id="emails"
+      icon={Mail}
+      title="Emails"
+      description="Choose which optional emails you get. Emails about your account, password, bookings and stays always arrive."
+    >
+      {preferences.isError ? (
+        <ErrorText>{preferences.error.message}</ErrorText>
+      ) : !preferences.data ? (
+        <p className="text-sm text-brand-muted">Loading…</p>
+      ) : (
+        <ul className="divide-y divide-zinc-100">
+          {EMAIL_TOPICS.map((topic) => {
+            const on = update.isPending && update.variables?.[topic] !== undefined ? update.variables[topic]! : preferences.data[topic];
+            return (
+              <li key={topic} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                <label htmlFor={`email-${topic}`} className="cursor-pointer">
+                  <span className="block text-sm font-semibold">{EMAIL_TOPIC_INFO[topic].label}</span>
+                  <span className="block text-sm text-brand-muted">{EMAIL_TOPIC_INFO[topic].description}</span>
+                </label>
+                <input
+                  id={`email-${topic}`}
+                  type="checkbox"
+                  role="switch"
+                  aria-checked={on}
+                  checked={on}
+                  disabled={update.isPending}
+                  onChange={(e) => update.mutate({ [topic]: e.target.checked })}
+                  className="mt-1 h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-zinc-300 transition-colors before:block before:h-4 before:w-4 before:translate-x-0.5 before:rounded-full before:bg-white before:shadow before:transition-transform checked:bg-brand-primary checked:before:translate-x-[18px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:opacity-60"
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className="mt-3 min-h-5">
+        {update.isError ? <ErrorText>{update.error.message}</ErrorText> : update.isSuccess && <Saved>Saved</Saved>}
+      </div>
     </Section>
   );
 }
