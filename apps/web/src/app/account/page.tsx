@@ -2,12 +2,14 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, KeyRound, Mail, Trash2, UserRound } from "lucide-react";
+import { CalendarDays, CheckCircle2, Copy, KeyRound, Mail, Trash2, UserRound } from "lucide-react";
 import { EMAIL_TOPICS, EMAIL_TOPIC_INFO, type AuthUser } from "@servo/contracts";
 import { FormField } from "@/components/auth/form-field";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { useChangePassword, useDeleteAccount, useUpdateAccount } from "@/hooks/use-auth";
 import { useEmailPreferences, useUpdateEmailPreferences } from "@/hooks/use-email-preferences";
+import { useCalendarFeed, useChangeCalendarFeed } from "@/hooks/use-calendar-feed";
+import { publicApiUrl } from "@/lib/api-client";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { formatMonthYear } from "@/lib/format";
 
@@ -35,6 +37,7 @@ function Account() {
       </div>
       <ProfileSection user={user} />
       <EmailsSection />
+      <CalendarSection />
       <PasswordSection />
       <DeleteSection isAdmin={user.role === "ADMIN"} />
     </div>
@@ -181,6 +184,120 @@ function EmailsSection() {
       )}
       <div className="mt-3 min-h-5">
         {update.isError ? <ErrorText>{update.error.message}</ErrorText> : update.isSuccess && <Saved>Saved</Saved>}
+      </div>
+    </Section>
+  );
+}
+
+const secondary =
+  "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-zinc-50 disabled:opacity-60";
+
+/** A private feed of the person's accepted jobs and stays, for calendar apps to subscribe to. */
+function CalendarSection() {
+  const feed = useCalendarFeed();
+  const change = useChangeCalendarFeed();
+  const [copied, setCopied] = useState(false);
+  const token = feed.data?.token ?? null;
+  // Calendar apps need the full address. Only built in the browser, once the link has loaded.
+  const url = token && typeof window !== "undefined" ? publicApiUrl(`/calendar/feed/${token}.ics`, window.location.origin) : null;
+  const webcal = url?.replace(/^https?:/, "webcal:");
+
+  const act = (action: "on" | "reset" | "off") => {
+    setCopied(false);
+    change.mutate({ action });
+  };
+
+  return (
+    <Section
+      id="calendar"
+      icon={CalendarDays}
+      title="Calendar"
+      description="See your accepted jobs and stays in Google Calendar, Apple Calendar or Outlook. They update by themselves, usually within a few hours."
+    >
+      {feed.isError ? (
+        <ErrorText>{feed.error.message}</ErrorText>
+      ) : !feed.data ? (
+        <p className="text-sm text-brand-muted">Loading…</p>
+      ) : !url ? (
+        <button id="calendar-feed-on" type="button" onClick={() => act("on")} disabled={change.isPending} className={primary}>
+          {change.isPending ? "Turning on…" : "Get a calendar link"}
+        </button>
+      ) : (
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="calendar-feed-url" className="mb-1.5 block text-sm font-semibold">
+              Your private calendar link
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="calendar-feed-url"
+                readOnly
+                value={url}
+                onFocus={(e) => e.target.select()}
+                className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 font-mono text-xs"
+              />
+              <button
+                type="button"
+                className={secondary}
+                onClick={() => void navigator.clipboard?.writeText(url).then(() => setCopied(true), () => setCopied(false))}
+              >
+                <Copy className="h-4 w-4" /> {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-brand-muted">
+              Anyone with this link can see the times and addresses on it, so keep it to yourself. If it gets out, get a new
+              one: the old link stops working.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <a
+              href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal!)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={secondary}
+            >
+              Add to Google Calendar
+            </a>
+            <a href={webcal} className={secondary}>
+              Add to Apple Calendar or Outlook
+            </a>
+          </div>
+          <div className="flex flex-wrap gap-4 border-t border-zinc-100 pt-4 text-sm">
+            <button
+              id="calendar-feed-reset"
+              type="button"
+              onClick={() => act("reset")}
+              disabled={change.isPending}
+              className="font-semibold text-brand-primary hover:underline disabled:opacity-60"
+            >
+              Get a new link
+            </button>
+            <button
+              id="calendar-feed-off"
+              type="button"
+              onClick={() => act("off")}
+              disabled={change.isPending}
+              className="font-semibold text-red-700 hover:underline disabled:opacity-60"
+            >
+              Turn off
+            </button>
+          </div>
+        </div>
+      )}
+      <div className="mt-3 min-h-5">
+        {change.isError ? (
+          <ErrorText>{change.error.message}</ErrorText>
+        ) : (
+          change.isSuccess && (
+            <Saved>
+              {change.variables?.action === "off"
+                ? "Turned off. Calendars that used the link stop updating."
+                : change.variables?.action === "reset"
+                  ? "New link ready. Calendars using the old one stop updating."
+                  : "Your link is ready."}
+            </Saved>
+          )
+        )}
       </div>
     </Section>
   );

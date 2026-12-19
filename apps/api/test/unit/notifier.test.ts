@@ -21,6 +21,7 @@ const directory: RecipientDirectory = {
 const booking: BookingInfo = {
   id: "b1",
   scheduledAt: "2026-12-20T09:30:00.000Z",
+  durationMinutes: 90,
   address: "12 Harbor Lane",
   price: 49.5,
   service: { id: "s1", name: "Window <washing>", imageUrl: null, category: { id: "c1", name: "Cleaning", slug: "cleaning" } },
@@ -74,6 +75,32 @@ describe("EmailNotifications", () => {
     expect(sent[1].text).not.toContain('""');
     expect(sent[2].subject).toBe("Pat Provider replied to your review");
     expect(sent[2].html).toContain("Thanks &lt;3");
+  });
+
+  it("attaches the job as a calendar file when the pro accepts", async () => {
+    const { sent, sender } = memory();
+    const { notifications } = setup(sender);
+    notifications.bookingChanged(booking, "accept", "provider");
+    await notifications.idle();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toBe("cam@example.com");
+    const [file] = sent[0].attachments ?? [];
+    expect(file.filename).toBe("servo-booking.ics");
+    expect(file.contentType).toContain("text/calendar");
+    expect(file.content).toContain("DTSTART:20261220T093000Z");
+    expect(file.content).toContain("DTEND:20261220T110000Z");
+    expect(file.content).toContain("SUMMARY:Window <washing> with Pat Provider");
+    expect(file.content).toContain("LOCATION:12 Harbor Lane");
+    expect(sent[0].text).toContain("calendar file attached");
+  });
+
+  it("sends no calendar file with other booking emails", async () => {
+    const { sent, sender } = memory();
+    const { notifications } = setup(sender);
+    notifications.bookingRequested(booking);
+    notifications.bookingChanged(booking, "reject", "provider");
+    await notifications.idle();
+    expect(sent.every((m) => !m.attachments)).toBe(true);
   });
 
   it("emails whoever didn't cancel", async () => {

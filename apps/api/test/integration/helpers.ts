@@ -31,9 +31,14 @@ import { PrismaUploadedPhotoRepository } from "../../src/infrastructure/reposito
 import { PrismaEmailPreferenceRepository } from "../../src/infrastructure/repositories/prisma-email-preference.repository.js";
 import { PrismaSavedRepository } from "../../src/infrastructure/repositories/prisma-saved.repository.js";
 import { HmacUnsubscribeLinks } from "../../src/infrastructure/email/hmac-unsubscribe-links.js";
+import { HmacCalendarFeedLinks } from "../../src/infrastructure/email/hmac-calendar-feed-links.js";
+import { PrismaCalendarFeedRepository } from "../../src/infrastructure/repositories/prisma-calendar-feed.repository.js";
 
 /** Signs unsubscribe links in tests; the app and the mailing notifier share it. */
 export const unsubscribeLinks = new HmacUnsubscribeLinks("test-secret");
+/** Signs calendar feed links in tests. */
+export const calendarFeedLinks = new HmacCalendarFeedLinks("test-secret");
+export const TEST_APP_URL = "https://servo.test";
 import { JwtTokenService } from "../../src/infrastructure/security/jwt-token-service.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/bcrypt-password-hasher.js";
 import { EmailNotifications } from "../../src/application/notifications/notifier.js";
@@ -87,6 +92,9 @@ export function buildApp(
     uploadedPhotoRepository: new PrismaUploadedPhotoRepository(),
     emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
     savedRepository: new PrismaSavedRepository(),
+    calendarFeedRepository: new PrismaCalendarFeedRepository(),
+    calendarFeedLinks,
+    appUrl: TEST_APP_URL,
     unsubscribeLinks,
     auth: { cookieName: COOKIE, cookieMaxAgeMs: 3_600_000, secureCookies: false },
     corsOrigin: "http://localhost:3000",

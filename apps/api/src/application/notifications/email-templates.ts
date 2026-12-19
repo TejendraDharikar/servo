@@ -147,7 +147,10 @@ export const bookingEmails = {
     render(s, {
       subject: `${b.providerName} accepted your booking`,
       greeting: hi(to),
-      lines: [`Good news: ${b.providerName} accepted your booking and may contact you to confirm the details.`],
+      lines: [
+        `Good news: ${b.providerName} accepted your booking and may contact you to confirm the details.`,
+        "Open the calendar file attached to this email to add the job to your calendar.",
+      ],
       facts: bookingFacts(b, s),
       action: { label: "See your booking", path: `/bookings/${b.id}` },
     }),
@@ -269,6 +272,7 @@ export const stayEmails = {
       lines: [
         `${r.hostName} accepted your stay. You can now see the address and each other's phone number.`,
         "Before you pay a deposit, put the stay in writing: Servo has an agreement summary you can print.",
+        "Open the calendar file attached to this email to add the stay to your calendar.",
       ],
       facts: stayFacts(r),
       action: { label: "See your stay", path: `/stays/${r.id}` },
