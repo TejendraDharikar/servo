@@ -104,7 +104,8 @@ const sections: LegalSection[] = [
           accepts, declines, cancels or finishes one, when someone sends you a message, when a customer reviews
           your work or a pro replies to your review, and if Servo&apos;s team takes down your room or suspends
           your hosting. We also send reminders: the day before a job or move-in, and once, a few days after a
-          job or stay, if you haven&apos;t reviewed it yet. When you sign up, we
+          job or stay, if you haven&apos;t reviewed it yet. You can turn messages, reminders, and reviews and
+          replies off in your account settings or from the link in each of those emails. When you sign up, we
           email a link to confirm your address; when you ask to reset your password, we email a link that works
           once, for an hour. For both we keep only a scrambled copy of the link&apos;s code.
           We don&apos;t send newsletters or marketing.
@@ -180,7 +181,9 @@ const sections: LegalSection[] = [
           <Link href="/account" className="font-semibold text-brand-primary hover:underline">
             account settings
           </Link>{" "}
-          you can change your name, phone number and password, and delete your account. Pros can edit their
+          you can change your name, phone number and password, choose which optional emails you get (new
+          messages, reminders, and reviews and replies), and delete your account. Each optional email also has
+          an unsubscribe link. Pros can edit their
           profile and services, and hosts their profile and rooms; hosts can hide or delete rooms too. You can
           also ask us to:
         </p>

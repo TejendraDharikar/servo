@@ -377,12 +377,26 @@ one person keeps one history across services and rooms. **Both monthly and night
   one statement, so it goes out once even with several API instances
 - ✅ The old `Service.durationEstimate` column is dropped (migration `20261219230000_reminders`)
 
+## Phase 20 — Email preferences ✅
+
+- ✅ Three kinds of email can be turned off: new messages, reminders, and reviews and replies.
+  The account page has a switch for each (`/account#emails`); emails about the account,
+  password, bookings and stays always send
+- ✅ Each of those emails says why it was sent and ends with "Unsubscribe" and "Email settings"
+  links. The unsubscribe link works without signing in, asks before unsubscribing (so mail
+  scanners that open links can't), and can be undone
+- ✅ One-click unsubscribe for mail apps (`List-Unsubscribe` and `List-Unsubscribe-Post`
+  headers, RFC 8058): their button posts to `/unsubscribe/one-click`
+- ✅ Links are signed per account and kind of email (HMAC from `JWT_SECRET`), so a link can't be
+  changed to unsubscribe someone else. Changing `JWT_SECRET` stops old links working; the
+  account page still does
+- ✅ Migration `20261220090000_email_preferences`: three columns on `User`, on by default
+- ✅ Smoke test: the unsubscribe link, undo, the one-click post and the account switches
+
 ## Next phases (planned)
 
 - **Phase 18 — Room photo gallery:** up to 8 photos per room, a cover photo, reordering, and a
   swipeable gallery on the room page
-- **Phase 20 — Email preferences:** turn off kinds of emails (messages, reminders, review
-  replies) and an unsubscribe link in each; account and security emails always send
 - **Phase 21 — Saved pros and rooms:** a heart on pros and rooms, and a "Saved" page
 - **Phase 22 — Working hours per service:** a pro can offer some services only on certain days
   or hours

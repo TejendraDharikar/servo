@@ -22,6 +22,7 @@ export class SmtpEmailSender implements EmailSender {
       subject: message.subject,
       text: message.text,
       html: message.html,
+      headers: message.headers,
     });
   }
 }

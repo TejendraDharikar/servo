@@ -52,6 +52,9 @@ host accepts some dates, nobody else can be accepted for the same nights.
 - **Messages:** the customer and pro (or renter and host) can message each other on a booking
   or stay, from the request until 14 days after it's done. New messages are emailed, counted
   in the nav and marked "Seen" once read.
+- **Email settings:** emails about messages, reminders and reviews can each be turned off on
+  the account page, or with the unsubscribe link at the bottom of each one (mail apps' own
+  Unsubscribe button works too). Emails about the account, bookings and stays always arrive.
 - **Provider dashboard:** profile, services (create, edit, hide, delete, with how long each
   job takes), working hours with breaks, time off, and incoming bookings.
 - **Search engines:** `sitemap.xml` (pros, rooms, categories), `robots.txt`, a title and

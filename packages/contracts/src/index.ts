@@ -883,3 +883,35 @@ export type UnreadMessagesDto = {
   /** Totals for where they're listed: bookings, stays as a renter (/stays), as a host (/hosting). */
   byArea: { bookings: number; stays: number; hosting: number };
 };
+
+// ---------- Email preferences ----------
+
+/** Kinds of email people can turn off. Account, security, booking and stay updates always send. */
+export const EMAIL_TOPICS = ["messages", "reminders", "reviews"] as const;
+export type EmailTopic = (typeof EMAIL_TOPICS)[number];
+
+export const EMAIL_TOPIC_INFO: Record<EmailTopic, { label: string; description: string }> = {
+  messages: { label: "New messages", description: "When someone messages you about a booking or stay." },
+  reminders: {
+    label: "Reminders",
+    description: "The day before a job or move-in, and one reminder to review a job or stay.",
+  },
+  reviews: {
+    label: "Reviews and replies",
+    description: "When a customer reviews your work, or a pro replies to your review.",
+  },
+};
+
+export type EmailPreferencesDto = Record<EmailTopic, boolean>;
+export type UpdateEmailPreferencesRequest = Partial<EmailPreferencesDto>;
+
+/** What an unsubscribe link is about, for the page it opens. */
+export type UnsubscribeLinkDto = {
+  topic: EmailTopic;
+  /** The address it was sent to, partly hidden, e.g. "t•••@example.com". */
+  email: string;
+  subscribed: boolean;
+};
+
+/** Undoing an unsubscribe sends `subscribed: true`; leaving it out unsubscribes. */
+export type UnsubscribeRequest = { subscribed?: boolean };

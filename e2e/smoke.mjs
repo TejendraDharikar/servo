@@ -9,7 +9,7 @@
 // Fails on any Content-Security-Policy violation the browser reports along the way.
 // Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
 // (picking an offered start time), messages on a booking and a stay (emails, unread counts,
-// read receipts), reviews (edited, replied to and deleted), room rentals
+// read receipts), email settings (the unsubscribe link, its one-click post and the switches), reviews (edited, replied to and deleted), room rentals
 // (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host,
@@ -85,6 +85,18 @@ async function emailed(to, subject) {
     await sleep(250);
   }
   return false;
+}
+
+/** The newest email to `to` whose subject contains `subject`, as Mailpit has it ({ ID, Text }). */
+async function emailFound(to, subject) {
+  const query = encodeURIComponent(`to:"${to}" subject:"${subject}"`);
+  for (let i = 0; i < 60; i++) {
+    const res = await fetch(`${MAIL_API}/api/v1/search?query=${query}`).catch(() => null);
+    const [newest] = res?.ok ? (await res.json()).messages ?? [] : [];
+    if (newest) return (await fetch(`${MAIL_API}/api/v1/message/${newest.ID}`)).json();
+    await sleep(250);
+  }
+  throw new Error(`no email "${subject}" to ${to} (is Mailpit at ${MAIL_API}?)`);
 }
 
 /** Opens the "confirm your email" link sent at sign-up, as the person would. */
@@ -913,11 +925,69 @@ async function accountSettings() {
   check("new name and phone are stored", me.user.name === "Smoke Leaver Renamed" && me.user.phone === "+1 555 0199");
 
   await fill("#delete-password", "new-password-1");
-  await evaluate(`(() => { document.querySelector('input[type="checkbox"]').click(); return true; })()`);
+  await evaluate(`(() => { document.querySelector('input[type="checkbox"]:not([role="switch"])').click(); return true; })()`);
   await clickButton("Delete my account");
   check("deleting signs out and leaves the page", await waitFor(`location.pathname === "/"`, { expression: true }));
   const after = await fetch(`${API}/auth/me`, { headers: { Cookie: `servo_token=${token}` } });
   check("the old session no longer works", after.status === 401, `status ${after.status}`);
+}
+
+/**
+ * Email settings: the host's message email carries an unsubscribe link (and the one-click header
+ * mail apps use); the link's page unsubscribes and undoes, and the account page has the switches.
+ */
+async function emailChoices() {
+  const hostToken = await login(hostEmail, "password123");
+  const preferences = async () => apiAs(hostToken, "GET", "/email-preferences");
+  const mail = await emailFound(hostEmail, "New message from Smoke Customer");
+  const link = /\/unsubscribe\?token=[\w.%-]+/.exec(mail.Text ?? "")?.[0];
+  check(
+    "a message email has an unsubscribe link and the email settings link",
+    Boolean(link) && (mail.Text ?? "").includes("/account#emails"),
+  );
+  const headers = await (await fetch(`${MAIL_API}/api/v1/message/${mail.ID}/headers`)).json();
+  check(
+    "it carries the one-click List-Unsubscribe headers",
+    /\/unsubscribe\/one-click\?token=/.test(headers["List-Unsubscribe"]?.[0] ?? "") &&
+      headers["List-Unsubscribe-Post"]?.[0] === "List-Unsubscribe=One-Click",
+    JSON.stringify(headers["List-Unsubscribe"]),
+  );
+
+  // Signed out, as from a mail app: opening the link only asks.
+  await signInAs(null);
+  await goto(link);
+  check("the link's page asks first", await waitFor("Stop emails about new messages?"));
+  check("opening it changes nothing", (await preferences()).messages === true);
+  await clickButton("Unsubscribe");
+  check("unsubscribing is confirmed", await waitFor("You won't get emails about new messages"));
+  const off = await preferences();
+  check("message emails are off, the rest stay on", !off.messages && off.reminders && off.reviews, JSON.stringify(off));
+  await clickButton("Undo: keep getting them");
+  check("undo turns them back on", (await waitFor("Stop emails about new messages?")) && (await preferences()).messages === true);
+  await goto("/unsubscribe?token=not-a-real-token");
+  check("a broken link says so", await waitFor("That link didn't work"));
+
+  // The mail app's own Unsubscribe button: a form post to the one-click address.
+  const oneClick = await fetch(WEB + link.replace("/unsubscribe?", "/unsubscribe/one-click?"), {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "List-Unsubscribe=One-Click",
+  });
+  check("the one-click post unsubscribes", oneClick.ok && (await preferences()).messages === false, `status ${oneClick.status}`);
+
+  await signInAs(hostToken);
+  await goto("/account#emails");
+  await waitFor(`!!document.querySelector("#email-messages")`, { expression: true });
+  check(
+    "the account page shows message emails off",
+    await evaluate(`document.querySelector("#email-messages").checked === false && document.querySelector("#email-reviews").checked === true`),
+  );
+  await evaluate(`(() => { document.querySelector("#email-messages").click(); return true; })()`);
+  check(
+    "a switch turns them back on",
+    (await waitFor(`document.querySelector("#email-messages").checked && !document.querySelector("#email-messages").disabled`, { expression: true })) &&
+      (await preferences()).messages === true,
+  );
 }
 
 /** What a search engine or a link preview sees: plain HTML, no browser. */
@@ -1004,6 +1074,7 @@ try {
   const renter = await bookingLifecycle(fixture);
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
+  await emailChoices();
   await searchEngines();
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));

@@ -112,6 +112,11 @@ finished jobs, and hosts when an admin takes down a room or suspends hosting.
 
 A failed email never fails the request: the booking still goes through.
 
+Emails about messages, reminders and reviews end with an unsubscribe link and carry the
+`List-Unsubscribe` headers, so Gmail and others show their own Unsubscribe button. The links
+are signed with `JWT_SECRET`: changing it stops links in old emails working (people can still
+use the account page).
+
 ### Photos (Cloudinary)
 
 Profile, service and room photos are uploaded to the API. Render's disk is wiped on every
