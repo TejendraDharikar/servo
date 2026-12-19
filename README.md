@@ -68,6 +68,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
 - **Room photos:** up to 8 per room, uploaded several at a time. The host orders them and
   picks the cover (shown on cards and in link previews); the room page has a swipeable
   gallery with thumbnails.
+- **Saved:** a heart on every pro and room saves it to a private "Saved" page (up to 200 of
+  each). Signed out, the heart leads to sign-in and back.
 - **Rooms:** search rooms by area, price, stay type, room type and move-in date. Ask a host
   for your dates with a short introduction; they accept or decline, then mark the stay
   started and ended. Either side can cancel before it starts.

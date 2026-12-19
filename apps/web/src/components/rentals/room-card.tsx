@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, CalendarDays, MapPin, Sofa } from "lucide-react";
 import type { RoomListingDto } from "@servo/contracts";
 import { RemoteImage } from "@/components/ui/remote-image";
+import { SaveButton } from "@/components/ui/save-button";
 import { RoomRating } from "./stay-reviews";
 import { formatPrice } from "@/lib/format";
 import { ROOM_TYPE_LABEL, STAY_TYPE_LABEL, formatDay, perUnit, stayLength, todayLocal } from "@/lib/rentals";
@@ -26,6 +27,8 @@ export function RoomCard({ room }: { room: RoomListingDto }) {
             {ROOM_TYPE_LABEL[room.roomType]}
           </span>
         </div>
+        {/* Above the title link, which covers the whole card. */}
+        <SaveButton kind="rooms" id={room.id} name={room.title} className="absolute right-3 top-3 z-10" />
       </div>
 
       <div className="flex flex-1 flex-col p-5">

@@ -300,6 +300,8 @@ export type UserWhereInput = {
   passwordResets?: Prisma.PasswordResetListRelationFilter
   emailVerifications?: Prisma.EmailVerificationListRelationFilter
   sentMessages?: Prisma.MessageListRelationFilter
+  savedProviders?: Prisma.SavedProviderListRelationFilter
+  savedRooms?: Prisma.SavedRoomListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -329,6 +331,8 @@ export type UserOrderByWithRelationInput = {
   passwordResets?: Prisma.PasswordResetOrderByRelationAggregateInput
   emailVerifications?: Prisma.EmailVerificationOrderByRelationAggregateInput
   sentMessages?: Prisma.MessageOrderByRelationAggregateInput
+  savedProviders?: Prisma.SavedProviderOrderByRelationAggregateInput
+  savedRooms?: Prisma.SavedRoomOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -361,6 +365,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordResets?: Prisma.PasswordResetListRelationFilter
   emailVerifications?: Prisma.EmailVerificationListRelationFilter
   sentMessages?: Prisma.MessageListRelationFilter
+  savedProviders?: Prisma.SavedProviderListRelationFilter
+  savedRooms?: Prisma.SavedRoomListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -432,6 +438,8 @@ export type UserCreateInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -461,6 +469,8 @@ export type UserUncheckedCreateInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -490,6 +500,8 @@ export type UserUpdateInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -519,6 +531,8 @@ export type UserUncheckedUpdateInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -843,6 +857,34 @@ export type UserUpdateOneRequiredWithoutSentMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSentMessagesInput, Prisma.UserUpdateWithoutSentMessagesInput>, Prisma.UserUncheckedUpdateWithoutSentMessagesInput>
 }
 
+export type UserCreateNestedOneWithoutSavedProvidersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSavedProvidersInput, Prisma.UserUncheckedCreateWithoutSavedProvidersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSavedProvidersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSavedProvidersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSavedProvidersInput, Prisma.UserUncheckedCreateWithoutSavedProvidersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSavedProvidersInput
+  upsert?: Prisma.UserUpsertWithoutSavedProvidersInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSavedProvidersInput, Prisma.UserUpdateWithoutSavedProvidersInput>, Prisma.UserUncheckedUpdateWithoutSavedProvidersInput>
+}
+
+export type UserCreateNestedOneWithoutSavedRoomsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSavedRoomsInput, Prisma.UserUncheckedCreateWithoutSavedRoomsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSavedRoomsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSavedRoomsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSavedRoomsInput, Prisma.UserUncheckedCreateWithoutSavedRoomsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSavedRoomsInput
+  upsert?: Prisma.UserUpsertWithoutSavedRoomsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSavedRoomsInput, Prisma.UserUpdateWithoutSavedRoomsInput>, Prisma.UserUncheckedUpdateWithoutSavedRoomsInput>
+}
+
 export type UserCreateWithoutPasswordResetsInput = {
   id?: string
   name: string
@@ -869,6 +911,8 @@ export type UserCreateWithoutPasswordResetsInput = {
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetsInput = {
@@ -897,6 +941,8 @@ export type UserUncheckedCreateWithoutPasswordResetsInput = {
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetsInput = {
@@ -941,6 +987,8 @@ export type UserUpdateWithoutPasswordResetsInput = {
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetsInput = {
@@ -969,6 +1017,8 @@ export type UserUncheckedUpdateWithoutPasswordResetsInput = {
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmailVerificationsInput = {
@@ -997,6 +1047,8 @@ export type UserCreateWithoutEmailVerificationsInput = {
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationsInput = {
@@ -1025,6 +1077,8 @@ export type UserUncheckedCreateWithoutEmailVerificationsInput = {
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationsInput = {
@@ -1069,6 +1123,8 @@ export type UserUpdateWithoutEmailVerificationsInput = {
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
@@ -1097,6 +1153,8 @@ export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProviderInput = {
@@ -1125,6 +1183,8 @@ export type UserCreateWithoutProviderInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProviderInput = {
@@ -1153,6 +1213,8 @@ export type UserUncheckedCreateWithoutProviderInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProviderInput = {
@@ -1197,6 +1259,8 @@ export type UserUpdateWithoutProviderInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProviderInput = {
@@ -1225,6 +1289,8 @@ export type UserUncheckedUpdateWithoutProviderInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -1253,6 +1319,8 @@ export type UserCreateWithoutBookingsInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -1281,6 +1349,8 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -1325,6 +1395,8 @@ export type UserUpdateWithoutBookingsInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -1353,6 +1425,8 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewsInput = {
@@ -1381,6 +1455,8 @@ export type UserCreateWithoutReviewsInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewsInput = {
@@ -1409,6 +1485,8 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewsInput = {
@@ -1453,6 +1531,8 @@ export type UserUpdateWithoutReviewsInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewsInput = {
@@ -1481,6 +1561,8 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHostInput = {
@@ -1509,6 +1591,8 @@ export type UserCreateWithoutHostInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHostInput = {
@@ -1537,6 +1621,8 @@ export type UserUncheckedCreateWithoutHostInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHostInput = {
@@ -1581,6 +1667,8 @@ export type UserUpdateWithoutHostInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHostInput = {
@@ -1609,6 +1697,8 @@ export type UserUncheckedUpdateWithoutHostInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRentalsInput = {
@@ -1637,6 +1727,8 @@ export type UserCreateWithoutRentalsInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRentalsInput = {
@@ -1665,6 +1757,8 @@ export type UserUncheckedCreateWithoutRentalsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRentalsInput = {
@@ -1709,6 +1803,8 @@ export type UserUpdateWithoutRentalsInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRentalsInput = {
@@ -1737,6 +1833,8 @@ export type UserUncheckedUpdateWithoutRentalsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStayReviewsInput = {
@@ -1765,6 +1863,8 @@ export type UserCreateWithoutStayReviewsInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStayReviewsInput = {
@@ -1793,6 +1893,8 @@ export type UserUncheckedCreateWithoutStayReviewsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStayReviewsInput = {
@@ -1837,6 +1939,8 @@ export type UserUpdateWithoutStayReviewsInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStayReviewsInput = {
@@ -1865,6 +1969,8 @@ export type UserUncheckedUpdateWithoutStayReviewsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutListingReportsInput = {
@@ -1893,6 +1999,8 @@ export type UserCreateWithoutListingReportsInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutListingReportsInput = {
@@ -1921,6 +2029,8 @@ export type UserUncheckedCreateWithoutListingReportsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutListingReportsInput = {
@@ -1954,6 +2064,8 @@ export type UserCreateWithoutReviewedReportsInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedReportsInput = {
@@ -1982,6 +2094,8 @@ export type UserUncheckedCreateWithoutReviewedReportsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedReportsInput = {
@@ -2026,6 +2140,8 @@ export type UserUpdateWithoutListingReportsInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingReportsInput = {
@@ -2054,6 +2170,8 @@ export type UserUncheckedUpdateWithoutListingReportsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReviewedReportsInput = {
@@ -2093,6 +2211,8 @@ export type UserUpdateWithoutReviewedReportsInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedReportsInput = {
@@ -2121,6 +2241,8 @@ export type UserUncheckedUpdateWithoutReviewedReportsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminActionsInput = {
@@ -2149,6 +2271,8 @@ export type UserCreateWithoutAdminActionsInput = {
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminActionsInput = {
@@ -2177,6 +2301,8 @@ export type UserUncheckedCreateWithoutAdminActionsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminActionsInput = {
@@ -2221,6 +2347,8 @@ export type UserUpdateWithoutAdminActionsInput = {
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminActionsInput = {
@@ -2249,6 +2377,8 @@ export type UserUncheckedUpdateWithoutAdminActionsInput = {
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -2277,6 +2407,8 @@ export type UserCreateWithoutSentMessagesInput = {
   adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -2305,6 +2437,8 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -2349,6 +2483,8 @@ export type UserUpdateWithoutSentMessagesInput = {
   adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -2377,6 +2513,280 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSavedProvidersInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  sessionVersion?: number
+  deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedRooms?: Prisma.SavedRoomCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSavedProvidersInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  sessionVersion?: number
+  deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedRooms?: Prisma.SavedRoomUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSavedProvidersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSavedProvidersInput, Prisma.UserUncheckedCreateWithoutSavedProvidersInput>
+}
+
+export type UserUpsertWithoutSavedProvidersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSavedProvidersInput, Prisma.UserUncheckedUpdateWithoutSavedProvidersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSavedProvidersInput, Prisma.UserUncheckedCreateWithoutSavedProvidersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSavedProvidersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSavedProvidersInput, Prisma.UserUncheckedUpdateWithoutSavedProvidersInput>
+}
+
+export type UserUpdateWithoutSavedProvidersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedRooms?: Prisma.SavedRoomUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSavedProvidersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedRooms?: Prisma.SavedRoomUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSavedRoomsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  sessionVersion?: number
+  deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSavedRoomsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  role?: $Enums.UserRole
+  sessionVersion?: number
+  deletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  emailMessages?: boolean
+  emailReminders?: boolean
+  emailReviews?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider?: Prisma.ProviderUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  host?: Prisma.HostProfileUncheckedCreateNestedOneWithoutUserInput
+  rentals?: Prisma.RentalRequestUncheckedCreateNestedManyWithoutRenterInput
+  stayReviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRenterInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReporterInput
+  reviewedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutReviewedByInput
+  adminActions?: Prisma.AdminActionUncheckedCreateNestedManyWithoutAdminInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  savedProviders?: Prisma.SavedProviderUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSavedRoomsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSavedRoomsInput, Prisma.UserUncheckedCreateWithoutSavedRoomsInput>
+}
+
+export type UserUpsertWithoutSavedRoomsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSavedRoomsInput, Prisma.UserUncheckedUpdateWithoutSavedRoomsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSavedRoomsInput, Prisma.UserUncheckedCreateWithoutSavedRoomsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSavedRoomsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSavedRoomsInput, Prisma.UserUncheckedUpdateWithoutSavedRoomsInput>
+}
+
+export type UserUpdateWithoutSavedRoomsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSavedRoomsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReminders?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  host?: Prisma.HostProfileUncheckedUpdateOneWithoutUserNestedInput
+  rentals?: Prisma.RentalRequestUncheckedUpdateManyWithoutRenterNestedInput
+  stayReviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRenterNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReporterNestedInput
+  reviewedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutReviewedByNestedInput
+  adminActions?: Prisma.AdminActionUncheckedUpdateManyWithoutAdminNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  savedProviders?: Prisma.SavedProviderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -2395,6 +2805,8 @@ export type UserCountOutputType = {
   passwordResets: number
   emailVerifications: number
   sentMessages: number
+  savedProviders: number
+  savedRooms: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2408,6 +2820,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   passwordResets?: boolean | UserCountOutputTypeCountPasswordResetsArgs
   emailVerifications?: boolean | UserCountOutputTypeCountEmailVerificationsArgs
   sentMessages?: boolean | UserCountOutputTypeCountSentMessagesArgs
+  savedProviders?: boolean | UserCountOutputTypeCountSavedProvidersArgs
+  savedRooms?: boolean | UserCountOutputTypeCountSavedRoomsArgs
 }
 
 /**
@@ -2490,6 +2904,20 @@ export type UserCountOutputTypeCountSentMessagesArgs<ExtArgs extends runtime.Typ
   where?: Prisma.MessageWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSavedProvidersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SavedProviderWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSavedRoomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SavedRoomWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2518,6 +2946,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordResets?: boolean | Prisma.User$passwordResetsArgs<ExtArgs>
   emailVerifications?: boolean | Prisma.User$emailVerificationsArgs<ExtArgs>
   sentMessages?: boolean | Prisma.User$sentMessagesArgs<ExtArgs>
+  savedProviders?: boolean | Prisma.User$savedProvidersArgs<ExtArgs>
+  savedRooms?: boolean | Prisma.User$savedRoomsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2586,6 +3016,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   passwordResets?: boolean | Prisma.User$passwordResetsArgs<ExtArgs>
   emailVerifications?: boolean | Prisma.User$emailVerificationsArgs<ExtArgs>
   sentMessages?: boolean | Prisma.User$sentMessagesArgs<ExtArgs>
+  savedProviders?: boolean | Prisma.User$savedProvidersArgs<ExtArgs>
+  savedRooms?: boolean | Prisma.User$savedRoomsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2615,6 +3047,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordResets: Prisma.$PasswordResetPayload<ExtArgs>[]
     emailVerifications: Prisma.$EmailVerificationPayload<ExtArgs>[]
     sentMessages: Prisma.$MessagePayload<ExtArgs>[]
+    savedProviders: Prisma.$SavedProviderPayload<ExtArgs>[]
+    savedRooms: Prisma.$SavedRoomPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3056,6 +3490,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   passwordResets<T extends Prisma.User$passwordResetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   emailVerifications<T extends Prisma.User$emailVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentMessages<T extends Prisma.User$sentMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  savedProviders<T extends Prisma.User$savedProvidersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$savedProvidersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedProviderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  savedRooms<T extends Prisma.User$savedRoomsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$savedRoomsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedRoomPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3767,6 +4203,54 @@ export type User$sentMessagesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * User.savedProviders
+ */
+export type User$savedProvidersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SavedProvider
+   */
+  select?: Prisma.SavedProviderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SavedProvider
+   */
+  omit?: Prisma.SavedProviderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SavedProviderInclude<ExtArgs> | null
+  where?: Prisma.SavedProviderWhereInput
+  orderBy?: Prisma.SavedProviderOrderByWithRelationInput | Prisma.SavedProviderOrderByWithRelationInput[]
+  cursor?: Prisma.SavedProviderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SavedProviderScalarFieldEnum | Prisma.SavedProviderScalarFieldEnum[]
+}
+
+/**
+ * User.savedRooms
+ */
+export type User$savedRoomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SavedRoom
+   */
+  select?: Prisma.SavedRoomSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SavedRoom
+   */
+  omit?: Prisma.SavedRoomOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SavedRoomInclude<ExtArgs> | null
+  where?: Prisma.SavedRoomWhereInput
+  orderBy?: Prisma.SavedRoomOrderByWithRelationInput | Prisma.SavedRoomOrderByWithRelationInput[]
+  cursor?: Prisma.SavedRoomWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SavedRoomScalarFieldEnum | Prisma.SavedRoomScalarFieldEnum[]
 }
 
 /**

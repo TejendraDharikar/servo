@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ShieldCheck, MapPin, ArrowRight } from "lucide-react";
 import type { ProviderSummaryDto } from "@servo/contracts";
 import { RatingStars } from "../ui/rating-stars";
+import { SaveButton } from "../ui/save-button";
 import { InitialsFallback, RemoteImage } from "../ui/remote-image";
 import { formatPrice } from "@/lib/format";
 
@@ -11,8 +12,9 @@ interface ProviderCardProps {
 
 export function ProviderCard({ provider }: ProviderCardProps) {
   return (
-    <article className="group flex flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-6 shadow-sm lift hover:border-brand-primary/40">
+    <article className="group relative flex flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-6 shadow-sm lift hover:border-brand-primary/40">
       <div>
+        <SaveButton kind="providers" id={provider.id} name={provider.name} className="absolute right-4 top-4" />
         {/* Header: Photo + Info */}
         <div className="flex items-start gap-4 mb-4">
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-brand-lavender bg-zinc-100 shadow-sm">
@@ -25,7 +27,7 @@ export function ProviderCard({ provider }: ProviderCardProps) {
             />
           </div>
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 pr-8">
             <div className="flex items-center gap-1.5 mb-1">
               <h3 className="font-semibold text-base text-brand-text truncate group-hover:text-brand-primary transition-colors">
                 {provider.name}

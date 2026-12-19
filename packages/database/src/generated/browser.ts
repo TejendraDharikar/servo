@@ -114,3 +114,13 @@ export type Message = Prisma.MessageModel
  * the rest unused and deletes them once they've been unused for a day.
  */
 export type UploadedPhoto = Prisma.UploadedPhotoModel
+/**
+ * Model SavedProvider
+ * A pro someone saved (the heart on a pro), to find again on their Saved page.
+ */
+export type SavedProvider = Prisma.SavedProviderModel
+/**
+ * Model SavedRoom
+ * A room someone saved (the heart on a room).
+ */
+export type SavedRoom = Prisma.SavedRoomModel

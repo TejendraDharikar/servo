@@ -7,6 +7,7 @@ import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { ServiceCard } from "@/components/cards/service-card";
 import { RatingStars } from "@/components/ui/rating-stars";
+import { SaveButton } from "@/components/ui/save-button";
 import { MoreProviderReviews } from "@/components/reviews/more-provider-reviews";
 import { ReviewItem } from "@/components/reviews/review-item";
 import { InitialsFallback, RemoteImage } from "@/components/ui/remote-image";
@@ -108,6 +109,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
                     Verified Specialist
                   </span>
                 )}
+                <SaveButton kind="providers" id={provider.id} name={provider.name} variant="labeled" className="ml-auto" />
               </div>
 
               {provider.profession && (
