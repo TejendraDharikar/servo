@@ -116,7 +116,7 @@ describe("unsubscribe links", () => {
   it("refuse made-up tokens and links of deleted accounts", async () => {
     const bad = await request(app).get("/api/email-preferences/unsubscribe").query({ token: "abc.def" });
     expect(bad.status).toBe(404);
-    expect(bad.body.message).toMatch(/link doesn't work/);
+    expect(bad.body.message).toBe("This unsubscribe link doesn't work. You can choose your emails in your account settings.");
     expect((await request(app).post("/api/email-preferences/unsubscribe").query({ token: "abc.def" })).status).toBe(404);
     expect((await request(app).get("/api/email-preferences/unsubscribe")).status).toBe(400);
 
