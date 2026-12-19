@@ -66,7 +66,8 @@ export const ModelName = {
   RentalRequest: 'RentalRequest',
   StayReview: 'StayReview',
   ListingReport: 'ListingReport',
-  AdminAction: 'AdminAction'
+  AdminAction: 'AdminAction',
+  Message: 'Message'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -349,6 +350,19 @@ export const AdminActionScalarFieldEnum = {
 } as const
 
 export type AdminActionScalarFieldEnum = (typeof AdminActionScalarFieldEnum)[keyof typeof AdminActionScalarFieldEnum]
+
+
+export const MessageScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  rentalId: 'rentalId',
+  senderId: 'senderId',
+  body: 'body',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
 export const SortOrder = {

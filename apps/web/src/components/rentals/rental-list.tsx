@@ -5,6 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Star, UserRound } from
 import type { Paginated, RentalDto } from "@servo/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { RemoteImage } from "@/components/ui/remote-image";
+import { UnreadMessagesBadge } from "@/components/messages/unread-messages-badge";
 import { formatPrice } from "@/lib/format";
 import { formatDay, stayLength } from "@/lib/rentals";
 import { RentalActions } from "./rental-actions";
@@ -23,6 +24,7 @@ export function RentalListItem({ rental }: { rental: RentalDto }) {
             {rental.listing.title}
           </Link>
           <RentalStatusBadge status={rental.status} />
+          <UnreadMessagesBadge kind="stay" id={rental.id} />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-muted">
           <span className="inline-flex items-center gap-1">

@@ -24,6 +24,9 @@ open http://localhost:8080
 node e2e/smoke.mjs            # optional: browser smoke test (needs Chrome)
 ```
 
+The smoke test plays many people from one IP, faster than the per-IP rate limits allow: start the
+stack with `RATE_LIMIT=false docker compose up --build -d` before running it.
+
 To create an admin account (there's no sign-up or seeded admin), run the CLI in the `tools`
 image with the password in the environment:
 

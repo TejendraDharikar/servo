@@ -121,6 +121,11 @@ import {
 import { createOptionalAuth, createRequireAuth, requireRole } from "./presentation/middleware/auth.middleware.js";
 import type { AccountRepository } from "./application/ports/account-repository.port.js";
 import type { PasswordResetRepository } from "./application/ports/password-reset-repository.port.js";
+import type { MessageRepository } from "./application/ports/message-repository.port.js";
+import type { RecipientDirectory } from "./application/ports/recipient-directory.port.js";
+import { GetMessages, GetUnreadMessages, SendMessage, Threads } from "./application/use-cases/messages/messages.use-cases.js";
+import { MessageController } from "./presentation/controllers/message.controller.js";
+import { createMessageRoutes } from "./presentation/routes/message.routes.js";
 import type { EmailVerificationRepository } from "./application/ports/email-verification-repository.port.js";
 import {
   ConfirmEmail,
@@ -159,6 +164,9 @@ export interface AppDependencies {
   accountRepository: AccountRepository;
   passwordResetRepository: PasswordResetRepository;
   emailVerificationRepository: EmailVerificationRepository;
+  messageRepository: MessageRepository;
+  /** Who to email; also tells whether the other side of a booking still has an account. */
+  recipientDirectory: RecipientDirectory;
   sessionStore: SessionStore;
   availabilityRepository: AvailabilityRepository;
   /** Time zone of providers' working hours, and (for tests) a fixed clock. */
@@ -332,6 +340,8 @@ export function createApp(deps: AppDependencies): Express {
     providerOnly: [requireAuth, requireRole(UserRole.PROVIDER)],
   };
 
+  const threads = new Threads(bookingQueries, providerRepository, rentalQueries, deps.recipientDirectory);
+
   // Presentation routes
   const apiRouter = createApiRouter({
     healthRoutes: createHealthRoutes(healthController),
@@ -350,6 +360,15 @@ export function createApp(deps: AppDependencies): Express {
     roomRoutes: createRoomRoutes(rentalRouteDeps),
     rentalRoutes: createRentalRoutes(rentalRouteDeps),
     adminRoutes: createAdminRoutes({ controller: adminController, adminOnly: [requireAuth, requireRole(UserRole.ADMIN)] }),
+    messageRoutes: createMessageRoutes({
+      controller: new MessageController({
+        getMessages: new GetMessages(threads, deps.messageRepository),
+        sendMessage: new SendMessage(threads, deps.messageRepository, notifications),
+        getUnreadMessages: new GetUnreadMessages(deps.messageRepository),
+      }),
+      requireAuth,
+      sendLimit: deps.rateLimiters.messages,
+    }),
     uploadRoutes: createUploadRoutes({
       controller: new PhotoController({ uploadPhoto: new UploadPhoto(deps.photoStorage) }),
       requireAuth,

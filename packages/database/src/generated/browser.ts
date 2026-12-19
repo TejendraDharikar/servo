@@ -101,3 +101,9 @@ export type ListingReport = Prisma.ListingReportModel
  * Targets are plain ids (no foreign keys) so the history outlives deleted rooms and categories.
  */
 export type AdminAction = Prisma.AdminActionModel
+/**
+ * Model Message
+ * A message between the two people on a booking (customer and pro) or a stay (renter and
+ * host). Exactly one of bookingId and rentalId is set (a CHECK constraint in the migration).
+ */
+export type Message = Prisma.MessageModel

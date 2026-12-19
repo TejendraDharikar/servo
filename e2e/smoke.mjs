@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // End-to-end smoke test: drives a real (headless) Chrome through the main flows.
+// Start the stack with RATE_LIMIT=false: the test plays many people from one IP, faster than the
+// per-IP limits allow (they have their own integration test).
 //
 //   node e2e/smoke.mjs                       # docker compose stack on http://localhost:8080
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
 // Fails on any Content-Security-Policy violation the browser reports along the way.
 // Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
-// (picking an offered start time), reviews (edited, replied to and deleted), room rentals
+// (picking an offered start time), messages on a booking and a stay (emails, unread counts,
+// read receipts), reviews (edited, replied to and deleted), room rentals
 // (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host,
@@ -71,6 +74,17 @@ async function emailedLink(to, path) {
     await sleep(250);
   }
   throw new Error(`no ${path} link emailed to ${to} (is Mailpit at ${MAIL_API}?)`);
+}
+
+/** Whether an email to `to` whose subject contains `subject` arrived in Mailpit. */
+async function emailed(to, subject) {
+  const query = encodeURIComponent(`to:"${to}" subject:"${subject}"`);
+  for (let i = 0; i < 60; i++) {
+    const res = await fetch(`${MAIL_API}/api/v1/search?query=${query}`).catch(() => null);
+    if (res?.ok && ((await res.json()).messages ?? []).length) return true;
+    await sleep(250);
+  }
+  return false;
 }
 
 /** Opens the "confirm your email" link sent at sign-up, as the person would. */
@@ -371,6 +385,19 @@ async function bookingLifecycle({ providerToken, service }) {
   check("provider accepts", await waitFor("No new requests."));
   await goto(`/bookings/${bookingId}`);
   check("provider sees the details", await waitFor("Two floors. Dog is friendly."));
+
+  await talk({
+    label: "booking",
+    path: `/bookings/${bookingId}`,
+    list: "/dashboard/bookings",
+    tab: "Upcoming", // accepted bookings leave the Requests tab
+    navLink: "Dashboard",
+    sender: { token: customerToken, name: "Smoke Customer" },
+    recipient: { token: providerToken, email: providerEmail },
+  });
+  await signInAs(providerToken);
+  await goto(`/bookings/${bookingId}`);
+  await waitFor("Start job");
   await clickButton("Start job");
   check("provider starts the job", await waitFor("In progress"));
   await clickButton("Mark completed");
@@ -482,6 +509,53 @@ async function bookingLifecycle({ providerToken, service }) {
   return { customerToken };
 }
 
+/**
+ * Messages on an accepted booking or stay: the sender writes, the other side is emailed, sees the
+ * unread count in the nav and on the list, reads (which clears it) and replies, and the sender sees
+ * the reply and that their message was seen.
+ */
+async function talk({ label, path, list, tab, navLink, sender, recipient }) {
+  const first = `Gate code is 4321, ${label} ${stamp}`;
+  const reply = `Thanks, see you then (${label} ${stamp})`;
+  const inThread = (text) =>
+    waitFor(`document.querySelector("#messages")?.innerText.includes(${JSON.stringify(text)})`, { expression: true });
+
+  await signInAs(sender.token);
+  await goto(path);
+  check(`${label}: an empty thread invites a first message`, await waitFor("No messages yet."));
+  await fill("#message-body", first);
+  await clickButton("Send", "#messages");
+  check(`${label}: the message is sent`, await inThread(first));
+  check(`${label}: the other side is emailed`, await emailed(recipient.email, `New message from ${sender.name}`));
+
+  await signInAs(recipient.token);
+  await goto(list);
+  if (tab) {
+    await waitFor(tab);
+    await clickButton(tab);
+  }
+  check(`${label}: the list shows "1 new message"`, await waitFor("1 new message"));
+  check(
+    `${label}: the nav shows the unread count`,
+    await waitFor(
+      `[...document.querySelectorAll("a")].some((a) => a.textContent.includes(${JSON.stringify(navLink)}) && a.textContent.includes("unread messages: 1"))`,
+      { expression: true },
+    ),
+  );
+  await goto(path);
+  check(`${label}: the other side reads it`, await inThread(first));
+  await sleep(500);
+  const unread = await apiAs(recipient.token, "GET", "/messages/unread");
+  check(`${label}: reading clears the unread count`, unread.total === 0, JSON.stringify(unread.byArea));
+  await fill("#message-body", reply);
+  await clickButton("Send", "#messages");
+  check(`${label}: the other side replies`, await inThread(reply));
+
+  await signInAs(sender.token);
+  await goto(path);
+  check(`${label}: the sender sees the reply and "Seen"`, (await inThread(reply)) && (await inThread("Seen")));
+}
+
 async function roomRentals({ customerToken }) {
   // Any account can host: this one signed up as a customer.
   const hostToken = await register(hostEmail, "Smoke Host", "CUSTOMER");
@@ -550,6 +624,15 @@ async function roomRentals({ customerToken }) {
   );
   await goto(`/stays/${stayId}`);
   check("host sees it accepted", await waitFor("Mark the stay started when they move in."));
+
+  await talk({
+    label: "stay",
+    path: `/stays/${stayId}`,
+    list: "/hosting",
+    navLink: "Hosting",
+    sender: { token: customerToken, name: "Smoke Customer" },
+    recipient: { token: hostToken, email: hostEmail },
+  });
 
   await signInAs(customerToken);
   await goto(`/stays/${stayId}`);
@@ -672,7 +755,12 @@ async function moderation({ hostToken, customerToken, roomId }) {
   }
   await signInAs(customerToken);
   await goto("/admin");
-  check("non-admins can't open the admin area", await waitFor("Admins only"));
+  const refused = await waitFor("Admins only");
+  check(
+    "non-admins can't open the admin area",
+    refused,
+    refused ? "" : `${await location()}: ${await evaluate("document.body.innerText.slice(0, 200)")}`,
+  );
 
   const adminToken = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
   await signInAs(adminToken);
@@ -841,16 +929,22 @@ async function searchEngines() {
     robots.split("\n").slice(0, 3).join(" "),
   );
 
-  const { data: listed } = await getJson(`/providers?query=${encodeURIComponent("Smoke Provider")}`);
-  const providerId = listed.items[0]?.id;
+  // By this run's service: every run's pro is called "Smoke Provider".
+  const { data: listed } = await getJson(`/services?query=${encodeURIComponent(serviceName)}`);
+  const providerId = listed.items[0]?.provider.id;
   const { data: pages } = await getJson("/sitemap");
   let roomId = null;
   for (const { id } of pages.rooms) if ((await getJson(`/rooms/${id}`)).data?.title === roomTitle) roomId = id;
+  check(
+    "the sitemap data has the new pro and the room",
+    Boolean(roomId) && pages.providers.some(({ id }) => id === providerId),
+  );
+  // sitemap.xml caches that data for an hour, so on a rerun it can predate this run's pro and room.
   const sitemap = await (await fetch(`${WEB}/sitemap.xml`)).text();
   check(
-    "sitemap.xml lists the new pro, the room and the category pages",
-    sitemap.includes(`${WEB}/providers/${providerId}`) &&
-      sitemap.includes(`${WEB}/rooms/${roomId}`) &&
+    "sitemap.xml lists pros, rooms and the category pages",
+    new RegExp(`${WEB}/providers/[\\w-]{36}<`).test(sitemap) &&
+      new RegExp(`${WEB}/rooms/[\\w-]{36}<`).test(sitemap) &&
       sitemap.includes(`${WEB}/services?category=`),
   );
 

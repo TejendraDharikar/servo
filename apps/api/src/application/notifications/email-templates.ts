@@ -295,3 +295,32 @@ export const accountEmails = {
       action: { label: "Choose a new password", path: `/reset-password?token=${encodeURIComponent(token)}` },
     }),
 };
+
+// ---------- Messages ----------
+
+export interface MessageFacts {
+  /** Who wrote it. */
+  from: string;
+  /** The service or room it's about. */
+  about: string;
+  /** Where to read and reply, e.g. "/bookings/<id>". */
+  path: string;
+  body: string;
+}
+
+/** Long messages are cut in the email; the whole thread is a click away. */
+const PREVIEW_LENGTH = 500;
+
+export const messageEmails = {
+  received: (m: MessageFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `New message from ${m.from} about ${m.about}`,
+      greeting: hi(to),
+      lines: [
+        `${m.from} sent you a message about ${m.about}:`,
+        m.body.length > PREVIEW_LENGTH ? `${m.body.slice(0, PREVIEW_LENGTH)}…` : m.body,
+        "We'll email you again once you've read it and they write more.",
+      ],
+      action: { label: "Read and reply", path: m.path },
+    }),
+};

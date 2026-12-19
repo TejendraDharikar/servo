@@ -843,3 +843,43 @@ export type UpdateCategoryRequest = Partial<CreateCategoryRequest> & { isHidden?
 
 /** PUT /admin/categories/order: every category id, in the new order. */
 export type ReorderCategoriesRequest = { ids: string[] };
+
+// ---------- Messages ----------
+
+/** Longest message, in characters. */
+export const MESSAGE_MAX_LENGTH = 2000;
+
+export type MessageDto = {
+  id: string;
+  body: string;
+  /** Sent by the signed-in user. */
+  mine: boolean;
+  /** "Deleted user" once the sender deletes their account. */
+  senderName: string;
+  /** When the other person first saw it. */
+  readAt: string | null;
+  createdAt: string;
+};
+
+/**
+ * The messages on one booking or stay, oldest first. Fetching it marks the other person's messages
+ * read, but they come back as they were before: `readAt: null` on one of theirs means it was new.
+ */
+export type MessageThreadDto = {
+  messages: MessageDto[];
+  /** Whether the signed-in user can send a message now. */
+  canSend: boolean;
+  /** Why not, when they can't. */
+  closedReason: string | null;
+};
+
+export type SendMessageRequest = { body: string };
+
+/** Unread messages for the signed-in user, by booking and by stay. */
+export type UnreadMessagesDto = {
+  total: number;
+  bookings: Record<string, number>;
+  stays: Record<string, number>;
+  /** Totals for where they're listed: bookings, stays as a renter (/stays), as a host (/hosting). */
+  byArea: { bookings: number; stays: number; hosting: number };
+};

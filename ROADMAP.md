@@ -339,10 +339,24 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ The public address comes from `NEXT_PUBLIC_SITE_URL` (compose sets it from `PUBLIC_URL`;
   on Vercel the production domain is the fallback)
 
+## Phase 16 — Messages on a booking ✅
+
+- ✅ A thread on each booking (customer and pro) and each stay (renter and host), only for
+  the two of them: `GET`/`POST /api/bookings/:id/messages` and `/api/rentals/:id/messages`
+- ✅ Open while the booking or stay is live and for 14 days after it's completed or ends;
+  closed once it's declined or cancelled, or if the other person deletes their account. The
+  history stays readable, and a deleted sender shows as "Deleted user"
+- ✅ An email when a message arrives, once per burst: no more until the recipient reads the
+  thread. Up to 2,000 characters a message; at most 120 messages an hour per network
+- ✅ Unread counts (`GET /api/messages/unread`): a red count on My bookings / Dashboard,
+  Stays and Hosting in the nav, and "N new messages" on each booking and stay in the lists.
+  Opening the thread marks it read, and the sender sees "Seen"
+- ✅ The thread checks for new messages every 10 seconds while the page is open
+- ✅ Smoke test: messages on a booking and a stay, end to end. The smoke stack runs with
+  `RATE_LIMIT=false`, since it plays many people from one IP
+
 ## Next phases (planned)
 
-- **Phase 16 — Messages on a booking:** a thread between customer and pro (and renter and
-  host) on each booking or stay, with an email when a message arrives
 - **Phase 17 — Housekeeping:** drop `Service.durationEstimate`, remove uploaded photos nobody
   uses any more
 

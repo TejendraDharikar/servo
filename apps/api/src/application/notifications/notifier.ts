@@ -5,11 +5,13 @@ import type { RentalView } from "../ports/rental-query.port.js";
 import {
   accountEmails,
   bookingEmails,
+  messageEmails,
   moderationEmails,
   stayEmails,
   type BookingFacts,
   type Email,
   type EmailSettings,
+  type MessageFacts,
   type StayFacts,
 } from "./email-templates.js";
 
@@ -36,7 +38,12 @@ export interface Notifications {
   passwordReset(input: { userId: string; token: string; minutes: number }): void;
   /** A "confirm your email" link, at sign-up or when asked for again. */
   emailConfirmation(input: { userId: string; token: string; hours: number }): void;
+  /** A new message on a booking or stay, for the other person. */
+  messageReceived(to: MessageRecipient, message: MessageFacts): void;
 }
+
+/** Who gets a message email: a user, or the person behind a pro or host profile. */
+export type MessageRecipient = { userId: string } | { providerId: string } | { hostId: string };
 
 /** For tests and scripts that don't care about email. */
 export const noNotifications: Notifications = {
@@ -50,6 +57,7 @@ export const noNotifications: Notifications = {
   hostingSuspended: () => {},
   passwordReset: () => {},
   emailConfirmation: () => {},
+  messageReceived: () => {},
 };
 
 const bookingFacts = (b: BookingInfo): BookingFacts => ({
@@ -199,5 +207,15 @@ export class EmailNotifications implements Notifications {
       () => this.directory.user(userId),
       (to) => accountEmails.confirmEmail(token, hours, to.name, this.settings),
     );
+  }
+
+  messageReceived(to: MessageRecipient, message: MessageFacts): void {
+    const find =
+      "userId" in to
+        ? () => this.directory.user(to.userId)
+        : "providerId" in to
+          ? () => this.directory.provider(to.providerId)
+          : () => this.directory.host(to.hostId);
+    this.dispatch(find, (recipient) => messageEmails.received(message, recipient.name, this.settings));
   }
 }
