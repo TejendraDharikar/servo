@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BedDouble, CalendarDays, Home, LayoutDashboard, LogOut, ShieldCheck, UserCircle2 } from "lucide-react";
+import { ArrowRight, BedDouble, CalendarDays, Heart, Home, LayoutDashboard, LogOut, ShieldCheck, UserCircle2 } from "lucide-react";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
 import { useUnreadMessages } from "@/hooks/use-messages";
 
@@ -90,6 +90,14 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             <NavCount count={unread?.hosting} />
           </Link>
           <Link
+            href="/saved"
+            title="Saved"
+            className="inline-flex items-center rounded-lg p-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand-text"
+          >
+            <Heart className="h-4.5 w-4.5" aria-hidden />
+            <span className="sr-only">Saved</span>
+          </Link>
+          <Link
             href="/account"
             title="Account settings"
             className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-brand-text transition-colors hover:bg-zinc-100"
@@ -163,13 +171,22 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             Hosting <NavCount count={unread?.hosting} />
           </Link>
         </div>
-        <Link
-          href="/account"
-          onClick={onNavigate}
-          className="w-full text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
-        >
-          Account settings
-        </Link>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href="/saved"
+            onClick={onNavigate}
+            className="text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+          >
+            Saved
+          </Link>
+          <Link
+            href="/account"
+            onClick={onNavigate}
+            className="text-center rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+          >
+            Account settings
+          </Link>
+        </div>
         <button
           type="button"
           onClick={handleLogout}

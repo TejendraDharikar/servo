@@ -22,6 +22,7 @@ import { ReportRoom } from "@/components/rentals/report-room";
 import { RoomReviews } from "@/components/rentals/room-reviews";
 import { RoomRating } from "@/components/rentals/stay-reviews";
 import { RoomGallery } from "@/components/rentals/room-gallery";
+import { SaveButton } from "@/components/ui/save-button";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useHostProfile, useRoom } from "@/hooks/use-rentals";
 import { ApiError } from "@/lib/api-client";
@@ -102,9 +103,10 @@ function Room({ id }: { id: string }) {
           <RoomGallery photos={room.photos} title={room.title} />
 
           <div>
-            <div className="mb-2 flex flex-wrap gap-2 text-xs font-semibold">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="rounded-full bg-brand-lavender px-2.5 py-1 text-brand-primary">{STAY_TYPE_LABEL[room.stayType]}</span>
               <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-zinc-700">{ROOM_TYPE_LABEL[room.roomType]}</span>
+              <SaveButton kind="rooms" id={room.id} name={room.title} variant="labeled" className="ml-auto" />
             </div>
             <h1 className="mb-2 text-3xl font-extrabold tracking-tight">{room.title}</h1>
             <p className="flex flex-wrap items-center gap-3 text-sm text-brand-muted">

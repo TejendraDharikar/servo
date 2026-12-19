@@ -922,3 +922,22 @@ export type UnsubscribeLinkDto = {
 
 /** Undoing an unsubscribe sends `subscribed: true`; leaving it out unsubscribes. */
 export type UnsubscribeRequest = { subscribed?: boolean };
+
+// ---------------------------------------------------------------------------
+// Saved pros and rooms
+// ---------------------------------------------------------------------------
+
+/** Most pros, and most rooms, one person can save. */
+export const MAX_SAVED = 200;
+
+/** What the signed-in person has saved, to fill in the hearts. */
+export type SavedIdsDto = {
+  providers: string[];
+  rooms: string[];
+};
+
+/** The Saved page, newest first. Rooms that are hidden or taken down are left out until they're back. */
+export type SavedDto = {
+  providers: ProviderSummaryDto[];
+  rooms: RoomListingDto[];
+};

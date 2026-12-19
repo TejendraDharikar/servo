@@ -29,6 +29,7 @@ import { SweepPhotos } from "./application/use-cases/photos/sweep-photos.use-cas
 import { SendReminders } from "./application/use-cases/reminders/send-reminders.use-case.js";
 import { PrismaReminderRepository } from "./infrastructure/repositories/prisma-reminder.repository.js";
 import { PrismaEmailPreferenceRepository } from "./infrastructure/repositories/prisma-email-preference.repository.js";
+import { PrismaSavedRepository } from "./infrastructure/repositories/prisma-saved.repository.js";
 import { HmacUnsubscribeLinks } from "./infrastructure/email/hmac-unsubscribe-links.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
@@ -168,6 +169,7 @@ const app = createApp({
   photoStorage,
   uploadedPhotoRepository,
   emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
+  savedRepository: new PrismaSavedRepository(),
   unsubscribeLinks,
   photoDirectory,
   auth: {

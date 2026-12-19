@@ -67,6 +67,9 @@ export class PrismaAccountRepository implements AccountRepository, SessionStore 
         data: { profession: null, bio: null, location: null, avatarUrl: null, isVerified: false, verifiedAt: null },
       });
       await tx.roomListing.updateMany({ where: { host: { userId } }, data: { isActive: false } });
+      // Their saved pros and rooms, and other people's saves of them.
+      await tx.savedProvider.deleteMany({ where: { OR: [{ userId }, { provider: { userId } }] } });
+      await tx.savedRoom.deleteMany({ where: { OR: [{ userId }, { listing: { host: { userId } } }] } });
       await tx.hostProfile.updateMany({ where: { userId }, data: { about: "", isVerified: false, verifiedAt: null } });
       await tx.user.update({
         where: { id: userId },
