@@ -413,7 +413,8 @@ export const ModelName = {
   StayReview: 'StayReview',
   ListingReport: 'ListingReport',
   AdminAction: 'AdminAction',
-  Message: 'Message'
+  Message: 'Message',
+  UploadedPhoto: 'UploadedPhoto'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -429,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "timeOff" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message"
+    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "timeOff" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1691,6 +1692,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UploadedPhoto: {
+      payload: Prisma.$UploadedPhotoPayload<ExtArgs>
+      fields: Prisma.UploadedPhotoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UploadedPhotoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UploadedPhotoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>
+        }
+        findFirst: {
+          args: Prisma.UploadedPhotoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UploadedPhotoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>
+        }
+        findMany: {
+          args: Prisma.UploadedPhotoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>[]
+        }
+        create: {
+          args: Prisma.UploadedPhotoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>
+        }
+        createMany: {
+          args: Prisma.UploadedPhotoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UploadedPhotoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>[]
+        }
+        delete: {
+          args: Prisma.UploadedPhotoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>
+        }
+        update: {
+          args: Prisma.UploadedPhotoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>
+        }
+        deleteMany: {
+          args: Prisma.UploadedPhotoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UploadedPhotoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UploadedPhotoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>[]
+        }
+        upsert: {
+          args: Prisma.UploadedPhotoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UploadedPhotoPayload>
+        }
+        aggregate: {
+          args: Prisma.UploadedPhotoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUploadedPhoto>
+        }
+        groupBy: {
+          args: Prisma.UploadedPhotoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UploadedPhotoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UploadedPhotoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UploadedPhotoCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1823,7 +1898,6 @@ export const ServiceScalarFieldEnum = {
   description: 'description',
   price: 'price',
   durationMinutes: 'durationMinutes',
-  durationEstimate: 'durationEstimate',
   imageUrl: 'imageUrl',
   isActive: 'isActive',
   rating: 'rating',
@@ -2007,6 +2081,17 @@ export const MessageScalarFieldEnum = {
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const UploadedPhotoScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  url: 'url',
+  unusedSince: 'unusedSince',
+  createdAt: 'createdAt'
+} as const
+
+export type UploadedPhotoScalarFieldEnum = (typeof UploadedPhotoScalarFieldEnum)[keyof typeof UploadedPhotoScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2409,6 +2494,7 @@ export type GlobalOmitConfig = {
   listingReport?: Prisma.ListingReportOmit
   adminAction?: Prisma.AdminActionOmit
   message?: Prisma.MessageOmit
+  uploadedPhoto?: Prisma.UploadedPhotoOmit
 }
 
 /* Types for Logging */

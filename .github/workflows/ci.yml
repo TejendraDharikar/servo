@@ -70,6 +70,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: checks
+    # The smoke test plays many people from one IP, far faster than real use, so the per-IP rate
+    # limits would refuse it part way. The limits have their own integration test.
+    env:
+      RATE_LIMIT: "false"
 
     steps:
       - uses: actions/checkout@v4
@@ -84,12 +88,12 @@ jobs:
           sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
           sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
 
-      # The smoke test plays many people from one IP, far faster than real use, so the per-IP rate
-      # limits would refuse it part way. The limits have their own integration test.
       - name: Build and start
         run: docker compose up --build -d --wait
-        env:
-          RATE_LIMIT: "false"
+
+      # The smoke test publishes services, which needs categories, and only the seed makes them.
+      - name: Seed the database
+        run: docker compose --profile seed run --build --rm seed
 
       # Admins can't sign up, so the smoke test gets one made with the CLI and a throwaway password.
       - name: Create an admin for the smoke test

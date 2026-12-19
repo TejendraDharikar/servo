@@ -81,4 +81,37 @@ describe("CloudinaryPhotoStorage", () => {
       /no photo address/,
     );
   });
+
+  const NAME = "0b7c1c1e-1111-4222-8333-944444444444.webp";
+
+  it("deletes a photo with a signed request that also clears the CDN's copy", async () => {
+    const { fn, calls } = fakeFetch(200, { result: "ok" });
+    await new CloudinaryPhotoStorage(credentials, fn).remove(NAME);
+    const { url: endpoint, form } = calls[0];
+    expect(endpoint).toBe("https://api.cloudinary.com/v1_1/demo-cloud/image/destroy");
+    expect(form.get("public_id")).toBe("servo/0b7c1c1e-1111-4222-8333-944444444444");
+    expect(form.get("invalidate")).toBe("true");
+    const timestamp = Number(form.get("timestamp"));
+    expect(form.get("signature")).toBe(
+      cloudinarySignature({ invalidate: "true", public_id: "servo/0b7c1c1e-1111-4222-8333-944444444444", timestamp }, credentials.apiSecret),
+    );
+  });
+
+  it("counts a photo that's already gone as deleted, and reports other failures", async () => {
+    await new CloudinaryPhotoStorage(credentials, fakeFetch(200, { result: "not found" }).fn).remove(NAME);
+    await expect(
+      new CloudinaryPhotoStorage(credentials, fakeFetch(401, { error: { message: "Invalid Signature" } }).fn).remove(NAME),
+    ).rejects.toThrow(/Cloudinary failed \(401\): Invalid Signature/);
+  });
+
+  it("knows which addresses are its own photos", () => {
+    const storage = new CloudinaryPhotoStorage(credentials, fakeFetch(200, {}).fn);
+    const base = "https://res.cloudinary.com/demo-cloud/image/upload";
+    expect(storage.nameOf(`${base}/v1734567890/servo/${NAME}`)).toBe(NAME);
+    expect(storage.nameOf(`${base}/servo/${NAME}`)).toBe(NAME);
+    expect(storage.nameOf(`https://res.cloudinary.com/other-cloud/image/upload/v1/servo/${NAME}`)).toBeNull();
+    expect(storage.nameOf(`${base}/v1/elsewhere/${NAME}`)).toBeNull();
+    expect(storage.nameOf(`${base}/w_200/v1/servo/${NAME}`)).toBeNull();
+    expect(storage.nameOf("https://images.unsplash.com/photo-123?w=800")).toBeNull();
+  });
 });

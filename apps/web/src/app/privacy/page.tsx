@@ -123,7 +123,9 @@ const sections: LegalSection[] = [
         <p>
           Photos you upload for your profile, services or rooms are stored with an image hosting company and can
           be seen by anyone who has their link, like the rest of a public listing. Before a photo leaves your
-          device, Servo shrinks it and removes its hidden details, such as where it was taken.
+          device, Servo shrinks it and removes its hidden details, such as where it was taken. Photos nobody
+          uses any more are deleted a day later: one you uploaded but didn&apos;t save, one you replaced, the
+          photo of a service or room you deleted, and your profile photo when you delete your account.
         </p>
         <p>
           When something breaks, Servo sends a report to an error tracking company so we can fix it. A report
