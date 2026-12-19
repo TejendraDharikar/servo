@@ -7,7 +7,8 @@
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:3001/api node e2e/smoke.mjs   # dev servers
 //
 // Fails on any Content-Security-Policy violation the browser reports along the way.
-// Covers provider onboarding (with a photo upload and working hours), the booking lifecycle
+// Covers provider onboarding (with a photo upload and working hours), a service offered only on
+// some days, the booking lifecycle
 // (picking an offered start time), messages on a booking and a stay (emails, unread counts,
 // read receipts), room photos (several uploaded at once, a new cover, the gallery), saved pros and rooms, email settings (the unsubscribe link, its one-click post and the switches), reviews (edited, replied to and deleted), room rentals
 // (with the agreement summary and the deposit guide), stay reviews,
@@ -127,8 +128,39 @@ function send(method, params = {}) {
   return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
 }
 
+/**
+ * Starts headless Chrome and attaches to its page. On a busy CI machine Chrome sometimes
+ * doesn't come up: after 20 seconds it's killed and started again, up to three times.
+ */
 async function connect() {
-  for (let i = 0; i < 75; i++) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    startChrome(attempt);
+    if (await attach()) return;
+    console.log(`Chrome didn't start (attempt ${attempt}/3)${chromeErrors ? `: ${chromeErrors.trim().split("\n").at(-1)}` : ""}`);
+    chrome.kill("SIGKILL");
+    await sleep(1000);
+  }
+  throw new Error(`Chrome did not start (CHROME_BIN=${CHROME})`);
+}
+
+let chromeErrors = "";
+function startChrome(attempt) {
+  chromeErrors = "";
+  // A fresh profile each time: a killed Chrome can leave its profile locked.
+  const userDataDir = join(profileDir, `attempt-${attempt}`);
+  chrome = spawn(
+    CHROME,
+    ["--headless=new", "--disable-gpu", "--no-sandbox", `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${userDataDir}`, "about:blank"],
+    { stdio: ["ignore", "ignore", "pipe"] },
+  );
+  // Kept short: only the last lines matter when it fails.
+  chrome.stderr.on("data", (chunk) => (chromeErrors = (chromeErrors + chunk).slice(-2000)));
+  chrome.on("error", (error) => (chromeErrors += `\n${error.message}`));
+}
+
+/** True once connected to Chrome's page; false after 20 seconds or if Chrome exits. */
+async function attach() {
+  for (let i = 0; i < 100 && chrome.exitCode === null; i++) {
     try {
       const targets = await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json`)).json();
       const page = targets.find((t) => t.type === "page");
@@ -143,14 +175,14 @@ async function connect() {
           pending.delete(msg.id);
           msg.error ? entry.reject(new Error(msg.error.message)) : entry.resolve(msg.result);
         });
-        return;
+        return true;
       }
     } catch {
       // Chrome not listening yet
     }
     await sleep(200);
   }
-  throw new Error(`Chrome did not start (CHROME_BIN=${CHROME})`);
+  return false;
 }
 
 /** CSP violations, from the console ("Refused to ...") and from Chrome's Issues panel. */
@@ -1054,6 +1086,54 @@ async function savedItems() {
   check("and out of the saved list", !(await apiAs(customerToken, "GET", "/saved/ids")).rooms.includes(roomId));
 }
 
+/** A service offered only on some days: set on its edit page, shown to customers, then reset. */
+async function serviceHours() {
+  const providerToken = await login(providerEmail, "password123");
+  const customerToken = await login(customerEmail, "password123");
+  const serviceId = (await getJson(`/services?query=${encodeURIComponent(serviceName)}`)).data.items[0].id;
+  const edit = async () => {
+    await signInAs(providerToken);
+    await goto(`/dashboard/services/${serviceId}/edit`);
+    await waitFor(`!!document.querySelector("#service-hours-limited")`, { expression: true });
+  };
+
+  await edit();
+  await evaluate(`document.querySelector("#service-hours-limited").click()`);
+  await waitFor(`!!document.querySelector("#service-hours-2-open")`, { expression: true });
+  // Tuesdays only, 10:00 to 14:00.
+  await evaluate(`(() => {
+    for (let day = 0; day < 7; day++) {
+      const box = document.querySelector("#service-hours-" + day + "-open");
+      if (box.checked !== (day === 2)) box.click();
+    }
+    return true;
+  })()`);
+  await waitFor(`!!document.querySelector("#service-hours-2-0-start")`, { expression: true });
+  while (await evaluate(`!!document.querySelector('[aria-label="Remove Tuesday, stretch 2"]')`)) {
+    await evaluate(`document.querySelector('[aria-label="Remove Tuesday, stretch 2"]').click()`);
+  }
+  await fill("#service-hours-2-0-start", "10:00");
+  await fill("#service-hours-2-0-end", "14:00");
+  await clickButton("Save changes");
+  check("a service can be offered only on some days", await waitFor("only Tue: 10:00–14:00"));
+  const stored = (await getJson(`/services/${serviceId}`)).data.hours;
+  check("its own hours are stored", JSON.stringify(stored) === JSON.stringify([{ weekday: 2, startMinute: 600, endMinute: 840 }]), JSON.stringify(stored));
+
+  let other = 1;
+  while (new Date(`${localDate(other)}T12:00:00Z`).getUTCDay() === 2) other++;
+  const closed = (await getJson(`/services/${serviceId}/availability?date=${localDate(other)}`)).data;
+  check("other days offer no times", closed.status === "closed" && closed.slots.length === 0, closed.status);
+  await signInAs(customerToken);
+  await goto(`/services/${serviceId}/book`);
+  check("customers see when it's offered", (await waitFor("Offered only")) && (await waitFor("Tue: 10:00–14:00")));
+
+  await edit();
+  await evaluate(`document.querySelector("#service-hours-any").click()`);
+  await clickButton("Save changes");
+  await waitFor(`location.pathname === "/dashboard/services"`, { expression: true });
+  check("and back to whenever the pro works", (await getJson(`/services/${serviceId}`)).data.hours === null);
+}
+
 /** What a search engine or a link preview sees: plain HTML, no browser. */
 async function searchEngines() {
   const robots = await (await fetch(`${WEB}/robots.txt`)).text();
@@ -1117,11 +1197,7 @@ async function searchEngines() {
 
 // ---------- run ----------
 const profileDir = await mkdtemp(join(tmpdir(), "servo-smoke-"));
-const chrome = spawn(
-  CHROME,
-  ["--headless=new", "--disable-gpu", "--no-sandbox", `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profileDir}`, "about:blank"],
-  { stdio: "ignore" },
-);
+let chrome;
 
 console.log(`Smoke test against ${WEB} (API ${API})\n`);
 try {
@@ -1140,6 +1216,7 @@ try {
   await accountSettings();
   await emailChoices();
   await savedItems();
+  await serviceHours();
   await searchEngines();
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));
@@ -1147,7 +1224,7 @@ try {
   check("smoke test ran to the end", false, error.message);
 } finally {
   ws?.close();
-  chrome.kill();
+  chrome?.kill();
   await sleep(300);
   await rm(profileDir, { recursive: true, force: true });
   const passed = results.filter(Boolean).length;

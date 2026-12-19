@@ -45,6 +45,7 @@ export class CreateService implements CreateServiceUseCase {
       durationMinutes: input.durationMinutes ?? DEFAULT_JOB_MINUTES,
       imageUrl: input.imageUrl ?? null,
       isActive: true,
+      hours: input.hours ?? null,
       createdAt: now,
       updatedAt: now,
     });

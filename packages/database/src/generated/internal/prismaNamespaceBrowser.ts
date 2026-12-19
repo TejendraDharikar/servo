@@ -56,6 +56,7 @@ export const ModelName = {
   EmailVerification: 'EmailVerification',
   Provider: 'Provider',
   WorkingHours: 'WorkingHours',
+  ServiceHours: 'ServiceHours',
   TimeOff: 'TimeOff',
   Service: 'Service',
   Category: 'Category',
@@ -163,6 +164,17 @@ export const WorkingHoursScalarFieldEnum = {
 } as const
 
 export type WorkingHoursScalarFieldEnum = (typeof WorkingHoursScalarFieldEnum)[keyof typeof WorkingHoursScalarFieldEnum]
+
+
+export const ServiceHoursScalarFieldEnum = {
+  id: 'id',
+  serviceId: 'serviceId',
+  weekday: 'weekday',
+  startMinute: 'startMinute',
+  endMinute: 'endMinute'
+} as const
+
+export type ServiceHoursScalarFieldEnum = (typeof ServiceHoursScalarFieldEnum)[keyof typeof ServiceHoursScalarFieldEnum]
 
 
 export const TimeOffScalarFieldEnum = {

@@ -29,6 +29,7 @@ const serviceInclude = {
       user: { select: { name: true } },
     },
   },
+  hours: { select: { weekday: true, startMinute: true, endMinute: true }, orderBy: [{ weekday: "asc" }, { startMinute: "asc" }] },
 } satisfies Prisma.ServiceInclude;
 
 type ServiceRecord = Prisma.ServiceGetPayload<{ include: typeof serviceInclude }>;
@@ -53,6 +54,7 @@ function toServiceDto(record: ServiceRecord): ServiceDto {
     durationMinutes: record.durationMinutes,
     imageUrl: record.imageUrl,
     isActive: record.isActive,
+    hours: record.hours.length > 0 ? record.hours : null,
     rating: record.rating,
     reviewsCount: record.reviewsCount,
     category: record.category,

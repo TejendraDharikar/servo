@@ -145,6 +145,20 @@ model WorkingHours {
   @@unique([providerId, weekday, startMinute])
 }
 
+/// A window a service can be booked in. Jobs must also fit the provider's own hours: these only narrow them.
+model ServiceHours {
+  id        String  @id @default(uuid())
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  /// 0 = Sunday ... 6 = Saturday
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+
+  @@unique([serviceId, weekday, startMinute])
+}
+
 /// Days a provider can't take jobs (holidays, sick days). Both days are included.
 model TimeOff {
   id         String   @id @default(uuid())
@@ -181,6 +195,8 @@ model Service {
   reviewsCount Int   @default(0)
 
   bookings Booking[]
+  /// When this service can be booked; none means whenever the provider works
+  hours    ServiceHours[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

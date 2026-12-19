@@ -59,3 +59,23 @@ export function timeToMinutes(time: string): number | null {
 export function timeZoneLabel(timeZone: string): string {
   return timeZone === "UTC" ? "UTC" : (timeZone.split("/").pop() ?? timeZone).replace(/_/g, " ");
 }
+
+const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/**
+ * A service's own hours, days with the same times together, Monday first:
+ * ["Mon, Wed: 10:00–16:00", "Sat: 9:00–12:00, 13:00–15:00"].
+ */
+export function formatWeeklyHours(hours: { weekday: number; startMinute: number; endMinute: number }[]): string[] {
+  const clock = (m: number) => (m >= 24 * 60 ? "24:00" : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`);
+  const byTimes = new Map<string, number[]>();
+  for (const weekday of [1, 2, 3, 4, 5, 6, 0]) {
+    const times = hours
+      .filter((h) => h.weekday === weekday)
+      .sort((a, b) => a.startMinute - b.startMinute)
+      .map((h) => `${clock(h.startMinute)}–${clock(h.endMinute)}`)
+      .join(", ");
+    if (times) byTimes.set(times, [...(byTimes.get(times) ?? []), weekday]);
+  }
+  return [...byTimes].map(([times, days]) => `${days.map((d) => SHORT_DAYS[d]).join(", ")}: ${times}`);
+}

@@ -16,6 +16,7 @@ import {
   MAX_DAYS_AHEAD,
   dayAvailability,
   dayRange,
+  intersectHours,
   newTimeOff,
   normalizeWeeklyHours,
   type DayHours,
@@ -46,21 +47,26 @@ function toTimeOffDto(period: TimeOffPeriod): TimeOffDto {
   };
 }
 
-/** Builds a provider's schedule for the days that matter to one check. */
+/**
+ * Builds a provider's schedule for the days that matter to one check. With `serviceHours`,
+ * only the times both the provider and that service are available.
+ */
 export async function loadSchedule(
   availability: AvailabilityRepository,
   providerId: string,
   settings: SchedulingSettings,
   busyBetween: { from: Date; to: Date },
   timeOffFrom: string,
+  serviceHours: readonly DayHours[] | null = null,
 ): Promise<Schedule> {
   const stored = await availability.getSchedule(providerId, {
     busyBetween,
     timeOffFrom: parseCalendarDate(timeOffFrom)!,
   });
+  const hours = stored.hours ?? DEFAULT_HOURS;
   return {
     timeZone: settings.timeZone,
-    hours: stored.hours ?? DEFAULT_HOURS,
+    hours: serviceHours ? intersectHours(hours, serviceHours) : hours,
     timeOff: stored.timeOff,
     busy: stored.busy,
   };
@@ -196,6 +202,7 @@ export class GetServiceAvailability implements GetServiceAvailabilityUseCase {
       this.settings,
       dayRange(date, this.settings.timeZone),
       date,
+      service.hours,
     );
     const { status, slots } = dayAvailability(schedule, date, service.durationMinutes, clock(this.settings));
     return {
