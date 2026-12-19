@@ -117,7 +117,7 @@ export function buildMailingApp() {
       return sender.to(address);
     },
   };
-  return { app, mail };
+  return { app, mail, notifications };
 }
 
 /** Empties every table (the guard in global-setup makes sure this is a test database). */

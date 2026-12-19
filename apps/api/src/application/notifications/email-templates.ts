@@ -174,6 +174,41 @@ export const bookingEmails = {
       lines: [`${b.providerName} replied to your review of the ${b.service} job:`, `"${reply}"`],
       action: { label: "See the reply", path: `/bookings/${b.id}#review` },
     }),
+  /** The day before the job, to the customer. */
+  reminderForCustomer: (b: BookingFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Reminder: ${b.service} on ${formatJobTime(b.scheduledAt, s.timeZone)}`,
+      greeting: hi(to),
+      lines: [
+        `${b.providerName} is coming for your ${b.service} job.`,
+        `Need to change something? Message ${b.providerName} from the booking.`,
+      ],
+      facts: [...bookingFacts(b, s), ["Where", b.address]],
+      action: { label: "See your booking", path: `/bookings/${b.id}` },
+    }),
+  /** The day before the job, to the pro. */
+  reminderForProvider: (b: BookingFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Reminder: ${b.service} for ${b.customerName} on ${formatJobTime(b.scheduledAt, s.timeZone)}`,
+      greeting: hi(to),
+      lines: [
+        `You have a job with ${b.customerName}: ${b.service}.`,
+        `Running late or need details? Message ${b.customerName} from the booking.`,
+      ],
+      facts: [...bookingFacts(b, s), ["Where", b.address]],
+      action: { label: "See the booking", path: `/bookings/${b.id}` },
+    }),
+  /** A few days after the job, to a customer who hasn't reviewed it. Sent once. */
+  reviewNudge: (b: BookingFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `How did ${b.providerName} do?`,
+      greeting: hi(to),
+      lines: [
+        `You haven't reviewed your ${b.service} job with ${b.providerName} yet.`,
+        "It takes a minute, helps your neighbours choose, and helps good pros get booked. This is the only reminder we'll send.",
+      ],
+      action: { label: "Leave a review", path: `/bookings/${b.id}#review` },
+    }),
 };
 
 // ---------- Stays ----------
@@ -242,6 +277,41 @@ export const stayEmails = {
       lines: [`${by} cancelled this stay.`],
       facts: stayFacts(r),
       action: { label: "See the stay", path: `/stays/${r.id}` },
+    }),
+  /** The day before move-in, to the renter. */
+  moveInForRenter: (r: StayFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Moving in tomorrow: ${r.room}`,
+      greeting: hi(to),
+      lines: [
+        `Your stay at ${r.room} starts tomorrow.`,
+        `The address and ${r.hostName}'s phone number are on your stay page, and you can message them there.`,
+      ],
+      facts: stayFacts(r),
+      action: { label: "See your stay", path: `/stays/${r.id}` },
+    }),
+  /** The day before move-in, to the host. */
+  moveInForHost: (r: StayFacts, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${r.renterName} moves in tomorrow`,
+      greeting: hi(to),
+      lines: [
+        `${r.renterName} moves into ${r.room} tomorrow.`,
+        "When they arrive, mark the stay started in Servo.",
+      ],
+      facts: stayFacts(r),
+      action: { label: "See the stay", path: `/stays/${r.id}` },
+    }),
+  /** A few days after the stay ended, to whoever hasn't reviewed it yet. Sent once. */
+  reviewNudge: (r: StayFacts, other: string, deadline: Date, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Still time to review your stay at ${r.room}`,
+      greeting: hi(to),
+      lines: [
+        `You haven't reviewed your stay with ${other} yet. Reviews close on ${formatJobTime(deadline.toISOString(), s.timeZone)}.`,
+        "Reviews appear once you've both written one, or when the time is up. This is the only reminder we'll send.",
+      ],
+      action: { label: "Leave a review", path: `/stays/${r.id}#review` },
     }),
 };
 
