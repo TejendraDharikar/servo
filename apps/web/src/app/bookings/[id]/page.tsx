@@ -7,6 +7,7 @@ import { ArrowLeft, CalendarDays, CheckCircle2, MapPin, Phone, StickyNote, UserR
 import type { BookingDto, BookingStatus } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { BookingActions } from "@/components/bookings/booking-actions";
+import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { BookingReview } from "@/components/reviews/booking-review";
@@ -116,6 +117,7 @@ function BookingDetail({ id }: { id: string }) {
           <Detail icon={CalendarDays} label="When">
             {formatDateTime(booking.scheduledAt)}
             <span className="block text-xs text-brand-muted">Takes about {formatDuration(booking.durationMinutes)}</span>
+            {(booking.status === "ACCEPTED" || booking.status === "IN_PROGRESS") && <AddToCalendar kind="bookings" id={booking.id} />}
           </Detail>
           <Detail icon={MapPin} label="Where">
             {booking.address}

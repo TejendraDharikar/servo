@@ -3,6 +3,8 @@ import type { UnsubscribeLinks } from "../ports/email-preferences.port.js";
 import type { EmailSender } from "../ports/email-sender.port.js";
 import type { Recipient, RecipientDirectory } from "../ports/recipient-directory.port.js";
 import type { RentalView } from "../ports/rental-query.port.js";
+import { bookingEvent, stayEvent } from "../calendar/calendar-events.js";
+import { toICalendar } from "../../domain/calendar/icalendar.js";
 import {
   accountEmails,
   bookingEmails,
@@ -17,7 +19,10 @@ import {
 } from "./email-templates.js";
 
 /** The parts of a booking that emails need. */
-export type BookingInfo = Pick<BookingDto, "id" | "scheduledAt" | "address" | "price" | "service" | "provider" | "customer">;
+export type BookingInfo = Pick<
+  BookingDto,
+  "id" | "scheduledAt" | "durationMinutes" | "address" | "price" | "service" | "provider" | "customer"
+>;
 
 /**
  * Emails people about changes they need to act on or know about. Each call returns at once:
@@ -82,6 +87,11 @@ const bookingFacts = (b: BookingInfo): BookingFacts => ({
   customerName: b.customer.name,
   providerName: b.provider.name,
 });
+
+/** The accepted job or stay as a calendar file, so the email can add it to the customer's or renter's calendar. */
+function withCalendarFile(email: Email, filename: string, ics: string): Email {
+  return { ...email, attachments: [{ filename, content: ics, contentType: "text/calendar; charset=utf-8; method=PUBLISH" }] };
+}
 
 const stayFacts = (r: RentalView): StayFacts => ({
   id: r.id,
@@ -158,7 +168,22 @@ export class EmailNotifications implements Notifications {
     const provider = () => this.directory.provider(booking.provider.id);
     switch (action) {
       case "accept":
-        return this.dispatch(customer, (to, s) => bookingEmails.accepted(facts, to.name, s));
+        return this.dispatch(customer, (to, s) => {
+          const event = bookingEvent(
+            {
+              id: booking.id,
+              service: booking.service.name,
+              scheduledAt: new Date(booking.scheduledAt),
+              durationMinutes: booking.durationMinutes,
+              address: booking.address,
+              providerName: booking.provider.name,
+              customerName: booking.customer.name,
+              as: "customer",
+            },
+            s.appUrl,
+          );
+          return withCalendarFile(bookingEmails.accepted(facts, to.name, s), "servo-booking.ics", toICalendar([event]));
+        });
       case "reject":
         return this.dispatch(customer, (to, s) => bookingEmails.rejected(facts, to.name, s));
       case "complete":
@@ -204,7 +229,22 @@ export class EmailNotifications implements Notifications {
     const host = () => this.directory.host(stay.host.id);
     switch (action) {
       case "accept":
-        return this.dispatch(renter, (to, s) => stayEmails.accepted(facts, to.name, s));
+        return this.dispatch(renter, (to, s) => {
+          const event = stayEvent(
+            {
+              id: stay.id,
+              room: stay.listing.title,
+              startDate: stay.startDate,
+              endDate: stay.endDate,
+              address: stay.address,
+              hostName: stay.host.name,
+              renterName: stay.renter.name,
+              as: "renter",
+            },
+            s.appUrl,
+          );
+          return withCalendarFile(stayEmails.accepted(facts, to.name, s), "servo-stay.ics", toICalendar([event]));
+        });
       case "decline":
         return this.dispatch(renter, (to, s) => stayEmails.declined(facts, to.name, s));
       case "end":
