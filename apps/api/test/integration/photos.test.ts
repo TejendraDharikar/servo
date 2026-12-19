@@ -119,8 +119,9 @@ describe("unused photos", () => {
     const category = await createCategory();
     const pro = await signUp(app, "PROVIDER");
     const host = await signUp(app, "CUSTOMER");
-    const [avatar, servicePhoto, roomPhoto, neverUsed, savedLate] = [
+    const [avatar, servicePhoto, roomPhoto, roomExtra, neverUsed, savedLate] = [
       await uploadUrl(pro.cookie),
+      await uploadUrl(host.cookie),
       await uploadUrl(pro.cookie),
       await uploadUrl(host.cookie),
       await uploadUrl(pro.cookie),
@@ -148,7 +149,7 @@ describe("unused photos", () => {
       availableFrom: new Date().toISOString().slice(0, 10),
       minStay: 2,
       furnished: true,
-      photoUrl: roomPhoto,
+      photos: [roomPhoto, roomExtra],
     });
     expect(room.status, JSON.stringify(room.body)).toBe(201);
 
@@ -157,10 +158,10 @@ describe("unused photos", () => {
     await request(app)
       .patch(`/api/hosting/listings/${room.body.data.id}`)
       .set("Cookie", host.cookie)
-      .send({ photoUrl: savedLate })
+      .send({ photos: [savedLate, roomExtra] })
       .expect(200);
     expect(await sweepAfter(storage, 25)).toMatchObject({ removed: 1 });
-    expect([avatar, servicePhoto, neverUsed, savedLate].map(stored)).toEqual([true, true, false, true]);
+    expect([avatar, servicePhoto, neverUsed, savedLate, roomExtra].map(stored)).toEqual([true, true, false, true, true]);
     // The room's first photo was found unused by that sweep (25 hours in): it gets a day from then.
     expect(stored(roomPhoto)).toBe(true);
     expect(await sweepAfter(storage, 47)).toMatchObject({ removed: 0 });

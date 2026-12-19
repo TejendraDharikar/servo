@@ -17,6 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const title = `${room.title} · ${ROOM_TYPE_LABEL[room.roomType]} in ${room.area}`;
   const description = snippet(`${formatPrice(room.price)}${perUnit(room.stayType)}. ${room.description}`);
+  // A response cached before rooms had several photos has only the cover.
+  const photos = room.photos ?? (room.photoUrl ? [room.photoUrl] : []);
   return {
     title,
     description,
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       title,
       description,
       url: `/rooms/${id}`,
-      ...(room.photoUrl && { images: [{ url: room.photoUrl, alt: room.title }] }),
+      images: photos.map((url, i) => ({ url, alt: i === 0 ? room.title : `${room.title}, photo ${i + 1}` })),
     },
   };
 }

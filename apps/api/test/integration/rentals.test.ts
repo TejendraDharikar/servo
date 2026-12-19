@@ -124,6 +124,34 @@ describe("hosting", () => {
     expect((await request(app).get(`/api/rooms/${room.id}`)).status).toBe(404);
     expect((await request(app).get(`/api/rooms/${room.id}`).set("Cookie", host.cookie)).status).toBe(200);
   });
+
+  it("keeps up to 8 photos in the host's order, the first as the cover", async () => {
+    const host = await signUp(app, "CUSTOMER", "Hana Host");
+    await becomeHost(host.cookie);
+    const photo = (n: number) => `https://cdn.example.com/room-${n}.jpg`;
+    const room = await listRoom(host.cookie, { photos: [photo(1), photo(2), photo(3)] });
+    expect(room).toMatchObject({ photoUrl: photo(1), photos: [photo(1), photo(2), photo(3)] });
+
+    const edit = (body: object) => request(app).patch(`/api/hosting/listings/${room.id}`).set("Cookie", host.cookie).send(body);
+    expect((await edit({ photos: [photo(3), photo(1)] })).body.data).toMatchObject({ photoUrl: photo(3), photos: [photo(3), photo(1)] });
+    const pub = (await request(app).get(`/api/rooms/${room.id}`)).body.data;
+    expect(pub).toMatchObject({ photoUrl: photo(3), photos: [photo(3), photo(1)] });
+    expect((await request(app).get("/api/rooms")).body.data.items[0].photoUrl).toBe(photo(3));
+
+    const tooMany = await edit({ photos: Array.from({ length: 9 }, (_, i) => photo(i)) });
+    expect(tooMany.status).toBe(400);
+    expect(JSON.stringify(tooMany.body)).toContain("up to 8 photos");
+    expect((await edit({ photos: [photo(1), photo(1)] })).status).toBe(400);
+    expect((await edit({ photos: ["javascript:alert(1)"] })).status).toBe(400);
+    expect((await edit({ photos: photo(1) })).status).toBe(400);
+
+    // Older clients send one photoUrl: it replaces the cover and keeps the rest.
+    expect((await edit({ photoUrl: photo(5) })).body.data.photos).toEqual([photo(5), photo(1)]);
+    expect((await edit({ photoUrl: null })).body.data).toMatchObject({ photoUrl: photo(1), photos: [photo(1)] });
+    expect((await edit({ photos: [] })).body.data).toMatchObject({ photoUrl: null, photos: [] });
+    const legacy = await listRoom(host.cookie, { title: "Quiet attic room", photoUrl: photo(7) });
+    expect(legacy.photos).toEqual([photo(7)]);
+  });
 });
 
 describe("rooms", () => {

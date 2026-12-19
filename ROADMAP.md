@@ -393,10 +393,23 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Migration `20261220090000_email_preferences`: three columns on `User`, on by default
 - ✅ Smoke test: the unsubscribe link, undo, the one-click post and the account switches
 
+## Phase 18 — Room photo gallery ✅
+
+- ✅ Rooms have up to 8 photos (`RoomListing.photos`, in order); the first is the cover, which
+  cards, lists and stays keep showing as `photoUrl`
+- ✅ The listing form takes several photos at once, and has buttons to move each one, make it
+  the cover or remove it
+- ✅ The room page has a gallery: swipe on touch screens (CSS scroll snapping), arrows and a
+  "2 / 5" counter on larger screens, and thumbnails. Link previews carry every photo, and
+  admins see them all when checking a reported room
+- ✅ The photo sweep counts every photo of a room as in use
+- ✅ Migration `20261220120000_room_photos` copies each room's photo in as its cover. The old
+  `photoUrl` column stays until the next migration, so the API still running during the
+  deploy doesn't break. Older clients that send one `photoUrl` replace just the cover
+- ✅ Smoke test: three photos uploaded at once, a new cover, one removed, and the gallery
+
 ## Next phases (planned)
 
-- **Phase 18 — Room photo gallery:** up to 8 photos per room, a cover photo, reordering, and a
-  swipeable gallery on the room page
 - **Phase 21 — Saved pros and rooms:** a heart on pros and rooms, and a "Saved" page
 - **Phase 22 — Working hours per service:** a pro can offer some services only on certain days
   or hours
