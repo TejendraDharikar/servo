@@ -67,7 +67,8 @@ export const ModelName = {
   StayReview: 'StayReview',
   ListingReport: 'ListingReport',
   AdminAction: 'AdminAction',
-  Message: 'Message'
+  Message: 'Message',
+  UploadedPhoto: 'UploadedPhoto'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -179,7 +180,6 @@ export const ServiceScalarFieldEnum = {
   description: 'description',
   price: 'price',
   durationMinutes: 'durationMinutes',
-  durationEstimate: 'durationEstimate',
   imageUrl: 'imageUrl',
   isActive: 'isActive',
   rating: 'rating',
@@ -363,6 +363,17 @@ export const MessageScalarFieldEnum = {
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const UploadedPhotoScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  url: 'url',
+  unusedSince: 'unusedSince',
+  createdAt: 'createdAt'
+} as const
+
+export type UploadedPhotoScalarFieldEnum = (typeof UploadedPhotoScalarFieldEnum)[keyof typeof UploadedPhotoScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -16,3 +16,4 @@ export * from "./photo-storage.port.js";
 export * from "./password-reset-repository.port.js";
 export * from "./email-verification-repository.port.js";
 export * from "./message-repository.port.js";
+export * from "./uploaded-photo-repository.port.js";

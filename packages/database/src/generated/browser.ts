@@ -107,3 +107,10 @@ export type AdminAction = Prisma.AdminActionModel
  * host). Exactly one of bookingId and rentalId is set (a CHECK constraint in the migration).
  */
 export type Message = Prisma.MessageModel
+/**
+ * Model UploadedPhoto
+ * A photo someone uploaded, so photos nobody uses can be deleted from storage. A photo is
+ * in use while a pro's avatar, a service or a room has its address. The photo sweep marks
+ * the rest unused and deletes them once they've been unused for a day.
+ */
+export type UploadedPhoto = Prisma.UploadedPhotoModel

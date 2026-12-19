@@ -1,6 +1,6 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { PhotoStorage } from "../../application/ports/photo-storage.port.js";
+import { storedNameAfter, type PhotoStorage } from "../../application/ports/photo-storage.port.js";
 
 /**
  * Keeps photos in a folder the API serves at /api/photos. Fine on one machine with a lasting
@@ -18,5 +18,13 @@ export class LocalPhotoStorage implements PhotoStorage {
     // "wx": names are random, so an existing file means something is wrong; never overwrite.
     await writeFile(path.join(this.directory, path.basename(name)), bytes, { flag: "wx" });
     return `${this.publicUrl}/${encodeURIComponent(name)}`;
+  }
+
+  async remove(name: string): Promise<void> {
+    await rm(path.join(this.directory, path.basename(name)), { force: true });
+  }
+
+  nameOf(url: string): string | null {
+    return storedNameAfter(url, `${this.publicUrl}/`);
   }
 }

@@ -3,9 +3,17 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Express } from "express";
-import { buildApp, request, resetDatabase, signUp } from "./helpers.js";
+import { buildApp, createCategory, request, resetDatabase, signUp } from "./helpers.js";
 import { MemoryPhotoStorage } from "../../src/infrastructure/photos/memory-photo-storage.js";
 import { LocalPhotoStorage } from "../../src/infrastructure/photos/local-photo-storage.js";
+import { PrismaUploadedPhotoRepository } from "../../src/infrastructure/repositories/prisma-uploaded-photo.repository.js";
+import { SweepPhotos } from "../../src/application/use-cases/photos/sweep-photos.use-case.js";
+import type { PhotoStorage } from "../../src/application/ports/photo-storage.port.js";
+
+const HOUR = 60 * 60 * 1000;
+/** Sweeps as if `hours` had passed since now. */
+const sweepAfter = (storage: PhotoStorage, hours: number) =>
+  new SweepPhotos(storage, new PrismaUploadedPhotoRepository(), () => new Date(Date.now() + hours * HOUR)).execute();
 
 // The smallest valid PNG: one transparent pixel.
 const PNG = Buffer.from(
@@ -88,5 +96,100 @@ describe("photos kept on this machine", () => {
 
     expect((await request(app).get("/api/photos/missing.png")).status).toBe(404);
     expect((await request(app).get("/api/photos/..%2F..%2Fetc%2Fpasswd")).status).toBe(404);
+  });
+
+  it("deletes the file of a photo nobody used", async () => {
+    const customer = await signUp(app, "CUSTOMER");
+    const name = (await upload(app, customer.cookie, PNG)).body.data.url.replace("http://api.test/api/photos/", "");
+    expect(await readdir(directory)).toContain(name);
+    const local = new LocalPhotoStorage(directory, "http://api.test/api/photos");
+    expect(await sweepAfter(local, 25)).toMatchObject({ removed: 1 });
+    expect(await readdir(directory)).not.toContain(name);
+    expect((await request(app).get(`/api/photos/${name}`)).status).toBe(404);
+  });
+});
+
+describe("unused photos", () => {
+  const storage = new MemoryPhotoStorage();
+  const app = buildApp({ overrides: { photoStorage: storage } });
+  const stored = (url: string) => storage.saved.has(url.split("/").pop()!);
+  const uploadUrl = async (cookie: string) => (await upload(app, cookie, PNG)).body.data.url as string;
+
+  it("go a day after they were last used; photos on a profile, service or room stay", async () => {
+    const category = await createCategory();
+    const pro = await signUp(app, "PROVIDER");
+    const host = await signUp(app, "CUSTOMER");
+    const [avatar, servicePhoto, roomPhoto, neverUsed, savedLate] = [
+      await uploadUrl(pro.cookie),
+      await uploadUrl(pro.cookie),
+      await uploadUrl(host.cookie),
+      await uploadUrl(pro.cookie),
+      await uploadUrl(host.cookie),
+    ];
+    await request(app).patch("/api/providers/me").set("Cookie", pro.cookie).send({ avatarUrl: avatar }).expect(200);
+    const service = await request(app)
+      .post("/api/services")
+      .set("Cookie", pro.cookie)
+      .send({ name: "Window washing", categoryId: category.id, price: 40, imageUrl: servicePhoto });
+    expect(service.status).toBe(201);
+    await request(app)
+      .put("/api/hosting/profile")
+      .set("Cookie", host.cookie)
+      .send({ about: "I work from home and keep a quiet, tidy flat.", phone: "+1 555 0100" })
+      .expect(200);
+    const room = await request(app).post("/api/hosting/listings").set("Cookie", host.cookie).send({
+      title: "Bright room by the park",
+      description: "A sunny double room with a desk, five minutes from the station.",
+      area: "Riverside",
+      address: "14 Linden Court, Flat 2",
+      roomType: "PRIVATE_ROOM",
+      stayType: "NIGHTLY",
+      price: 45,
+      availableFrom: new Date().toISOString().slice(0, 10),
+      minStay: 2,
+      furnished: true,
+      photoUrl: roomPhoto,
+    });
+    expect(room.status, JSON.stringify(room.body)).toBe(201);
+
+    expect(await sweepAfter(storage, 23)).toEqual({ adopted: 0, removed: 0, failed: 0 });
+    // Saved just before the sweep that would have taken it, replacing the room's first photo.
+    await request(app)
+      .patch(`/api/hosting/listings/${room.body.data.id}`)
+      .set("Cookie", host.cookie)
+      .send({ photoUrl: savedLate })
+      .expect(200);
+    expect(await sweepAfter(storage, 25)).toMatchObject({ removed: 1 });
+    expect([avatar, servicePhoto, neverUsed, savedLate].map(stored)).toEqual([true, true, false, true]);
+    // The room's first photo was found unused by that sweep (25 hours in): it gets a day from then.
+    expect(stored(roomPhoto)).toBe(true);
+    expect(await sweepAfter(storage, 47)).toMatchObject({ removed: 0 });
+    expect(await sweepAfter(storage, 50)).toMatchObject({ removed: 1 });
+    expect(stored(roomPhoto)).toBe(false);
+
+    // A deleted service leaves its photo behind; a new avatar leaves the old one.
+    await request(app).delete(`/api/services/${service.body.data.id}`).set("Cookie", pro.cookie).expect(200);
+    const newAvatar = await uploadUrl(pro.cookie);
+    await request(app).patch("/api/providers/me").set("Cookie", pro.cookie).send({ avatarUrl: newAvatar }).expect(200);
+    await sweepAfter(storage, 51);
+    expect(await sweepAfter(storage, 76)).toMatchObject({ removed: 2 });
+    expect([servicePhoto, avatar, newAvatar].map(stored)).toEqual([false, false, true]);
+  });
+
+  it("adopt photos from before uploads were recorded, and never touch other sites' pictures", async () => {
+    const pro = await signUp(app, "PROVIDER");
+    const old = await storage.save("0b7c1c1e-1111-4222-8333-944444444444.png", new Uint8Array(PNG), "image/png");
+    await request(app).patch("/api/providers/me").set("Cookie", pro.cookie).send({ avatarUrl: old }).expect(200);
+    expect(await sweepAfter(storage, 0)).toMatchObject({ adopted: 1 });
+    expect(await sweepAfter(storage, 1)).toMatchObject({ adopted: 0 });
+
+    await request(app)
+      .patch("/api/providers/me")
+      .set("Cookie", pro.cookie)
+      .send({ avatarUrl: "https://images.unsplash.com/photo-1?w=400" })
+      .expect(200);
+    await sweepAfter(storage, 2);
+    expect(await sweepAfter(storage, 27)).toMatchObject({ adopted: 0, removed: 1 });
+    expect(stored(old)).toBe(false);
   });
 });

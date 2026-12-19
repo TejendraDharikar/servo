@@ -355,10 +355,18 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Smoke test: messages on a booking and a stay, end to end. The smoke stack runs with
   `RATE_LIMIT=false`, since it plays many people from one IP
 
+## Phase 17 — Housekeeping ✅
+
+- ✅ Uploads are recorded (`UploadedPhoto`). Once an hour the API deletes photos nobody has
+  used for a day from storage (Cloudinary, the bucket or the local folder): never saved,
+  replaced, or left by a deleted service, room or account. Photos uploaded earlier are
+  tracked the first time they're seen in use; pictures from other sites are never touched
+- ✅ `Service.durationEstimate` is off the schema, so no API reads it. The column itself goes
+  in the next migration, so the API still running during this deploy doesn't break
+
 ## Next phases (planned)
 
-- **Phase 17 — Housekeeping:** drop `Service.durationEstimate`, remove uploaded photos nobody
-  uses any more
+All planned phases are done. Pick the next ones from the list below.
 
 ## Later / ideas
 

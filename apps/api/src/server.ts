@@ -24,6 +24,8 @@ import { PrismaAccountRepository } from "./infrastructure/repositories/prisma-ac
 import { PrismaPasswordResetRepository } from "./infrastructure/repositories/prisma-password-reset.repository.js";
 import { PrismaEmailVerificationRepository } from "./infrastructure/repositories/prisma-email-verification.repository.js";
 import { PrismaMessageRepository } from "./infrastructure/repositories/prisma-message.repository.js";
+import { PrismaUploadedPhotoRepository } from "./infrastructure/repositories/prisma-uploaded-photo.repository.js";
+import { SweepPhotos } from "./application/use-cases/photos/sweep-photos.use-case.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
 import { parseDurationMs } from "./infrastructure/config/duration.js";
@@ -127,6 +129,8 @@ if (cloudinary) {
   }
 }
 
+const uploadedPhotoRepository = new PrismaUploadedPhotoRepository();
+
 const app = createApp({
   checkDatabaseHealth,
   userRepository: new PrismaUserRepository(),
@@ -156,6 +160,7 @@ const app = createApp({
   availabilityRepository: new PrismaAvailabilityRepository(),
   scheduling: { timeZone: env.APP_TIME_ZONE },
   photoStorage,
+  uploadedPhotoRepository,
   photoDirectory,
   auth: {
     cookieName: env.AUTH_COOKIE_NAME,
@@ -173,6 +178,22 @@ const app = createApp({
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, env: env.NODE_ENV }, `Servo API listening on http://localhost:${env.PORT}`);
 });
+
+// Deletes uploaded photos nobody has used for a day: shortly after start, then every hour.
+const photoSweep = new SweepPhotos(photoStorage, uploadedPhotoRepository, undefined, (error, photo) =>
+  logger.warn({ err: error, photo: photo.name }, "Couldn't delete an unused photo; trying again tomorrow"),
+);
+async function sweepPhotos() {
+  try {
+    const result = await photoSweep.execute();
+    if (result.adopted || result.removed || result.failed) logger.info(result, "Photo sweep done");
+  } catch (error) {
+    // Logged, and sent to Sentry when it's set up.
+    errorReporter.report(error, { path: "photo sweep" });
+  }
+}
+setTimeout(sweepPhotos, 60_000).unref();
+setInterval(sweepPhotos, 60 * 60_000).unref();
 
 // Graceful shutdown handling
 function gracefulShutdown(signal: string) {
