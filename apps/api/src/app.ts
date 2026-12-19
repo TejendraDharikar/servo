@@ -20,6 +20,7 @@ import type {
 import type { RentalQueryService } from "./application/ports/rental-query.port.js";
 import type { AvailabilityRepository, SchedulingSettings } from "./application/ports/availability.port.js";
 import type { PhotoStorage } from "./application/ports/photo-storage.port.js";
+import type { UploadedPhotoRepository } from "./application/ports/uploaded-photo-repository.port.js";
 import {
   AddTimeOff,
   GetMyAvailability,
@@ -172,6 +173,7 @@ export interface AppDependencies {
   /** Time zone of providers' working hours, and (for tests) a fixed clock. */
   scheduling: SchedulingSettings;
   photoStorage: PhotoStorage;
+  uploadedPhotoRepository: UploadedPhotoRepository;
   /** Set when photos are stored on this machine, so the API serves them at /api/photos. */
   photoDirectory?: string;
   auth: {
@@ -370,7 +372,7 @@ export function createApp(deps: AppDependencies): Express {
       sendLimit: deps.rateLimiters.messages,
     }),
     uploadRoutes: createUploadRoutes({
-      controller: new PhotoController({ uploadPhoto: new UploadPhoto(deps.photoStorage) }),
+      controller: new PhotoController({ uploadPhoto: new UploadPhoto(deps.photoStorage, deps.uploadedPhotoRepository) }),
       requireAuth,
       uploadRateLimit: deps.rateLimiters.upload,
     }),

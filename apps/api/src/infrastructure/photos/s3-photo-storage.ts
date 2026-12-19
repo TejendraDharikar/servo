@@ -1,5 +1,5 @@
 import { AwsClient } from "aws4fetch";
-import type { PhotoStorage } from "../../application/ports/photo-storage.port.js";
+import { storedNameAfter, type PhotoStorage } from "../../application/ports/photo-storage.port.js";
 import type { PhotoType } from "../../domain/values/photo.js";
 
 export interface S3PhotoStorageOptions {
@@ -29,7 +29,7 @@ export class S3PhotoStorage implements PhotoStorage {
 
   async save(name: string, bytes: Uint8Array, type: PhotoType): Promise<string> {
     const key = `photos/${encodeURIComponent(name)}`;
-    const response = await this.client.fetch(`${this.options.endpoint}/${this.options.bucket}/${key}`, {
+    const response = await this.client.fetch(this.objectUrl(name), {
       method: "PUT",
       body: new Uint8Array(bytes),
       headers: {
@@ -44,5 +44,25 @@ export class S3PhotoStorage implements PhotoStorage {
       throw new Error(`Photo upload to storage failed (${response.status}): ${detail}`);
     }
     return `${this.options.publicUrl}/${key}`;
+  }
+
+  async remove(name: string): Promise<void> {
+    const response = await this.client.fetch(this.objectUrl(name), {
+      method: "DELETE",
+      signal: AbortSignal.timeout(20_000),
+    });
+    // S3 answers 204 whether or not the photo was there; some compatible stores say 404.
+    if (!response.ok && response.status !== 404) {
+      const detail = (await response.text()).slice(0, 300);
+      throw new Error(`Deleting a photo from storage failed (${response.status}): ${detail}`);
+    }
+  }
+
+  nameOf(url: string): string | null {
+    return storedNameAfter(url, `${this.options.publicUrl}/photos/`);
+  }
+
+  private objectUrl(name: string): string {
+    return `${this.options.endpoint}/${this.options.bucket}/photos/${encodeURIComponent(name)}`;
   }
 }

@@ -58,7 +58,8 @@ host accepts some dates, nobody else can be accepted for the same nights.
   when it's set up (no personal details), and every page sends a Content-Security-Policy.
 - **Photos:** upload profile, service and room photos from your device. They're resized in
   the browser and stored in Cloudinary or a bucket (Cloudflare R2 or S3), or on the API's
-  disk locally.
+  disk locally. Photos nobody uses (never saved, replaced, or left by a deleted service or
+  room) are deleted from storage a day later by an hourly sweep in the API.
 - **Rooms:** search rooms by area, price, stay type, room type and move-in date. Ask a host
   for your dates with a short introduction; they accept or decline, then mark the stay
   started and ended. Either side can cancel before it starts.
