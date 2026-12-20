@@ -10,7 +10,7 @@
 // Covers provider onboarding (with a photo upload and working hours), a service offered only on
 // some days, the booking lifecycle
 // (picking an offered start time), messages on a booking and a stay (emails, unread counts,
-// read receipts), room photos (several uploaded at once, a new cover, the gallery), saved pros and rooms, email settings (the unsubscribe link, its one-click post and the switches), reviews (edited, replied to and deleted), room rentals
+// read receipts), calendar files and the private calendar feed, room photos (several uploaded at once, a new cover, the gallery), saved pros and rooms, email settings (the unsubscribe link, its one-click post and the switches), reviews (edited, replied to and deleted), room rentals
 // (with the agreement summary and the deposit guide), stay reviews,
 // reporting a room and, when ADMIN_EMAIL and ADMIN_PASSWORD name an admin account
 // (npm run admin:create), the admin area: taking the room down, restoring it, verifying the host,
@@ -429,6 +429,23 @@ async function bookingLifecycle({ providerToken, service }) {
   check("provider accepts", await waitFor("No new requests."));
   await goto(`/bookings/${bookingId}`);
   check("provider sees the details", await waitFor("Two floors. Dog is friendly."));
+  const calendarHref = await evaluate(
+    `[...document.querySelectorAll("a")].find((a) => a.innerText.includes("Add to calendar"))?.href ?? null`,
+  );
+  check("an accepted booking can be added to a calendar", /\/calendar\/bookings\/[^/]+\.ics$/.test(calendarHref ?? ""), calendarHref);
+  const ics = calendarHref && (await fetch(calendarHref, { headers: { Cookie: `servo_token=${providerToken}` } }));
+  const icsText = ics?.ok ? await ics.text() : "";
+  check(
+    "the calendar file has the job",
+    icsText.startsWith("BEGIN:VCALENDAR") && icsText.includes(`SUMMARY:${serviceName} for Smoke Customer`),
+    ics ? String(ics.status) : "no link",
+  );
+  const acceptedEmail = await emailFound(customerEmail, "accepted your booking");
+  check(
+    "the accepted email carries the calendar file",
+    (acceptedEmail.Attachments ?? []).some((a) => a.FileName === "servo-booking.ics"),
+    JSON.stringify((acceptedEmail.Attachments ?? []).map((a) => a.FileName)),
+  );
 
   await talk({
     label: "booking",
@@ -1195,6 +1212,37 @@ async function searchEngines() {
   check("the site's preview picture is served", image.ok && image.headers.get("content-type") === "image/png");
 }
 
+/** The private calendar feed on the account page: turned on, read like a calendar app would, a new link, off. */
+async function calendarFeed() {
+  const providerToken = await login(providerEmail, "password123");
+  await signInAs(providerToken);
+  await goto("/account");
+  await waitFor("Get a calendar link");
+  await evaluate(`document.querySelector("#calendar-feed-on").click()`);
+  const linkValue = () => evaluate(`document.querySelector("#calendar-feed-url")?.value ?? null`);
+  check("the calendar link can be turned on", await waitFor(`!!document.querySelector("#calendar-feed-url")?.value`, { expression: true }));
+  const first = await linkValue();
+  check("it's a full https or http address", /^https?:\/\/[^/]+\/.*calendar\/feed\/[\w.-]+\.ics$/.test(first ?? ""), first);
+  const feed = await fetch(first);
+  const text = await feed.text();
+  check(
+    "the feed lists the pro's jobs, signed out",
+    feed.ok && text.includes("X-WR-CALNAME:Servo") && text.includes(`SUMMARY:${serviceName} for Smoke Customer`),
+    String(feed.status),
+  );
+
+  await evaluate(`document.querySelector("#calendar-feed-reset").click()`);
+  await waitFor(`document.querySelector("#calendar-feed-url")?.value !== ${JSON.stringify(first)}`, { expression: true });
+  const second = await linkValue();
+  check(
+    "a new link stops the old one",
+    second !== first && (await fetch(first)).status === 404 && (await fetch(second)).ok,
+  );
+  await evaluate(`document.querySelector("#calendar-feed-off").click()`);
+  check("it can be turned off", await waitFor("Get a calendar link"));
+  check("and the link stops working", (await fetch(second)).status === 404);
+}
+
 // ---------- run ----------
 const profileDir = await mkdtemp(join(tmpdir(), "servo-smoke-"));
 let chrome;
@@ -1217,6 +1265,7 @@ try {
   await emailChoices();
   await savedItems();
   await serviceHours();
+  await calendarFeed();
   await searchEngines();
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));

@@ -42,6 +42,10 @@ model User {
   emailReminders  Boolean   @default(true)
   /// A customer reviewed their work, or a pro replied to their review
   emailReviews    Boolean   @default(true)
+  /// The private calendar feed (/api/calendar/feed/...): off until turned on. Its links are
+  /// signed with this version, so a new version (reset) stops old links working.
+  calendarFeedOn      Boolean  @default(false)
+  calendarFeedVersion Int      @default(0)
 
   provider           Provider?
   bookings           Booking[]

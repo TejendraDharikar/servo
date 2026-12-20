@@ -2043,6 +2043,8 @@ export const UserScalarFieldEnum = {
   emailMessages: 'emailMessages',
   emailReminders: 'emailReminders',
   emailReviews: 'emailReviews',
+  calendarFeedOn: 'calendarFeedOn',
+  calendarFeedVersion: 'calendarFeedVersion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
