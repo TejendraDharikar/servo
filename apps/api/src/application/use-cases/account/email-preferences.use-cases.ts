@@ -15,7 +15,7 @@ export class GetEmailPreferences {
 
   async execute({ userId }: { userId: string }): Promise<EmailPreferencesDto> {
     const found = await this.preferences.get(userId);
-    if (!found) throw new NotFoundError("Account not found.");
+    if (!found) throw new NotFoundError("Account");
     return found.preferences;
   }
 }
@@ -24,7 +24,7 @@ export class UpdateEmailPreferences {
   constructor(private readonly preferences: EmailPreferenceRepository) {}
 
   async execute({ userId, changes }: { userId: string; changes: Partial<EmailPreferencesDto> }): Promise<EmailPreferencesDto> {
-    if (!(await this.preferences.get(userId))) throw new NotFoundError("Account not found.");
+    if (!(await this.preferences.get(userId))) throw new NotFoundError("Account");
     return this.preferences.set(userId, changes);
   }
 }
@@ -39,7 +39,7 @@ export class ReadUnsubscribeLink {
   async execute({ token }: { token: string }): Promise<UnsubscribeLinkDto> {
     const link = this.links.read(token);
     const found = link && (await this.preferences.get(link.userId));
-    if (!link || !found) throw new NotFoundError(BAD_LINK);
+    if (!link || !found) throw NotFoundError.saying(BAD_LINK);
     return { topic: link.topic, email: maskEmail(found.email), subscribed: found.preferences[link.topic] };
   }
 }
@@ -54,7 +54,7 @@ export class Unsubscribe {
   async execute({ token, subscribed = false }: { token: string; subscribed?: boolean }): Promise<UnsubscribeLinkDto> {
     const link = this.links.read(token);
     const found = link && (await this.preferences.get(link.userId));
-    if (!link || !found) throw new NotFoundError(BAD_LINK);
+    if (!link || !found) throw NotFoundError.saying(BAD_LINK);
     const preferences = await this.preferences.set(link.userId, { [link.topic]: subscribed });
     return { topic: link.topic, email: maskEmail(found.email), subscribed: preferences[link.topic] };
   }

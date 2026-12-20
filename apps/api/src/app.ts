@@ -139,6 +139,16 @@ import type { SavedRepository } from "./application/ports/saved-repository.port.
 import { GetSaved, GetSavedIds, Save, Unsave } from "./application/use-cases/saved/saved.use-cases.js";
 import { SavedController } from "./presentation/controllers/saved.controller.js";
 import { createSavedRoutes } from "./presentation/routes/saved.routes.js";
+import type { CalendarFeedLinks, CalendarFeedRepository } from "./application/ports/calendar-feed.port.js";
+import {
+  ChangeCalendarFeed,
+  GetBookingCalendar,
+  GetCalendarFeed,
+  GetCalendarFeedSettings,
+  GetStayCalendar,
+} from "./application/use-cases/calendar/calendar.use-cases.js";
+import { CalendarController } from "./presentation/controllers/calendar.controller.js";
+import { createCalendarRoutes } from "./presentation/routes/calendar.routes.js";
 import { createMessageRoutes } from "./presentation/routes/message.routes.js";
 import type { EmailVerificationRepository } from "./application/ports/email-verification-repository.port.js";
 import {
@@ -191,6 +201,11 @@ export interface AppDependencies {
   savedRepository: SavedRepository;
   /** Signs the unsubscribe links in emails; the notifier must use the same one. */
   unsubscribeLinks: UnsubscribeLinks;
+  calendarFeedRepository: CalendarFeedRepository;
+  /** Signs the private calendar feed links. */
+  calendarFeedLinks: CalendarFeedLinks;
+  /** The web app's address, for links inside calendar events. */
+  appUrl: string;
   /** Set when photos are stored on this machine, so the API serves them at /api/photos. */
   photoDirectory?: string;
   auth: {
@@ -236,6 +251,9 @@ export function createApp(deps: AppDependencies): Express {
   const notifications = deps.notifications ?? noNotifications;
   const emailConfirmations = new EmailConfirmations(deps.emailVerificationRepository, notifications);
   const registerUser = new RegisterUser(deps.userRepository, deps.passwordHasher, deps.tokenService, emailConfirmations);
+
+  const getBooking = new GetBooking(providerRepository, bookingQueries);
+  const getRental = new GetRental(rentalQueries);
 
   // Presentation controllers & middleware
   const healthController = new HealthController({
@@ -300,7 +318,7 @@ export function createApp(deps: AppDependencies): Express {
       notifications,
     ),
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
-    getBooking: new GetBooking(providerRepository, bookingQueries),
+    getBooking,
     performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries, notifications),
     createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries, notifications),
     editReview: new EditReview(reviewChanges),
@@ -320,7 +338,7 @@ export function createApp(deps: AppDependencies): Express {
     getListing: new GetListing(hostRepository, rentalQueries, listingReportRepository),
     requestStay: new RequestStay(listingRepository, rentalRepository, rentalQueries, notifications),
     listMyRentals: new ListMyRentals(hostRepository, rentalQueries),
-    getRental: new GetRental(rentalQueries),
+    getRental,
     performRentalAction: new PerformRentalAction(rentalRepository, listingRepository, rentalQueries, notifications),
     reviewStay: new ReviewStay(rentalRepository, stayReviewRepository, rentalQueries),
     listRoomReviews: new ListRoomReviews(rentalQueries),
@@ -403,6 +421,23 @@ export function createApp(deps: AppDependencies): Express {
         getSavedIds: new GetSavedIds(deps.savedRepository),
         save: new Save(deps.savedRepository),
         unsave: new Unsave(deps.savedRepository),
+      }),
+      requireAuth,
+    }),
+    calendarRoutes: createCalendarRoutes({
+      controller: new CalendarController({
+        getBookingCalendar: new GetBookingCalendar(
+          getBooking,
+          async (providerId) => (await providerRepository.findById(providerId))?.userId ?? null,
+          { appUrl: deps.appUrl, now: scheduling.now },
+        ),
+        getStayCalendar: new GetStayCalendar(getRental, { appUrl: deps.appUrl, now: scheduling.now }),
+        getCalendarFeedSettings: new GetCalendarFeedSettings(deps.calendarFeedRepository, deps.calendarFeedLinks),
+        changeCalendarFeed: new ChangeCalendarFeed(deps.calendarFeedRepository, deps.calendarFeedLinks),
+        getCalendarFeed: new GetCalendarFeed(deps.calendarFeedRepository, deps.calendarFeedLinks, {
+          appUrl: deps.appUrl,
+          now: scheduling.now,
+        }),
       }),
       requireAuth,
     }),

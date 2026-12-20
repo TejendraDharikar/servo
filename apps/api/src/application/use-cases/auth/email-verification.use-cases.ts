@@ -51,7 +51,7 @@ export class ResendEmailConfirmation {
 
   async execute({ userId }: { userId: string }): Promise<{ email: string }> {
     const user = await this.users.findById(userId);
-    if (!user || user.isDeleted) throw new NotFoundError("Account not found.");
+    if (!user || user.isDeleted) throw new NotFoundError("Account");
     const result = await this.confirmations.send(user);
     if (result === "already-confirmed") throw new ConflictError("Your email is already confirmed.");
     if (result === "too-many") {
