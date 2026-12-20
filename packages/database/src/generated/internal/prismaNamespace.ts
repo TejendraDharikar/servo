@@ -2165,6 +2165,7 @@ export const ProviderScalarFieldEnum = {
   completedJobs: 'completedJobs',
   startingPrice: 'startingPrice',
   hoursSetAt: 'hoursSetAt',
+  cancellationPolicy: 'cancellationPolicy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2253,6 +2254,11 @@ export const BookingScalarFieldEnum = {
   durationMinutes: 'durationMinutes',
   reminderSentAt: 'reminderSentAt',
   reviewNudgeSentAt: 'reviewNudgeSentAt',
+  cancelWindowHours: 'cancelWindowHours',
+  cancelledAt: 'cancelledAt',
+  cancelledBy: 'cancelledBy',
+  cancelReason: 'cancelReason',
+  cancelledLate: 'cancelledLate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2564,6 +2570,20 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'Decimal[]'
  */
 export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CancellationPolicy'
+ */
+export type EnumCancellationPolicyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CancellationPolicy'>
+    
+
+
+/**
+ * Reference to a field of type 'CancellationPolicy[]'
+ */
+export type ListEnumCancellationPolicyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CancellationPolicy[]'>
     
 
 

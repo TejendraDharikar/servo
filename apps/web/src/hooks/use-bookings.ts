@@ -50,10 +50,10 @@ export function useCreateBooking() {
 export function useBookingAction() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, action }: { id: string; action: BookingAction }) =>
+    mutationFn: ({ id, action, reason }: { id: string; action: BookingAction; reason?: string }) =>
       apiFetch<BookingDto>(`/bookings/${encodeURIComponent(id)}`, {
         method: "PATCH",
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, reason }),
       }),
     onSuccess: (booking, { action }) => {
       queryClient.setQueryData([...bookingsKey, "detail", booking.id], booking);

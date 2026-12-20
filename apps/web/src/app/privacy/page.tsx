@@ -30,7 +30,8 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Bookings:</strong> the service, date and time, the address for the job, any details you add,
-            and the price at the time you booked.
+            the price at the time you booked, and the pro&apos;s cancellation policy at that time. If a booking
+            is cancelled: who cancelled it, when, the reason given and whether it was late.
           </li>
           <li>
             <strong>Stay requests:</strong> dates, your message to the host, the price, deposit and house rules at
@@ -77,7 +78,12 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>The pro you book:</strong> your name, phone number and the job address, as soon as you send the
-            request, so they can decide and get in touch.
+            request, so they can decide and get in touch. They also see how many accepted bookings you&apos;ve
+            cancelled late in the last 12 months, as a number only: not which jobs, which pros or your reasons.
+          </li>
+          <li>
+            <strong>Cancellations:</strong> if you cancel a booking, the other side sees when you did and the
+            reason you gave. A pro&apos;s count of late cancellations in the last 12 months shows on their profile.
           </li>
           <li>
             <strong>Hosts and renters:</strong> each other&apos;s phone number and the room&apos;s full address, only

@@ -12,6 +12,8 @@ export interface PerformBookingActionInput {
   userId: string;
   bookingId: string;
   action: BookingAction;
+  /** Why it's being cancelled; required when cancelling an accepted job late. */
+  reason?: string | null;
 }
 
 export interface PerformBookingActionUseCase extends UseCase<PerformBookingActionInput, BookingDto> {}
@@ -25,13 +27,13 @@ export class PerformBookingAction implements PerformBookingActionUseCase {
     private readonly notifications: Notifications = noNotifications,
   ) {}
 
-  async execute({ userId, bookingId, action }: PerformBookingActionInput): Promise<BookingDto> {
+  async execute({ userId, bookingId, action, reason }: PerformBookingActionInput): Promise<BookingDto> {
     const booking = await this.bookings.findById(bookingId);
     if (!booking) throw new NotFoundError("Booking");
 
     const actor = await resolveBookingActor(this.providers, userId, booking);
     const previousStatus = booking.status;
-    booking.perform(action, actor);
+    booking.perform(action, actor, { reason });
 
     const result = await this.bookings.saveStatusChange(booking, previousStatus);
     if (result === "stale") {

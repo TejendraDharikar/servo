@@ -13,6 +13,7 @@ import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { FormAlert, FormField, TextareaField } from "@/components/auth/form-field";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { SlotPicker, localDay } from "@/components/bookings/slot-picker";
+import { CancellationPolicyNote } from "@/components/bookings/cancellation-policy-note";
 import { useServiceAvailability } from "@/hooks/use-availability";
 import { useCreateBooking } from "@/hooks/use-bookings";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
@@ -162,6 +163,7 @@ function BookingForm({ service }: { service: ServiceDto }) {
                   <MapPin className="h-3.5 w-3.5" /> Serves {service.provider.location}
                 </p>
               )}
+              <CancellationPolicyNote policy={service.provider.cancellationPolicy} />
             </div>
             <div className="flex items-baseline justify-between border-t border-zinc-100 pt-3">
               <span className="text-xs uppercase tracking-wider text-brand-muted">Starting price</span>
@@ -174,7 +176,8 @@ function BookingForm({ service }: { service: ServiceDto }) {
         <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs md:col-span-3">
           <h1 className="mb-1 text-2xl font-extrabold tracking-tight">Request a booking</h1>
           <p className="mb-6 text-sm text-brand-muted">
-            {service.provider.name} will confirm or decline. You won&apos;t be charged through Servo.
+            {service.provider.name} will confirm or decline. You won&apos;t be charged through Servo. Once they accept,
+            cancelling inside the window shown needs a reason and counts as a late cancellation.
           </p>
 
           <form className="space-y-5" onSubmit={onSubmit} noValidate>

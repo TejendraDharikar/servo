@@ -134,7 +134,7 @@ describe("GetServiceAvailability", () => {
 
 describe("CreateBooking", () => {
   const book = (scheduledAt: string) =>
-    new CreateBooking(services, bookings, queries, availability, settings).execute({
+    new CreateBooking(services, providers, bookings, queries, availability, settings).execute({
       userId: CUSTOMER,
       serviceId: "service-1",
       scheduledAt: new Date(scheduledAt),

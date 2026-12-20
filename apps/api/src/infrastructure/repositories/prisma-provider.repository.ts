@@ -12,6 +12,7 @@ function toDomain(record: PrismaProvider): Provider {
     avatarUrl: record.avatarUrl,
     isVerified: record.isVerified,
     rating: record.rating,
+    cancellationPolicy: record.cancellationPolicy,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });
@@ -37,6 +38,7 @@ export class PrismaProviderRepository implements ProviderRepository {
         bio: provider.bio ?? null,
         location: provider.location ?? null,
         avatarUrl: provider.avatarUrl ?? null,
+        cancellationPolicy: provider.cancellationPolicy,
       },
     });
     return toDomain(record);

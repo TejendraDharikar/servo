@@ -489,6 +489,29 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Smoke test: the customer asks for a new time, the pro accepts it, the customer is emailed
   the new calendar file
 
+## Phase 26 — Cancellation rules ✅
+
+- ✅ Each provider picks a policy on their profile: Flexible (free cancellation until 4 hours
+  before the job), Standard (24 hours, the default) or Strict (48 hours). It shows on the
+  provider page, services and the booking form
+- ✅ A booking keeps the window that applied when it was requested, so changing the policy
+  later doesn't change existing bookings. Bookings from before this phase have none and are
+  never late
+- ✅ Cancelling an accepted booking inside the window counts as late, by either side, and needs
+  a reason (`PATCH /api/bookings/:id` with `reason`, up to 500 characters; optional otherwise).
+  Moving the job moves the window with it. Pending requests can always be cancelled freely
+- ✅ The booking records who cancelled, when, why and whether it was late. The other side's
+  email gives the reason and says when it was late
+- ✅ Counts of late cancellations in the last 12 months: a provider's own on their public
+  profile; a customer's, shown only to providers on that customer's bookings (the number only)
+- ✅ Booking page: when free cancellation ends, a cancel dialog that asks why (and offers "Ask
+  for a new time instead" when it's late), and the cancellation with its reason
+- ✅ No fees, since payments are on hold. Terms and privacy policy explain the rules and counts
+- ✅ Migration `20261221150000_cancellation_rules`: the `CancellationPolicy` enum, the provider's
+  policy, and the booking's window and cancellation fields
+- ✅ Smoke test: the pro picks Strict, the customer sees it, a late cancel needs a reason, the
+  pro sees the reason and the customer's count
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

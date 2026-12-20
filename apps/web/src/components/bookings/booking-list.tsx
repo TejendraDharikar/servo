@@ -10,6 +10,7 @@ import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
 import { BookingActions } from "./booking-actions";
 import { BookingStatusBadge } from "./booking-status-badge";
 import { TimeChangeBadge } from "./booking-time-change";
+import { CustomerLateCancellations } from "./cancellation-policy-note";
 
 /** Whose list this is: customers see the provider, providers see the customer. */
 export type BookingViewer = "customer" | "provider";
@@ -43,6 +44,9 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
             <UserRound className="h-3.5 w-3.5" />
             {viewer === "customer" ? "with" : "for"} {counterpart}
           </span>
+          {viewer === "provider" && booking.status === "PENDING" && (
+            <CustomerLateCancellations count={booking.customerLateCancellations} />
+          )}
           {viewer === "provider" && (
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5" />

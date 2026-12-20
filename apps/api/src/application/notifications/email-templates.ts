@@ -172,11 +172,22 @@ export const bookingEmails = {
       ],
       action: { label: "Leave a review", path: `/bookings/${b.id}#review` },
     }),
-  cancelled: (b: BookingFacts, to: string, by: string, s: EmailSettings) =>
+  cancelled: (
+    b: BookingFacts,
+    to: string,
+    by: string,
+    s: EmailSettings,
+    details: { reason: string | null; lateHours: number | null } = { reason: null, lateHours: null },
+  ) =>
     render(s, {
       subject: `Booking cancelled: ${b.service}`,
       greeting: hi(to),
-      lines: [`${by} cancelled this booking.`],
+      lines: [
+        details.lateHours === null
+          ? `${by} cancelled this booking.`
+          : `${by} cancelled this booking less than ${details.lateHours} hours before the job, which counts as a late cancellation.`,
+        ...(details.reason ? [`Their reason: "${details.reason}"`] : []),
+      ],
       facts: bookingFacts(b, s),
       action: { label: "See the booking", path: `/bookings/${b.id}` },
     }),

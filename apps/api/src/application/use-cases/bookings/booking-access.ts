@@ -3,6 +3,7 @@ import type { ProviderRepository } from "../../ports/provider-repository.port.js
 import type { BookingView } from "../../ports/booking-query.port.js";
 import { Booking, type BookingActor } from "../../../domain/entities/booking.entity.js";
 import { BookingTimeChange, isTimeChangePossible } from "../../../domain/entities/booking-time-change.entity.js";
+import { isLateCancellation } from "../../../domain/bookings/cancellation-rules.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 
 /**
@@ -38,5 +39,10 @@ export function withAllowedActions(view: BookingView, actor: BookingActor, now: 
     // While the other side's request can still be accepted, it's answered first.
     canChangeTime: Booking.canChangeTime(view.status, scheduledAt, now) && !theirsIsOpen,
     timeChangeActions: open ? BookingTimeChange.actionsFor(open, actor, scheduledAt, now) : [],
+    cancelIsLate: isLateCancellation(
+      { status: view.status, scheduledAt, cancelWindowHours: view.cancelPolicy?.windowHours ?? null },
+      now,
+    ),
+    customerLateCancellations: actor === "provider" ? view.customerLateCancellations : null,
   };
 }

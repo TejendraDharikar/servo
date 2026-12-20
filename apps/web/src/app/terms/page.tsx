@@ -58,6 +58,26 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "cancelling",
+    title: "Cancelling a booking",
+    body: (
+      <>
+        <p>
+          Each pro picks a cancellation policy, shown on their profile and when you book: free cancellation until
+          4 hours (Flexible), 24 hours (Standard) or 48 hours (Strict) before the job. Either side can cancel a
+          booking at any time.
+        </p>
+        <p>
+          Cancelling an accepted booking after that point counts as a late cancellation. You&apos;ll be asked to
+          say why, and the reason is shared with the other side. Servo keeps a record of late cancellations:
+          a pro&apos;s count for the last 12 months shows on their profile, and pros see a customer&apos;s count
+          when they get a request from them. Servo doesn&apos;t charge cancellation fees, because it doesn&apos;t
+          take payments.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "pros",
     title: "If you offer services",
     body: (

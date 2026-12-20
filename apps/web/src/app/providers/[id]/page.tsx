@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShieldCheck, MapPin, ArrowLeft, Calendar, MessageSquareQuote } from "lucide-react";
+import { CancellationPolicyNote } from "@/components/bookings/cancellation-policy-note";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { ServiceCard } from "@/components/cards/service-card";
@@ -174,6 +175,12 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
               <span className="text-base font-bold text-brand-text">{formatMonthYear(provider.memberSince)}</span>
             </div>
           </div>
+
+          <CancellationPolicyNote
+            policy={provider.cancellationPolicy}
+            lateCancellations={provider.lateCancellations}
+            className="border-b border-zinc-100 py-4"
+          />
 
           {/* Bio */}
           {provider.bio && (
