@@ -246,19 +246,57 @@ model Booking {
   /// Service length when the booking was made; the job holds the provider's time
   /// from scheduledAt for this many minutes
   durationMinutes Int           @default(120)
-  /// When the day-before reminder went to both sides; set once, by the reminder job
+  /// When the day-before reminder went to both sides; set by the reminder job, cleared when
+  /// the job moves to a new time
   reminderSentAt    DateTime?
   /// When the customer was reminded to review the finished job; set once, by the reminder job
   reviewNudgeSentAt DateTime?
 
-  review   Review?
-  messages Message[]
+  review      Review?
+  messages    Message[]
+  timeChanges BookingTimeChange[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([customerId, scheduledAt])
   @@index([providerId, scheduledAt])
+}
+
+/// Which side of a booking did something.
+enum BookingSide {
+  CUSTOMER
+  PROVIDER
+}
+
+enum BookingTimeChangeStatus {
+  /// Waiting for the other side to accept or decline
+  PROPOSED
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+  /// Closed without an answer: the booking was accepted, cancelled or started meanwhile
+  EXPIRED
+}
+
+/// A new time for a booking. One side asks (PROPOSED) and the booking keeps its time until the
+/// other side accepts. A customer moving a request the provider hasn't accepted yet is recorded
+/// as ACCEPTED straight away. At most one is PROPOSED per booking: the booking row is locked
+/// while one is added. The ACCEPTED ones are the booking's history of moves.
+model BookingTimeChange {
+  id         String                  @id @default(uuid())
+  bookingId  String
+  booking    Booking                 @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  /// The booking's time when this was asked for
+  fromAt     DateTime
+  toAt       DateTime
+  proposedBy BookingSide
+  status     BookingTimeChangeStatus @default(PROPOSED)
+  createdAt  DateTime                @default(now())
+  /// When it was accepted, declined, withdrawn or closed
+  decidedAt  DateTime?
+
+  @@index([bookingId, createdAt])
 }
 
 model Review {

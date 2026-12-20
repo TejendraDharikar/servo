@@ -9,6 +9,7 @@ import { UnreadMessagesBadge } from "@/components/messages/unread-messages-badge
 import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
 import { BookingActions } from "./booking-actions";
 import { BookingStatusBadge } from "./booking-status-badge";
+import { TimeChangeBadge } from "./booking-time-change";
 
 /** Whose list this is: customers see the provider, providers see the customer. */
 export type BookingViewer = "customer" | "provider";
@@ -30,6 +31,7 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
             {booking.service.name}
           </Link>
           <BookingStatusBadge status={booking.status} />
+          <TimeChangeBadge booking={booking} />
           <UnreadMessagesBadge kind="booking" id={booking.id} />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-muted">

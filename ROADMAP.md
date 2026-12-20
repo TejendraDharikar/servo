@@ -465,6 +465,30 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ The menu closes with Escape, a tap outside it, or moving to another page; the browser bar
   is tinted to match the header
 
+## Phase 25 — Changing a booking's time ✅
+
+- ✅ Either side can ask for a new time on a pending or accepted booking, until an hour before
+  it starts; the new time must be at least an hour off and pass the same checks as a new booking
+  (the service's and the pro's hours, time off, other accepted jobs; the booking's own time
+  counts as free). The picker offers the booking's free times (`GET /api/bookings/:id/availability`)
+- ✅ The booking keeps its time until the other side accepts (`POST /api/bookings/:id/time-change`,
+  then `PATCH` with accept, decline or withdraw). One open request per booking: asking again
+  replaces your own; the other side's has to be answered first, unless its time has got too close
+- ✅ A customer changing a request the pro hasn't accepted moves it at once. A pro offering
+  another time for a request works as a counter-offer: accepting it confirms the booking
+- ✅ Accepting is checked like accepting a booking (the pro's row is locked), so two jobs can never
+  hold the same time. Cancelling, declining or starting a booking closes its open request
+- ✅ A move clears the day-before reminder, so it goes again for the new time, unless the time
+  was agreed less than a day ahead
+- ✅ Emails: a new time was asked for, accepted (with a new calendar file for the customer),
+  declined; the pro is told when a customer moves a request. The reminder email says how to ask
+- ✅ Booking page: the open request with its buttons, "Ask for a new time" (or "Change time"),
+  and the times it was moved from. Lists flag "New time to answer"
+- ✅ Migration `20261221090000_booking_time_changes`: the `BookingTimeChange` table (requests
+  and the history of moves). The old `RoomListing.photoUrl` column is still left
+- ✅ Smoke test: the customer asks for a new time, the pro accepts it, the customer is emailed
+  the new calendar file
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

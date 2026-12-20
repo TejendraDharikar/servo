@@ -4,18 +4,23 @@ import type {
   BookingQueryService,
   BookingRepository,
   BookingSaveResult,
+  BookingSnapshot,
+  ReplacedTimeChange,
   ScheduleQuery,
   StoredSchedule,
   BookingView,
   PasswordHasher,
   ProviderRepository,
   ReviewRepository,
+  ServiceRepository,
   TokenService,
   UserRepository,
 } from "../../src/application/ports/index.js";
 import { Booking } from "../../src/domain/entities/booking.entity.js";
+import { BookingTimeChange } from "../../src/domain/entities/booking-time-change.entity.js";
 import { Provider } from "../../src/domain/entities/provider.entity.js";
 import { Review } from "../../src/domain/entities/review.entity.js";
+import { Service } from "../../src/domain/entities/service.entity.js";
 import type { User } from "../../src/domain/entities/user.entity.js";
 import { BookingStatus } from "../../src/domain/enums/booking-status.enum.js";
 import type { BusyPeriod, DayHours, TimeOffPeriod } from "../../src/domain/scheduling/availability.js";
@@ -97,7 +102,77 @@ export class FakeBookingRepository implements BookingRepository {
       return "unavailable";
     }
     this.bookings.set(booking.id, booking);
+    for (const change of this.timeChanges.values()) {
+      if (change.bookingId === booking.id && change.isOpen) this.close(change.id, "EXPIRED");
+    }
     return "saved";
+  }
+
+  /** Every request for a new time and record of a move, by id. */
+  readonly timeChanges = new Map<string, BookingTimeChange>();
+
+  private matches(id: string, expected: BookingSnapshot): boolean {
+    const stored = this.bookings.get(id);
+    return Boolean(stored && stored.status === expected.status && stored.scheduledAt.getTime() === expected.scheduledAt.getTime());
+  }
+
+  private close(id: string, status: "WITHDRAWN" | "EXPIRED") {
+    const change = this.timeChanges.get(id)!;
+    this.timeChanges.set(id, new BookingTimeChange({ ...change.toJSON(), status, decidedAt: new Date() }));
+  }
+
+  private insert(change: BookingTimeChange, replaces: ReplacedTimeChange | null): boolean {
+    const open = [...this.timeChanges.values()].filter((c) => c.bookingId === change.bookingId && c.isOpen);
+    if (open.some((c) => c.id !== replaces?.id)) return false;
+    if (replaces) {
+      if (!open.some((c) => c.id === replaces.id)) return false;
+      this.close(replaces.id, replaces.status);
+    }
+    this.timeChanges.set(change.id, new BookingTimeChange(change.toJSON()));
+    return true;
+  }
+
+  async findOpenTimeChange(bookingId: string) {
+    const open = [...this.timeChanges.values()].find((c) => c.bookingId === bookingId && c.isOpen);
+    return open ? new BookingTimeChange(open.toJSON()) : null;
+  }
+
+  async addTimeChange(change: BookingTimeChange, expected: BookingSnapshot, replaces: ReplacedTimeChange | null) {
+    if (!this.matches(change.bookingId, expected)) return "stale" as const;
+    return this.insert(change, replaces) ? ("saved" as const) : ("stale" as const);
+  }
+
+  async moveBooking(
+    booking: Booking,
+    expected: BookingSnapshot,
+    change: BookingTimeChange,
+    replaces: ReplacedTimeChange | null,
+  ): Promise<BookingSaveResult> {
+    if (this.failNextSave) {
+      this.failNextSave = false;
+      return "stale";
+    }
+    if (!this.matches(booking.id, expected)) return "stale";
+    if (this.refuseNextAccept && booking.status === BookingStatus.ACCEPTED) {
+      this.refuseNextAccept = false;
+      return "unavailable";
+    }
+    const existing = this.timeChanges.get(change.id);
+    if (existing) {
+      if (!existing.isOpen) return "stale";
+      this.timeChanges.set(change.id, new BookingTimeChange(change.toJSON()));
+    } else if (!this.insert(change, replaces)) {
+      return "stale";
+    }
+    this.bookings.set(booking.id, new Booking(booking.toJSON()));
+    return "saved";
+  }
+
+  async closeTimeChange(change: BookingTimeChange) {
+    const existing = this.timeChanges.get(change.id);
+    if (!existing?.isOpen) return false;
+    this.timeChanges.set(change.id, new BookingTimeChange(change.toJSON()));
+    return true;
   }
 }
 
@@ -167,6 +242,26 @@ export class FakeBookingQueries implements BookingQueryService {
             repliedAt: review.repliedAt?.toISOString() ?? null,
           }
         : null,
+      timeChange: (() => {
+        const open = [...this.bookings.timeChanges.values()].find((c) => c.bookingId === id && c.isOpen);
+        return open
+          ? {
+              id: open.id,
+              fromAt: open.fromAt.toISOString(),
+              toAt: open.toAt.toISOString(),
+              proposedBy: open.proposedBy,
+              createdAt: open.createdAt.toISOString(),
+            }
+          : null;
+      })(),
+      moves: [...this.bookings.timeChanges.values()]
+        .filter((c) => c.bookingId === id && c.status === "ACCEPTED")
+        .map((c) => ({
+          from: c.fromAt.toISOString(),
+          to: c.toAt.toISOString(),
+          by: c.proposedBy,
+          at: (c.decidedAt ?? c.createdAt).toISOString(),
+        })),
       createdAt: booking.createdAt.toISOString(),
       updatedAt: booking.updatedAt.toISOString(),
     };
@@ -203,7 +298,8 @@ export class FakeAvailabilityRepository implements AvailabilityRepository {
   /** null = never saved, so the default hours apply. */
   hours: DayHours[] | null = null;
   timeOff: TimeOffPeriod[] = [];
-  busy: BusyPeriod[] = [];
+  /** Held jobs; `bookingId` lets a check leave out the booking being moved. */
+  busy: (BusyPeriod & { bookingId?: string })[] = [];
   /** Every query made, to check which window was asked for. */
   readonly queries: ScheduleQuery[] = [];
 
@@ -213,7 +309,9 @@ export class FakeAvailabilityRepository implements AvailabilityRepository {
     return {
       hours: this.hours,
       timeOff: this.timeOff.filter((t) => t.endDate >= query.timeOffFrom),
-      busy: this.busy.filter((b) => b.start < to && b.end > from),
+      busy: this.busy
+        .filter((b) => b.start < to && b.end > from && (!query.exceptBookingId || b.bookingId !== query.exceptBookingId))
+        .map(({ start, end }) => ({ start, end })),
     };
   }
   async replaceHours(_providerId: string, hours: DayHours[]) {
@@ -230,3 +328,38 @@ export class FakeAvailabilityRepository implements AvailabilityRepository {
 }
 
 export type { BookingDto };
+
+/** Services by id; add() one with sensible defaults. */
+export class FakeServiceRepository implements ServiceRepository {
+  readonly services = new Map<string, Service>();
+  add(overrides: Partial<ConstructorParameters<typeof Service>[0]> = {}) {
+    const service = new Service({
+      id: "service-1",
+      providerId: "provider-1",
+      categoryId: "c",
+      name: "Window washing",
+      price: 50,
+      durationMinutes: 90,
+      isActive: true,
+      hours: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...overrides,
+    });
+    this.services.set(service.id, service);
+    return this;
+  }
+  async findById(id: string) {
+    return this.services.get(id) ?? null;
+  }
+  async create(service: Service) {
+    return service;
+  }
+  async update(service: Service) {
+    return service;
+  }
+  async delete() {}
+  async hasBookings() {
+    return false;
+  }
+}

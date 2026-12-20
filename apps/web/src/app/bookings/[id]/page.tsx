@@ -7,6 +7,7 @@ import { ArrowLeft, CalendarDays, CheckCircle2, MapPin, Phone, StickyNote, UserR
 import type { BookingDto, BookingStatus } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { BookingActions } from "@/components/bookings/booking-actions";
+import { BookingMoves, ChangeTimeButton, TimeChangeRequest } from "@/components/bookings/booking-time-change";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
@@ -97,6 +98,8 @@ function BookingDetail({ id }: { id: string }) {
         </div>
       )}
 
+      <TimeChangeRequest booking={booking} viewer={viewer} />
+
       <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs">
         <div className="flex flex-col gap-5 border-b border-zinc-100 p-6 sm:flex-row">
           <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-zinc-100 sm:w-44">
@@ -117,6 +120,7 @@ function BookingDetail({ id }: { id: string }) {
           <Detail icon={CalendarDays} label="When">
             {formatDateTime(booking.scheduledAt)}
             <span className="block text-xs text-brand-muted">Takes about {formatDuration(booking.durationMinutes)}</span>
+            <BookingMoves booking={booking} viewer={viewer} />
             {(booking.status === "ACCEPTED" || booking.status === "IN_PROGRESS") && <AddToCalendar kind="bookings" id={booking.id} />}
           </Detail>
           <Detail icon={MapPin} label="Where">
@@ -149,9 +153,10 @@ function BookingDetail({ id }: { id: string }) {
           )}
         </dl>
 
-        {booking.allowedActions.length > 0 && (
-          <div className="border-t border-zinc-100 bg-zinc-50/60 p-6">
+        {(booking.allowedActions.length > 0 || booking.canChangeTime) && (
+          <div className="flex flex-wrap items-start gap-2 border-t border-zinc-100 bg-zinc-50/60 p-6">
             <BookingActions booking={booking} />
+            <ChangeTimeButton booking={booking} viewer={viewer} />
           </div>
         )}
       </div>

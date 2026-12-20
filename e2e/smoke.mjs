@@ -447,6 +447,8 @@ async function bookingLifecycle({ providerToken, service }) {
     JSON.stringify((acceptedEmail.Attachments ?? []).map((a) => a.FileName)),
   );
 
+  await rescheduling({ bookingId, providerToken, customerToken });
+
   await talk({
     label: "booking",
     path: `/bookings/${bookingId}`,
@@ -568,6 +570,46 @@ async function bookingLifecycle({ providerToken, service }) {
   check("other customers get 'not found'", await waitFor("Booking not found"));
 
   return { customerToken };
+}
+
+/** The customer asks to move the accepted job; the provider accepts, and both see the new time. */
+async function rescheduling({ bookingId, providerToken, customerToken }) {
+  await signInAs(customerToken);
+  await goto(`/bookings/${bookingId}`);
+  await waitFor("Ask for a new time");
+  const before = (await apiAs(customerToken, "GET", `/bookings/${bookingId}`)).scheduledAt;
+  await clickButton("Ask for a new time");
+  check("asking for a new time opens a picker", await waitFor("will be asked to accept it"));
+  await fill("#new-date", localDate(4));
+  check("the picker offers the booking's free times", await pickFirstSlot());
+  await clickButton("Send request", '[data-slot="dialog-content"]');
+  check("customer asks for a new time", await waitFor("You asked to move this to"));
+  const asked = await apiAs(customerToken, "GET", `/bookings/${bookingId}`);
+  check("the booking keeps its time until then", asked.scheduledAt === before && asked.timeChange !== null, asked.scheduledAt);
+  const askedEmail = await emailFound(providerEmail, "asked for a new time");
+  check("the provider is emailed about it", Boolean(askedEmail), askedEmail?.Subject);
+
+  await signInAs(providerToken);
+  await goto("/dashboard/bookings");
+  await waitFor("Upcoming");
+  await clickButton("Upcoming"); // accepted bookings leave the Requests tab
+  check("the provider's list flags it", await waitFor("New time to answer"));
+  await goto(`/bookings/${bookingId}`);
+  check("the provider sees the request", await waitFor("Accept new time"));
+  await clickButton("Accept new time");
+  check("provider accepts the new time", await waitFor("Moved from"));
+  const moved = await apiAs(providerToken, "GET", `/bookings/${bookingId}`);
+  check(
+    "the booking has the new time",
+    moved.scheduledAt === asked.timeChange.toAt && moved.status === "ACCEPTED" && moved.timeChange === null,
+    `${moved.scheduledAt} ${moved.status}`,
+  );
+  const movedEmail = await emailFound(customerEmail, "accepted the new time");
+  check(
+    "the customer gets the new time for their calendar",
+    (movedEmail?.Attachments ?? []).some((a) => a.FileName === "servo-booking.ics"),
+    JSON.stringify((movedEmail?.Attachments ?? []).map((a) => a.FileName)),
+  );
 }
 
 /**

@@ -14,7 +14,12 @@ export class PrismaReminderRepository implements ReminderRepository {
         WHERE b."status" = 'ACCEPTED'
           AND b."reminderSentAt" IS NULL
           AND b."scheduledAt" > ${window.from} AND b."scheduledAt" <= ${window.to}
-          AND b."createdAt" <= b."scheduledAt" - make_interval(secs => ${bookedAheadMs / 1000}::double precision)
+          -- Booked, or last moved, well ahead: a time agreed at short notice needs no reminder.
+          AND GREATEST(
+                b."createdAt",
+                (SELECT MAX(tc."decidedAt") FROM "BookingTimeChange" tc
+                 WHERE tc."bookingId" = b."id" AND tc."status" = 'ACCEPTED')
+              ) <= b."scheduledAt" - make_interval(secs => ${bookedAheadMs / 1000}::double precision)
         FOR UPDATE SKIP LOCKED
       )
       RETURNING "id"`;

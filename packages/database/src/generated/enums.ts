@@ -30,6 +30,25 @@ export const BookingStatus = {
 export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
 
 
+export const BookingSide = {
+  CUSTOMER: 'CUSTOMER',
+  PROVIDER: 'PROVIDER'
+} as const
+
+export type BookingSide = (typeof BookingSide)[keyof typeof BookingSide]
+
+
+export const BookingTimeChangeStatus = {
+  PROPOSED: 'PROPOSED',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED',
+  WITHDRAWN: 'WITHDRAWN',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type BookingTimeChangeStatus = (typeof BookingTimeChangeStatus)[keyof typeof BookingTimeChangeStatus]
+
+
 export const StayType = {
   MONTHLY: 'MONTHLY',
   NIGHTLY: 'NIGHTLY'
