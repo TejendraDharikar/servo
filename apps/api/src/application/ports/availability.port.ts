@@ -13,6 +13,8 @@ export interface ScheduleQuery {
   busyBetween: { from: Date; to: Date };
   /** A calendar day (UTC midnight), like TimeOffPeriod's dates. */
   timeOffFrom: Date;
+  /** A booking whose own time doesn't count as busy: the one being moved. */
+  exceptBookingId?: string;
 }
 
 export interface AvailabilityRepository {

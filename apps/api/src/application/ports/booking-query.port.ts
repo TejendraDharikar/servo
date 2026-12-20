@@ -1,8 +1,14 @@
-import type { BookingDto, BookingScope, Paginated } from "@servo/contracts";
+import type { BookingDto, BookingScope, BookingTimeChangeDto, Paginated } from "@servo/contracts";
 import type { BookingStatus } from "../../domain/enums/booking-status.enum.js";
 
 /** A booking as shown to its participants, before the per-viewer fields are added. */
-export type BookingView = Omit<BookingDto, "allowedActions" | "canReview" | "canEditReview" | "canReplyToReview">;
+export type BookingView = Omit<
+  BookingDto,
+  "allowedActions" | "canReview" | "canEditReview" | "canReplyToReview" | "canChangeTime" | "timeChangeActions" | "timeChange"
+> & {
+  /** The open request for a new time; whether it's still possible depends on the clock. */
+  timeChange: Omit<BookingTimeChangeDto, "stillPossible"> | null;
+};
 
 export interface BookingFilters {
   status?: BookingStatus;

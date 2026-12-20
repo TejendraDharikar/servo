@@ -407,6 +407,7 @@ export const ModelName = {
   Service: 'Service',
   Category: 'Category',
   Booking: 'Booking',
+  BookingTimeChange: 'BookingTimeChange',
   Review: 'Review',
   HostProfile: 'HostProfile',
   RoomListing: 'RoomListing',
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "serviceHours" | "timeOff" | "service" | "category" | "booking" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto" | "savedProvider" | "savedRoom"
+    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "serviceHours" | "timeOff" | "service" | "category" | "booking" | "bookingTimeChange" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto" | "savedProvider" | "savedRoom"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1174,6 +1175,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BookingCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BookingCountAggregateOutputType> | number
+        }
+      }
+    }
+    BookingTimeChange: {
+      payload: Prisma.$BookingTimeChangePayload<ExtArgs>
+      fields: Prisma.BookingTimeChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BookingTimeChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BookingTimeChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>
+        }
+        findFirst: {
+          args: Prisma.BookingTimeChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BookingTimeChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>
+        }
+        findMany: {
+          args: Prisma.BookingTimeChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>[]
+        }
+        create: {
+          args: Prisma.BookingTimeChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>
+        }
+        createMany: {
+          args: Prisma.BookingTimeChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BookingTimeChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>[]
+        }
+        delete: {
+          args: Prisma.BookingTimeChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>
+        }
+        update: {
+          args: Prisma.BookingTimeChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.BookingTimeChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BookingTimeChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BookingTimeChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.BookingTimeChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingTimeChangePayload>
+        }
+        aggregate: {
+          args: Prisma.BookingTimeChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBookingTimeChange>
+        }
+        groupBy: {
+          args: Prisma.BookingTimeChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingTimeChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BookingTimeChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingTimeChangeCountAggregateOutputType> | number
         }
       }
     }
@@ -2185,6 +2260,20 @@ export const BookingScalarFieldEnum = {
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
 
 
+export const BookingTimeChangeScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  fromAt: 'fromAt',
+  toAt: 'toAt',
+  proposedBy: 'proposedBy',
+  status: 'status',
+  createdAt: 'createdAt',
+  decidedAt: 'decidedAt'
+} as const
+
+export type BookingTimeChangeScalarFieldEnum = (typeof BookingTimeChangeScalarFieldEnum)[keyof typeof BookingTimeChangeScalarFieldEnum]
+
+
 export const ReviewScalarFieldEnum = {
   id: 'id',
   customerId: 'customerId',
@@ -2493,6 +2582,34 @@ export type ListEnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'BookingSide'
+ */
+export type EnumBookingSideFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingSide'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingSide[]'
+ */
+export type ListEnumBookingSideFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingSide[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingTimeChangeStatus'
+ */
+export type EnumBookingTimeChangeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingTimeChangeStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingTimeChangeStatus[]'
+ */
+export type ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingTimeChangeStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'RoomType'
  */
 export type EnumRoomTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomType'>
@@ -2750,6 +2867,7 @@ export type GlobalOmitConfig = {
   service?: Prisma.ServiceOmit
   category?: Prisma.CategoryOmit
   booking?: Prisma.BookingOmit
+  bookingTimeChange?: Prisma.BookingTimeChangeOmit
   review?: Prisma.ReviewOmit
   hostProfile?: Prisma.HostProfileOmit
   roomListing?: Prisma.RoomListingOmit

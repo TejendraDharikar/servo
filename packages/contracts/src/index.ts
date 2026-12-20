@@ -281,6 +281,34 @@ export type UpdateProviderProfileRequest = {
 
 export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel";
 
+/** Which side of a booking someone is on. */
+export type BookingSide = "customer" | "provider";
+
+/** What the other side can do with a request for a new time; the one who asked can withdraw it. */
+export type TimeChangeAction = "accept" | "decline" | "withdraw";
+
+/** A request for a new time, waiting for the other side. The booking keeps its time until then. */
+export type BookingTimeChangeDto = {
+  id: string;
+  /** The booking's time when this was asked for. */
+  fromAt: string;
+  /** The time asked for. */
+  toAt: string;
+  proposedBy: BookingSide;
+  createdAt: string;
+  /** False once the time asked for is too close (or the job is): it can only be declined or withdrawn. */
+  stillPossible: boolean;
+};
+
+/** One earlier move of a booking. */
+export type BookingMoveDto = {
+  from: string;
+  to: string;
+  /** Who asked for the new time (the other side agreed, except for a customer moving a pending request). */
+  by: BookingSide;
+  at: string;
+};
+
 export type BookingDto = {
   id: string;
   status: BookingStatus;
@@ -304,6 +332,14 @@ export type BookingDto = {
   canEditReview: boolean;
   /** True when the signed-in user is the provider and may reply to the review. */
   canReplyToReview: boolean;
+  /** The open request for a new time, if there is one. */
+  timeChange: BookingTimeChangeDto | null;
+  /** True when the signed-in user may ask for a new time now (the customer of a pending request sets it directly). */
+  canChangeTime: boolean;
+  /** What the signed-in user may do with the open request for a new time. */
+  timeChangeActions: TimeChangeAction[];
+  /** Times this booking was moved from, oldest first. */
+  moves: BookingMoveDto[];
   createdAt: string;
   updatedAt: string;
 };
@@ -343,6 +379,16 @@ export type CreateBookingRequest = {
 };
 
 export type BookingScope = "upcoming" | "past" | "all";
+
+/** Asks for a new time (or, for the customer of a pending request, sets it). */
+export type ChangeBookingTimeRequest = {
+  /** ISO date-time, one of the start times GET /bookings/:id/availability offers. */
+  scheduledAt: string;
+};
+
+export type DecideTimeChangeRequest = {
+  action: TimeChangeAction;
+};
 
 export type ListBookingsQuery = {
   status?: BookingStatus;

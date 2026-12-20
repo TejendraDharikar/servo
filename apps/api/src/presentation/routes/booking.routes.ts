@@ -16,6 +16,9 @@ export function createBookingRoutes({ controller, requireAuth, customerOnly }: B
   router.get("/", controller.list);
   router.get("/:id", controller.get);
   router.patch("/:id", controller.update);
+  router.get("/:id/availability", controller.availability);
+  router.post("/:id/time-change", controller.changeTime);
+  router.patch("/:id/time-change", controller.decideTimeChange);
   router.post("/:id/review", controller.review);
   router.patch("/:id/review", controller.editReview);
   router.delete("/:id/review", controller.deleteReview);

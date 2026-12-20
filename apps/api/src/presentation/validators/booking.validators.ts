@@ -27,6 +27,16 @@ export const updateBookingSchema = z.object({
   action: z.enum(["accept", "reject", "start", "complete", "cancel"]),
 });
 
+export const changeBookingTimeSchema = z.object({
+  scheduledAt: z.iso
+    .datetime({ offset: true, message: "Choose a new date and time." })
+    .transform((value) => new Date(value)),
+});
+
+export const decideTimeChangeSchema = z.object({
+  action: z.enum(["accept", "decline", "withdraw"]),
+});
+
 export const createReviewSchema = z.object({
   rating: z
     .number({ message: "Choose a rating from 1 to 5 stars." })

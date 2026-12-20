@@ -72,6 +72,12 @@ import { CreateBooking } from "./application/use-cases/bookings/create-booking.u
 import { ListMyBookings } from "./application/use-cases/bookings/list-my-bookings.use-case.js";
 import { GetBooking } from "./application/use-cases/bookings/get-booking.use-case.js";
 import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
+import {
+  ChangeBookingTime,
+  DecideTimeChange,
+  GetBookingAvailability,
+  type BookingTimeDependencies,
+} from "./application/use-cases/bookings/change-booking-time.use-cases.js";
 import { CreateReview } from "./application/use-cases/reviews/create-review.use-case.js";
 import {
   DeleteReview,
@@ -308,6 +314,15 @@ export function createApp(deps: AppDependencies): Express {
     bookingQueries,
     notifications,
   );
+  const bookingTime: BookingTimeDependencies = {
+    providers: providerRepository,
+    services: serviceRepository,
+    bookings: bookingRepository,
+    bookingQueries,
+    availability: availabilityRepository,
+    scheduling,
+    notifications,
+  };
   const bookingController = new BookingController({
     createBooking: new CreateBooking(
       serviceRepository,
@@ -320,6 +335,9 @@ export function createApp(deps: AppDependencies): Express {
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
     getBooking,
     performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries, notifications),
+    getBookingAvailability: new GetBookingAvailability(bookingTime),
+    changeBookingTime: new ChangeBookingTime(bookingTime),
+    decideTimeChange: new DecideTimeChange(bookingTime),
     createReview: new CreateReview(providerRepository, bookingRepository, reviewRepository, bookingQueries, notifications),
     editReview: new EditReview(reviewChanges),
     deleteReview: new DeleteReview(reviewChanges),

@@ -290,6 +290,40 @@ export type EnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
 }
 
+export type EnumBookingSideFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingSide | Prisma.EnumBookingSideFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingSideFilter<$PrismaModel> | $Enums.BookingSide
+}
+
+export type EnumBookingTimeChangeStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingTimeChangeStatus | Prisma.EnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingTimeChangeStatus[] | Prisma.ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingTimeChangeStatus[] | Prisma.ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingTimeChangeStatusFilter<$PrismaModel> | $Enums.BookingTimeChangeStatus
+}
+
+export type EnumBookingSideWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingSide | Prisma.EnumBookingSideFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingSideWithAggregatesFilter<$PrismaModel> | $Enums.BookingSide
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingSideFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingSideFilter<$PrismaModel>
+}
+
+export type EnumBookingTimeChangeStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingTimeChangeStatus | Prisma.EnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingTimeChangeStatus[] | Prisma.ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingTimeChangeStatus[] | Prisma.ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingTimeChangeStatusWithAggregatesFilter<$PrismaModel> | $Enums.BookingTimeChangeStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingTimeChangeStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingTimeChangeStatusFilter<$PrismaModel>
+}
+
 export type EnumRoomTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.RoomType | Prisma.EnumRoomTypeFieldRefInput<$PrismaModel>
   in?: $Enums.RoomType[] | Prisma.ListEnumRoomTypeFieldRefInput<$PrismaModel>
@@ -685,6 +719,40 @@ export type NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumBookingSideFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingSide | Prisma.EnumBookingSideFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingSideFilter<$PrismaModel> | $Enums.BookingSide
+}
+
+export type NestedEnumBookingTimeChangeStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingTimeChangeStatus | Prisma.EnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingTimeChangeStatus[] | Prisma.ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingTimeChangeStatus[] | Prisma.ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingTimeChangeStatusFilter<$PrismaModel> | $Enums.BookingTimeChangeStatus
+}
+
+export type NestedEnumBookingSideWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingSide | Prisma.EnumBookingSideFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingSideWithAggregatesFilter<$PrismaModel> | $Enums.BookingSide
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingSideFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingSideFilter<$PrismaModel>
+}
+
+export type NestedEnumBookingTimeChangeStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingTimeChangeStatus | Prisma.EnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingTimeChangeStatus[] | Prisma.ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingTimeChangeStatus[] | Prisma.ListEnumBookingTimeChangeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingTimeChangeStatusWithAggregatesFilter<$PrismaModel> | $Enums.BookingTimeChangeStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingTimeChangeStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingTimeChangeStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumRoomTypeFilter<$PrismaModel = never> = {
