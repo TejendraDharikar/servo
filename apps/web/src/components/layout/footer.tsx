@@ -4,11 +4,12 @@ import { ShieldCheck, CheckCircle2 } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-zinc-200/80 bg-white pt-16 pb-12">
+    <footer className="w-full border-t border-zinc-200/80 bg-white pt-10 pb-8 sm:pt-16 sm:pb-12">
       <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
         {/* Brand & Value Row */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 pb-12 border-b border-zinc-100">
-          <div className="md:col-span-2 space-y-4">
+        {/* Phones: links in two columns, so the footer stays short. Tablets: three, under the brand. */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-8 md:gap-10 pb-8 md:pb-12 border-b border-zinc-100">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-2 space-y-4">
             <Link href="/" aria-label="Servo home" className="group inline-flex">
               <Logo markClassName="h-9 w-9" taglineClassName="text-brand-primary" />
             </Link>
@@ -17,7 +18,7 @@ export default function Footer() {
               A local marketplace: book people nearby for jobs around the home, or rent a spare room from a local host.
             </p>
 
-            <div className="flex items-center gap-4 text-xs font-medium text-brand-text pt-2">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-brand-text pt-2">
               <span className="inline-flex items-center gap-1.5 text-zinc-700">
                 <ShieldCheck className="h-4 w-4 text-brand-primary" />
                 Real Reviews Only
@@ -86,7 +87,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h4 className="text-sm font-semibold text-brand-text mb-4">Trust &amp; safety</h4>
             <ul className="space-y-2.5 text-sm text-brand-muted">
               <li>
@@ -105,7 +106,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom copyright row */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-muted">
+        <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-muted">
           <p>&copy; {new Date().getFullYear()} Servo. Find. Book. Done.</p>
           <div className="flex items-center gap-6">
             <Link href="/privacy" className="hover:text-brand-text transition-colors">

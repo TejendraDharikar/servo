@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BedDouble, MapPin, RotateCcw } from "lucide-react";
+import { BedDouble, MapPin, RotateCcw, SlidersHorizontal } from "lucide-react";
 import type { ListingSort, RoomType, StayType } from "@servo/contracts";
 import { CardGridSkeleton, ErrorState, LoadMoreButton } from "@/components/catalog/result-states";
 import { RoomCard } from "@/components/rentals/room-card";
@@ -38,6 +38,8 @@ export function RoomsDiscoveryView() {
   const [moveIn, setMoveIn] = useState("");
   const [furnishedOnly, setFurnishedOnly] = useState(false);
   const [sort, setSort] = useState<ListingSort>("newest");
+  // Phones show only the area search until "Filters" is tapped; bigger screens show them all.
+  const [filtersOpen, setFiltersOpen] = useState(() => searchParams.has("stayType"));
 
   const debouncedArea = useDebouncedValue(area.trim());
   const debouncedMaxPrice = useDebouncedValue(maxPrice.trim());
@@ -56,6 +58,10 @@ export function RoomsDiscoveryView() {
 
   const hasFilters =
     area.trim() !== "" || stayType !== "all" || roomType !== "all" || maxPrice !== "" || moveIn !== "" || furnishedOnly;
+  const otherFilters = [stayType !== "all", roomType !== "all", maxPrice !== "", moveIn !== "", furnishedOnly, sort !== "newest"].filter(
+    Boolean,
+  ).length;
+  const more = filtersOpen ? "" : "hidden sm:block";
   const reset = () => {
     setArea("");
     setStayType("all");
@@ -97,7 +103,20 @@ export function RoomsDiscoveryView() {
             className={`${controlClass} pl-9`}
           />
         </label>
-        <label>
+        <button
+          type="button"
+          aria-expanded={filtersOpen}
+          aria-controls="room-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-3 py-2.5 text-sm font-semibold text-brand-text shadow-2xs hover:bg-zinc-50 sm:hidden"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          {filtersOpen ? "Hide filters" : "Filters"}
+          {otherFilters > 0 && (
+            <span className="rounded-full bg-brand-primary px-1.5 text-xs text-white">{otherFilters}</span>
+          )}
+        </button>
+        <label id="room-filters" className={more}>
           <span className="sr-only">Room type</span>
           <select value={roomType} onChange={(e) => setRoomType(e.target.value as RoomType | "all")} className={controlClass}>
             <option value="all">Any room type</option>
@@ -108,7 +127,7 @@ export function RoomsDiscoveryView() {
             ))}
           </select>
         </label>
-        <label>
+        <label className={more}>
           <span className="sr-only">Maximum price</span>
           <input
             type="number"
@@ -120,7 +139,7 @@ export function RoomsDiscoveryView() {
             className={controlClass}
           />
         </label>
-        <label>
+        <label className={more}>
           <span className="sr-only">Move-in date</span>
           <input
             type="date"
@@ -130,7 +149,7 @@ export function RoomsDiscoveryView() {
             className={controlClass}
           />
         </label>
-        <label>
+        <label className={more}>
           <span className="sr-only">Sort</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as ListingSort)} className={controlClass}>
             {SORT_OPTIONS.map((option) => (
@@ -140,7 +159,7 @@ export function RoomsDiscoveryView() {
             ))}
           </select>
         </label>
-        <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-6">
+        <div className={`${filtersOpen ? "flex" : "hidden sm:flex"} flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-6`}>
           {STAY_OPTIONS.map((option) => (
             <button
               key={option.value}

@@ -23,6 +23,7 @@ import { RoomReviews } from "@/components/rentals/room-reviews";
 import { RoomRating } from "@/components/rentals/stay-reviews";
 import { RoomGallery } from "@/components/rentals/room-gallery";
 import { SaveButton } from "@/components/ui/save-button";
+import { MobileActionBar } from "@/components/ui/mobile-action-bar";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useHostProfile, useRoom } from "@/hooks/use-rentals";
 import { ApiError } from "@/lib/api-client";
@@ -37,6 +38,9 @@ import {
   stayLength,
   todayLocal,
 } from "@/lib/rentals";
+
+const barButton =
+  "shrink-0 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover";
 
 export default function RoomPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -177,7 +181,7 @@ function Room({ id }: { id: string }) {
           <RoomReviews roomId={room.id} total={room.reviewsCount} />
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside id="request" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm">
             <p className="mb-5">
               <span className="text-2xl font-bold">{formatPrice(room.price)}</span>
@@ -236,6 +240,28 @@ function Room({ id }: { id: string }) {
           )}
         </aside>
       </div>
+
+      {!userPending && (isOwnRoom || (room.isActive && !room.takenDown)) && (
+        <MobileActionBar targetId="request">
+          <p>
+            <span className="text-xl font-bold">{formatPrice(room.price)}</span>
+            <span className="text-sm text-brand-muted">{perUnit(room.stayType)}</span>
+          </p>
+          {isOwnRoom ? (
+            <Link href={`/hosting/listings/${room.id}/edit`} className={barButton}>
+              Edit room
+            </Link>
+          ) : !user ? (
+            <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={barButton}>
+              Sign in to request
+            </Link>
+          ) : (
+            <a href="#request" className={barButton}>
+              Ask for your dates
+            </a>
+          )}
+        </MobileActionBar>
+      )}
     </div>
   );
 }

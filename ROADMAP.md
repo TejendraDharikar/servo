@@ -449,6 +449,22 @@ one person keeps one history across services and rooms. **Both monthly and night
   deleted accounts)
 - ✅ Smoke test: downloading the file, turning the feed on, reading it, a new link, turning off
 
+## Phase 24 — Mobile friendly ✅
+
+- ✅ Every page checked at 390px and 360px wide as each kind of user: nothing scrolls sideways
+  (an admin host page was 2px too wide)
+- ✅ Form fields use 16px text on phones, so iPhones no longer zoom in when one is tapped
+- ✅ Room pages: a bar pinned to the bottom of the screen with the price and "Ask for your
+  dates" (or sign in, or edit for the host), which slides away when the request form is in view
+- ✅ Room search: on phones only the area box shows until "Filters" is tapped
+- ✅ Dashboard tabs: all five fit on a phone (icon over label), so Availability and Profile
+  aren't hidden off the edge
+- ✅ Shorter footer: links in two columns on phones and three on tablets
+- ✅ Admin categories: the buttons wrap under each category instead of squeezing its name
+- ✅ A pro's Save button sits beside their photo on phones
+- ✅ The menu closes with Escape, a tap outside it, or moving to another page; the browser bar
+  is tinted to match the header
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).
