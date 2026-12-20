@@ -47,6 +47,11 @@ host accepts some dates, nobody else can be accepted for the same nights.
   booking keeps its time until the other side accepts. A customer can move a request the
   provider hasn't accepted yet straight away, and a provider can offer another time for a
   request instead of declining it.
+- **Cancellation rules:** each provider picks a policy, shown on their profile and when you
+  book: free cancellation until 4 (Flexible), 24 (Standard) or 48 hours (Strict) before the
+  job. Cancelling an accepted job later than that needs a reason and counts as late. A
+  provider's late count for the past year shows on their profile, and providers see a
+  customer's count on their requests. There are no fees, since Servo takes no payments.
 - **Review:** after a completed job, the customer rates it from 1 to 5 stars and can add a
   comment. Reviews appear on the provider's public profile. The customer can edit or delete
   their review later (edits are marked), and the provider can reply publicly; each side gets

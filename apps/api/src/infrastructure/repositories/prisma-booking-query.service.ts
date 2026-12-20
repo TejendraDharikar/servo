@@ -6,6 +6,7 @@ import type {
   BookingView,
 } from "../../application/ports/booking-query.port.js";
 import { BookingStatus } from "../../domain/enums/booking-status.enum.js";
+import { LATE_CANCELLATION_DAYS, freeCancellationUntil } from "../../domain/bookings/cancellation-rules.js";
 
 const OPEN_STATUSES = [BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.IN_PROGRESS];
 const CLOSED_STATUSES = [BookingStatus.COMPLETED, BookingStatus.REJECTED, BookingStatus.CANCELLED];
@@ -36,9 +37,34 @@ const bookingInclude = {
 
 const side = (value: "CUSTOMER" | "PROVIDER") => (value === "CUSTOMER" ? "customer" : "provider");
 
+const lateCancellationsSince = () => new Date(Date.now() - LATE_CANCELLATION_DAYS * 86_400_000);
+
+/** Accepted jobs each customer cancelled late in the counted period; customers with none are left out. */
+async function lateCancellationsByCustomer(customerIds: string[]): Promise<Map<string, number>> {
+  if (customerIds.length === 0) return new Map();
+  const rows = await prisma.booking.groupBy({
+    by: ["customerId"],
+    where: {
+      customerId: { in: [...new Set(customerIds)] },
+      cancelledLate: true,
+      cancelledBy: "CUSTOMER",
+      cancelledAt: { gte: lateCancellationsSince() },
+    },
+    _count: { _all: true },
+  });
+  return new Map(rows.map((row) => [row.customerId, row._count._all]));
+}
+
+/** Accepted jobs the provider cancelled late in the counted period. */
+export function countProviderLateCancellations(providerId: string): Promise<number> {
+  return prisma.booking.count({
+    where: { providerId, cancelledLate: true, cancelledBy: "PROVIDER", cancelledAt: { gte: lateCancellationsSince() } },
+  });
+}
+
 type BookingRecord = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
 
-function toView(record: BookingRecord): BookingView {
+function toView(record: BookingRecord, customerLateCancellations = 0): BookingView {
   const open = record.timeChanges.filter((change) => change.status === "PROPOSED").at(-1);
   return {
     id: record.id,
@@ -81,6 +107,23 @@ function toView(record: BookingRecord): BookingView {
         by: side(change.proposedBy),
         at: (change.decidedAt ?? change.createdAt).toISOString(),
       })),
+    cancelPolicy:
+      record.cancelWindowHours === null
+        ? null
+        : {
+            windowHours: record.cancelWindowHours,
+            freeUntil: freeCancellationUntil(record.scheduledAt, record.cancelWindowHours)!.toISOString(),
+          },
+    cancellation:
+      record.cancelledAt && record.cancelledBy
+        ? {
+            at: record.cancelledAt.toISOString(),
+            by: side(record.cancelledBy),
+            reason: record.cancelReason,
+            late: record.cancelledLate,
+          }
+        : null,
+    customerLateCancellations,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };
@@ -89,7 +132,9 @@ function toView(record: BookingRecord): BookingView {
 export class PrismaBookingQueryService implements BookingQueryService {
   async getById(id: string): Promise<BookingView | null> {
     const record = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
-    return record ? toView(record) : null;
+    if (!record) return null;
+    const late = await lateCancellationsByCustomer([record.customerId]);
+    return toView(record, late.get(record.customerId));
   }
 
   listForCustomer(customerId: string, filters: BookingFilters): Promise<Paginated<BookingView>> {
@@ -126,8 +171,9 @@ export class PrismaBookingQueryService implements BookingQueryService {
       prisma.booking.count({ where }),
     ]);
 
+    const late = await lateCancellationsByCustomer(records.map((record) => record.customerId));
     return {
-      items: records.map(toView),
+      items: records.map((record) => toView(record, late.get(record.customerId))),
       total,
       page,
       limit,

@@ -572,6 +572,72 @@ async function bookingLifecycle({ providerToken, service }) {
   return { customerToken };
 }
 
+/**
+ * The provider switches to the Strict policy; the customer sees it before booking. A job
+ * tomorrow is within 48 hours, so once it's accepted, cancelling it is late and needs a reason.
+ */
+async function cancellationRules({ providerToken, service }, customerToken) {
+  await signInAs(providerToken);
+  await goto("/dashboard/profile");
+  await waitFor(`!!document.querySelector('input[name="cancellationPolicy"]')`, { expression: true });
+  check(
+    "new providers start on the Standard policy",
+    await evaluate(`document.querySelector('input[name="cancellationPolicy"][value="STANDARD"]').checked`),
+  );
+  await evaluate(`document.querySelector('input[name="cancellationPolicy"][value="STRICT"]').click()`);
+  await clickButton("Save profile");
+  check(
+    "the provider picks the Strict policy",
+    (await waitFor("Profile saved.")) && (await apiAs(providerToken, "GET", "/providers/me")).cancellationPolicy === "STRICT",
+  );
+
+  await signInAs(null);
+  await goto(`/providers/${service.provider.id}`);
+  check("the provider page shows the policy", await waitFor("Strict cancellation:"));
+
+  await signInAs(customerToken);
+  await goto(`/services/${service.id}/book`);
+  check("the booking form shows the policy", await waitFor("free until 48 hours"));
+  await fill("#date", localDate(1));
+  check("there's a free time tomorrow", await pickFirstSlot());
+  await fill("#address", "12 Harbor Lane, Apt 3");
+  await clickButton("Send booking request");
+  await waitFor("Request sent.");
+  const bookingId = (await location()).split("/")[2].split("?")[0];
+  check("a pending booking says when free cancellation would end", await waitFor("Once accepted, free cancellation until"));
+  await apiAs(providerToken, "PATCH", `/bookings/${bookingId}`, { action: "accept" });
+
+  await goto(`/bookings/${bookingId}`);
+  check("an accepted job inside the window warns that cancelling is late", await waitFor("Cancelling now counts as late"));
+  await clickButton("Cancel booking");
+  check("a late cancel says so", await waitFor("Cancel this late?"));
+  check(
+    "a late cancel can't go without a reason",
+    await evaluate(`[...document.querySelectorAll('[data-slot="dialog-content"] button')]
+      .find((b) => b.innerText.trim() === "Cancel booking").disabled`),
+  );
+  await fill("#cancel-reason", `Burst pipe at home ${stamp}`);
+  await clickButton("Cancel booking", '[data-slot="dialog-content"]');
+  check(
+    "the late cancel and its reason show on the booking",
+    (await waitFor("(a late cancellation)")) && (await waitFor(`Burst pipe at home ${stamp}`)),
+  );
+  // The provider already has a "cancelled" email from the lifecycle step: wait for this one.
+  let cancelledEmail;
+  for (let i = 0; i < 40 && !cancelledEmail?.Text?.includes(`Burst pipe at home ${stamp}`); i++) {
+    if (i) await sleep(250);
+    cancelledEmail = await emailFound(providerEmail, "Booking cancelled");
+  }
+  check(
+    "the provider's email says it was late and why",
+    /less than 48 hours before the job/.test(cancelledEmail?.Text ?? "") &&
+      cancelledEmail.Text.includes(`Burst pipe at home ${stamp}`),
+    cancelledEmail?.Subject,
+  );
+  const seen = await apiAs(providerToken, "GET", `/bookings/${bookingId}`);
+  check("the provider sees the customer's late cancellation count", seen.customerLateCancellations === 1, String(seen.customerLateCancellations));
+}
+
 /** The customer asks to move the accepted job; the provider accepts, and both see the new time. */
 async function rescheduling({ bookingId, providerToken, customerToken }) {
   await signInAs(customerToken);
@@ -1302,6 +1368,7 @@ try {
   check("pages send a Content-Security-Policy", /frame-ancestors 'none'/.test(home.headers.get("content-security-policy") ?? ""));
   const fixture = await providerOnboarding();
   const renter = await bookingLifecycle(fixture);
+  await cancellationRules(fixture, renter.customerToken);
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
   await emailChoices();

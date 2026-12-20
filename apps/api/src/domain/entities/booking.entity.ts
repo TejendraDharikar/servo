@@ -4,6 +4,7 @@ import { ForbiddenError } from "../errors/forbidden.error.js";
 import { ValidationError } from "../errors/validation.error.js";
 import { assertValidJobLength } from "../scheduling/availability.js";
 import { TIME_CHANGE_NOTICE_MS } from "./booking-time-change.entity.js";
+import { CANCEL_REASON_MAX_LENGTH, isLateCancellation } from "../bookings/cancellation-rules.js";
 
 export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel";
 
@@ -59,8 +60,20 @@ export interface BookingProps {
   price: number;
   /** Service length at the time of booking; the provider is busy from scheduledAt for this long. */
   durationMinutes: number;
+  /** The provider's cancellation window when it was booked, in hours; null before there were policies. */
+  cancelWindowHours?: number | null;
+  /** Who cancelled it, when and why; null unless cancelled. */
+  cancellation?: BookingCancellation | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface BookingCancellation {
+  at: Date;
+  by: BookingActor;
+  reason: string | null;
+  /** Cancelled once accepted, inside the window before the job. */
+  late: boolean;
 }
 
 export interface RequestBookingInput {
@@ -73,6 +86,8 @@ export interface RequestBookingInput {
   details?: string | null;
   price: number;
   durationMinutes: number;
+  /** The provider's cancellation window, copied so a later change doesn't affect this booking. */
+  cancelWindowHours: number;
   now?: Date;
 }
 
@@ -105,6 +120,8 @@ export class Booking {
       status: BookingStatus.PENDING,
       price: input.price,
       durationMinutes: input.durationMinutes,
+      cancelWindowHours: input.cancelWindowHours,
+      cancellation: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -176,6 +193,14 @@ export class Booking {
     return this.props.durationMinutes;
   }
 
+  get cancelWindowHours(): number | null {
+    return this.props.cancelWindowHours ?? null;
+  }
+
+  get cancellation(): BookingCancellation | null {
+    return this.props.cancellation ?? null;
+  }
+
   /** When the job is expected to finish. */
   get endsAt(): Date {
     return new Date(this.props.scheduledAt.getTime() + this.props.durationMinutes * 60_000);
@@ -189,8 +214,11 @@ export class Booking {
     return this.props.updatedAt;
   }
 
-  /** Applies a lifecycle action, enforcing who may do it and from which status. */
-  perform(action: BookingAction, actor: BookingActor): void {
+  /**
+   * Applies a lifecycle action, enforcing who may do it and from which status. Cancelling
+   * records who, when and why; cancelling an accepted job late needs a reason.
+   */
+  perform(action: BookingAction, actor: BookingActor, { now = new Date(), reason }: { now?: Date; reason?: string | null } = {}): void {
     const rule = TRANSITIONS[action];
     if (!rule.actors.includes(actor)) {
       throw new ForbiddenError(`Only the ${rule.actors.join(" or ")} can ${action} this booking.`);
@@ -200,7 +228,19 @@ export class Booking {
         `This booking is ${describeStatus(this.props.status)} and can't be ${PAST_TENSE[action]} now.`,
       );
     }
-    this.props = { ...this.props, status: rule.to, updatedAt: new Date() };
+    if (action === "cancel") {
+      const late = isLateCancellation(this.props, now);
+      const why = reason?.trim() || null;
+      if (late && !why) {
+        const message = `It's less than ${this.props.cancelWindowHours} hours before the job, so say why you're cancelling.`;
+        throw new ValidationError(message, [{ path: ["reason"], message }]);
+      }
+      if (why && why.length > CANCEL_REASON_MAX_LENGTH) {
+        throw new ValidationError(`Keep the reason under ${CANCEL_REASON_MAX_LENGTH} characters.`);
+      }
+      this.props = { ...this.props, cancellation: { at: now, by: actor, reason: why, late } };
+    }
+    this.props = { ...this.props, status: rule.to, updatedAt: now };
   }
 
   /** Checks that this booking may be moved to `newStart` now. */

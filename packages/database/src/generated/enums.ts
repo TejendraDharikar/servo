@@ -18,6 +18,15 @@ export const UserRole = {
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 
 
+export const CancellationPolicy = {
+  FLEXIBLE: 'FLEXIBLE',
+  STANDARD: 'STANDARD',
+  STRICT: 'STRICT'
+} as const
+
+export type CancellationPolicy = (typeof CancellationPolicy)[keyof typeof CancellationPolicy]
+
+
 export const BookingStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',

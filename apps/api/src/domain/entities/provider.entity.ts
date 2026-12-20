@@ -1,3 +1,5 @@
+import { DEFAULT_CANCELLATION_POLICY, type CancellationPolicy } from "../bookings/cancellation-rules.js";
+
 export interface ProviderProps {
   id: string;
   userId: string;
@@ -7,12 +9,14 @@ export interface ProviderProps {
   avatarUrl?: string | null;
   isVerified: boolean;
   rating: number;
+  /** Copied onto each new booking. */
+  cancellationPolicy?: CancellationPolicy;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export type ProviderProfileChanges = Partial<
-  Pick<ProviderProps, "profession" | "bio" | "location" | "avatarUrl">
+  Pick<ProviderProps, "profession" | "bio" | "location" | "avatarUrl" | "cancellationPolicy">
 >;
 
 export class Provider {
@@ -52,6 +56,10 @@ export class Provider {
 
   get rating(): number {
     return this.props.rating;
+  }
+
+  get cancellationPolicy(): CancellationPolicy {
+    return this.props.cancellationPolicy ?? DEFAULT_CANCELLATION_POLICY;
   }
 
   get createdAt(): Date {

@@ -326,6 +326,7 @@ export function createApp(deps: AppDependencies): Express {
   const bookingController = new BookingController({
     createBooking: new CreateBooking(
       serviceRepository,
+      providerRepository,
       bookingRepository,
       bookingQueries,
       availabilityRepository,

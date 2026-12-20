@@ -13,6 +13,14 @@ enum UserRole {
   ADMIN
 }
 
+/// How long before a job a customer or provider can cancel an accepted booking without it
+/// counting as late: 4, 24 or 48 hours (the API's cancellation rules hold the numbers).
+enum CancellationPolicy {
+  FLEXIBLE
+  STANDARD
+  STRICT
+}
+
 enum BookingStatus {
   PENDING
   ACCEPTED
@@ -121,6 +129,9 @@ model Provider {
 
   /// When the provider first saved their own weekly hours; until then the default hours apply
   hoursSetAt DateTime?
+
+  /// Copied onto each booking when it's made, so a later change doesn't touch existing ones
+  cancellationPolicy CancellationPolicy @default(STANDARD)
 
   services     Service[]
   bookings     Booking[]
@@ -252,6 +263,16 @@ model Booking {
   /// When the customer was reminded to review the finished job; set once, by the reminder job
   reviewNudgeSentAt DateTime?
 
+  /// The provider's cancellation window when the booking was made, in hours; null for
+  /// bookings made before there were policies, which are never cancelled late
+  cancelWindowHours Int?
+  /// Who cancelled the booking, when and why
+  cancelledAt       DateTime?
+  cancelledBy       BookingSide?
+  cancelReason      String?
+  /// Cancelled once accepted, inside the window before the job
+  cancelledLate     Boolean      @default(false)
+
   review      Review?
   messages    Message[]
   timeChanges BookingTimeChange[]
@@ -261,6 +282,8 @@ model Booking {
 
   @@index([customerId, scheduledAt])
   @@index([providerId, scheduledAt])
+  @@index([providerId, cancelledLate, cancelledAt])
+  @@index([customerId, cancelledLate, cancelledAt])
 }
 
 /// Which side of a booking did something.

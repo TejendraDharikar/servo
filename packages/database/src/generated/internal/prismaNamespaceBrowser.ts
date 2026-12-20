@@ -151,6 +151,7 @@ export const ProviderScalarFieldEnum = {
   completedJobs: 'completedJobs',
   startingPrice: 'startingPrice',
   hoursSetAt: 'hoursSetAt',
+  cancellationPolicy: 'cancellationPolicy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -239,6 +240,11 @@ export const BookingScalarFieldEnum = {
   durationMinutes: 'durationMinutes',
   reminderSentAt: 'reminderSentAt',
   reviewNudgeSentAt: 'reviewNudgeSentAt',
+  cancelWindowHours: 'cancelWindowHours',
+  cancelledAt: 'cancelledAt',
+  cancelledBy: 'cancelledBy',
+  cancelReason: 'cancelReason',
+  cancelledLate: 'cancelledLate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

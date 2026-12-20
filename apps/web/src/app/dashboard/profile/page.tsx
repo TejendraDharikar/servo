@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useController, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { CANCELLATION_POLICY_INFO, type CancellationPolicy } from "@servo/contracts";
 import { Panel, ProfileGate } from "@/components/dashboard/dashboard-shell";
 import { FormAlert, FormField, TextareaField } from "@/components/auth/form-field";
 import { InitialsFallback } from "@/components/ui/remote-image";
@@ -22,10 +23,12 @@ const profileSchema = z.object({
   location: z.string().trim().max(120, "Keep it under 120 characters."),
   avatarUrl: optionalUrl,
   bio: z.string().trim().max(2000, "Keep it under 2000 characters."),
+  cancellationPolicy: z.enum(["FLEXIBLE", "STANDARD", "STRICT"]),
 });
 
 type ProfileValues = z.infer<typeof profileSchema>;
-const FIELDS = ["profession", "location", "avatarUrl", "bio"] as const;
+const FIELDS = ["profession", "location", "avatarUrl", "bio", "cancellationPolicy"] as const;
+const POLICIES = Object.keys(CANCELLATION_POLICY_INFO) as CancellationPolicy[];
 
 export default function DashboardProfilePage() {
   const profileQuery = useMyProviderProfile();
@@ -39,6 +42,7 @@ export default function DashboardProfilePage() {
         location: profile.location ?? "",
         avatarUrl: profile.avatarUrl ?? "",
         bio: profile.bio ?? "",
+        cancellationPolicy: profile.cancellationPolicy,
       },
     [profile],
   );
@@ -120,6 +124,26 @@ function ProfileForm({ name, values }: { name: string; values: ProfileValues }) 
           error={errors.bio?.message}
           {...register("bio")}
         />
+
+        <fieldset aria-describedby="cancellation-policy-hint">
+          <legend className="mb-1 block text-sm font-medium leading-none">Cancellation policy</legend>
+          <p id="cancellation-policy-hint" className="mb-3 text-xs text-brand-muted">
+            Shown when customers book. Cancelling an accepted job later than this, by them or by you, needs a reason and
+            counts as a late cancellation. Bookings keep the policy they were made under.
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {POLICIES.map((policy) => (
+              <label
+                key={policy}
+                className="cursor-pointer rounded-lg border border-zinc-200 p-3 text-sm transition-colors hover:border-brand-primary has-[:checked]:border-brand-primary has-[:checked]:bg-brand-lavender has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+              >
+                <input type="radio" value={policy} className="sr-only" {...register("cancellationPolicy")} />
+                <span className="block font-semibold text-brand-text">{CANCELLATION_POLICY_INFO[policy].label}</span>
+                <span className="block text-xs text-brand-muted">{CANCELLATION_POLICY_INFO[policy].description}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <div className="flex justify-end">
           <button

@@ -16,6 +16,8 @@ import type {
   ServiceFilters,
 } from "../../application/ports/catalog-query.port.js";
 
+import { countProviderLateCancellations } from "./prisma-booking-query.service.js";
+
 const contains = (value: string) => ({ contains: value, mode: "insensitive" as const });
 
 const serviceInclude = {
@@ -26,6 +28,7 @@ const serviceInclude = {
       location: true,
       avatarUrl: true,
       isVerified: true,
+      cancellationPolicy: true,
       user: { select: { name: true } },
     },
   },
@@ -64,6 +67,7 @@ function toServiceDto(record: ServiceRecord): ServiceDto {
       location: record.provider.location,
       avatarUrl: record.provider.avatarUrl,
       isVerified: record.provider.isVerified,
+      cancellationPolicy: record.provider.cancellationPolicy,
     },
     createdAt: record.createdAt.toISOString(),
   };
@@ -249,17 +253,22 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
     });
     if (!record) return null;
 
-    const services = await prisma.service.findMany({
-      where: { providerId: id, ...(options.includeInactive ? {} : { isActive: true }) },
-      include: serviceInclude,
-      orderBy: [{ isActive: "desc" }, { createdAt: "asc" }],
-    });
+    const [services, lateCancellations] = await Promise.all([
+      prisma.service.findMany({
+        where: { providerId: id, ...(options.includeInactive ? {} : { isActive: true }) },
+        include: serviceInclude,
+        orderBy: [{ isActive: "desc" }, { createdAt: "asc" }],
+      }),
+      countProviderLateCancellations(id),
+    ]);
 
     return {
       ...toProviderSummaryDto(record),
       services: services.map(toServiceDto),
       recentReviews: record.reviews.map(toProviderReviewDto),
       memberSince: record.user.createdAt.toISOString(),
+      cancellationPolicy: record.cancellationPolicy,
+      lateCancellations,
     };
   }
 
