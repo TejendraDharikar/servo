@@ -3,6 +3,7 @@ import { ConflictError } from "../errors/conflict.error.js";
 import { ForbiddenError } from "../errors/forbidden.error.js";
 import { ValidationError } from "../errors/validation.error.js";
 import { assertValidJobLength } from "../scheduling/availability.js";
+import { TIME_CHANGE_NOTICE_MS } from "./booking-time-change.entity.js";
 
 export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel";
 
@@ -39,6 +40,11 @@ const TRANSITIONS: Record<BookingAction, TransitionRule> = {
 const ACTION_ORDER: readonly BookingAction[] = ["accept", "reject", "start", "complete", "cancel"];
 
 const MAX_DAYS_AHEAD = 365;
+
+/** Bookings whose time can still be changed. */
+const TIME_CHANGEABLE: readonly BookingStatus[] = [BookingStatus.PENDING, BookingStatus.ACCEPTED];
+
+const describeStatus = (status: BookingStatus) => status.toLowerCase().replace("_", " ");
 
 export interface BookingProps {
   id: string;
@@ -117,6 +123,19 @@ export class Booking {
     return status === BookingStatus.COMPLETED && actor === "customer";
   }
 
+  /** True while the booking is pending or accepted and more than an hour off. */
+  static canChangeTime(status: BookingStatus, scheduledAt: Date, now: Date): boolean {
+    return TIME_CHANGEABLE.includes(status) && scheduledAt.getTime() - now.getTime() >= TIME_CHANGE_NOTICE_MS;
+  }
+
+  /**
+   * How a new time asked for by `actor` takes effect: at once for the customer of a request the
+   * provider hasn't accepted (nothing was promised yet), otherwise once the other side agrees.
+   */
+  static timeChangeTakesEffect(status: BookingStatus, actor: BookingActor): "now" | "when-accepted" {
+    return status === BookingStatus.PENDING && actor === "customer" ? "now" : "when-accepted";
+  }
+
   get id(): string {
     return this.props.id;
   }
@@ -178,10 +197,41 @@ export class Booking {
     }
     if (!rule.from.includes(this.props.status)) {
       throw new ConflictError(
-        `This booking is ${this.props.status.toLowerCase().replace("_", " ")} and can't be ${PAST_TENSE[action]} now.`,
+        `This booking is ${describeStatus(this.props.status)} and can't be ${PAST_TENSE[action]} now.`,
       );
     }
     this.props = { ...this.props, status: rule.to, updatedAt: new Date() };
+  }
+
+  /** Checks that this booking may be moved to `newStart` now. */
+  assertCanMoveTo(newStart: Date, now: Date): void {
+    if (!TIME_CHANGEABLE.includes(this.props.status)) {
+      throw new ConflictError(`This booking is ${describeStatus(this.props.status)}, so its time can't be changed.`);
+    }
+    if (!Booking.canChangeTime(this.props.status, this.props.scheduledAt, now)) {
+      throw new ConflictError("The job starts within the hour, so its time can't be changed now. Send a message instead.");
+    }
+    if (Number.isNaN(newStart.getTime()) || newStart.getTime() < now.getTime() + TIME_CHANGE_NOTICE_MS) {
+      throw new ValidationError("Choose a time at least an hour from now.");
+    }
+    if (newStart.getTime() > now.getTime() + MAX_DAYS_AHEAD * 86_400_000) {
+      throw new ValidationError(`Bookings can be made up to ${MAX_DAYS_AHEAD} days ahead.`);
+    }
+    if (newStart.getTime() === this.props.scheduledAt.getTime()) {
+      throw new ValidationError("That's the time it's booked for already. Choose another time.");
+    }
+  }
+
+  /**
+   * Moves the job to `newStart`. With `confirm`, a pending request also becomes accepted: the
+   * customer agreeing to a time the provider offered.
+   */
+  moveTo(newStart: Date, { confirm = false }: { confirm?: boolean } = {}): void {
+    if (!TIME_CHANGEABLE.includes(this.props.status)) {
+      throw new ConflictError(`This booking is ${describeStatus(this.props.status)}, so its time can't be changed.`);
+    }
+    const status = confirm && this.props.status === BookingStatus.PENDING ? BookingStatus.ACCEPTED : this.props.status;
+    this.props = { ...this.props, scheduledAt: newStart, status, updatedAt: new Date() };
   }
 
   private validate(): void {

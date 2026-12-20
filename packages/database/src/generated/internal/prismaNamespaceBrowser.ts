@@ -61,6 +61,7 @@ export const ModelName = {
   Service: 'Service',
   Category: 'Category',
   Booking: 'Booking',
+  BookingTimeChange: 'BookingTimeChange',
   Review: 'Review',
   HostProfile: 'HostProfile',
   RoomListing: 'RoomListing',
@@ -243,6 +244,20 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const BookingTimeChangeScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  fromAt: 'fromAt',
+  toAt: 'toAt',
+  proposedBy: 'proposedBy',
+  status: 'status',
+  createdAt: 'createdAt',
+  decidedAt: 'decidedAt'
+} as const
+
+export type BookingTimeChangeScalarFieldEnum = (typeof BookingTimeChangeScalarFieldEnum)[keyof typeof BookingTimeChangeScalarFieldEnum]
 
 
 export const ReviewScalarFieldEnum = {

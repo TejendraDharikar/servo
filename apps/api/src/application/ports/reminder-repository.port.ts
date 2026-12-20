@@ -4,7 +4,10 @@
  * a reminder that fails to send isn't retried (better than sending it twice).
  */
 export interface ReminderRepository {
-  /** Accepted jobs starting after `from` and by `to` that were booked at least `bookedAheadMs` before they start. */
+  /**
+   * Accepted jobs starting after `from` and by `to` that were booked (or last moved) at least
+   * `bookedAheadMs` before they start.
+   */
   claimJobReminders(window: { from: Date; to: Date }, bookedAheadMs: number, now: Date): Promise<string[]>;
   /** Accepted stays moving in on `day` ("YYYY-MM-DD"), requested before `requestedBefore`. */
   claimMoveInReminders(day: string, requestedBefore: Date, now: Date): Promise<string[]>;

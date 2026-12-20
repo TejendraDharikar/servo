@@ -43,6 +43,10 @@ host accepts some dates, nobody else can be accepted for the same nights.
   hours, minus time off and jobs they've accepted); the provider accepts or declines, starts
   and completes the job; either side can cancel early on. A provider can't accept two jobs
   that overlap.
+- **Change the time:** either side can ask for a new time until an hour before the job; the
+  booking keeps its time until the other side accepts. A customer can move a request the
+  provider hasn't accepted yet straight away, and a provider can offer another time for a
+  request instead of declining it.
 - **Review:** after a completed job, the customer rates it from 1 to 5 stars and can add a
   comment. Reviews appear on the provider's public profile. The customer can edit or delete
   their review later (edits are marked), and the provider can reply publicly; each side gets

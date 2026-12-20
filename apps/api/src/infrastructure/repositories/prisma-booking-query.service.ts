@@ -26,11 +26,20 @@ const bookingInclude = {
   review: {
     select: { id: true, rating: true, comment: true, createdAt: true, editedAt: true, reply: true, repliedAt: true },
   },
+  // The open request for a new time and the moves agreed, oldest first.
+  timeChanges: {
+    where: { status: { in: ["PROPOSED", "ACCEPTED"] } },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, fromAt: true, toAt: true, proposedBy: true, status: true, createdAt: true, decidedAt: true },
+  },
 } satisfies Prisma.BookingInclude;
+
+const side = (value: "CUSTOMER" | "PROVIDER") => (value === "CUSTOMER" ? "customer" : "provider");
 
 type BookingRecord = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
 
 function toView(record: BookingRecord): BookingView {
+  const open = record.timeChanges.filter((change) => change.status === "PROPOSED").at(-1);
   return {
     id: record.id,
     status: record.status as BookingStatus,
@@ -55,6 +64,23 @@ function toView(record: BookingRecord): BookingView {
           repliedAt: record.review.repliedAt?.toISOString() ?? null,
         }
       : null,
+    timeChange: open
+      ? {
+          id: open.id,
+          fromAt: open.fromAt.toISOString(),
+          toAt: open.toAt.toISOString(),
+          proposedBy: side(open.proposedBy),
+          createdAt: open.createdAt.toISOString(),
+        }
+      : null,
+    moves: record.timeChanges
+      .filter((change) => change.status === "ACCEPTED")
+      .map((change) => ({
+        from: change.fromAt.toISOString(),
+        to: change.toAt.toISOString(),
+        by: side(change.proposedBy),
+        at: (change.decidedAt ?? change.createdAt).toISOString(),
+      })),
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };
