@@ -49,6 +49,11 @@ const sections: LegalSection[] = [
             told.
           </li>
           <li>
+            <strong>Calendar link:</strong> if you turn it on, a private link that shows your accepted jobs and
+            stays (times, addresses and the other person&apos;s name) to whoever has it, such as your calendar
+            app. Off until you turn it on; you can get a new link or turn it off at any time.
+          </li>
+          <li>
             <strong>Technical data:</strong> our servers log each request (what was asked for, the result and
             the time) to keep Servo running and secure. The companies that host Servo may also record your IP
             address. Our servers use your IP address for a short time to limit repeated requests, such as many
@@ -186,7 +191,8 @@ const sections: LegalSection[] = [
             account settings
           </Link>{" "}
           you can change your name, phone number and password, choose which optional emails you get (new
-          messages, reminders, and reviews and replies), and delete your account. Each optional email also has
+          messages, reminders, and reviews and replies), turn your calendar link on or off, and delete your
+          account. Each optional email also has
           an unsubscribe link. Pros can edit their
           profile and services, and hosts their profile and rooms; hosts can hide or delete rooms too. You can
           also ask us to:
@@ -197,7 +203,8 @@ const sections: LegalSection[] = [
         </ul>
         <p>
           Deleting your account wipes your name, email, phone and profiles, takes your services and rooms off
-          Servo, forgets what you saved (and other people&apos;s saves of you and your rooms) and signs you out
+          Servo, forgets what you saved (and other people&apos;s saves of you and your rooms), stops your calendar
+          link and signs you out
           everywhere. Finished bookings, stays, messages and reviews stay in the other
           person&apos;s history, shown as from &quot;Deleted user&quot;, and we keep records of reports and admin
           decisions.

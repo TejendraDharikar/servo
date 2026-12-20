@@ -30,6 +30,8 @@ import { SendReminders } from "./application/use-cases/reminders/send-reminders.
 import { PrismaReminderRepository } from "./infrastructure/repositories/prisma-reminder.repository.js";
 import { PrismaEmailPreferenceRepository } from "./infrastructure/repositories/prisma-email-preference.repository.js";
 import { PrismaSavedRepository } from "./infrastructure/repositories/prisma-saved.repository.js";
+import { PrismaCalendarFeedRepository } from "./infrastructure/repositories/prisma-calendar-feed.repository.js";
+import { HmacCalendarFeedLinks } from "./infrastructure/email/hmac-calendar-feed-links.js";
 import { HmacUnsubscribeLinks } from "./infrastructure/email/hmac-unsubscribe-links.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwt-token-service.js";
@@ -170,6 +172,9 @@ const app = createApp({
   uploadedPhotoRepository,
   emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
   savedRepository: new PrismaSavedRepository(),
+  calendarFeedRepository: new PrismaCalendarFeedRepository(),
+  calendarFeedLinks: new HmacCalendarFeedLinks(env.JWT_SECRET),
+  appUrl: env.APP_URL,
   unsubscribeLinks,
   photoDirectory,
   auth: {
