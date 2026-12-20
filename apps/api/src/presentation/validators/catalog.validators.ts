@@ -99,6 +99,7 @@ export const updateProviderProfileSchema = z
     bio: optionalText(2000),
     location: optionalText(120),
     avatarUrl: optionalUrl,
+    cancellationPolicy: z.enum(["FLEXIBLE", "STANDARD", "STRICT"], { message: "Choose a cancellation policy." }).optional(),
   })
   .refine((body) => Object.values(body).some((v) => v !== undefined), {
     message: "Provide at least one field to update.",

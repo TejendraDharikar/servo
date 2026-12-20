@@ -96,9 +96,24 @@ const newTimeSchema = z.object({
 
 type NewTimeValues = z.infer<typeof newTimeSchema>;
 
-/** A button that opens a date and time picker for a new time, when the viewer may ask for one. */
-export function ChangeTimeButton({ booking, viewer }: { booking: BookingDto; viewer: BookingSide }) {
-  const [open, setOpen] = useState(false);
+/**
+ * A button that opens a date and time picker for a new time, when the viewer may ask for one.
+ * `open` and `onOpenChange` let something else open it too (cancelling offers it instead).
+ */
+export function ChangeTimeButton({
+  booking,
+  viewer,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  booking: BookingDto;
+  viewer: BookingSide;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   if (!booking.canChangeTime) return null;
   const direct = movesAtOnce(booking, viewer);
 

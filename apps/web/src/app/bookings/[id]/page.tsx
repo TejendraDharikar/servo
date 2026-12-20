@@ -1,13 +1,14 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { Suspense, use, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, CalendarDays, CheckCircle2, MapPin, Phone, StickyNote, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, CalendarX2, CheckCircle2, MapPin, Phone, StickyNote, UserRound } from "lucide-react";
 import type { BookingDto, BookingStatus } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { BookingActions } from "@/components/bookings/booking-actions";
 import { BookingMoves, ChangeTimeButton, TimeChangeRequest } from "@/components/bookings/booking-time-change";
+import { CustomerLateCancellations } from "@/components/bookings/cancellation-policy-note";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
@@ -56,6 +57,7 @@ function BookingDetail({ id }: { id: string }) {
   const justCreated = searchParams.get("new") === "1";
   const { user, isLoading } = useRequireSignIn();
   const query = useBooking(id, Boolean(user));
+  const [changingTime, setChangingTime] = useState(false);
 
   if (isLoading || !user || query.isPending) return <CenteredSpinner />;
 
@@ -121,6 +123,7 @@ function BookingDetail({ id }: { id: string }) {
             {formatDateTime(booking.scheduledAt)}
             <span className="block text-xs text-brand-muted">Takes about {formatDuration(booking.durationMinutes)}</span>
             <BookingMoves booking={booking} viewer={viewer} />
+            <CancelPolicyLine booking={booking} />
             {(booking.status === "ACCEPTED" || booking.status === "IN_PROGRESS") && <AddToCalendar kind="bookings" id={booking.id} />}
           </Detail>
           <Detail icon={MapPin} label="Where">
@@ -135,6 +138,7 @@ function BookingDetail({ id }: { id: string }) {
           ) : (
             <Detail icon={UserRound} label="Customer">
               {booking.customer.name}
+              <CustomerLateCancellations count={booking.customerLateCancellations} />
             </Detail>
           )}
           {viewer === "provider" && booking.customer.phone && (
@@ -143,6 +147,24 @@ function BookingDetail({ id }: { id: string }) {
                 {booking.customer.phone}
               </a>
             </Detail>
+          )}
+          {booking.cancellation && (
+            <div className="sm:col-span-2">
+              <Detail icon={CalendarX2} label="Cancelled">
+                {booking.cancellation.by === viewer
+                  ? "You"
+                  : booking.cancellation.by === "customer"
+                    ? booking.customer.name
+                    : booking.provider.name}{" "}
+                cancelled it on {formatDateTime(booking.cancellation.at)}
+                {booking.cancellation.late && " (a late cancellation)"}.
+                {booking.cancellation.reason && (
+                  <span className="block whitespace-pre-line font-normal text-brand-muted">
+                    &ldquo;{booking.cancellation.reason}&rdquo;
+                  </span>
+                )}
+              </Detail>
+            </div>
           )}
           {booking.details && (
             <div className="sm:col-span-2">
@@ -155,8 +177,11 @@ function BookingDetail({ id }: { id: string }) {
 
         {(booking.allowedActions.length > 0 || booking.canChangeTime) && (
           <div className="flex flex-wrap items-start gap-2 border-t border-zinc-100 bg-zinc-50/60 p-6">
-            <BookingActions booking={booking} />
-            <ChangeTimeButton booking={booking} viewer={viewer} />
+            <BookingActions
+              booking={booking}
+              onAskForNewTime={booking.canChangeTime ? () => setChangingTime(true) : undefined}
+            />
+            <ChangeTimeButton booking={booking} viewer={viewer} open={changingTime} onOpenChange={setChangingTime} />
           </div>
         )}
       </div>
@@ -190,6 +215,25 @@ function BookingDetail({ id }: { id: string }) {
 
       <p className="text-xs text-brand-muted">Requested {formatDateTime(booking.createdAt)}</p>
     </div>
+  );
+}
+
+/** Until when cancelling is free, while the booking can still be cancelled. */
+function CancelPolicyLine({ booking }: { booking: BookingDto }) {
+  if (!booking.cancelPolicy || !booking.allowedActions.includes("cancel")) return null;
+  let text: string;
+  if (booking.status === "PENDING") {
+    text = `Once accepted, free cancellation until ${formatDateTime(booking.cancelPolicy.freeUntil)}.`;
+  } else if (booking.cancelIsLate) {
+    text = `Cancelling now counts as late (less than ${booking.cancelPolicy.windowHours} hours before the job).`;
+  } else {
+    text = `Free cancellation until ${formatDateTime(booking.cancelPolicy.freeUntil)}.`;
+  }
+  return (
+    <span className="mt-1.5 flex items-start gap-1 text-xs font-normal text-brand-muted">
+      <CalendarX2 className="mt-0.5 h-3 w-3 shrink-0" />
+      {text}
+    </span>
   );
 }
 

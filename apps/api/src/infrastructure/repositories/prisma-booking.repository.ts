@@ -22,6 +22,16 @@ function toDomain(record: PrismaBooking): Booking {
     status: record.status as BookingStatus,
     price: Number(record.price),
     durationMinutes: record.durationMinutes,
+    cancelWindowHours: record.cancelWindowHours,
+    cancellation:
+      record.cancelledAt && record.cancelledBy
+        ? {
+            at: record.cancelledAt,
+            by: record.cancelledBy.toLowerCase() as BookingActor,
+            reason: record.cancelReason,
+            late: record.cancelledLate,
+          }
+        : null,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });
@@ -108,6 +118,7 @@ export class PrismaBookingRepository implements BookingRepository {
         status: booking.status,
         price: booking.price,
         durationMinutes: booking.durationMinutes,
+        cancelWindowHours: booking.cancelWindowHours,
       },
     });
     return toDomain(record);
@@ -124,9 +135,18 @@ export class PrismaBookingRepository implements BookingRepository {
       }
 
       // Conditional update: only applies if nobody changed the status in the meantime.
+      const cancellation = booking.status === BookingStatus.CANCELLED ? booking.cancellation : null;
       const { count } = await tx.booking.updateMany({
         where: { id: booking.id, status: expectedStatus },
-        data: { status: booking.status },
+        data: {
+          status: booking.status,
+          ...(cancellation && {
+            cancelledAt: cancellation.at,
+            cancelledBy: SIDE_TO_DB[cancellation.by],
+            cancelReason: cancellation.reason,
+            cancelledLate: cancellation.late,
+          }),
+        },
       });
       if (count === 0) return "stale";
 

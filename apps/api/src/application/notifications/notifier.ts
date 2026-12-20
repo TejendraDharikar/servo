@@ -29,7 +29,8 @@ import {
 export type BookingInfo = Pick<
   BookingDto,
   "id" | "scheduledAt" | "durationMinutes" | "address" | "price" | "service" | "provider" | "customer"
->;
+> &
+  Partial<Pick<BookingDto, "cancellation" | "cancelPolicy">>;
 
 /**
  * Emails people about changes they need to act on or know about. Each call returns at once:
@@ -220,10 +221,15 @@ export class EmailNotifications implements Notifications {
         return this.dispatch(customer, (to, s) => bookingEmails.rejected(facts, to.name, s));
       case "complete":
         return this.dispatch(customer, (to, s) => bookingEmails.completed(facts, to.name, s));
-      case "cancel":
+      case "cancel": {
+        const details = {
+          reason: booking.cancellation?.reason ?? null,
+          lateHours: booking.cancellation?.late ? (booking.cancelPolicy?.windowHours ?? null) : null,
+        };
         return by === "customer"
-          ? this.dispatch(provider, (to, s) => bookingEmails.cancelled(facts, to.name, facts.customerName, s))
-          : this.dispatch(customer, (to, s) => bookingEmails.cancelled(facts, to.name, facts.providerName, s));
+          ? this.dispatch(provider, (to, s) => bookingEmails.cancelled(facts, to.name, facts.customerName, s, details))
+          : this.dispatch(customer, (to, s) => bookingEmails.cancelled(facts, to.name, facts.providerName, s, details));
+      }
       case "start":
         return; // they're together when it starts
     }

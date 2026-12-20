@@ -140,6 +140,19 @@ export type ServiceProviderRef = {
   location: string | null;
   avatarUrl: string | null;
   isVerified: boolean;
+  cancellationPolicy: CancellationPolicy;
+};
+
+// ---------- Cancellation policies ----------
+
+/** How long before a job an accepted booking can be cancelled without it counting as late. */
+export type CancellationPolicy = "FLEXIBLE" | "STANDARD" | "STRICT";
+
+/** What each policy means, for people. The API holds the same numbers. */
+export const CANCELLATION_POLICY_INFO: Record<CancellationPolicy, { label: string; hours: number; description: string }> = {
+  FLEXIBLE: { label: "Flexible", hours: 4, description: "Free cancellation until 4 hours before the job." },
+  STANDARD: { label: "Standard", hours: 24, description: "Free cancellation until 24 hours before the job." },
+  STRICT: { label: "Strict", hours: 48, description: "Free cancellation until 48 hours before the job." },
 };
 
 export type ServiceDto = {
@@ -216,6 +229,9 @@ export type ProviderDetailDto = ProviderSummaryDto & {
   services: ServiceDto[];
   recentReviews: ProviderReviewDto[];
   memberSince: string;
+  cancellationPolicy: CancellationPolicy;
+  /** Accepted jobs the provider cancelled late in the last 12 months. */
+  lateCancellations: number;
 };
 
 /** Public pages that change with the data, for the web app's sitemap.xml. */
@@ -275,6 +291,7 @@ export type UpdateProviderProfileRequest = {
   bio?: string | null;
   location?: string | null;
   avatarUrl?: string | null;
+  cancellationPolicy?: CancellationPolicy;
 };
 
 // ---------- Bookings ----------
@@ -340,8 +357,24 @@ export type BookingDto = {
   timeChangeActions: TimeChangeAction[];
   /** Times this booking was moved from, oldest first. */
   moves: BookingMoveDto[];
+  /** The cancellation window it was booked under; null for bookings made before there were policies. */
+  cancelPolicy: { windowHours: number; freeUntil: string } | null;
+  /** True when cancelling now would count as late, which needs a reason. */
+  cancelIsLate: boolean;
+  /** Who cancelled it, when and why; null unless cancelled (or cancelled before this was recorded). */
+  cancellation: BookingCancellationDto | null;
+  /** For the provider only: accepted jobs this customer cancelled late in the last 12 months. */
+  customerLateCancellations: number | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type BookingCancellationDto = {
+  at: string;
+  by: BookingSide;
+  reason: string | null;
+  /** Cancelled once accepted, inside the window before the job. */
+  late: boolean;
 };
 
 export type BookingReviewDto = {
@@ -399,6 +432,8 @@ export type ListBookingsQuery = {
 
 export type UpdateBookingRequest = {
   action: BookingAction;
+  /** Why it's being cancelled; required when cancelling an accepted job late. */
+  reason?: string;
 };
 
 // ---------- Provider availability ----------

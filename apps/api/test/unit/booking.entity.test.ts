@@ -18,6 +18,7 @@ const request = (scheduledAt: Date) =>
     details: "   ",
     price: 80,
     durationMinutes: 120,
+    cancelWindowHours: 24,
     now,
   });
 

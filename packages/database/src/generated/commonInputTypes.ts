@@ -214,6 +214,13 @@ export type DecimalNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDecimalNullableFilter<$PrismaModel> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
+export type EnumCancellationPolicyFilter<$PrismaModel = never> = {
+  equals?: $Enums.CancellationPolicy | Prisma.EnumCancellationPolicyFieldRefInput<$PrismaModel>
+  in?: $Enums.CancellationPolicy[] | Prisma.ListEnumCancellationPolicyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CancellationPolicy[] | Prisma.ListEnumCancellationPolicyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCancellationPolicyFilter<$PrismaModel> | $Enums.CancellationPolicy
+}
+
 export type FloatWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
@@ -244,6 +251,16 @@ export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
+}
+
+export type EnumCancellationPolicyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CancellationPolicy | Prisma.EnumCancellationPolicyFieldRefInput<$PrismaModel>
+  in?: $Enums.CancellationPolicy[] | Prisma.ListEnumCancellationPolicyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CancellationPolicy[] | Prisma.ListEnumCancellationPolicyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCancellationPolicyWithAggregatesFilter<$PrismaModel> | $Enums.CancellationPolicy
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCancellationPolicyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCancellationPolicyFilter<$PrismaModel>
 }
 
 export type DecimalFilter<$PrismaModel = never> = {
@@ -280,6 +297,24 @@ export type EnumBookingStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel> | $Enums.BookingStatus
 }
 
+export type IntNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
+}
+
+export type EnumBookingSideNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingSide | Prisma.EnumBookingSideFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBookingSideNullableFilter<$PrismaModel> | $Enums.BookingSide | null
+}
+
 export type EnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
@@ -288,6 +323,32 @@ export type EnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+}
+
+export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type EnumBookingSideNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingSide | Prisma.EnumBookingSideFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBookingSideNullableWithAggregatesFilter<$PrismaModel> | $Enums.BookingSide | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingSideNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingSideNullableFilter<$PrismaModel>
 }
 
 export type EnumBookingSideFilter<$PrismaModel = never> = {
@@ -645,6 +706,13 @@ export type NestedDecimalNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDecimalNullableFilter<$PrismaModel> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
+export type NestedEnumCancellationPolicyFilter<$PrismaModel = never> = {
+  equals?: $Enums.CancellationPolicy | Prisma.EnumCancellationPolicyFieldRefInput<$PrismaModel>
+  in?: $Enums.CancellationPolicy[] | Prisma.ListEnumCancellationPolicyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CancellationPolicy[] | Prisma.ListEnumCancellationPolicyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCancellationPolicyFilter<$PrismaModel> | $Enums.CancellationPolicy
+}
+
 export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
@@ -675,6 +743,16 @@ export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumCancellationPolicyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CancellationPolicy | Prisma.EnumCancellationPolicyFieldRefInput<$PrismaModel>
+  in?: $Enums.CancellationPolicy[] | Prisma.ListEnumCancellationPolicyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CancellationPolicy[] | Prisma.ListEnumCancellationPolicyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCancellationPolicyWithAggregatesFilter<$PrismaModel> | $Enums.CancellationPolicy
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCancellationPolicyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCancellationPolicyFilter<$PrismaModel>
 }
 
 export type NestedDecimalFilter<$PrismaModel = never> = {
@@ -711,6 +789,13 @@ export type NestedEnumBookingStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel> | $Enums.BookingStatus
 }
 
+export type NestedEnumBookingSideNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingSide | Prisma.EnumBookingSideFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBookingSideNullableFilter<$PrismaModel> | $Enums.BookingSide | null
+}
+
 export type NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
@@ -719,6 +804,43 @@ export type NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+}
+
+export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type NestedFloatNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumBookingSideNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingSide | Prisma.EnumBookingSideFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BookingSide[] | Prisma.ListEnumBookingSideFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBookingSideNullableWithAggregatesFilter<$PrismaModel> | $Enums.BookingSide | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingSideNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingSideNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumBookingSideFilter<$PrismaModel = never> = {
