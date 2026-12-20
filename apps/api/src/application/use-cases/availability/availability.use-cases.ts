@@ -49,7 +49,8 @@ function toTimeOffDto(period: TimeOffPeriod): TimeOffDto {
 
 /**
  * Builds a provider's schedule for the days that matter to one check. With `serviceHours`,
- * only the times both the provider and that service are available.
+ * only the times both the provider and that service are available. `exceptBookingId`'s own
+ * time doesn't count as busy (the booking being moved).
  */
 export async function loadSchedule(
   availability: AvailabilityRepository,
@@ -58,10 +59,12 @@ export async function loadSchedule(
   busyBetween: { from: Date; to: Date },
   timeOffFrom: string,
   serviceHours: readonly DayHours[] | null = null,
+  exceptBookingId?: string,
 ): Promise<Schedule> {
   const stored = await availability.getSchedule(providerId, {
     busyBetween,
     timeOffFrom: parseCalendarDate(timeOffFrom)!,
+    exceptBookingId,
   });
   const hours = stored.hours ?? DEFAULT_HOURS;
   return {
@@ -190,27 +193,54 @@ export class GetServiceAvailability implements GetServiceAvailabilityUseCase {
   async execute({ serviceId, date }: { serviceId: string; date: string }): Promise<ServiceAvailabilityDto> {
     const service = await this.services.findById(serviceId);
     if (!service || !service.isActive) throw new NotFoundError("Service");
-
-    const day = parseCalendarDate(date);
-    if (!day) throw new ValidationError("Choose a real date.");
-    const lastDay = toCalendarString(addDays(parseCalendarDate(todayIn(this.settings))!, MAX_DAYS_AHEAD));
-    if (date > lastDay) throw new ValidationError(`Bookings can be made up to ${MAX_DAYS_AHEAD} days ahead.`);
-
-    const schedule = await loadSchedule(
-      this.availability,
-      service.providerId,
-      this.settings,
-      dayRange(date, this.settings.timeZone),
-      date,
-      service.hours,
-    );
-    const { status, slots } = dayAvailability(schedule, date, service.durationMinutes, clock(this.settings));
-    return {
-      date,
-      timeZone: this.settings.timeZone,
+    return availabilityOn(this.availability, this.settings, {
+      providerId: service.providerId,
+      serviceHours: service.hours,
       durationMinutes: service.durationMinutes,
-      status,
-      slots: slots.map((slot) => slot.toISOString()),
-    };
+      date,
+    });
   }
+}
+
+/**
+ * The start times a job of `durationMinutes` can have on `date` ("YYYY-MM-DD"). For moving a
+ * booking, `exceptBooking`'s own time doesn't count as taken, and its current start isn't offered.
+ */
+export async function availabilityOn(
+  availability: AvailabilityRepository,
+  settings: SchedulingSettings,
+  job: {
+    providerId: string;
+    serviceHours: readonly DayHours[] | null;
+    durationMinutes: number;
+    date: string;
+    exceptBooking?: { id: string; scheduledAt: Date };
+  },
+): Promise<ServiceAvailabilityDto> {
+  const { date } = job;
+  const day = parseCalendarDate(date);
+  if (!day) throw new ValidationError("Choose a real date.");
+  const lastDay = toCalendarString(addDays(parseCalendarDate(todayIn(settings))!, MAX_DAYS_AHEAD));
+  if (date > lastDay) throw new ValidationError(`Bookings can be made up to ${MAX_DAYS_AHEAD} days ahead.`);
+
+  const schedule = await loadSchedule(
+    availability,
+    job.providerId,
+    settings,
+    dayRange(date, settings.timeZone),
+    date,
+    job.serviceHours,
+    job.exceptBooking?.id,
+  );
+  const result = dayAvailability(schedule, date, job.durationMinutes, clock(settings));
+  const current = job.exceptBooking?.scheduledAt.getTime();
+  const slots = result.slots.filter((slot) => slot.getTime() !== current);
+  return {
+    date,
+    timeZone: settings.timeZone,
+    durationMinutes: job.durationMinutes,
+    // Its only free time was the one it's booked for already.
+    status: result.status === "open" && slots.length === 0 ? "full" : result.status,
+    slots: slots.map((slot) => slot.toISOString()),
+  };
 }

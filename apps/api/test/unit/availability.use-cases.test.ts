@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { ServiceRepository } from "../../src/application/ports/index.js";
 import {
   AddTimeOff,
   GetMyAvailability,
@@ -9,7 +8,6 @@ import {
 } from "../../src/application/use-cases/availability/availability.use-cases.js";
 import { CreateBooking } from "../../src/application/use-cases/bookings/create-booking.use-case.js";
 import { PerformBookingAction } from "../../src/application/use-cases/bookings/perform-booking-action.use-case.js";
-import { Service } from "../../src/domain/entities/service.entity.js";
 import { BookingStatus } from "../../src/domain/enums/booking-status.enum.js";
 import { ConflictError } from "../../src/domain/errors/conflict.error.js";
 import { ForbiddenError } from "../../src/domain/errors/forbidden.error.js";
@@ -20,6 +18,7 @@ import {
   FakeBookingQueries,
   FakeBookingRepository,
   FakeProviderRepository,
+  FakeServiceRepository,
   makeBooking,
 } from "../support/fakes.js";
 
@@ -29,39 +28,6 @@ const CUSTOMER = "customer-user";
 const NOW = new Date("2026-06-01T09:00:00Z");
 const settings = { timeZone: "UTC", now: () => NOW };
 
-class FakeServiceRepository implements ServiceRepository {
-  readonly services = new Map<string, Service>();
-  add(overrides: Partial<ConstructorParameters<typeof Service>[0]> = {}) {
-    const service = new Service({
-      id: "service-1",
-      providerId: "provider-1",
-      categoryId: "c",
-      name: "Window washing",
-      price: 50,
-      durationMinutes: 90,
-      isActive: true,
-      hours: null,
-      createdAt: NOW,
-      updatedAt: NOW,
-      ...overrides,
-    });
-    this.services.set(service.id, service);
-    return this;
-  }
-  async findById(id: string) {
-    return this.services.get(id) ?? null;
-  }
-  async create(service: Service) {
-    return service;
-  }
-  async update(service: Service) {
-    return service;
-  }
-  async delete() {}
-  async hasBookings() {
-    return false;
-  }
-}
 
 let providers: FakeProviderRepository;
 let services: FakeServiceRepository;

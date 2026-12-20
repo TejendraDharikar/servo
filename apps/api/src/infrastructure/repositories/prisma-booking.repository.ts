@@ -1,6 +1,12 @@
-import { prisma, type Booking as PrismaBooking } from "@servo/database";
-import type { BookingRepository, BookingSaveResult } from "../../application/ports/booking-repository.port.js";
-import { Booking } from "../../domain/entities/booking.entity.js";
+import { prisma, type Booking as PrismaBooking, type BookingTimeChange as PrismaTimeChange, type Prisma } from "@servo/database";
+import type {
+  BookingRepository,
+  BookingSaveResult,
+  BookingSnapshot,
+  ReplacedTimeChange,
+} from "../../application/ports/booking-repository.port.js";
+import { Booking, type BookingActor } from "../../domain/entities/booking.entity.js";
+import { BookingTimeChange, type TimeChangeStatus } from "../../domain/entities/booking-time-change.entity.js";
 import { BookingStatus } from "../../domain/enums/booking-status.enum.js";
 import { findBusyPeriods } from "./prisma-availability.repository.js";
 
@@ -19,6 +25,68 @@ function toDomain(record: PrismaBooking): Booking {
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });
+}
+
+const SIDE_TO_DB = { customer: "CUSTOMER", provider: "PROVIDER" } as const;
+
+function timeChangeToDomain(record: PrismaTimeChange): BookingTimeChange {
+  return new BookingTimeChange({
+    id: record.id,
+    bookingId: record.bookingId,
+    fromAt: record.fromAt,
+    toAt: record.toAt,
+    proposedBy: record.proposedBy.toLowerCase() as BookingActor,
+    status: record.status as TimeChangeStatus,
+    createdAt: record.createdAt,
+    decidedAt: record.decidedAt,
+  });
+}
+
+/**
+ * Locks the booking row until the transaction ends, so nothing else changes its time, status or
+ * requests for a new time meanwhile. False if it no longer looks like `expected`.
+ */
+async function lockBooking(tx: Prisma.TransactionClient, id: string, expected: BookingSnapshot): Promise<boolean> {
+  const rows = await tx.$queryRaw<{ status: string; scheduledAt: Date }[]>`
+    SELECT status::text AS status, "scheduledAt" FROM "Booking" WHERE id = ${id} FOR UPDATE`;
+  const row = rows[0];
+  return Boolean(row && row.status === expected.status && row.scheduledAt.getTime() === expected.scheduledAt.getTime());
+}
+
+/**
+ * Inserts a request for a new time (or the record of a move), closing `replaces` first. False
+ * if the booking has another open request: only one may be open at a time.
+ */
+async function insertTimeChange(
+  tx: Prisma.TransactionClient,
+  change: BookingTimeChange,
+  replaces: ReplacedTimeChange | null,
+): Promise<boolean> {
+  const open = await tx.bookingTimeChange.findMany({
+    where: { bookingId: change.bookingId, status: "PROPOSED" },
+    select: { id: true },
+  });
+  if (open.some((row) => row.id !== replaces?.id)) return false;
+  if (replaces) {
+    const { count } = await tx.bookingTimeChange.updateMany({
+      where: { id: replaces.id, status: "PROPOSED" },
+      data: { status: replaces.status, decidedAt: change.createdAt },
+    });
+    if (count === 0) return false;
+  }
+  await tx.bookingTimeChange.create({
+    data: {
+      id: change.id,
+      bookingId: change.bookingId,
+      fromAt: change.fromAt,
+      toAt: change.toAt,
+      proposedBy: SIDE_TO_DB[change.proposedBy],
+      status: change.status,
+      createdAt: change.createdAt,
+      decidedAt: change.decidedAt,
+    },
+  });
+  return true;
 }
 
 export class PrismaBookingRepository implements BookingRepository {
@@ -68,7 +136,74 @@ export class PrismaBookingRepository implements BookingRepository {
           data: { completedJobs: { increment: 1 } },
         });
       }
+      // A new time asked for before this change no longer applies as it was meant.
+      await tx.bookingTimeChange.updateMany({
+        where: { bookingId: booking.id, status: "PROPOSED" },
+        data: { status: "EXPIRED", decidedAt: new Date() },
+      });
       return "saved";
     });
+  }
+
+  async findOpenTimeChange(bookingId: string): Promise<BookingTimeChange | null> {
+    const record = await prisma.bookingTimeChange.findFirst({
+      where: { bookingId, status: "PROPOSED" },
+      orderBy: { createdAt: "desc" },
+    });
+    return record ? timeChangeToDomain(record) : null;
+  }
+
+  addTimeChange(
+    change: BookingTimeChange,
+    expected: BookingSnapshot,
+    replaces: ReplacedTimeChange | null,
+  ): Promise<"saved" | "stale"> {
+    return prisma.$transaction(async (tx) => {
+      if (!(await lockBooking(tx, change.bookingId, expected))) return "stale";
+      return (await insertTimeChange(tx, change, replaces)) ? "saved" : "stale";
+    });
+  }
+
+  moveBooking(
+    booking: Booking,
+    expected: BookingSnapshot,
+    change: BookingTimeChange,
+    replaces: ReplacedTimeChange | null,
+  ): Promise<BookingSaveResult> {
+    return prisma.$transaction(async (tx) => {
+      const holdsTime = booking.status === BookingStatus.ACCEPTED;
+      // Provider before booking, the order accepting a booking locks them in, so the two can't deadlock.
+      if (holdsTime) await tx.$queryRaw`SELECT id FROM "Provider" WHERE id = ${booking.providerId} FOR UPDATE`;
+      if (!(await lockBooking(tx, booking.id, expected))) return "stale";
+      if (holdsTime) {
+        const clashes = await findBusyPeriods(tx, booking.providerId, booking.scheduledAt, booking.endsAt, booking.id);
+        if (clashes.length > 0) return "unavailable";
+      }
+
+      const existing = await tx.bookingTimeChange.findUnique({ where: { id: change.id }, select: { status: true } });
+      if (existing) {
+        if (existing.status !== "PROPOSED") return "stale";
+        await tx.bookingTimeChange.update({
+          where: { id: change.id },
+          data: { status: "ACCEPTED", decidedAt: change.decidedAt },
+        });
+      } else if (!(await insertTimeChange(tx, change, replaces))) {
+        return "stale";
+      }
+
+      await tx.booking.update({
+        where: { id: booking.id },
+        data: { scheduledAt: booking.scheduledAt, status: booking.status, reminderSentAt: null },
+      });
+      return "saved";
+    });
+  }
+
+  async closeTimeChange(change: BookingTimeChange): Promise<boolean> {
+    const { count } = await prisma.bookingTimeChange.updateMany({
+      where: { id: change.id, status: "PROPOSED" },
+      data: { status: change.status, decidedAt: change.decidedAt },
+    });
+    return count === 1;
   }
 }

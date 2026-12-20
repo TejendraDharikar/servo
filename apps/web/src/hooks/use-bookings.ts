@@ -9,6 +9,8 @@ import type {
   ListBookingsQuery,
   Paginated,
   ReviewReplyRequest,
+  ServiceAvailabilityDto,
+  TimeChangeAction,
   UpdateReviewRequest,
 } from "@servo/contracts";
 import { apiFetch, toQueryString } from "@/lib/api-client";
@@ -68,6 +70,63 @@ export function useBookingAction() {
     // Someone else may have changed it first: show the latest state.
     onError: (_error, { id }) => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", id] }),
   });
+}
+
+/** Start times this booking can move to on `date` ("YYYY-MM-DD"); off until a date is chosen. */
+export function useBookingAvailability(bookingId: string, date: string) {
+  return useQuery({
+    queryKey: [...bookingsKey, "detail", bookingId, "availability", date],
+    queryFn: () =>
+      apiFetch<ServiceAvailabilityDto>(
+        `/bookings/${encodeURIComponent(bookingId)}/availability${toQueryString({ date })}`,
+      ),
+    enabled: /^\d{4}-\d{2}-\d{2}$/.test(date),
+    // Times get taken; don't offer stale ones for long.
+    staleTime: 30_000,
+  });
+}
+
+/**
+ * After a booking's time changes (or a request for one is answered): show the saved booking,
+ * and refetch lists and anyone's time pickers, since a held job may have moved.
+ */
+function useTimeChangeMutation<TInput extends { id: string }>(request: (input: TInput) => Promise<BookingDto>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: request,
+    onSuccess: (booking) => {
+      queryClient.setQueryData([...bookingsKey, "detail", booking.id], booking);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: [...bookingsKey, "list"] }),
+        queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", booking.id, "availability"] }),
+        queryClient.invalidateQueries({
+          predicate: (query) => query.queryKey[0] === "services" && query.queryKey[2] === "availability",
+        }),
+      ]);
+    },
+    // The other side may have answered or changed it first: show the latest state.
+    onError: (_error, { id }) => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", id], exact: true }),
+  });
+}
+
+/** Asks for a new time; the customer of a pending request moves it at once. */
+export function useChangeBookingTime() {
+  return useTimeChangeMutation(({ id, scheduledAt }: { id: string; scheduledAt: string }) =>
+    apiFetch<BookingDto>(`/bookings/${encodeURIComponent(id)}/time-change`, {
+      method: "POST",
+      body: JSON.stringify({ scheduledAt }),
+    }),
+  );
+}
+
+/** Accepts, declines or withdraws the open request for a new time. */
+export function useDecideTimeChange() {
+  return useTimeChangeMutation(({ id, action }: { id: string; action: TimeChangeAction }) =>
+    apiFetch<BookingDto>(`/bookings/${encodeURIComponent(id)}/time-change`, {
+      method: "PATCH",
+      body: JSON.stringify({ action }),
+    }),
+  );
 }
 
 export function useCreateReview(bookingId: string) {

@@ -47,7 +47,7 @@ export class PrismaAvailabilityRepository implements AvailabilityRepository {
         where: { providerId, endDate: { gte: query.timeOffFrom } },
         orderBy: { startDate: "asc" },
       }),
-      findBusyPeriods(prisma, providerId, query.busyBetween.from, query.busyBetween.to),
+      findBusyPeriods(prisma, providerId, query.busyBetween.from, query.busyBetween.to, query.exceptBookingId),
     ]);
     return {
       hours: provider?.hoursSetAt ? provider.workingHours : null,

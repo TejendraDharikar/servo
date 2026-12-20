@@ -198,6 +198,62 @@ export const bookingEmails = {
       lines: [`${b.providerName} replied to your review of the ${b.service} job:`, `"${reply}"`],
       action: { label: "See the reply", path: `/bookings/${b.id}#review` },
     }),
+  /** One side asked for a new time; to the other side, who decides. */
+  timeProposed: (b: BookingFacts, change: { fromAt: string; toAt: string }, by: string, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${by} asked for a new time: ${b.service}`,
+      greeting: hi(to),
+      lines: [
+        `${by} would like to move the ${b.service} job to ${formatJobTime(change.toAt, s.timeZone)}.`,
+        "It keeps its current time until you accept. If the new time doesn't suit you, decline it or ask for another.",
+      ],
+      facts: [
+        ["Service", b.service],
+        ["Booked for", formatJobTime(change.fromAt, s.timeZone)],
+        ["New time", formatJobTime(change.toAt, s.timeZone)],
+      ],
+      action: { label: "Answer the request", path: `/bookings/${b.id}` },
+    }),
+  /** The other side accepted the time `to` asked for. `confirmed`: that also confirmed a pending request. */
+  timeAccepted: (
+    b: BookingFacts,
+    from: string,
+    by: string,
+    to: string,
+    s: EmailSettings,
+    { confirmed, calendarFile }: { confirmed: boolean; calendarFile: boolean },
+  ) =>
+    render(s, {
+      subject: `${by} accepted the new time: ${b.service}`,
+      greeting: hi(to),
+      lines: [
+        `${by} accepted moving the ${b.service} job to ${formatJobTime(b.scheduledAt, s.timeZone)}.${confirmed ? " The booking is confirmed." : ""}`,
+        ...(calendarFile ? ["Open the calendar file attached to this email to update your calendar."] : []),
+      ],
+      facts: [["Service", b.service], ["Was", formatJobTime(from, s.timeZone)], ["Now", formatJobTime(b.scheduledAt, s.timeZone)], ["Price", money(b.price)]],
+      action: { label: "See the booking", path: `/bookings/${b.id}` },
+    }),
+  /** The customer moved a request the provider hasn't answered yet; to the provider. */
+  timeMoved: (b: BookingFacts, from: string, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${b.customerName} changed the time of a request: ${b.service}`,
+      greeting: hi(to),
+      lines: [`${b.customerName} changed the time of their ${b.service} request. It's still waiting for you to accept or decline.`],
+      facts: [["Service", b.service], ["Was", formatJobTime(from, s.timeZone)], ["Now", formatJobTime(b.scheduledAt, s.timeZone)], ["Where", b.address]],
+      action: { label: "Open the request", path: `/bookings/${b.id}` },
+    }),
+  /** The other side declined the time `to` asked for. */
+  timeDeclined: (b: BookingFacts, toAt: string, by: string, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${by} can't make the new time: ${b.service}`,
+      greeting: hi(to),
+      lines: [
+        `${by} declined moving the ${b.service} job to ${formatJobTime(toAt, s.timeZone)}. It keeps its time: ${formatJobTime(b.scheduledAt, s.timeZone)}.`,
+        "You can ask for another time from the booking.",
+      ],
+      facts: bookingFacts(b, s),
+      action: { label: "See the booking", path: `/bookings/${b.id}` },
+    }),
   /** The day before the job, to the customer. */
   reminderForCustomer: (b: BookingFacts, to: string, s: EmailSettings) =>
     render(s, {
@@ -205,7 +261,7 @@ export const bookingEmails = {
       greeting: hi(to),
       lines: [
         `${b.providerName} is coming for your ${b.service} job.`,
-        `Need to change something? Message ${b.providerName} from the booking.`,
+        `Need another time? Ask ${b.providerName} for one from the booking.`,
       ],
       facts: [...bookingFacts(b, s), ["Where", b.address]],
       action: { label: "See your booking", path: `/bookings/${b.id}` },

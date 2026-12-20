@@ -92,6 +92,14 @@ export type Category = Prisma.CategoryModel
  */
 export type Booking = Prisma.BookingModel
 /**
+ * Model BookingTimeChange
+ * A new time for a booking. One side asks (PROPOSED) and the booking keeps its time until the
+ * other side accepts. A customer moving a request the provider hasn't accepted yet is recorded
+ * as ACCEPTED straight away. At most one is PROPOSED per booking: the booking row is locked
+ * while one is added. The ACCEPTED ones are the booking's history of moves.
+ */
+export type BookingTimeChange = Prisma.BookingTimeChangeModel
+/**
  * Model Review
  * 
  */

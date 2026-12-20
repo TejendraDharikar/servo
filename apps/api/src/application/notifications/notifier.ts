@@ -1,4 +1,11 @@
-import { EMAIL_TOPIC_INFO, type BookingAction, type BookingDto, type EmailTopic, type RentalAction } from "@servo/contracts";
+import {
+  EMAIL_TOPIC_INFO,
+  type BookingAction,
+  type BookingDto,
+  type BookingSide,
+  type EmailTopic,
+  type RentalAction,
+} from "@servo/contracts";
 import type { UnsubscribeLinks } from "../ports/email-preferences.port.js";
 import type { EmailSender } from "../ports/email-sender.port.js";
 import type { Recipient, RecipientDirectory } from "../ports/recipient-directory.port.js";
@@ -32,6 +39,16 @@ export type BookingInfo = Pick<
 export interface Notifications {
   bookingRequested(booking: BookingInfo): void;
   bookingChanged(booking: BookingInfo, action: BookingAction, by: "customer" | "provider"): void;
+  /** `by` asked for a new time; the other side decides. */
+  bookingTimeProposed(booking: BookingInfo, change: { fromAt: string; toAt: string }, by: BookingSide): void;
+  /**
+   * The booking moved from `from`: the other side accepted the time `by` asked for ("accepted";
+   * `confirmed` when that also confirmed a pending request), or the customer moved a request the
+   * provider hadn't answered yet ("moved").
+   */
+  bookingTimeChanged(booking: BookingInfo & Pick<BookingDto, "status">, change: BookingTimeMove): void;
+  /** The other side declined the time `by` asked for. */
+  bookingTimeDeclined(booking: BookingInfo, toAt: string, by: BookingSide): void;
   /** A customer reviewed the job; the provider may want to reply. */
   reviewPosted(booking: BookingInfo, review: { rating: number; comment: string | null }): void;
   /** The provider replied to the customer's review for the first time. */
@@ -56,6 +73,13 @@ export interface Notifications {
   stayReviewNudge(stay: RentalView, to: { renter: boolean; host: boolean }, deadline: Date): void;
 }
 
+export interface BookingTimeMove {
+  from: string;
+  by: BookingSide;
+  how: "accepted" | "moved";
+  confirmed?: boolean;
+}
+
 /** Who gets a message email: a user, or the person behind a pro or host profile. */
 export type MessageRecipient = { userId: string } | { providerId: string } | { hostId: string };
 
@@ -63,6 +87,9 @@ export type MessageRecipient = { userId: string } | { providerId: string } | { h
 export const noNotifications: Notifications = {
   bookingRequested: () => {},
   bookingChanged: () => {},
+  bookingTimeProposed: () => {},
+  bookingTimeChanged: () => {},
+  bookingTimeDeclined: () => {},
   reviewPosted: () => {},
   reviewReplied: () => {},
   stayRequested: () => {},
@@ -91,6 +118,24 @@ const bookingFacts = (b: BookingInfo): BookingFacts => ({
 /** The accepted job or stay as a calendar file, so the email can add it to the customer's or renter's calendar. */
 function withCalendarFile(email: Email, filename: string, ics: string): Email {
   return { ...email, attachments: [{ filename, content: ics, contentType: "text/calendar; charset=utf-8; method=PUBLISH" }] };
+}
+
+/** The job as a calendar file for the customer; the same event id as their feed, so calendars update it. */
+function customerCalendarFile(booking: BookingInfo, appUrl: string): string {
+  const event = bookingEvent(
+    {
+      id: booking.id,
+      service: booking.service.name,
+      scheduledAt: new Date(booking.scheduledAt),
+      durationMinutes: booking.durationMinutes,
+      address: booking.address,
+      providerName: booking.provider.name,
+      customerName: booking.customer.name,
+      as: "customer",
+    },
+    appUrl,
+  );
+  return toICalendar([event]);
 }
 
 const stayFacts = (r: RentalView): StayFacts => ({
@@ -168,22 +213,9 @@ export class EmailNotifications implements Notifications {
     const provider = () => this.directory.provider(booking.provider.id);
     switch (action) {
       case "accept":
-        return this.dispatch(customer, (to, s) => {
-          const event = bookingEvent(
-            {
-              id: booking.id,
-              service: booking.service.name,
-              scheduledAt: new Date(booking.scheduledAt),
-              durationMinutes: booking.durationMinutes,
-              address: booking.address,
-              providerName: booking.provider.name,
-              customerName: booking.customer.name,
-              as: "customer",
-            },
-            s.appUrl,
-          );
-          return withCalendarFile(bookingEmails.accepted(facts, to.name, s), "servo-booking.ics", toICalendar([event]));
-        });
+        return this.dispatch(customer, (to, s) =>
+          withCalendarFile(bookingEmails.accepted(facts, to.name, s), "servo-booking.ics", customerCalendarFile(booking, s.appUrl)),
+        );
       case "reject":
         return this.dispatch(customer, (to, s) => bookingEmails.rejected(facts, to.name, s));
       case "complete":
@@ -194,6 +226,65 @@ export class EmailNotifications implements Notifications {
           : this.dispatch(customer, (to, s) => bookingEmails.cancelled(facts, to.name, facts.providerName, s));
       case "start":
         return; // they're together when it starts
+    }
+  }
+
+  bookingTimeProposed(booking: BookingInfo, change: { fromAt: string; toAt: string }, by: BookingSide): void {
+    const facts = bookingFacts(booking);
+    if (by === "customer") {
+      this.dispatch(
+        () => this.directory.provider(booking.provider.id),
+        (to, s) => bookingEmails.timeProposed(facts, change, facts.customerName, to.name, s),
+      );
+    } else {
+      this.dispatch(
+        () => this.directory.user(booking.customer.id),
+        (to, s) => bookingEmails.timeProposed(facts, change, facts.providerName, to.name, s),
+      );
+    }
+  }
+
+  bookingTimeChanged(booking: BookingInfo & Pick<BookingDto, "status">, { from, by, how, confirmed = false }: BookingTimeMove): void {
+    const facts = bookingFacts(booking);
+    if (how === "moved") {
+      this.dispatch(
+        () => this.directory.provider(booking.provider.id),
+        (to, s) => bookingEmails.timeMoved(facts, from, to.name, s),
+      );
+      return;
+    }
+    if (by === "customer") {
+      // The provider accepted: the customer gets the job's new time for their calendar.
+      const calendarFile = booking.status === "ACCEPTED";
+      this.dispatch(
+        () => this.directory.user(booking.customer.id),
+        (to, s) => {
+          const email = bookingEmails.timeAccepted(facts, from, facts.providerName, to.name, s, { confirmed: false, calendarFile });
+          return calendarFile ? withCalendarFile(email, "servo-booking.ics", customerCalendarFile(booking, s.appUrl)) : email;
+        },
+      );
+    } else {
+      // The customer accepted the time the provider offered; for a request, that confirmed it.
+      this.dispatch(
+        () => this.directory.provider(booking.provider.id),
+        (to, s) =>
+          bookingEmails.timeAccepted(facts, from, facts.customerName, to.name, s, { confirmed, calendarFile: false }),
+      );
+    }
+  }
+
+  bookingTimeDeclined(booking: BookingInfo, toAt: string, by: BookingSide): void {
+    const facts = bookingFacts(booking);
+    if (by === "customer") {
+      this.dispatch(
+        () => this.directory.user(booking.customer.id),
+        (to, s) => bookingEmails.timeDeclined(facts, toAt, facts.providerName, to.name, s),
+      );
+    } else {
+      this.dispatch(
+        () => this.directory.provider(booking.provider.id),
+        (to, s) => bookingEmails.timeDeclined(facts, toAt, facts.customerName, to.name, s),
+      );
     }
   }
 

@@ -3,6 +3,11 @@ import type { CreateBookingUseCase } from "../../application/use-cases/bookings/
 import type { ListMyBookingsUseCase } from "../../application/use-cases/bookings/list-my-bookings.use-case.js";
 import type { GetBookingUseCase } from "../../application/use-cases/bookings/get-booking.use-case.js";
 import type { PerformBookingActionUseCase } from "../../application/use-cases/bookings/perform-booking-action.use-case.js";
+import type {
+  ChangeBookingTimeUseCase,
+  DecideTimeChangeUseCase,
+  GetBookingAvailabilityUseCase,
+} from "../../application/use-cases/bookings/change-booking-time.use-cases.js";
 import type { CreateReviewUseCase } from "../../application/use-cases/reviews/create-review.use-case.js";
 import type {
   DeleteReview,
@@ -12,12 +17,15 @@ import type {
 } from "../../application/use-cases/reviews/change-review.use-cases.js";
 import { UnauthorizedError } from "../../domain/errors/unauthorized.error.js";
 import {
+  changeBookingTimeSchema,
   createBookingSchema,
   createReviewSchema,
+  decideTimeChangeSchema,
   listBookingsQuerySchema,
   reviewReplySchema,
   updateBookingSchema,
 } from "../validators/booking.validators.js";
+import { serviceAvailabilityQuerySchema } from "../validators/availability.validators.js";
 import { sendSuccess } from "../responses/api-response.helper.js";
 
 interface BookingControllerDependencies {
@@ -25,6 +33,9 @@ interface BookingControllerDependencies {
   listMyBookings: ListMyBookingsUseCase;
   getBooking: GetBookingUseCase;
   performBookingAction: PerformBookingActionUseCase;
+  getBookingAvailability: GetBookingAvailabilityUseCase;
+  changeBookingTime: ChangeBookingTimeUseCase;
+  decideTimeChange: DecideTimeChangeUseCase;
   createReview: CreateReviewUseCase;
   editReview: EditReview;
   deleteReview: DeleteReview;
@@ -43,6 +54,12 @@ const SUCCESS_MESSAGES = {
   start: "Job started.",
   complete: "Job marked as completed.",
   cancel: "Booking cancelled.",
+} as const;
+
+const TIME_CHANGE_MESSAGES = {
+  accept: "New time accepted.",
+  decline: "New time declined.",
+  withdraw: "Request for a new time withdrawn.",
 } as const;
 
 export class BookingController {
@@ -141,6 +158,50 @@ export class BookingController {
         reply,
       });
       sendSuccess(res, { message: "Reply posted.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  /** Start times the booking can move to on one day. */
+  availability = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { date } = serviceAvailabilityQuerySchema.parse(req.query);
+      res.setHeader("Cache-Control", "no-store");
+      const data = await this.deps.getBookingAvailability.execute({
+        userId: requireAuth(req).sub,
+        bookingId: String(req.params.id),
+        date,
+      });
+      sendSuccess(res, { data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  changeTime = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { scheduledAt } = changeBookingTimeSchema.parse(req.body);
+      const data = await this.deps.changeBookingTime.execute({
+        userId: requireAuth(req).sub,
+        bookingId: String(req.params.id),
+        scheduledAt,
+      });
+      sendSuccess(res, { message: data.timeChange ? "New time asked for." : "Time changed.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  decideTimeChange = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { action } = decideTimeChangeSchema.parse(req.body);
+      const data = await this.deps.decideTimeChange.execute({
+        userId: requireAuth(req).sub,
+        bookingId: String(req.params.id),
+        action,
+      });
+      sendSuccess(res, { message: TIME_CHANGE_MESSAGES[action], data });
     } catch (error) {
       next(error);
     }
