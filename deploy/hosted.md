@@ -234,8 +234,14 @@ Project ID**). They go in GitHub (step 4).
 In the same screen you can add yourself under **Required reviewers**, so every production
 deploy waits for your approval.
 
-**Settings > Branches > Add rule** for `main`: require a pull request and require the CI
-check ("Lint, types, unit and integration tests, build") to pass.
+**Settings > Branches > Add rule** for `main`:
+
+- Require a pull request (no approvals needed when you work alone: GitHub doesn't let you
+  approve your own).
+- Require both CI checks to pass: "Lint, types, unit and integration tests, build" and
+  "Browser smoke test (Docker stack)".
+- Do not allow bypassing the rules (enforce for admins), so nothing merges before the smoke
+  test finishes.
 
 To deploy: **Actions > Deploy production > Run workflow**, keep `main` (or give a branch, tag
 or commit), and run. The "Run workflow" button uses the copy of `deploy.yml` on `main`.
