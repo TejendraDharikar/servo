@@ -9,9 +9,12 @@ The API gets its own subdomain under the same site, so the sign-in cookie stays 
 browsers send it from `servo.` to `api.servo.` without third-party cookie rules getting in
 the way.
 
-Every push to `main` runs CI. When CI passes, the **Deploy** workflow
-(`.github/workflows/deploy.yml`) migrates Neon, then deploys the API on Render, then the web
-app on Vercel.
+Every push to `main` runs CI, and nothing else: production only changes when you open
+**Actions > Deploy production > Run workflow**. That workflow (`.github/workflows/deploy.yml`)
+first refuses any commit whose CI didn't pass (both the tests and the browser smoke test), then
+migrates Neon, deploys the API on Render and the web app on Vercel, all from that one commit.
+To roll back, run it again with an older commit in "Branch, tag or commit to deploy"
+(migrations aren't undone, so they must keep older code working: add first, remove later).
 
 ## 1. Neon (database)
 
@@ -60,7 +63,7 @@ not to `dev`.
 | Dockerfile Path | `./apps/api/Dockerfile` |
 | Docker Build Context Directory | `.` |
 | Health Check Path | `/api/health` |
-| Auto-Deploy | **Off** (the Deploy workflow triggers it after migrating) |
+| Auto-Deploy | **Off** (only the Deploy workflow deploys, after migrating) |
 
 **Environment** (secrets as plain env vars; Render keeps them out of the build logs):
 
@@ -204,17 +207,15 @@ allows the real domain. That's intended.
 They also tell search engines to stay away (`robots.txt` disallows everything there), so
 only the production site is indexed.
 
-To have production deploys wait for the API (recommended), **Settings > Git > Deploy Hooks**:
-create a hook for `main` and save it in GitHub as `VERCEL_DEPLOY_HOOK_URL`. Then stop Vercel's
-automatic production deploys by adding `apps/web/vercel.json` (or `vercel.json` in whatever
-Root Directory the project uses):
+Production deploys come from the Deploy workflow, not from Vercel's Git integration:
+`apps/web/vercel.json` turns off Vercel's own deploys of `main`
+(`"git": { "deploymentEnabled": { "main": false } }`). Pull request previews keep working.
+Vercel reads that file from the project's **Root Directory** (Settings > Build and
+Deployment): if that is the repository root rather than `apps/web`, move the file there.
 
-```json
-{ "git": { "deploymentEnabled": { "main": false } } }
-```
-
-Pull request previews keep working. Without the hook, Vercel keeps deploying `main` itself,
-usually a few minutes before the API is live.
+For the workflow, create a token (**Account Settings > Tokens**) and note the IDs: the team's
+or account's ID (**Settings > General**) and the project's (project **Settings > General >
+Project ID**). They go in GitHub (step 4).
 
 ## 4. GitHub (pipeline)
 
@@ -224,8 +225,11 @@ usually a few minutes before the API is live.
 |---|---|---|
 | Secret | `NEON_DATABASE_URL_UNPOOLED` | Neon `main`, **direct** |
 | Secret | `RENDER_DEPLOY_HOOK_URL` | from Render |
-| Secret | `VERCEL_DEPLOY_HOOK_URL` | optional, from Vercel |
+| Secret | `VERCEL_TOKEN` | from Vercel |
+| Secret | `VERCEL_ORG_ID` | from Vercel |
+| Secret | `VERCEL_PROJECT_ID` | from Vercel |
 | Variable | `API_HEALTH_URL` | `https://api.servo.tejendradharikar.com.np/api/health` |
+| Variable | `WEB_URL` | optional: `https://servo.tejendradharikar.com.np`, checked after deploying |
 
 In the same screen you can add yourself under **Required reviewers**, so every production
 deploy waits for your approval.
@@ -233,8 +237,8 @@ deploy waits for your approval.
 **Settings > Branches > Add rule** for `main`: require a pull request and require the CI
 check ("Lint, types, unit and integration tests, build") to pass.
 
-The Deploy workflow only starts from the copy of `deploy.yml` on `main`, so it runs after this
-file is merged. To deploy without a new commit, open **Actions > Deploy > Run workflow**.
+To deploy: **Actions > Deploy production > Run workflow**, keep `main` (or give a branch, tag
+or commit), and run. The "Run workflow" button uses the copy of `deploy.yml` on `main`.
 
 ## 5. Order of the first deploy
 
@@ -243,7 +247,8 @@ file is merged. To deploy without a new commit, open **Actions > Deploy > Run wo
    `https://<service>.onrender.com/api/health` should answer `{"success":true,...}`.
 3. DNS and Render custom domain; wait for the certificate.
 4. Vercel: set the variables and redeploy.
-5. GitHub: environment, secrets, branch rule. Merge to `main` and watch **Actions**.
+5. GitHub: environment, secrets, branch rule. Merge to `main`, wait for CI, then run
+   **Deploy production**.
 
 ## 6. Check it works
 
