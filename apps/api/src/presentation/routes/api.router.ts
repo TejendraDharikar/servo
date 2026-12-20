@@ -17,6 +17,7 @@ interface ApiRouterDependencies {
   messageRoutes: Router;
   emailPreferenceRoutes: Router;
   savedRoutes: Router;
+  calendarRoutes: Router;
 }
 
 export function createApiRouter(deps: ApiRouterDependencies): Router {
@@ -39,6 +40,7 @@ export function createApiRouter(deps: ApiRouterDependencies): Router {
   router.use("/uploads", deps.uploadRoutes);
   router.use("/email-preferences", deps.emailPreferenceRoutes);
   router.use("/saved", deps.savedRoutes);
+  router.use("/calendar", deps.calendarRoutes);
 
   return router;
 }

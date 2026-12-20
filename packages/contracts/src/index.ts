@@ -948,3 +948,20 @@ export type SavedDto = {
   providers: ProviderSummaryDto[];
   rooms: RoomListingDto[];
 };
+
+// ---------------------------------------------------------------------------
+// Calendar
+// ---------------------------------------------------------------------------
+
+/**
+ * The signed-in person's private calendar feed: their accepted jobs and stays, for Google or
+ * Apple Calendar to subscribe to. `token` is null while the feed is off.
+ */
+export type CalendarFeedDto = {
+  token: string | null;
+};
+
+/** "on" keeps the current link if there is one; "reset" makes a new one and stops the old. */
+export type ChangeCalendarFeedRequest = {
+  action: "on" | "reset" | "off";
+};
