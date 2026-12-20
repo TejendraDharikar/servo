@@ -100,11 +100,12 @@ export class BookingController {
 
   update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { action } = updateBookingSchema.parse(req.body);
+      const { action, reason } = updateBookingSchema.parse(req.body);
       const data = await this.deps.performBookingAction.execute({
         userId: requireAuth(req).sub,
         bookingId: String(req.params.id),
         action,
+        reason,
       });
       sendSuccess(res, { message: SUCCESS_MESSAGES[action], data });
     } catch (error) {

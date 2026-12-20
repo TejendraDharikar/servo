@@ -54,6 +54,7 @@ export type ProviderMinAggregateOutputType = {
   completedJobs: number | null
   startingPrice: runtime.Decimal | null
   hoursSetAt: Date | null
+  cancellationPolicy: $Enums.CancellationPolicy | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +73,7 @@ export type ProviderMaxAggregateOutputType = {
   completedJobs: number | null
   startingPrice: runtime.Decimal | null
   hoursSetAt: Date | null
+  cancellationPolicy: $Enums.CancellationPolicy | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -90,6 +92,7 @@ export type ProviderCountAggregateOutputType = {
   completedJobs: number
   startingPrice: number
   hoursSetAt: number
+  cancellationPolicy: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -124,6 +127,7 @@ export type ProviderMinAggregateInputType = {
   completedJobs?: true
   startingPrice?: true
   hoursSetAt?: true
+  cancellationPolicy?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -142,6 +146,7 @@ export type ProviderMaxAggregateInputType = {
   completedJobs?: true
   startingPrice?: true
   hoursSetAt?: true
+  cancellationPolicy?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -160,6 +165,7 @@ export type ProviderCountAggregateInputType = {
   completedJobs?: true
   startingPrice?: true
   hoursSetAt?: true
+  cancellationPolicy?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -265,6 +271,7 @@ export type ProviderGroupByOutputType = {
   completedJobs: number
   startingPrice: runtime.Decimal | null
   hoursSetAt: Date | null
+  cancellationPolicy: $Enums.CancellationPolicy
   createdAt: Date
   updatedAt: Date
   _count: ProviderCountAggregateOutputType | null
@@ -306,6 +313,7 @@ export type ProviderWhereInput = {
   completedJobs?: Prisma.IntFilter<"Provider"> | number
   startingPrice?: Prisma.DecimalNullableFilter<"Provider"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.DateTimeNullableFilter<"Provider"> | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFilter<"Provider"> | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -331,6 +339,7 @@ export type ProviderOrderByWithRelationInput = {
   completedJobs?: Prisma.SortOrder
   startingPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   hoursSetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancellationPolicy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -359,6 +368,7 @@ export type ProviderWhereUniqueInput = Prisma.AtLeast<{
   completedJobs?: Prisma.IntFilter<"Provider"> | number
   startingPrice?: Prisma.DecimalNullableFilter<"Provider"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.DateTimeNullableFilter<"Provider"> | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFilter<"Provider"> | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -384,6 +394,7 @@ export type ProviderOrderByWithAggregationInput = {
   completedJobs?: Prisma.SortOrder
   startingPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   hoursSetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancellationPolicy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProviderCountOrderByAggregateInput
@@ -410,6 +421,7 @@ export type ProviderScalarWhereWithAggregatesInput = {
   completedJobs?: Prisma.IntWithAggregatesFilter<"Provider"> | number
   startingPrice?: Prisma.DecimalNullableWithAggregatesFilter<"Provider"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Provider"> | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyWithAggregatesFilter<"Provider"> | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Provider"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Provider"> | Date | string
 }
@@ -427,6 +439,7 @@ export type ProviderCreateInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -452,6 +465,7 @@ export type ProviderUncheckedCreateInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -475,6 +489,7 @@ export type ProviderUpdateInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -500,6 +515,7 @@ export type ProviderUncheckedUpdateInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -524,6 +540,7 @@ export type ProviderCreateManyInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -541,6 +558,7 @@ export type ProviderUpdateManyMutationInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -559,6 +577,7 @@ export type ProviderUncheckedUpdateManyInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -582,6 +601,7 @@ export type ProviderCountOrderByAggregateInput = {
   completedJobs?: Prisma.SortOrder
   startingPrice?: Prisma.SortOrder
   hoursSetAt?: Prisma.SortOrder
+  cancellationPolicy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -607,6 +627,7 @@ export type ProviderMaxOrderByAggregateInput = {
   completedJobs?: Prisma.SortOrder
   startingPrice?: Prisma.SortOrder
   hoursSetAt?: Prisma.SortOrder
+  cancellationPolicy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -625,6 +646,7 @@ export type ProviderMinOrderByAggregateInput = {
   completedJobs?: Prisma.SortOrder
   startingPrice?: Prisma.SortOrder
   hoursSetAt?: Prisma.SortOrder
+  cancellationPolicy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -687,6 +709,10 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type EnumCancellationPolicyFieldUpdateOperationsInput = {
+  set?: $Enums.CancellationPolicy
 }
 
 export type ProviderCreateNestedOneWithoutWorkingHoursInput = {
@@ -786,6 +812,7 @@ export type ProviderCreateWithoutUserInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
@@ -809,6 +836,7 @@ export type ProviderUncheckedCreateWithoutUserInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -848,6 +876,7 @@ export type ProviderUpdateWithoutUserInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
@@ -871,6 +900,7 @@ export type ProviderUncheckedUpdateWithoutUserInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -894,6 +924,7 @@ export type ProviderCreateWithoutWorkingHoursInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -918,6 +949,7 @@ export type ProviderUncheckedCreateWithoutWorkingHoursInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -956,6 +988,7 @@ export type ProviderUpdateWithoutWorkingHoursInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -980,6 +1013,7 @@ export type ProviderUncheckedUpdateWithoutWorkingHoursInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -1002,6 +1036,7 @@ export type ProviderCreateWithoutTimeOffInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -1026,6 +1061,7 @@ export type ProviderUncheckedCreateWithoutTimeOffInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -1064,6 +1100,7 @@ export type ProviderUpdateWithoutTimeOffInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -1088,6 +1125,7 @@ export type ProviderUncheckedUpdateWithoutTimeOffInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -1110,6 +1148,7 @@ export type ProviderCreateWithoutServicesInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -1134,6 +1173,7 @@ export type ProviderUncheckedCreateWithoutServicesInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderInput
@@ -1172,6 +1212,7 @@ export type ProviderUpdateWithoutServicesInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -1196,6 +1237,7 @@ export type ProviderUncheckedUpdateWithoutServicesInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderNestedInput
@@ -1218,6 +1260,7 @@ export type ProviderCreateWithoutBookingsInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -1242,6 +1285,7 @@ export type ProviderUncheckedCreateWithoutBookingsInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -1280,6 +1324,7 @@ export type ProviderUpdateWithoutBookingsInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -1304,6 +1349,7 @@ export type ProviderUncheckedUpdateWithoutBookingsInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -1326,6 +1372,7 @@ export type ProviderCreateWithoutReviewsInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -1350,6 +1397,7 @@ export type ProviderUncheckedCreateWithoutReviewsInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -1388,6 +1436,7 @@ export type ProviderUpdateWithoutReviewsInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -1412,6 +1461,7 @@ export type ProviderUncheckedUpdateWithoutReviewsInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -1434,6 +1484,7 @@ export type ProviderCreateWithoutSavedByInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
@@ -1458,6 +1509,7 @@ export type ProviderUncheckedCreateWithoutSavedByInput = {
   completedJobs?: number
   startingPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Date | string | null
+  cancellationPolicy?: $Enums.CancellationPolicy
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
@@ -1496,6 +1548,7 @@ export type ProviderUpdateWithoutSavedByInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
@@ -1520,6 +1573,7 @@ export type ProviderUncheckedUpdateWithoutSavedByInput = {
   completedJobs?: Prisma.IntFieldUpdateOperationsInput | number
   startingPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   hoursSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationPolicy?: Prisma.EnumCancellationPolicyFieldUpdateOperationsInput | $Enums.CancellationPolicy
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
@@ -1619,6 +1673,7 @@ export type ProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   completedJobs?: boolean
   startingPrice?: boolean
   hoursSetAt?: boolean
+  cancellationPolicy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1645,6 +1700,7 @@ export type ProviderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   completedJobs?: boolean
   startingPrice?: boolean
   hoursSetAt?: boolean
+  cancellationPolicy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1664,6 +1720,7 @@ export type ProviderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   completedJobs?: boolean
   startingPrice?: boolean
   hoursSetAt?: boolean
+  cancellationPolicy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1683,11 +1740,12 @@ export type ProviderSelectScalar = {
   completedJobs?: boolean
   startingPrice?: boolean
   hoursSetAt?: boolean
+  cancellationPolicy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProviderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "profession" | "bio" | "location" | "avatarUrl" | "isVerified" | "verifiedAt" | "rating" | "reviewsCount" | "completedJobs" | "startingPrice" | "hoursSetAt" | "createdAt" | "updatedAt", ExtArgs["result"]["provider"]>
+export type ProviderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "profession" | "bio" | "location" | "avatarUrl" | "isVerified" | "verifiedAt" | "rating" | "reviewsCount" | "completedJobs" | "startingPrice" | "hoursSetAt" | "cancellationPolicy" | "createdAt" | "updatedAt", ExtArgs["result"]["provider"]>
 export type ProviderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   services?: boolean | Prisma.Provider$servicesArgs<ExtArgs>
@@ -1736,6 +1794,10 @@ export type $ProviderPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      * When the provider first saved their own weekly hours; until then the default hours apply
      */
     hoursSetAt: Date | null
+    /**
+     * Copied onto each booking when it's made, so a later change doesn't touch existing ones
+     */
+    cancellationPolicy: $Enums.CancellationPolicy
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["provider"]>
@@ -2181,6 +2243,7 @@ export interface ProviderFieldRefs {
   readonly completedJobs: Prisma.FieldRef<"Provider", 'Int'>
   readonly startingPrice: Prisma.FieldRef<"Provider", 'Decimal'>
   readonly hoursSetAt: Prisma.FieldRef<"Provider", 'DateTime'>
+  readonly cancellationPolicy: Prisma.FieldRef<"Provider", 'CancellationPolicy'>
   readonly createdAt: Prisma.FieldRef<"Provider", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Provider", 'DateTime'>
 }

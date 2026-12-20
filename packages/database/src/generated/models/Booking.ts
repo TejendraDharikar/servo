@@ -29,11 +29,13 @@ export type AggregateBooking = {
 export type BookingAvgAggregateOutputType = {
   price: runtime.Decimal | null
   durationMinutes: number | null
+  cancelWindowHours: number | null
 }
 
 export type BookingSumAggregateOutputType = {
   price: runtime.Decimal | null
   durationMinutes: number | null
+  cancelWindowHours: number | null
 }
 
 export type BookingMinAggregateOutputType = {
@@ -49,6 +51,11 @@ export type BookingMinAggregateOutputType = {
   durationMinutes: number | null
   reminderSentAt: Date | null
   reviewNudgeSentAt: Date | null
+  cancelWindowHours: number | null
+  cancelledAt: Date | null
+  cancelledBy: $Enums.BookingSide | null
+  cancelReason: string | null
+  cancelledLate: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +73,11 @@ export type BookingMaxAggregateOutputType = {
   durationMinutes: number | null
   reminderSentAt: Date | null
   reviewNudgeSentAt: Date | null
+  cancelWindowHours: number | null
+  cancelledAt: Date | null
+  cancelledBy: $Enums.BookingSide | null
+  cancelReason: string | null
+  cancelledLate: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -83,6 +95,11 @@ export type BookingCountAggregateOutputType = {
   durationMinutes: number
   reminderSentAt: number
   reviewNudgeSentAt: number
+  cancelWindowHours: number
+  cancelledAt: number
+  cancelledBy: number
+  cancelReason: number
+  cancelledLate: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,11 +109,13 @@ export type BookingCountAggregateOutputType = {
 export type BookingAvgAggregateInputType = {
   price?: true
   durationMinutes?: true
+  cancelWindowHours?: true
 }
 
 export type BookingSumAggregateInputType = {
   price?: true
   durationMinutes?: true
+  cancelWindowHours?: true
 }
 
 export type BookingMinAggregateInputType = {
@@ -112,6 +131,11 @@ export type BookingMinAggregateInputType = {
   durationMinutes?: true
   reminderSentAt?: true
   reviewNudgeSentAt?: true
+  cancelWindowHours?: true
+  cancelledAt?: true
+  cancelledBy?: true
+  cancelReason?: true
+  cancelledLate?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -129,6 +153,11 @@ export type BookingMaxAggregateInputType = {
   durationMinutes?: true
   reminderSentAt?: true
   reviewNudgeSentAt?: true
+  cancelWindowHours?: true
+  cancelledAt?: true
+  cancelledBy?: true
+  cancelReason?: true
+  cancelledLate?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -146,6 +175,11 @@ export type BookingCountAggregateInputType = {
   durationMinutes?: true
   reminderSentAt?: true
   reviewNudgeSentAt?: true
+  cancelWindowHours?: true
+  cancelledAt?: true
+  cancelledBy?: true
+  cancelReason?: true
+  cancelledLate?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -250,6 +284,11 @@ export type BookingGroupByOutputType = {
   durationMinutes: number
   reminderSentAt: Date | null
   reviewNudgeSentAt: Date | null
+  cancelWindowHours: number | null
+  cancelledAt: Date | null
+  cancelledBy: $Enums.BookingSide | null
+  cancelReason: string | null
+  cancelledLate: boolean
   createdAt: Date
   updatedAt: Date
   _count: BookingCountAggregateOutputType | null
@@ -290,6 +329,11 @@ export type BookingWhereInput = {
   durationMinutes?: Prisma.IntFilter<"Booking"> | number
   reminderSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   reviewNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cancelWindowHours?: Prisma.IntNullableFilter<"Booking"> | number | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cancelledBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
+  cancelReason?: Prisma.StringNullableFilter<"Booking"> | string | null
+  cancelledLate?: Prisma.BoolFilter<"Booking"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -313,6 +357,11 @@ export type BookingOrderByWithRelationInput = {
   durationMinutes?: Prisma.SortOrder
   reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewNudgeSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelWindowHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledLate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.UserOrderByWithRelationInput
@@ -339,6 +388,11 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   durationMinutes?: Prisma.IntFilter<"Booking"> | number
   reminderSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   reviewNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cancelWindowHours?: Prisma.IntNullableFilter<"Booking"> | number | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cancelledBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
+  cancelReason?: Prisma.StringNullableFilter<"Booking"> | string | null
+  cancelledLate?: Prisma.BoolFilter<"Booking"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -362,6 +416,11 @@ export type BookingOrderByWithAggregationInput = {
   durationMinutes?: Prisma.SortOrder
   reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewNudgeSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelWindowHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledLate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BookingCountOrderByAggregateInput
@@ -387,6 +446,11 @@ export type BookingScalarWhereWithAggregatesInput = {
   durationMinutes?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   reminderSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
   reviewNudgeSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
+  cancelWindowHours?: Prisma.IntNullableWithAggregatesFilter<"Booking"> | number | null
+  cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
+  cancelledBy?: Prisma.EnumBookingSideNullableWithAggregatesFilter<"Booking"> | $Enums.BookingSide | null
+  cancelReason?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  cancelledLate?: Prisma.BoolWithAggregatesFilter<"Booking"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
 }
@@ -401,6 +465,11 @@ export type BookingCreateInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -424,6 +493,11 @@ export type BookingUncheckedCreateInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -441,6 +515,11 @@ export type BookingUpdateInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -464,6 +543,11 @@ export type BookingUncheckedUpdateInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -484,6 +568,11 @@ export type BookingCreateManyInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -498,6 +587,11 @@ export type BookingUpdateManyMutationInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -515,6 +609,11 @@ export type BookingUncheckedUpdateManyInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -542,6 +641,11 @@ export type BookingCountOrderByAggregateInput = {
   durationMinutes?: Prisma.SortOrder
   reminderSentAt?: Prisma.SortOrder
   reviewNudgeSentAt?: Prisma.SortOrder
+  cancelWindowHours?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  cancelledLate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -549,6 +653,7 @@ export type BookingCountOrderByAggregateInput = {
 export type BookingAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  cancelWindowHours?: Prisma.SortOrder
 }
 
 export type BookingMaxOrderByAggregateInput = {
@@ -564,6 +669,11 @@ export type BookingMaxOrderByAggregateInput = {
   durationMinutes?: Prisma.SortOrder
   reminderSentAt?: Prisma.SortOrder
   reviewNudgeSentAt?: Prisma.SortOrder
+  cancelWindowHours?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  cancelledLate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -581,6 +691,11 @@ export type BookingMinOrderByAggregateInput = {
   durationMinutes?: Prisma.SortOrder
   reminderSentAt?: Prisma.SortOrder
   reviewNudgeSentAt?: Prisma.SortOrder
+  cancelWindowHours?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  cancelledLate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -588,6 +703,7 @@ export type BookingMinOrderByAggregateInput = {
 export type BookingSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  cancelWindowHours?: Prisma.SortOrder
 }
 
 export type BookingScalarRelationFilter = {
@@ -730,6 +846,18 @@ export type EnumBookingStatusFieldUpdateOperationsInput = {
   set?: $Enums.BookingStatus
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableEnumBookingSideFieldUpdateOperationsInput = {
+  set?: $Enums.BookingSide | null
+}
+
 export type BookingCreateNestedOneWithoutTimeChangesInput = {
   create?: Prisma.XOR<Prisma.BookingCreateWithoutTimeChangesInput, Prisma.BookingUncheckedCreateWithoutTimeChangesInput>
   connectOrCreate?: Prisma.BookingCreateOrConnectWithoutTimeChangesInput
@@ -784,6 +912,11 @@ export type BookingCreateWithoutCustomerInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
@@ -805,6 +938,11 @@ export type BookingUncheckedCreateWithoutCustomerInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -854,6 +992,11 @@ export type BookingScalarWhereInput = {
   durationMinutes?: Prisma.IntFilter<"Booking"> | number
   reminderSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   reviewNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cancelWindowHours?: Prisma.IntNullableFilter<"Booking"> | number | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cancelledBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
+  cancelReason?: Prisma.StringNullableFilter<"Booking"> | string | null
+  cancelledLate?: Prisma.BoolFilter<"Booking"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
 }
@@ -868,6 +1011,11 @@ export type BookingCreateWithoutProviderInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -889,6 +1037,11 @@ export type BookingUncheckedCreateWithoutProviderInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -932,6 +1085,11 @@ export type BookingCreateWithoutServiceInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -953,6 +1111,11 @@ export type BookingUncheckedCreateWithoutServiceInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -996,6 +1159,11 @@ export type BookingCreateWithoutTimeChangesInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -1018,6 +1186,11 @@ export type BookingUncheckedCreateWithoutTimeChangesInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1050,6 +1223,11 @@ export type BookingUpdateWithoutTimeChangesInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1072,6 +1250,11 @@ export type BookingUncheckedUpdateWithoutTimeChangesInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1088,6 +1271,11 @@ export type BookingCreateWithoutReviewInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -1110,6 +1298,11 @@ export type BookingUncheckedCreateWithoutReviewInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutBookingInput
@@ -1142,6 +1335,11 @@ export type BookingUpdateWithoutReviewInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1164,6 +1362,11 @@ export type BookingUncheckedUpdateWithoutReviewInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutBookingNestedInput
@@ -1180,6 +1383,11 @@ export type BookingCreateWithoutMessagesInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -1202,6 +1410,11 @@ export type BookingUncheckedCreateWithoutMessagesInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1234,6 +1447,11 @@ export type BookingUpdateWithoutMessagesInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1256,6 +1474,11 @@ export type BookingUncheckedUpdateWithoutMessagesInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1274,6 +1497,11 @@ export type BookingCreateManyCustomerInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1288,6 +1516,11 @@ export type BookingUpdateWithoutCustomerInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
@@ -1309,6 +1542,11 @@ export type BookingUncheckedUpdateWithoutCustomerInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1328,6 +1566,11 @@ export type BookingUncheckedUpdateManyWithoutCustomerInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1344,6 +1587,11 @@ export type BookingCreateManyProviderInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1358,6 +1606,11 @@ export type BookingUpdateWithoutProviderInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1379,6 +1632,11 @@ export type BookingUncheckedUpdateWithoutProviderInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1398,6 +1656,11 @@ export type BookingUncheckedUpdateManyWithoutProviderInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1414,6 +1677,11 @@ export type BookingCreateManyServiceInput = {
   durationMinutes?: number
   reminderSentAt?: Date | string | null
   reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1428,6 +1696,11 @@ export type BookingUpdateWithoutServiceInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1449,6 +1722,11 @@ export type BookingUncheckedUpdateWithoutServiceInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1468,6 +1746,11 @@ export type BookingUncheckedUpdateManyWithoutServiceInput = {
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1525,6 +1808,11 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   durationMinutes?: boolean
   reminderSentAt?: boolean
   reviewNudgeSentAt?: boolean
+  cancelWindowHours?: boolean
+  cancelledAt?: boolean
+  cancelledBy?: boolean
+  cancelReason?: boolean
+  cancelledLate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1549,6 +1837,11 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   durationMinutes?: boolean
   reminderSentAt?: boolean
   reviewNudgeSentAt?: boolean
+  cancelWindowHours?: boolean
+  cancelledAt?: boolean
+  cancelledBy?: boolean
+  cancelReason?: boolean
+  cancelledLate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1569,6 +1862,11 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   durationMinutes?: boolean
   reminderSentAt?: boolean
   reviewNudgeSentAt?: boolean
+  cancelWindowHours?: boolean
+  cancelledAt?: boolean
+  cancelledBy?: boolean
+  cancelReason?: boolean
+  cancelledLate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1589,11 +1887,16 @@ export type BookingSelectScalar = {
   durationMinutes?: boolean
   reminderSentAt?: boolean
   reviewNudgeSentAt?: boolean
+  cancelWindowHours?: boolean
+  cancelledAt?: boolean
+  cancelledBy?: boolean
+  cancelReason?: boolean
+  cancelledLate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "providerId" | "serviceId" | "scheduledAt" | "address" | "details" | "status" | "price" | "durationMinutes" | "reminderSentAt" | "reviewNudgeSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "providerId" | "serviceId" | "scheduledAt" | "address" | "details" | "status" | "price" | "durationMinutes" | "reminderSentAt" | "reviewNudgeSentAt" | "cancelWindowHours" | "cancelledAt" | "cancelledBy" | "cancelReason" | "cancelledLate" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
@@ -1651,6 +1954,21 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * When the customer was reminded to review the finished job; set once, by the reminder job
      */
     reviewNudgeSentAt: Date | null
+    /**
+     * The provider's cancellation window when the booking was made, in hours; null for
+     * bookings made before there were policies, which are never cancelled late
+     */
+    cancelWindowHours: number | null
+    /**
+     * Who cancelled the booking, when and why
+     */
+    cancelledAt: Date | null
+    cancelledBy: $Enums.BookingSide | null
+    cancelReason: string | null
+    /**
+     * Cancelled once accepted, inside the window before the job
+     */
+    cancelledLate: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["booking"]>
@@ -2094,6 +2412,11 @@ export interface BookingFieldRefs {
   readonly durationMinutes: Prisma.FieldRef<"Booking", 'Int'>
   readonly reminderSentAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly reviewNudgeSentAt: Prisma.FieldRef<"Booking", 'DateTime'>
+  readonly cancelWindowHours: Prisma.FieldRef<"Booking", 'Int'>
+  readonly cancelledAt: Prisma.FieldRef<"Booking", 'DateTime'>
+  readonly cancelledBy: Prisma.FieldRef<"Booking", 'BookingSide'>
+  readonly cancelReason: Prisma.FieldRef<"Booking", 'String'>
+  readonly cancelledLate: Prisma.FieldRef<"Booking", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Booking", 'DateTime'>
 }

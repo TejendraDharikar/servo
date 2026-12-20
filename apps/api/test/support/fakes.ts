@@ -262,6 +262,17 @@ export class FakeBookingQueries implements BookingQueryService {
           by: c.proposedBy,
           at: (c.decidedAt ?? c.createdAt).toISOString(),
         })),
+      cancelPolicy:
+        booking.cancelWindowHours === null
+          ? null
+          : {
+              windowHours: booking.cancelWindowHours,
+              freeUntil: new Date(booking.scheduledAt.getTime() - booking.cancelWindowHours * 3_600_000).toISOString(),
+            },
+      cancellation: booking.cancellation
+        ? { ...booking.cancellation, at: booking.cancellation.at.toISOString() }
+        : null,
+      customerLateCancellations: 0,
       createdAt: booking.createdAt.toISOString(),
       updatedAt: booking.updatedAt.toISOString(),
     };

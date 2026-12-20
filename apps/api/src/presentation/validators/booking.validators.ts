@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { REVIEW_COMMENT_MAX_LENGTH, REVIEW_REPLY_MAX_LENGTH } from "../../domain/entities/review.entity.js";
+import { CANCEL_REASON_MAX_LENGTH } from "../../domain/bookings/cancellation-rules.js";
 
 export const createBookingSchema = z.object({
   serviceId: z.string().trim().min(1, "Service is required."),
@@ -25,6 +26,13 @@ export const listBookingsQuerySchema = z.object({
 
 export const updateBookingSchema = z.object({
   action: z.enum(["accept", "reject", "start", "complete", "cancel"]),
+  reason: z
+    .string()
+    .trim()
+    .max(CANCEL_REASON_MAX_LENGTH, `Keep the reason under ${CANCEL_REASON_MAX_LENGTH} characters.`)
+    .transform((v) => (v === "" ? null : v))
+    .nullable()
+    .optional(),
 });
 
 export const changeBookingTimeSchema = z.object({
