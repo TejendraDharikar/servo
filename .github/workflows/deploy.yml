@@ -1,46 +1,77 @@
-name: Deploy
+name: Deploy production
 
-# Production deploys follow CI: once CI passes on a push to main, migrate the Neon database,
-# then ask Render to deploy the API, then (optionally) ask Vercel to deploy the web app.
-# The API is never deployed against a database that hasn't been migrated.
+# Production changes only when someone presses "Run workflow" (Actions > Deploy production).
+# Pushing or merging to main runs CI and nothing else. The first job refuses any commit whose CI
+# didn't pass; then the database is migrated, the API deployed on Render and the web app on
+# Vercel, all from that one commit. Rolling back is the same button with an older commit.
 #
 # Needs a GitHub environment called "production" with these secrets:
 #   NEON_DATABASE_URL_UNPOOLED  Neon main branch, direct (no "-pooler") connection string
-#   RENDER_DEPLOY_HOOK_URL      Render service > Settings > Deploy Hook
-#   VERCEL_DEPLOY_HOOK_URL      optional: Vercel project > Settings > Git > Deploy Hooks
-# and this variable:
+#   RENDER_DEPLOY_HOOK_URL      Render service > Settings > Deploy Hook (Auto-Deploy off)
+#   VERCEL_TOKEN                Vercel > Account Settings > Tokens
+#   VERCEL_ORG_ID               Vercel > Team (or account) Settings > General > ID
+#   VERCEL_PROJECT_ID           Vercel project > Settings > General > Project ID
+# and these variables:
 #   API_HEALTH_URL              e.g. https://api.servo.example.com/api/health
+#   WEB_URL                     optional, e.g. https://servo.example.com
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
-  # Run by hand from the Actions tab, e.g. to redeploy without a new commit.
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to deploy
+        required: true
+        default: main
 
-# One production deploy at a time; a newer one waits instead of cancelling a migration.
+# One production deploy at a time; a second press waits instead of racing the first.
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
 permissions:
   contents: read
+  checks: read
+
+env:
+  # Pinned so a new CLI release can't change a deploy; bump it on purpose.
+  VERCEL_CLI: vercel@65.15.0
 
 jobs:
+  check:
+    name: Require green CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Resolve the commit
+        id: commit
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deploying $REF at $sha: $(git log -1 --format=%s)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require green CI for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/require-green-ci.sh "${{ steps.commit.outputs.sha }}"
+
   migrate:
     name: Migrate the database
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: production
     steps:
       - uses: actions/checkout@v4
         with:
-          # The commit CI tested, not whatever main points to now.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ needs.check.outputs.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -50,6 +81,8 @@ jobs:
       - name: Install the Prisma CLI
         run: npm ci -w packages/database --no-audit --no-fund
 
+      # Migrations run before the new API starts, so they must keep the old API working too
+      # (add first, remove later).
       - name: Apply migrations
         run: npm run migrate:deploy -w packages/database
         env:
@@ -57,7 +90,7 @@ jobs:
 
   api:
     name: Deploy the API (Render)
-    needs: migrate
+    needs: [check, migrate]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -65,9 +98,11 @@ jobs:
       - name: Trigger the Render deploy
         env:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          SHA: ${{ needs.check.outputs.sha }}
         run: |
           if [ -z "$HOOK" ]; then echo "::error::RENDER_DEPLOY_HOOK_URL is not set"; exit 1; fi
-          curl --fail --silent --show-error -X POST "$HOOK" > /dev/null
+          # ref= makes Render build this commit, not whatever its branch points to now.
+          curl --fail --silent --show-error -X POST "${HOOK}&ref=${SHA}" > /dev/null
 
       - name: Wait for the API to answer
         if: vars.API_HEALTH_URL != ''
@@ -85,17 +120,40 @@ jobs:
 
   web:
     name: Deploy the web app (Vercel)
-    needs: api
+    needs: [check, api]
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     environment: production
     steps:
-      - name: Trigger the Vercel deploy
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Built on Vercel's servers from this commit, with the project's own settings and
+      # environment variables (a local build would not see Vercel's sensitive values).
+      - name: Build and deploy on Vercel
         env:
-          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          if [ -z "$HOOK" ]; then
-            echo "No VERCEL_DEPLOY_HOOK_URL: Vercel deploys main through its own Git integration."
-            exit 0
-          fi
-          curl --fail --silent --show-error -X POST "$HOOK" > /dev/null
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set"; exit 1; fi
+          done
+          npx --yes "$VERCEL_CLI" deploy --prod --yes --token="$VERCEL_TOKEN"
+
+      - name: Check the site answers
+        if: vars.WEB_URL != ''
+        env:
+          URL: ${{ vars.WEB_URL }}
+        run: |
+          for i in $(seq 1 18); do
+            if curl --fail --silent --max-time 15 "$URL" > /dev/null; then echo "Site is up"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::$URL didn't answer in 3 minutes"
+          exit 1
