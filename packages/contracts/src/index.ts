@@ -37,6 +37,8 @@ export const BookingStatus = {
   IN_PROGRESS: "IN_PROGRESS",
   COMPLETED: "COMPLETED",
   CANCELLED: "CANCELLED",
+  /** One side reported that the other didn't turn up for the accepted job. */
+  NO_SHOW: "NO_SHOW",
 } as const;
 
 export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus];
@@ -232,6 +234,8 @@ export type ProviderDetailDto = ProviderSummaryDto & {
   cancellationPolicy: CancellationPolicy;
   /** Accepted jobs the provider cancelled late in the last 12 months. */
   lateCancellations: number;
+  /** Jobs this provider didn't turn up for in the last 12 months, as reported by customers. */
+  noShows: NoShowCountDto;
 };
 
 /** Public pages that change with the data, for the web app's sitemap.xml. */
@@ -296,7 +300,7 @@ export type UpdateProviderProfileRequest = {
 
 // ---------- Bookings ----------
 
-export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel";
+export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel" | "no-show";
 
 /** Which side of a booking someone is on. */
 export type BookingSide = "customer" | "provider";
@@ -365,8 +369,36 @@ export type BookingDto = {
   cancellation: BookingCancellationDto | null;
   /** For the provider only: accepted jobs this customer cancelled late in the last 12 months. */
   customerLateCancellations: number | null;
+  /** While accepted: when either side can report that the other didn't turn up. */
+  noShowReport: { opensAt: string; closesAt: string } | null;
+  /** The no-show report and any dispute; null unless one was made. */
+  noShow: BookingNoShowDto | null;
+  /** True when the signed-in user is the other side of a no-show report and may dispute it now. */
+  canDisputeNoShow: boolean;
+  /** For the provider only: jobs this customer didn't turn up for in the last 12 months. */
+  customerNoShows: NoShowCountDto | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type BookingNoShowDto = {
+  reportedAt: string;
+  /** Who reported it: the other side is the one who didn't turn up. */
+  reportedBy: BookingSide;
+  note: string | null;
+  disputedAt: string | null;
+  /** Why the other side disputes it. */
+  disputeNote: string | null;
+  /** Until when the other side can dispute it. */
+  disputeClosesAt: string;
+};
+
+/** No-shows in the last 12 months, and how many of them were disputed. */
+export type NoShowCountDto = { total: number; disputed: number };
+
+/** POST /bookings/:id/no-show-dispute: why the report is wrong. */
+export type DisputeNoShowRequest = {
+  note: string;
 };
 
 export type BookingCancellationDto = {
@@ -432,7 +464,10 @@ export type ListBookingsQuery = {
 
 export type UpdateBookingRequest = {
   action: BookingAction;
-  /** Why it's being cancelled; required when cancelling an accepted job late. */
+  /**
+   * For "cancel", why; required when cancelling an accepted job late. For "no-show", an
+   * optional note on what happened.
+   */
   reason?: string;
 };
 

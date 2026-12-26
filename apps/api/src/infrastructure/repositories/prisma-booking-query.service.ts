@@ -1,5 +1,5 @@
 import { prisma, type Prisma } from "@servo/database";
-import type { Paginated } from "@servo/contracts";
+import type { NoShowCountDto, Paginated } from "@servo/contracts";
 import type {
   BookingFilters,
   BookingQueryService,
@@ -7,9 +7,15 @@ import type {
 } from "../../application/ports/booking-query.port.js";
 import { BookingStatus } from "../../domain/enums/booking-status.enum.js";
 import { LATE_CANCELLATION_DAYS, freeCancellationUntil } from "../../domain/bookings/cancellation-rules.js";
+import {
+  NO_SHOW_COUNT_DAYS,
+  noShowDisputeClosesAt,
+  noShowReportClosesAt,
+  noShowReportOpensAt,
+} from "../../domain/bookings/no-show-rules.js";
 
 const OPEN_STATUSES = [BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.IN_PROGRESS];
-const CLOSED_STATUSES = [BookingStatus.COMPLETED, BookingStatus.REJECTED, BookingStatus.CANCELLED];
+const CLOSED_STATUSES = [BookingStatus.COMPLETED, BookingStatus.REJECTED, BookingStatus.CANCELLED, BookingStatus.NO_SHOW];
 
 const bookingInclude = {
   service: {
@@ -62,9 +68,49 @@ export function countProviderLateCancellations(providerId: string): Promise<numb
   });
 }
 
+const noShowsSince = () => new Date(Date.now() - NO_SHOW_COUNT_DAYS * 86_400_000);
+
+const NO_NO_SHOWS: NoShowCountDto = { total: 0, disputed: 0 };
+
+/** Jobs each customer didn't turn up for in the counted period, as their providers reported; customers with none are left out. */
+async function noShowsByCustomer(customerIds: string[]): Promise<Map<string, NoShowCountDto>> {
+  if (customerIds.length === 0) return new Map();
+  const rows = await prisma.booking.groupBy({
+    by: ["customerId"],
+    where: {
+      customerId: { in: [...new Set(customerIds)] },
+      noShowReportedBy: "PROVIDER",
+      noShowReportedAt: { gte: noShowsSince() },
+    },
+    _count: { _all: true, noShowDisputedAt: true },
+  });
+  return new Map(rows.map((row) => [row.customerId, { total: row._count._all, disputed: row._count.noShowDisputedAt }]));
+}
+
+/** Jobs the provider didn't turn up for in the counted period, as their customers reported. */
+export async function countProviderNoShows(providerId: string): Promise<NoShowCountDto> {
+  const { _count } = await prisma.booking.aggregate({
+    where: { providerId, noShowReportedBy: "CUSTOMER", noShowReportedAt: { gte: noShowsSince() } },
+    _count: { _all: true, noShowDisputedAt: true },
+  });
+  return { total: _count._all, disputed: _count.noShowDisputedAt };
+}
+
+/** What providers are shown about customers: their late cancellations and no-shows. */
+async function customerRecords(customerIds: string[]) {
+  const [late, noShows] = await Promise.all([lateCancellationsByCustomer(customerIds), noShowsByCustomer(customerIds)]);
+  return (customerId: string) => ({
+    lateCancellations: late.get(customerId) ?? 0,
+    noShows: noShows.get(customerId) ?? NO_NO_SHOWS,
+  });
+}
+
 type BookingRecord = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
 
-function toView(record: BookingRecord, customerLateCancellations = 0): BookingView {
+function toView(
+  record: BookingRecord,
+  customer: { lateCancellations: number; noShows: NoShowCountDto } = { lateCancellations: 0, noShows: NO_NO_SHOWS },
+): BookingView {
   const open = record.timeChanges.filter((change) => change.status === "PROPOSED").at(-1);
   return {
     id: record.id,
@@ -123,7 +169,26 @@ function toView(record: BookingRecord, customerLateCancellations = 0): BookingVi
             late: record.cancelledLate,
           }
         : null,
-    customerLateCancellations,
+    customerLateCancellations: customer.lateCancellations,
+    noShowReport:
+      record.status === BookingStatus.ACCEPTED
+        ? {
+            opensAt: noShowReportOpensAt(record.scheduledAt).toISOString(),
+            closesAt: noShowReportClosesAt(record.scheduledAt).toISOString(),
+          }
+        : null,
+    noShow:
+      record.noShowReportedAt && record.noShowReportedBy
+        ? {
+            reportedAt: record.noShowReportedAt.toISOString(),
+            reportedBy: side(record.noShowReportedBy),
+            note: record.noShowNote,
+            disputedAt: record.noShowDisputedAt?.toISOString() ?? null,
+            disputeNote: record.noShowDisputeNote,
+            disputeClosesAt: noShowDisputeClosesAt(record.noShowReportedAt).toISOString(),
+          }
+        : null,
+    customerNoShows: customer.noShows,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };
@@ -133,8 +198,8 @@ export class PrismaBookingQueryService implements BookingQueryService {
   async getById(id: string): Promise<BookingView | null> {
     const record = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
     if (!record) return null;
-    const late = await lateCancellationsByCustomer([record.customerId]);
-    return toView(record, late.get(record.customerId));
+    const records = await customerRecords([record.customerId]);
+    return toView(record, records(record.customerId));
   }
 
   listForCustomer(customerId: string, filters: BookingFilters): Promise<Paginated<BookingView>> {
@@ -147,7 +212,7 @@ export class PrismaBookingQueryService implements BookingQueryService {
 
   /**
    * "upcoming" = still open (pending, accepted, in progress), soonest first.
-   * "past" = finished (completed, rejected, cancelled), most recent first.
+   * "past" = finished (completed, rejected, cancelled, no-show), most recent first.
    */
   private async list(
     owner: Prisma.BookingWhereInput,
@@ -171,9 +236,9 @@ export class PrismaBookingQueryService implements BookingQueryService {
       prisma.booking.count({ where }),
     ]);
 
-    const late = await lateCancellationsByCustomer(records.map((record) => record.customerId));
+    const customers = await customerRecords(records.map((record) => record.customerId));
     return {
-      items: records.map((record) => toView(record, late.get(record.customerId))),
+      items: records.map((record) => toView(record, customers(record.customerId))),
       total,
       page,
       limit,

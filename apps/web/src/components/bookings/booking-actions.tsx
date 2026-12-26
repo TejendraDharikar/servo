@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { BookingAction, BookingDto } from "@servo/contracts";
+import type { BookingAction, BookingDto, BookingSide } from "@servo/contracts";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +18,13 @@ const ACTION_UI: Record<BookingAction, { label: string; style: "primary" | "seco
   complete: { label: "Mark completed", style: "primary" },
   reject: { label: "Decline", style: "secondary" },
   cancel: { label: "Cancel booking", style: "danger" },
+  "no-show": { label: "Report a no-show", style: "danger" },
 };
+
+/** Actions that ask first, in a dialog. */
+type ConfirmedAction = "reject" | "cancel" | "no-show";
+const asksFirst = (action: BookingAction): action is ConfirmedAction =>
+  action === "reject" || action === "cancel" || action === "no-show";
 
 const BUTTON_STYLES = {
   primary: "bg-brand-primary text-white hover:bg-brand-primary-hover",
@@ -44,16 +50,38 @@ function cancelCopy(booking: BookingDto) {
   };
 }
 
+/** What the dialog says for each action that asks first. */
+function confirmCopy(action: ConfirmedAction, booking: BookingDto, viewer: BookingSide) {
+  if (action === "cancel") return { ...cancelCopy(booking), field: "cancel-reason" };
+  if (action === "no-show") {
+    const them = viewer === "customer" ? booking.provider.name : booking.customer.name;
+    return {
+      title: "Report a no-show?",
+      body: `Report that ${them} didn't turn up. This closes the booking and counts on their record for 12 months. ${them} is emailed and can dispute it, with their side shown next to yours.`,
+      reasonLabel: "What happened (optional)",
+      field: "no-show-note",
+    };
+  }
+  return {
+    title: "Decline this request?",
+    body: "The customer will see that you declined. This can't be undone.",
+    reasonLabel: null,
+    field: null,
+  };
+}
+
 interface BookingActionsProps {
   booking: BookingDto;
+  /** Which side the signed-in user is on; the no-show dialog names the other side. */
+  viewer: BookingSide;
   size?: "sm" | "md";
   /** Offered while cancelling, when the booking's time can still be changed instead. */
   onAskForNewTime?: () => void;
 }
 
-export function BookingActions({ booking, size = "md", onAskForNewTime }: BookingActionsProps) {
+export function BookingActions({ booking, viewer, size = "md", onAskForNewTime }: BookingActionsProps) {
   const performAction = useBookingAction();
-  const [confirming, setConfirming] = useState<"reject" | "cancel" | null>(null);
+  const [confirming, setConfirming] = useState<ConfirmedAction | null>(null);
   const [reason, setReason] = useState("");
 
   if (booking.allowedActions.length === 0) return null;
@@ -65,13 +93,13 @@ export function BookingActions({ booking, size = "md", onAskForNewTime }: Bookin
   };
   const run = (action: BookingAction) =>
     performAction.mutate(
-      { id: booking.id, action, ...(action === "cancel" && reason.trim() ? { reason: reason.trim() } : {}) },
+      { id: booking.id, action, ...(action !== "reject" && reason.trim() ? { reason: reason.trim() } : {}) },
       { onSuccess: () => (confirming ? close() : undefined) },
     );
 
   const pendingAction = performAction.isPending ? performAction.variables?.action : undefined;
   const sizeClass = size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm";
-  const cancel = cancelCopy(booking);
+  const copy = confirming ? confirmCopy(confirming, booking, viewer) : null;
   const needsReason = confirming === "cancel" && booking.cancelIsLate && reason.trim() === "";
 
   return (
@@ -84,7 +112,7 @@ export function BookingActions({ booking, size = "md", onAskForNewTime }: Bookin
               key={action}
               type="button"
               disabled={performAction.isPending}
-              onClick={() => (action === "reject" || action === "cancel" ? setConfirming(action) : run(action))}
+              onClick={() => (asksFirst(action) ? setConfirming(action) : run(action))}
               className={`rounded-lg font-semibold shadow-2xs transition-colors disabled:opacity-50 ${sizeClass} ${BUTTON_STYLES[ui.style]}`}
             >
               {pendingAction === action ? "Saving…" : ui.label}
@@ -101,28 +129,24 @@ export function BookingActions({ booking, size = "md", onAskForNewTime }: Bookin
       <Dialog open={confirming !== null} onOpenChange={(open) => !open && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{confirming === "cancel" ? cancel.title : "Decline this request?"}</DialogTitle>
-            <DialogDescription>
-              {confirming === "cancel"
-                ? cancel.body
-                : "The customer will see that you declined. This can't be undone."}
-            </DialogDescription>
+            <DialogTitle>{copy?.title}</DialogTitle>
+            <DialogDescription>{copy?.body}</DialogDescription>
           </DialogHeader>
 
-          {confirming === "cancel" && (
+          {copy?.field && (
             <div className="space-y-1.5">
-              <label htmlFor="cancel-reason" className="block text-sm font-medium">
-                {cancel.reasonLabel}
+              <label htmlFor={copy.field} className="block text-sm font-medium">
+                {copy.reasonLabel}
               </label>
               <textarea
-                id="cancel-reason"
+                id={copy.field}
                 rows={3}
                 maxLength={REASON_MAX}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 className="w-full rounded-md border border-zinc-200 px-3 py-2 text-base shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
               />
-              {booking.cancelIsLate && onAskForNewTime && (
+              {confirming === "cancel" && booking.cancelIsLate && onAskForNewTime && (
                 <p className="text-xs text-brand-muted">
                   Can&apos;t make it at this time?{" "}
                   <button

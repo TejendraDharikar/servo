@@ -23,6 +23,7 @@ import { Review } from "../../src/domain/entities/review.entity.js";
 import { Service } from "../../src/domain/entities/service.entity.js";
 import type { User } from "../../src/domain/entities/user.entity.js";
 import { BookingStatus } from "../../src/domain/enums/booking-status.enum.js";
+import { noShowDisputeClosesAt, noShowReportClosesAt, noShowReportOpensAt } from "../../src/domain/bookings/no-show-rules.js";
 import type { BusyPeriod, DayHours, TimeOffPeriod } from "../../src/domain/scheduling/availability.js";
 
 /** In-memory stand-ins for the ports, so use cases can be tested without a database. */
@@ -106,6 +107,13 @@ export class FakeBookingRepository implements BookingRepository {
       if (change.bookingId === booking.id && change.isOpen) this.close(change.id, "EXPIRED");
     }
     return "saved";
+  }
+
+  async saveNoShowDispute(booking: Booking) {
+    const stored = this.bookings.get(booking.id);
+    if (!stored?.noShow || stored.noShow.disputedAt) return false;
+    this.bookings.set(booking.id, new Booking(booking.toJSON()));
+    return true;
   }
 
   /** Every request for a new time and record of a move, by id. */
@@ -273,6 +281,22 @@ export class FakeBookingQueries implements BookingQueryService {
         ? { ...booking.cancellation, at: booking.cancellation.at.toISOString() }
         : null,
       customerLateCancellations: 0,
+      noShowReport:
+        booking.status === BookingStatus.ACCEPTED
+          ? {
+              opensAt: noShowReportOpensAt(booking.scheduledAt).toISOString(),
+              closesAt: noShowReportClosesAt(booking.scheduledAt).toISOString(),
+            }
+          : null,
+      noShow: booking.noShow
+        ? {
+            ...booking.noShow,
+            reportedAt: booking.noShow.reportedAt.toISOString(),
+            disputedAt: booking.noShow.disputedAt?.toISOString() ?? null,
+            disputeClosesAt: noShowDisputeClosesAt(booking.noShow.reportedAt).toISOString(),
+          }
+        : null,
+      customerNoShows: { total: 0, disputed: 0 },
       createdAt: booking.createdAt.toISOString(),
       updatedAt: booking.updatedAt.toISOString(),
     };

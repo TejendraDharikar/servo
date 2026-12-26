@@ -179,6 +179,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
           <CancellationPolicyNote
             policy={provider.cancellationPolicy}
             lateCancellations={provider.lateCancellations}
+            noShows={provider.noShows}
             className="border-b border-zinc-100 py-4"
           />
 

@@ -13,6 +13,11 @@ export interface ReminderRepository {
   claimMoveInReminders(day: string, requestedBefore: Date, now: Date): Promise<string[]>;
   /** Completed jobs, finished (last updated) between `from` and `to`, that the customer hasn't reviewed. */
   claimJobReviewNudges(finished: { from: Date; to: Date }, now: Date): Promise<string[]>;
+  /**
+   * Accepted jobs, never started, whose start time was between `from` and `to`: the provider
+   * is asked whether it happened.
+   */
+  claimNoShowNudges(started: { from: Date; to: Date }, now: Date): Promise<string[]>;
   /** Ended stays, ended between `from` and `to`, that one side or both haven't reviewed. */
   claimStayReviewNudges(
     ended: { from: Date; to: Date },
