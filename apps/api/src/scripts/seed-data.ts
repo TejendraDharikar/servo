@@ -49,7 +49,8 @@ export const seedData = {
       "bio": "Over 8 years running sanitization teams across Metro City. Known for meticulous checklists, non-toxic botanicals, and punctuality.",
       "location": "Central District",
       "avatarUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
-      "isVerified": true
+      "isVerified": true,
+      "cancellationPolicy": "STANDARD"
     },
     {
       "key": "prov-2",
@@ -59,7 +60,8 @@ export const seedData = {
       "bio": "Commercial and residential plumbing technician with emergency response certification. Specializes in leak isolation and tankless water heaters.",
       "location": "Northside & Downtown",
       "avatarUrl": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80",
-      "isVerified": true
+      "isVerified": true,
+      "cancellationPolicy": "FLEXIBLE"
     },
     {
       "key": "prov-3",
@@ -69,7 +71,8 @@ export const seedData = {
       "bio": "12 years experience handling high-voltage panels, home EV charging stations, and smart home lighting installations with guaranteed code compliance.",
       "location": "Metro West",
       "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
-      "isVerified": true
+      "isVerified": true,
+      "cancellationPolicy": "STANDARD"
     },
     {
       "key": "prov-4",
@@ -79,7 +82,8 @@ export const seedData = {
       "bio": "Specializing in modern color consultations, dustless drywall prep, cabinet refinishing, and crisp geometric accent walls.",
       "location": "East Hills",
       "avatarUrl": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80",
-      "isVerified": true
+      "isVerified": true,
+      "cancellationPolicy": "STRICT"
     },
     {
       "key": "prov-5",
@@ -89,7 +93,8 @@ export const seedData = {
       "bio": "Factory-trained on Bosch, LG, Samsung, Whirlpool, and Sub-Zero appliances. Carries genuine OEM replacement components on truck.",
       "location": "South River",
       "avatarUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
-      "isVerified": true
+      "isVerified": true,
+      "cancellationPolicy": "FLEXIBLE"
     },
     {
       "key": "prov-6",
@@ -99,7 +104,8 @@ export const seedData = {
       "bio": "Provides transparent, stress-free moving coordination with clean padded trucks, floor runners, and white-glove assembly services.",
       "location": "Metro Area Wide",
       "avatarUrl": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=600&q=80",
-      "isVerified": true
+      "isVerified": true,
+      "cancellationPolicy": "STRICT"
     }
   ],
   "services": [
@@ -328,6 +334,26 @@ export const seedData = {
       "scheduledAt": "2026-09-26T08:00:00.000Z",
       "rating": 5,
       "comment": "Careful with the piano and great at packing the van. Would book again."
+    }
+  ],
+  // Late cancellations from the past few weeks, so the counts and reasons show. Dates are
+  // relative to the day you seed, so they stay inside the 12 months that are counted.
+  "cancellations": [
+    {
+      "customerKey": "cust-2",
+      "serviceName": "Deep Home Cleaning & Sanitization",
+      "daysAgo": 24,
+      "hoursBefore": 5,
+      "by": "CUSTOMER",
+      "reason": "My flight home was moved a day earlier, so nobody would have been in to let you in. Sorry for the short notice."
+    },
+    {
+      "customerKey": "cust-4",
+      "serviceName": "Apartment & Home Moving Assistance",
+      "daysAgo": 41,
+      "hoursBefore": 20,
+      "by": "PROVIDER",
+      "reason": "Our truck failed its safety check the evening before. We've offered the next free day instead."
     }
   ]
 } as const;

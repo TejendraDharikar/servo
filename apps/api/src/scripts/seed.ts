@@ -1,7 +1,8 @@
 /**
- * Seeds demo categories, providers, services, customers, and completed bookings with reviews.
- * Safe to run repeatedly: existing rows are matched (category by slug, user by email,
- * service by provider + name, booking by customer + service + time) and updated.
+ * Seeds demo categories, providers, services, customers, completed bookings with reviews, and
+ * a couple of late cancellations. Safe to run repeatedly: existing rows are matched (category by
+ * slug, user by email, service by provider + name, booking by customer + service + time, a late
+ * cancellation by customer + service) and updated.
  *
  *   npm run seed -w apps/api            (or: npm run db:seed from the repo root)
  *
@@ -10,6 +11,7 @@
  */
 import "dotenv/config";
 import { prisma } from "@servo/database";
+import { CANCEL_WINDOW_HOURS } from "../domain/bookings/cancellation-rules.js";
 import { BcryptPasswordHasher } from "../infrastructure/security/bcrypt-password-hasher.js";
 import { rentalSeedData, seedData } from "./seed-data.js";
 
@@ -31,6 +33,7 @@ async function main(): Promise<void> {
   }
 
   const providerIds = new Map<string, string>();
+  const cancelWindows = new Map<string, number>(); // provider id -> hours, from their policy
   for (const { key, name, email, ...profile } of seedData.providers) {
     // Verified on first seed; re-seeding keeps the original date unless the badge was removed.
     const created = { ...profile, verifiedAt: profile.isVerified ? new Date() : null };
@@ -42,6 +45,7 @@ async function main(): Promise<void> {
       include: { provider: true },
     });
     providerIds.set(key, user.provider!.id);
+    cancelWindows.set(user.provider!.id, CANCEL_WINDOW_HOURS[profile.cancellationPolicy]);
   }
 
   const services = new Map<string, { id: string; providerId: string; price: number; durationMinutes: number }>();
@@ -89,6 +93,7 @@ async function main(): Promise<void> {
           price: service.price,
           durationMinutes: service.durationMinutes,
           status: "COMPLETED",
+          cancelWindowHours: cancelWindows.get(service.providerId),
           // Booked a few days ahead, completed when the visit ended: messages close 14 days after.
           createdAt: new Date(when.getTime() - 3 * DAY_MS),
           updatedAt: new Date(when.getTime() + service.durationMinutes * 60_000),
@@ -109,6 +114,44 @@ async function main(): Promise<void> {
       },
       update: { rating, comment, ...replyFields },
     });
+  }
+
+  // Late cancellations: accepted jobs called off inside the provider's window, with a reason.
+  for (const { customerKey, serviceName, daysAgo, hoursBefore, by, reason } of seedData.cancellations) {
+    const customer = customers.get(customerKey)!;
+    const service = services.get(serviceName)!;
+    const scheduledAt = new Date(Date.now() - daysAgo * DAY_MS);
+    scheduledAt.setUTCHours(10, 0, 0, 0);
+    const cancelledAt = new Date(scheduledAt.getTime() - hoursBefore * 60 * 60 * 1000);
+    const data = {
+      scheduledAt,
+      status: "CANCELLED" as const,
+      cancelWindowHours: cancelWindows.get(service.providerId),
+      cancelledAt,
+      cancelledBy: by,
+      cancelReason: reason,
+      cancelledLate: true,
+      createdAt: new Date(scheduledAt.getTime() - 7 * DAY_MS),
+      updatedAt: cancelledAt,
+    };
+    const existing = await prisma.booking.findFirst({
+      where: { customerId: customer.id, serviceId: service.id, status: "CANCELLED", cancelledLate: true },
+    });
+    if (existing) {
+      await prisma.booking.update({ where: { id: existing.id }, data });
+    } else {
+      await prisma.booking.create({
+        data: {
+          ...data,
+          customerId: customer.id,
+          serviceId: service.id,
+          providerId: service.providerId,
+          address: customer.address,
+          price: service.price,
+          durationMinutes: service.durationMinutes,
+        },
+      });
+    }
   }
 
   // Derived numbers: starting price, completed jobs, and ratings from the real rows.
@@ -144,7 +187,8 @@ async function main(): Promise<void> {
 
   console.log(
     `Seeded ${seedData.categories.length} categories, ${seedData.providers.length} providers, ` +
-      `${seedData.services.length} services, ${seedData.customers.length} customers, ${seedData.reviews.length} reviews.`,
+      `${seedData.services.length} services, ${seedData.customers.length} customers, ${seedData.reviews.length} reviews, ` +
+      `${seedData.cancellations.length} late cancellations.`,
   );
   console.log(`Seeded ${rentals.hosts} hosts, ${rentals.listings} rooms, ${rentals.stays} stays.`);
   console.log(`Demo provider login: ${seedData.providers[0].email} / ${password}`);

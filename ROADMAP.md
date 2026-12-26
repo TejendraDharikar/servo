@@ -511,6 +511,9 @@ one person keeps one history across services and rooms. **Both monthly and night
   policy, and the booking's window and cancellation fields
 - ✅ Smoke test: the pro picks Strict, the customer sees it, a late cancel needs a reason, the
   pro sees the reason and the customer's count
+- ✅ Seed: the demo pros use all three policies (Clara is Standard), and two late cancellations
+  from the past few weeks show the counts and reasons: a customer's on one of Clara's jobs, and
+  Maya's own on a move
 
 ## Next phases (planned)
 
