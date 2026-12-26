@@ -14,6 +14,8 @@ export interface BookingRepository {
    * An open request for a new time is closed (EXPIRED): it was asked for before this change.
    */
   saveStatusChange(booking: Booking, expectedStatus: BookingStatus): Promise<BookingSaveResult>;
+  /** Saves the dispute of a no-show report; false if it was disputed already (only once). */
+  saveNoShowDispute(booking: Booking): Promise<boolean>;
 
   /** The booking's open request for a new time, if there is one. */
   findOpenTimeChange(bookingId: string): Promise<BookingTimeChange | null>;

@@ -245,6 +245,12 @@ export const BookingScalarFieldEnum = {
   cancelledBy: 'cancelledBy',
   cancelReason: 'cancelReason',
   cancelledLate: 'cancelledLate',
+  noShowReportedAt: 'noShowReportedAt',
+  noShowReportedBy: 'noShowReportedBy',
+  noShowNote: 'noShowNote',
+  noShowDisputedAt: 'noShowDisputedAt',
+  noShowDisputeNote: 'noShowDisputeNote',
+  noShowNudgeSentAt: 'noShowNudgeSentAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

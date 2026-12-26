@@ -58,8 +58,8 @@ export function useBookingAction() {
     onSuccess: (booking, { action }) => {
       queryClient.setQueryData([...bookingsKey, "detail", booking.id], booking);
       const invalidations = [queryClient.invalidateQueries({ queryKey: [...bookingsKey, "list"] })];
-      // Completing a job changes the provider's public stats.
-      if (action === "complete") {
+      // Completing a job, or a customer reporting the provider didn't come, changes the provider's public stats.
+      if (action === "complete" || action === "no-show") {
         invalidations.push(
           queryClient.invalidateQueries({ queryKey: ["provider", "me"] }),
           queryClient.invalidateQueries({ queryKey: ["providers"] }),
@@ -68,6 +68,26 @@ export function useBookingAction() {
       return Promise.all(invalidations);
     },
     // Someone else may have changed it first: show the latest state.
+    onError: (_error, { id }) => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", id] }),
+  });
+}
+
+/** The other side of a no-show report disputes it, saying why. */
+export function useDisputeNoShow() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, note }: { id: string; note: string }) =>
+      apiFetch<BookingDto>(`/bookings/${encodeURIComponent(id)}/no-show-dispute`, {
+        method: "POST",
+        body: JSON.stringify({ note }),
+      }),
+    onSuccess: (booking) => {
+      queryClient.setQueryData([...bookingsKey, "detail", booking.id], booking);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: [...bookingsKey, "list"] }),
+        queryClient.invalidateQueries({ queryKey: ["providers"] }),
+      ]);
+    },
     onError: (_error, { id }) => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", id] }),
   });
 }

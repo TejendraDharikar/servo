@@ -31,7 +31,8 @@ const sections: LegalSection[] = [
           <li>
             <strong>Bookings:</strong> the service, date and time, the address for the job, any details you add,
             the price at the time you booked, and the pro&apos;s cancellation policy at that time. If a booking
-            is cancelled: who cancelled it, when, the reason given and whether it was late.
+            is cancelled: who cancelled it, when, the reason given and whether it was late. If someone reports
+            a no-show: who reported it, when, their note, and any dispute and its note.
           </li>
           <li>
             <strong>Stay requests:</strong> dates, your message to the host, the price, deposit and house rules at
@@ -79,11 +80,17 @@ const sections: LegalSection[] = [
           <li>
             <strong>The pro you book:</strong> your name, phone number and the job address, as soon as you send the
             request, so they can decide and get in touch. They also see how many accepted bookings you&apos;ve
-            cancelled late in the last 12 months, as a number only: not which jobs, which pros or your reasons.
+            cancelled late, and how many jobs pros reported you didn&apos;t turn up for (and how many of those you
+            disputed), in the last 12 months, as numbers only: not which jobs, which pros or anyone&apos;s notes.
           </li>
           <li>
             <strong>Cancellations:</strong> if you cancel a booking, the other side sees when you did and the
             reason you gave. A pro&apos;s count of late cancellations in the last 12 months shows on their profile.
+          </li>
+          <li>
+            <strong>No-shows:</strong> if you report that the other side didn&apos;t turn up, they see your report and
+            note, and you see their dispute if they make one. A pro&apos;s count of no-shows in the last 12 months
+            (and how many were disputed) shows on their profile.
           </li>
           <li>
             <strong>Hosts and renters:</strong> each other&apos;s phone number and the room&apos;s full address, only

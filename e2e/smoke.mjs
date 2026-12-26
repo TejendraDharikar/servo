@@ -609,6 +609,11 @@ async function cancellationRules({ providerToken, service }, customerToken) {
 
   await goto(`/bookings/${bookingId}`);
   check("an accepted job inside the window warns that cancelling is late", await waitFor("Cancelling now counts as late"));
+  check(
+    "a no-show can't be reported before the job's time",
+    !(await buttonTexts()).includes("Report a no-show") &&
+      !(await apiAs(providerToken, "GET", `/bookings/${bookingId}`)).allowedActions.includes("no-show"),
+  );
   await clickButton("Cancel booking");
   check("a late cancel says so", await waitFor("Cancel this late?"));
   check(
@@ -636,6 +641,22 @@ async function cancellationRules({ providerToken, service }, customerToken) {
   );
   const seen = await apiAs(providerToken, "GET", `/bookings/${bookingId}`);
   check("the provider sees the customer's late cancellation count", seen.customerLateCancellations === 1, String(seen.customerLateCancellations));
+}
+
+/**
+ * A no-show can't be reported until after a job's time, which a smoke test can't wait for: the
+ * seed has one, a customer's report about Hannah that she disputed. Her profile shows it.
+ */
+async function seededNoShow() {
+  const service = (await getJson(`/services?query=${encodeURIComponent("Interior Accent Wall")}`)).data.items[0];
+  check("the seeded pro with a no-show is found", Boolean(service), service ? service.provider.name : "run the seed first");
+  if (!service) return;
+  await signInAs(null);
+  await goto(`/providers/${service.provider.id}`);
+  check(
+    "a pro's profile shows their no-shows, marked disputed",
+    await waitFor("Didn't turn up for 1 job in the last 12 months (disputed)."),
+  );
 }
 
 /** The customer asks to move the accepted job; the provider accepts, and both see the new time. */
@@ -1369,6 +1390,7 @@ try {
   const fixture = await providerOnboarding();
   const renter = await bookingLifecycle(fixture);
   await cancellationRules(fixture, renter.customerToken);
+  await seededNoShow();
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
   await emailChoices();

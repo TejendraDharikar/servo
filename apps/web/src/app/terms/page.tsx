@@ -74,6 +74,17 @@ const sections: LegalSection[] = [
           when they get a request from them. Servo doesn&apos;t charge cancellation fees, because it doesn&apos;t
           take payments.
         </p>
+        <p>
+          Once an accepted job&apos;s start time has passed, it can&apos;t be cancelled any more. If the other side
+          didn&apos;t turn up, you can report a no-show from 30 minutes after the start time until 7 days after it.
+          That closes the booking and counts on their record for 12 months, shown the same way as late
+          cancellations. Only report a no-show that really happened.
+        </p>
+        <p>
+          If someone reports that you didn&apos;t turn up and that&apos;s not what happened, you can dispute it once,
+          within 7 days, saying what happened. The report stays on the booking with your side next to it, and the
+          count shows it as disputed. Servo doesn&apos;t decide who&apos;s right.
+        </p>
       </>
     ),
   },

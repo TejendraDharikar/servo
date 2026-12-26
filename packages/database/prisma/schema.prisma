@@ -28,6 +28,8 @@ enum BookingStatus {
   IN_PROGRESS
   COMPLETED
   CANCELLED
+  /// One side reported that the other didn't turn up for the accepted job
+  NO_SHOW
 }
 
 model User {
@@ -273,6 +275,17 @@ model Booking {
   /// Cancelled once accepted, inside the window before the job
   cancelledLate     Boolean      @default(false)
 
+  /// A no-show report: who reported it (the other side didn't turn up), when, and their note
+  noShowReportedAt  DateTime?
+  noShowReportedBy  BookingSide?
+  noShowNote        String?
+  /// The other side's dispute of the report, once, with why
+  noShowDisputedAt  DateTime?
+  noShowDisputeNote String?
+  /// When the provider was asked whether a job that was never started happened; set once,
+  /// by the reminder job
+  noShowNudgeSentAt DateTime?
+
   review      Review?
   messages    Message[]
   timeChanges BookingTimeChange[]
@@ -284,6 +297,8 @@ model Booking {
   @@index([providerId, scheduledAt])
   @@index([providerId, cancelledLate, cancelledAt])
   @@index([customerId, cancelledLate, cancelledAt])
+  @@index([providerId, noShowReportedBy, noShowReportedAt])
+  @@index([customerId, noShowReportedBy, noShowReportedAt])
 }
 
 /// Which side of a booking did something.

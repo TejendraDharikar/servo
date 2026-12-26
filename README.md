@@ -52,6 +52,10 @@ host accepts some dates, nobody else can be accepted for the same nights.
   job. Cancelling an accepted job later than that needs a reason and counts as late. A
   provider's late count for the past year shows on their profile, and providers see a
   customer's count on their requests. There are no fees, since Servo takes no payments.
+- **No-shows:** once an accepted job's time has passed without it starting, either side can
+  report that the other didn't turn up. The other side can dispute it once, with their side
+  shown next to the report. Counts for the past year, marked when disputed, show next to late
+  cancellations. A day after a job that never started, the pro is asked whether it happened.
 - **Review:** after a completed job, the customer rates it from 1 to 5 stars and can add a
   comment. Reviews appear on the provider's public profile. The customer can edit or delete
   their review later (edits are marked), and the provider can reply publicly; each side gets

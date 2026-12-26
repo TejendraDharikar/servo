@@ -32,6 +32,16 @@ function toDomain(record: PrismaBooking): Booking {
             late: record.cancelledLate,
           }
         : null,
+    noShow:
+      record.noShowReportedAt && record.noShowReportedBy
+        ? {
+            reportedAt: record.noShowReportedAt,
+            reportedBy: record.noShowReportedBy.toLowerCase() as BookingActor,
+            note: record.noShowNote,
+            disputedAt: record.noShowDisputedAt,
+            disputeNote: record.noShowDisputeNote,
+          }
+        : null,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });
@@ -136,8 +146,10 @@ export class PrismaBookingRepository implements BookingRepository {
 
       // Conditional update: only applies if nobody changed the status in the meantime.
       const cancellation = booking.status === BookingStatus.CANCELLED ? booking.cancellation : null;
+      const noShow = booking.status === BookingStatus.NO_SHOW ? booking.noShow : null;
       const { count } = await tx.booking.updateMany({
-        where: { id: booking.id, status: expectedStatus },
+        // A no-show is judged against the job's time, so that mustn't have moved meanwhile either.
+        where: { id: booking.id, status: expectedStatus, ...(noShow && { scheduledAt: booking.scheduledAt }) },
         data: {
           status: booking.status,
           ...(cancellation && {
@@ -145,6 +157,11 @@ export class PrismaBookingRepository implements BookingRepository {
             cancelledBy: SIDE_TO_DB[cancellation.by],
             cancelReason: cancellation.reason,
             cancelledLate: cancellation.late,
+          }),
+          ...(noShow && {
+            noShowReportedAt: noShow.reportedAt,
+            noShowReportedBy: SIDE_TO_DB[noShow.reportedBy],
+            noShowNote: noShow.note,
           }),
         },
       });
@@ -163,6 +180,16 @@ export class PrismaBookingRepository implements BookingRepository {
       });
       return "saved";
     });
+  }
+
+  async saveNoShowDispute(booking: Booking): Promise<boolean> {
+    const dispute = booking.noShow;
+    if (!dispute?.disputedAt) return false;
+    // Raw SQL so "updatedAt" doesn't move: a dispute isn't a change to the booking itself.
+    const updated = await prisma.$executeRaw`
+      UPDATE "Booking" SET "noShowDisputedAt" = ${dispute.disputedAt}, "noShowDisputeNote" = ${dispute.disputeNote}
+      WHERE "id" = ${booking.id} AND "status" = 'NO_SHOW' AND "noShowDisputedAt" IS NULL`;
+    return updated === 1;
   }
 
   async findOpenTimeChange(bookingId: string): Promise<BookingTimeChange | null> {
