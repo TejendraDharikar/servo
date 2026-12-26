@@ -610,6 +610,22 @@ one person keeps one history across services and rooms. **Both monthly and night
   (next request, skipping a cancelled job, each way it stops, validation, account deletion)
   (integration), and in the smoke test a weekly job's next request, stopping it, and Book again
 
+## Phase 31 — A more polished look ✅
+
+- ✅ 3D motion: cards lean towards the mouse with a soft highlight (`data-tilt`, one listener for
+  the page in `components/ui/tilt-layer.tsx`); the hero's collage is a 3D scene whose cards sit at
+  different depths, and sways by itself on touch screens; sections swing up into place as they
+  scroll in; a glass cube turns in the call to action. Only with a mouse for the tilt, and none of
+  it when the visitor asks for less motion
+- ✅ Type: headings that grow with the screen (`text-display`, `text-title`), balanced headings and
+  paragraphs without a lone last word, a shared section heading with a label (`SectionHeading`),
+  and brand-coloured gradient words
+- ✅ Search engines: structured data (JSON-LD) for the site and its search box, each pro (ratings,
+  reviews, services and prices) and each room (price per month or night), with breadcrumbs; the
+  home page's own title, description and canonical link; a web app manifest
+- ✅ Phones: categories two to a row, smaller hero cards on narrow screens, and nothing can widen
+  the page sideways
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

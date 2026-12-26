@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
@@ -11,6 +12,27 @@ import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { CtaSection } from "@/components/home/cta-section";
 import { loadOrNull } from "@/components/home/section-unavailable";
 import { catalogApi } from "@/lib/catalog-api";
+import { JsonLd, siteJsonLd } from "@/components/seo/json-ld";
+import { SITE_DESCRIPTION } from "@/lib/site";
+
+export const metadata: Metadata = {
+  // The layout's default title, without " | Servo" on the end.
+  title: { absolute: "Servo · Book trusted local pros and rent rooms near you" },
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "local services",
+    "home services",
+    "book a cleaner",
+    "plumber near me",
+    "electrician near me",
+    "handyman",
+    "rooms to rent",
+    "monthly room rental",
+    "short stay rooms",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: { url: "/", title: "Servo · Book trusted local pros and rent rooms near you", description: SITE_DESCRIPTION },
+};
 
 export default async function LandingPage() {
   // Render per request rather than at build time: the API isn't reachable during the
@@ -22,6 +44,7 @@ export default async function LandingPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-bg text-brand-text">
+      <JsonLd data={siteJsonLd()} />
       <Navbar />
 
       <main className="flex-1">

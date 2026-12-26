@@ -1,14 +1,21 @@
 import Link from "next/link";
-import { ArrowRight, Wrench, ShieldCheck } from "lucide-react";
+import { ArrowRight, BedDouble, CalendarCheck, KeyRound, ShieldCheck, Sparkles, Star, Wrench } from "lucide-react";
+
+/** What Servo does, one thing on each face of the cube. */
+const FACES = [Wrench, BedDouble, Star, ShieldCheck, CalendarCheck, KeyRound];
 
 export function CtaSection() {
   return (
     <section className="py-20 bg-white">
       <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
-        <div className="relative overflow-hidden rounded-3xl bg-brand-primary px-8 py-14 sm:px-16 sm:py-20 text-white shadow-xl">
-          {/* Subtle background decoration */}
-          <div className="absolute -right-12 -bottom-12 h-64 w-64 rounded-full bg-white/5 pointer-events-none" />
-          <div className="absolute top-0 right-1/4 h-32 w-32 rounded-full bg-white/5 pointer-events-none" />
+        <div className="relative grid items-center gap-12 overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-primary via-[#5a3a9e] to-[#2e1d5c] px-6 py-14 text-white shadow-2xl shadow-brand-primary/30 sm:px-14 sm:py-20 lg:grid-cols-[1fr_auto] lg:px-20">
+          {/* A perspective grid fading into the distance, and a soft glow. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 [background-image:linear-gradient(rgb(255_255_255/0.08)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.08)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_top,black,transparent)] [transform:perspective(500px)_rotateX(60deg)] origin-bottom"
+          />
+          <div aria-hidden className="pointer-events-none absolute -top-20 -right-10 h-80 w-80 rounded-full bg-fuchsia-400/25 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-amber-300/15 blur-3xl" />
 
           <div className="relative z-10 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold backdrop-blur-sm mb-6 border border-white/15">
@@ -16,11 +23,14 @@ export function CtaSection() {
               <span>Ready for hassle-free home repairs?</span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
-              Find the right person for the job.
+            <h2 className="text-title mb-4 text-white">
+              Find the right person{" "}
+              <span className="bg-gradient-to-r from-amber-200 via-rose-200 to-fuchsia-200 bg-clip-text text-transparent">
+                for the job.
+              </span>
             </h2>
 
-            <p className="text-base sm:text-lg text-white/80 mb-8 leading-relaxed">
+            <p className="text-lede text-white/80 mb-8">
               Compare local pros, see their real reviews and upfront prices, and book in a few minutes. Find. Book. Done.
             </p>
 
@@ -41,6 +51,20 @@ export function CtaSection() {
                 <span>Join as a Service Provider</span>
               </Link>
             </div>
+          </div>
+
+          {/* A slowly turning glass cube, with rings around it. Pauses under the mouse. */}
+          <div aria-hidden className="cube-scene relative z-10 mx-auto hidden h-64 w-64 items-center justify-center sm:flex">
+            <span className="cube-orbit" />
+            <span className="cube-orbit cube-orbit-2" />
+            <div className="cube">
+              {FACES.map((Icon, i) => (
+                <span key={i} className="cube-face">
+                  <Icon className="h-12 w-12" strokeWidth={1.5} />
+                </span>
+              ))}
+            </div>
+            <Sparkles className="float-slow absolute -top-2 right-4 h-6 w-6 text-amber-200" />
           </div>
         </div>
       </div>

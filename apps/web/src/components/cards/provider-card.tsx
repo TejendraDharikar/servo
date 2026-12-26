@@ -13,7 +13,10 @@ interface ProviderCardProps {
 
 export function ProviderCard({ provider }: ProviderCardProps) {
   return (
-    <article className="group relative flex flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-6 shadow-sm lift hover:border-brand-primary/40">
+    <article
+      data-tilt="5"
+      className="group tilt-glare relative flex flex-col justify-between rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm lift hover:border-brand-primary/40"
+    >
       <div>
         <SaveButton kind="providers" id={provider.id} name={provider.name} className="absolute right-4 top-4" />
         {/* Header: Photo + Info */}
