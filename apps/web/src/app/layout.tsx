@@ -1,16 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Fraunces } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import AppProviders from "@/components/app-providers";
 import { ALLOW_INDEXING, NO_INDEX, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Self-hosted at build time by next/font: no request to Google from the browser, no layout shift.
-const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const display = Fraunces({
+/** Body text: clean and easy to read at every size. */
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+/** Headings: a bold, characterful grotesque. */
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
-  axes: ["SOFT", "opsz"],
+  axes: ["opsz", "wdth"],
+});
+/** The highlighted words in headings: an elegant italic serif. */
+const accent = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-accent",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -37,7 +47,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full antialiased ${body.variable} ${display.variable}`}>
+    <html lang="en" className={`h-full antialiased ${body.variable} ${display.variable} ${accent.variable}`}>
       <body className="min-h-full flex flex-col">
         <AppProviders>{children}</AppProviders>
       </body>

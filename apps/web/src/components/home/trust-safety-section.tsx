@@ -32,7 +32,8 @@ export function TrustSafetySection() {
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-lavender opacity-70 blur-3xl" />
           <SectionHeading
             eyebrow="Trust & safety"
-            title={<>What keeps it <span className="text-gradient">honest</span></>}
+            title="What keeps it"
+            accent="honest"
             description="Letting someone into your home, or moving into theirs, takes trust. Here is what Servo actually does about it."
           />
 
@@ -43,9 +44,9 @@ export function TrustSafetySection() {
                 <div
                   key={pillar.title}
                   data-tilt="7"
-                  className="lift tilt-glare space-y-3 rounded-2xl border border-white bg-white/75 p-6 shadow-xs backdrop-blur"
+                  className="group lift tilt-glare space-y-3 rounded-2xl border border-white bg-white/75 p-6 shadow-xs backdrop-blur"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-primary to-[#8b5cf6] text-white shadow-md shadow-brand-primary/25">
+                  <div className="icon-flip flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-primary to-[#8b5cf6] text-white shadow-md shadow-brand-primary/25">
                     <Icon className="h-6 w-6" />
                   </div>
                   <h3 className="font-heading text-xl font-semibold text-brand-text">{pillar.title}</h3>

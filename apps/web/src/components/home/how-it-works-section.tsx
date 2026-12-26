@@ -29,7 +29,8 @@ export function HowItWorksSection() {
         <SectionHeading
           align="center"
           eyebrow="Simple & transparent"
-          title={<>How <span className="text-gradient">Servo works</span></>}
+          title="How"
+          accent="Servo works"
           description="From search to a finished job in three steps. Find. Book. Done."
         />
 

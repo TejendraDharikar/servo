@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useShaderCanvas } from "./use-shader-canvas";
 
 /**
  * Flowing 3D "silk": a shaded noise surface drawn with WebGL, in the brand's colours. No
@@ -27,11 +28,6 @@ const PALETTES = {
   /** Deep purple with bright folds, for behind white text. */
   dark: { base: "#1E1240", a: "#5B3BA8", b: "#A855F7", c: "#E07A5F", light: "#F5D0FE", shine: 1 },
 } satisfies Record<string, Palette>;
-
-const VERTEX = `
-attribute vec2 aPos;
-void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
-`;
 
 const FRAGMENT = `
 precision mediump float;
@@ -89,14 +85,6 @@ function rgb(hex: string): [number, number, number] {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-function compile(gl: WebGLRenderingContext, type: number, source: string) {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
-}
-
 interface AuroraProps {
   variant?: keyof typeof PALETTES;
   className?: string;
@@ -106,117 +94,25 @@ interface AuroraProps {
 
 export function Aurora({ variant = "light", className = "", quality = 0.5 }: AuroraProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
-    if (!gl) return;
-
-    const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
-    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-    const program = gl.createProgram();
-    if (!vs || !fs || !program) return;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-
-    // One triangle that covers the screen.
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const aPos = gl.getAttribLocation(program, "aPos");
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-    const uniform = (name: string) => gl.getUniformLocation(program, name);
-    const uRes = uniform("uRes");
-    const uTime = uniform("uTime");
-    const uMouse = uniform("uMouse");
-    const palette: Palette = PALETTES[variant];
-    gl.uniform3fv(uniform("uBase"), rgb(palette.base));
-    gl.uniform3fv(uniform("uA"), rgb(palette.a));
-    gl.uniform3fv(uniform("uB"), rgb(palette.b));
-    gl.uniform3fv(uniform("uC"), rgb(palette.c));
-    gl.uniform3fv(uniform("uLight"), rgb(palette.light));
-    gl.uniform1f(uniform("uShine"), palette.shine);
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    let visible = true;
-    let frame = 0;
-    // A random start, so each page's silk is folded differently.
-    const start = performance.now() - Math.random() * 60_000;
-
-    const resize = () => {
-      const scale = Math.min(window.devicePixelRatio || 1, 2) * quality;
-      const width = Math.max(1, Math.round(canvas.clientWidth * scale));
-      const height = Math.max(1, Math.round(canvas.clientHeight * scale));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-        gl.viewport(0, 0, width, height);
-      }
-    };
-
-    const draw = (now: number) => {
-      resize();
-      mouse.x += (mouse.tx - mouse.x) * 0.04;
-      mouse.y += (mouse.ty - mouse.y) * 0.04;
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uTime, (now - start) / 1000);
-      gl.uniform2f(uMouse, mouse.x, mouse.y);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-
-    const loop = (now: number) => {
-      frame = 0;
-      draw(now);
-      if (visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(loop);
-    };
-    const play = () => {
-      if (!frame) frame = requestAnimationFrame(loop);
-    };
-
-    draw(performance.now());
-    // Fade in over the CSS fallback once there's a picture.
-    canvas.style.opacity = "1";
-    play();
-
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) play();
-    });
-    observer.observe(canvas);
-    const onVisibility = () => !document.hidden && play();
-    const onMove = (event: PointerEvent) => {
-      const box = canvas.getBoundingClientRect();
-      mouse.tx = ((event.clientX - box.left) / box.width - 0.5) * 2;
-      mouse.ty = -((event.clientY - box.top) / box.height - 0.5) * 2;
-    };
-    const onResize = () => reduced.matches && draw(performance.now());
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("resize", onResize);
-    reduced.addEventListener("change", play);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("resize", onResize);
-      reduced.removeEventListener("change", play);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-    };
-  }, [variant, quality]);
+  const palette: Palette = PALETTES[variant];
+  useShaderCanvas(canvasRef, {
+    fragment: FRAGMENT,
+    quality,
+    setup: (gl, uniform) => {
+      gl.uniform3fv(uniform("uBase"), rgb(palette.base));
+      gl.uniform3fv(uniform("uA"), rgb(palette.a));
+      gl.uniform3fv(uniform("uB"), rgb(palette.b));
+      gl.uniform3fv(uniform("uC"), rgb(palette.c));
+      gl.uniform3fv(uniform("uLight"), rgb(palette.light));
+      gl.uniform1f(uniform("uShine"), palette.shine);
+    },
+  });
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden
+      // Shown once the shader has drawn (use-shader-canvas.ts).
       style={{ opacity: 0 }}
       className={`pointer-events-none block h-full w-full transition-opacity duration-1000 ${className}`}
     />

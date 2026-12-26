@@ -115,7 +115,8 @@ export function ProvidersDiscoveryView() {
     <div className="container mx-auto px-4 sm:px-8 max-w-7xl py-10 md:py-14">
       <PageHero
         eyebrow="Verified specialist directory"
-        title={<>Find trusted <span className="text-gradient">pros near you.</span></>}
+        title="Find trusted"
+        accent="pros near you."
         description="Electricians, plumbers, cleaners and other local pros. Compare their reviews, jobs done and starting prices."
         icons={[ShieldCheck, Star, BadgeCheck]}
       />

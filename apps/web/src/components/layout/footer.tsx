@@ -4,7 +4,7 @@ import { ShieldCheck, CheckCircle2 } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-zinc-200/80 bg-white pt-10 pb-8 sm:pt-16 sm:pb-12">
+    <footer className="w-full overflow-hidden border-t border-zinc-200/80 bg-white pt-10 sm:pt-16">
       <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
         {/* Brand & Value Row */}
         {/* Phones: links in two columns, so the footer stays short. Tablets: three, under the brand. */}
@@ -117,6 +117,15 @@ export default function Footer() {
             </Link>
           </div>
         </div>
+
+        {/* The name, huge and fading out, leaning towards the mouse. */}
+        <p
+          aria-hidden
+          data-tilt="5"
+          className="footer-wordmark mt-6 -mb-[0.2em] text-center font-heading leading-none font-extrabold tracking-[-0.06em] select-none sm:mt-12"
+        >
+          Servo
+        </p>
       </div>
     </footer>
   );
