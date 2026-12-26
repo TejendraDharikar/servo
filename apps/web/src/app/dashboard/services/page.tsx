@@ -151,7 +151,7 @@ function ServiceTile({
         {service.hours && (
           <p className="flex items-start gap-1.5 text-xs text-brand-muted">
             <CalendarClock className="mt-px h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden />
-            <span>Only {formatWeeklyHours(service.hours).join("; ")}</span>
+            <span>Bookable only {formatWeeklyHours(service.hours).join("; ")}</span>
           </p>
         )}
       </div>
