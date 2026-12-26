@@ -74,6 +74,7 @@ model User {
   sentMessages       Message[]
   savedProviders     SavedProvider[]
   savedRooms         SavedRoom[]
+  notifications      Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -289,6 +290,7 @@ model Booking {
   review      Review?
   messages    Message[]
   timeChanges BookingTimeChange[]
+  notifications Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -481,6 +483,7 @@ model RentalRequest {
 
   reviews  StayReview[]
   messages Message[]
+  notifications Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -671,4 +674,39 @@ model SavedRoom {
 
   @@id([userId, listingId])
   @@index([listingId])
+}
+
+/// What a notification is about, for its icon.
+enum NotificationKind {
+  BOOKING
+  REVIEW
+  STAY
+  REMINDER
+  ACCOUNT
+}
+
+/// Something that happened that someone should know about, shown in the bell (Phase 29): the
+/// same events as most emails, whatever their email settings. Kept 90 days.
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      NotificationKind
+  title     String
+  body      String?
+  /// Where it leads in the web app, e.g. "/bookings/<id>"
+  link      String
+  /// The booking or stay it's about, so deleting an account can take its name out of others' bells
+  bookingId String?
+  booking   Booking?         @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  rentalId  String?
+  rental    RentalRequest?   @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([createdAt])
+  @@index([bookingId])
+  @@index([rentalId])
 }

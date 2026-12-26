@@ -67,6 +67,9 @@ host accepts some dates, nobody else can be accepted for the same nights.
   an email about the other's review or reply.
 - **Reminders:** the day before a job or move-in, both sides get an email; a few days after a
   job or stay, whoever hasn't reviewed it gets one reminder.
+- **Notifications:** a bell in the header counts unread updates on your bookings and stays
+  (requests, answers, time changes, cancellations, no-shows, reviews, reminders) and lists
+  the newest; each one leads to its booking or stay. They're kept 90 days.
 - **Messages:** the customer and pro (or renter and host) can message each other on a booking
   or stay, from the request until 14 days after it's done. New messages are emailed, counted
   in the nav and marked "Seen" once read.

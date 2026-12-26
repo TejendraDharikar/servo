@@ -159,3 +159,9 @@ export type SavedProvider = Prisma.SavedProviderModel
  * A room someone saved (the heart on a room).
  */
 export type SavedRoom = Prisma.SavedRoomModel
+/**
+ * Model Notification
+ * Something that happened that someone should know about, shown in the bell (Phase 29): the
+ * same events as most emails, whatever their email settings. Kept 90 days.
+ */
+export type Notification = Prisma.NotificationModel

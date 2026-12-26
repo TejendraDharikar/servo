@@ -136,3 +136,14 @@ export const AdminActionType = {
 } as const
 
 export type AdminActionType = (typeof AdminActionType)[keyof typeof AdminActionType]
+
+
+export const NotificationKind = {
+  BOOKING: 'BOOKING',
+  REVIEW: 'REVIEW',
+  STAY: 'STAY',
+  REMINDER: 'REMINDER',
+  ACCOUNT: 'ACCOUNT'
+} as const
+
+export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
