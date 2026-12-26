@@ -62,6 +62,11 @@ export class PrismaAccountRepository implements AccountRepository, SessionStore 
         data: { status: RentalStatus.CANCELLED },
       });
       await tx.service.updateMany({ where: { provider: { userId } }, data: { isActive: false } });
+      // Their repeating jobs stop, as a customer and as a pro.
+      await tx.bookingSeries.updateMany({
+        where: { endedAt: null, OR: [{ customerId: userId }, { provider: { userId } }] },
+        data: { endedAt: new Date(), endReason: "ACCOUNT_DELETED" },
+      });
       await tx.provider.updateMany({
         where: { userId },
         data: { profession: null, bio: null, location: null, avatarUrl: null, isVerified: false, verifiedAt: null },

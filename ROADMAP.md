@@ -588,6 +588,28 @@ one person keeps one history across services and rooms. **Both monthly and night
   paging, pruning and account deletion (integration), and in the smoke test the pro's bell
   counting a new request, opening it to the booking, and the customer's notifications page
 
+## Phase 30 — Book again and repeating jobs ✅
+
+- ✅ "Book again" on finished jobs (done, cancelled, declined or a no-show), in "My bookings" and
+  on the booking page: the booking form for the same service with the address, details and
+  repeat filled in (`/services/:id/book?again=<booking>`); the customer picks a new time. If the
+  service is gone, it offers the pro's other services
+- ✅ "Repeat: every week, every 2 weeks or every 4 weeks" when booking (`repeatEveryWeeks`). Each
+  time one of its jobs is completed or cancelled, the next request is made on the first job's
+  weekday and clock time (in the app's time zone, so it stays put when the clocks change), at
+  least half an interval after the last one and with the usual notice. The pro accepts or
+  declines each request as usual
+- ✅ It stops when either side stops it (`POST /api/bookings/:id/stop-repeating`; the other side
+  is told), the pro declines a request, a job is reported as a no-show, the next time isn't free
+  (the customer is asked to book again), the service is hidden, or either account is deleted.
+  Jobs already booked stay
+- ✅ Emails and the bell: the customer is told when the next request is made and when it stops by
+  itself; the pro gets the request as usual. Booking pages and lists say how a job repeats
+- ✅ Migration `20261228090000_repeat_bookings`: the `BookingSeries` table and `Booking.seriesId`
+- ✅ Tests: the next-time rules, including clock changes and moved jobs (unit), the repeat's life
+  (next request, skipping a cancelled job, each way it stops, validation, account deletion)
+  (integration), and in the smoke test a weekly job's next request, stopping it, and Book again
+
 ## Phase 31 — A more polished look ✅
 
 - ✅ 3D motion: cards lean towards the mouse with a soft highlight (`data-tilt`, one listener for

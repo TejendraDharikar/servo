@@ -62,6 +62,7 @@ export type BookingMinAggregateOutputType = {
   noShowDisputedAt: Date | null
   noShowDisputeNote: string | null
   noShowNudgeSentAt: Date | null
+  seriesId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -90,6 +91,7 @@ export type BookingMaxAggregateOutputType = {
   noShowDisputedAt: Date | null
   noShowDisputeNote: string | null
   noShowNudgeSentAt: Date | null
+  seriesId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -118,6 +120,7 @@ export type BookingCountAggregateOutputType = {
   noShowDisputedAt: number
   noShowDisputeNote: number
   noShowNudgeSentAt: number
+  seriesId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -160,6 +163,7 @@ export type BookingMinAggregateInputType = {
   noShowDisputedAt?: true
   noShowDisputeNote?: true
   noShowNudgeSentAt?: true
+  seriesId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -188,6 +192,7 @@ export type BookingMaxAggregateInputType = {
   noShowDisputedAt?: true
   noShowDisputeNote?: true
   noShowNudgeSentAt?: true
+  seriesId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -216,6 +221,7 @@ export type BookingCountAggregateInputType = {
   noShowDisputedAt?: true
   noShowDisputeNote?: true
   noShowNudgeSentAt?: true
+  seriesId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -331,6 +337,7 @@ export type BookingGroupByOutputType = {
   noShowDisputedAt: Date | null
   noShowDisputeNote: string | null
   noShowNudgeSentAt: Date | null
+  seriesId: string | null
   createdAt: Date
   updatedAt: Date
   _count: BookingCountAggregateOutputType | null
@@ -382,11 +389,13 @@ export type BookingWhereInput = {
   noShowDisputedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   noShowDisputeNote?: Prisma.StringNullableFilter<"Booking"> | string | null
   noShowNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  seriesId?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
   service?: Prisma.XOR<Prisma.ServiceScalarRelationFilter, Prisma.ServiceWhereInput>
+  series?: Prisma.XOR<Prisma.BookingSeriesNullableScalarRelationFilter, Prisma.BookingSeriesWhereInput> | null
   review?: Prisma.XOR<Prisma.ReviewNullableScalarRelationFilter, Prisma.ReviewWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
   timeChanges?: Prisma.BookingTimeChangeListRelationFilter
@@ -417,11 +426,13 @@ export type BookingOrderByWithRelationInput = {
   noShowDisputedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   noShowDisputeNote?: Prisma.SortOrderInput | Prisma.SortOrder
   noShowNudgeSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  seriesId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.UserOrderByWithRelationInput
   provider?: Prisma.ProviderOrderByWithRelationInput
   service?: Prisma.ServiceOrderByWithRelationInput
+  series?: Prisma.BookingSeriesOrderByWithRelationInput
   review?: Prisma.ReviewOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
   timeChanges?: Prisma.BookingTimeChangeOrderByRelationAggregateInput
@@ -455,11 +466,13 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   noShowDisputedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   noShowDisputeNote?: Prisma.StringNullableFilter<"Booking"> | string | null
   noShowNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  seriesId?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
   service?: Prisma.XOR<Prisma.ServiceScalarRelationFilter, Prisma.ServiceWhereInput>
+  series?: Prisma.XOR<Prisma.BookingSeriesNullableScalarRelationFilter, Prisma.BookingSeriesWhereInput> | null
   review?: Prisma.XOR<Prisma.ReviewNullableScalarRelationFilter, Prisma.ReviewWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
   timeChanges?: Prisma.BookingTimeChangeListRelationFilter
@@ -490,6 +503,7 @@ export type BookingOrderByWithAggregationInput = {
   noShowDisputedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   noShowDisputeNote?: Prisma.SortOrderInput | Prisma.SortOrder
   noShowNudgeSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  seriesId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BookingCountOrderByAggregateInput
@@ -526,6 +540,7 @@ export type BookingScalarWhereWithAggregatesInput = {
   noShowDisputedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
   noShowDisputeNote?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   noShowNudgeSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
+  seriesId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
 }
@@ -556,6 +571,7 @@ export type BookingCreateInput = {
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
   service: Prisma.ServiceCreateNestedOneWithoutBookingsInput
+  series?: Prisma.BookingSeriesCreateNestedOneWithoutBookingsInput
   review?: Prisma.ReviewCreateNestedOneWithoutBookingInput
   messages?: Prisma.MessageCreateNestedManyWithoutBookingInput
   timeChanges?: Prisma.BookingTimeChangeCreateNestedManyWithoutBookingInput
@@ -586,6 +602,7 @@ export type BookingUncheckedCreateInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -620,6 +637,7 @@ export type BookingUpdateInput = {
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
   service?: Prisma.ServiceUpdateOneRequiredWithoutBookingsNestedInput
+  series?: Prisma.BookingSeriesUpdateOneWithoutBookingsNestedInput
   review?: Prisma.ReviewUpdateOneWithoutBookingNestedInput
   messages?: Prisma.MessageUpdateManyWithoutBookingNestedInput
   timeChanges?: Prisma.BookingTimeChangeUpdateManyWithoutBookingNestedInput
@@ -650,6 +668,7 @@ export type BookingUncheckedUpdateInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -682,6 +701,7 @@ export type BookingCreateManyInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -735,6 +755,7 @@ export type BookingUncheckedUpdateManyInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -773,6 +794,7 @@ export type BookingCountOrderByAggregateInput = {
   noShowDisputedAt?: Prisma.SortOrder
   noShowDisputeNote?: Prisma.SortOrder
   noShowNudgeSentAt?: Prisma.SortOrder
+  seriesId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -807,6 +829,7 @@ export type BookingMaxOrderByAggregateInput = {
   noShowDisputedAt?: Prisma.SortOrder
   noShowDisputeNote?: Prisma.SortOrder
   noShowNudgeSentAt?: Prisma.SortOrder
+  seriesId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -835,6 +858,7 @@ export type BookingMinOrderByAggregateInput = {
   noShowDisputedAt?: Prisma.SortOrder
   noShowDisputeNote?: Prisma.SortOrder
   noShowNudgeSentAt?: Prisma.SortOrder
+  seriesId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1057,6 +1081,48 @@ export type BookingUpdateOneWithoutNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutNotificationsInput, Prisma.BookingUpdateWithoutNotificationsInput>, Prisma.BookingUncheckedUpdateWithoutNotificationsInput>
 }
 
+export type BookingCreateNestedManyWithoutSeriesInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutSeriesInput, Prisma.BookingUncheckedCreateWithoutSeriesInput> | Prisma.BookingCreateWithoutSeriesInput[] | Prisma.BookingUncheckedCreateWithoutSeriesInput[]
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutSeriesInput | Prisma.BookingCreateOrConnectWithoutSeriesInput[]
+  createMany?: Prisma.BookingCreateManySeriesInputEnvelope
+  connect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+}
+
+export type BookingUncheckedCreateNestedManyWithoutSeriesInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutSeriesInput, Prisma.BookingUncheckedCreateWithoutSeriesInput> | Prisma.BookingCreateWithoutSeriesInput[] | Prisma.BookingUncheckedCreateWithoutSeriesInput[]
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutSeriesInput | Prisma.BookingCreateOrConnectWithoutSeriesInput[]
+  createMany?: Prisma.BookingCreateManySeriesInputEnvelope
+  connect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+}
+
+export type BookingUpdateManyWithoutSeriesNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutSeriesInput, Prisma.BookingUncheckedCreateWithoutSeriesInput> | Prisma.BookingCreateWithoutSeriesInput[] | Prisma.BookingUncheckedCreateWithoutSeriesInput[]
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutSeriesInput | Prisma.BookingCreateOrConnectWithoutSeriesInput[]
+  upsert?: Prisma.BookingUpsertWithWhereUniqueWithoutSeriesInput | Prisma.BookingUpsertWithWhereUniqueWithoutSeriesInput[]
+  createMany?: Prisma.BookingCreateManySeriesInputEnvelope
+  set?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  disconnect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  delete?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  connect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  update?: Prisma.BookingUpdateWithWhereUniqueWithoutSeriesInput | Prisma.BookingUpdateWithWhereUniqueWithoutSeriesInput[]
+  updateMany?: Prisma.BookingUpdateManyWithWhereWithoutSeriesInput | Prisma.BookingUpdateManyWithWhereWithoutSeriesInput[]
+  deleteMany?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
+}
+
+export type BookingUncheckedUpdateManyWithoutSeriesNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutSeriesInput, Prisma.BookingUncheckedCreateWithoutSeriesInput> | Prisma.BookingCreateWithoutSeriesInput[] | Prisma.BookingUncheckedCreateWithoutSeriesInput[]
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutSeriesInput | Prisma.BookingCreateOrConnectWithoutSeriesInput[]
+  upsert?: Prisma.BookingUpsertWithWhereUniqueWithoutSeriesInput | Prisma.BookingUpsertWithWhereUniqueWithoutSeriesInput[]
+  createMany?: Prisma.BookingCreateManySeriesInputEnvelope
+  set?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  disconnect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  delete?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  connect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  update?: Prisma.BookingUpdateWithWhereUniqueWithoutSeriesInput | Prisma.BookingUpdateWithWhereUniqueWithoutSeriesInput[]
+  updateMany?: Prisma.BookingUpdateManyWithWhereWithoutSeriesInput | Prisma.BookingUpdateManyWithWhereWithoutSeriesInput[]
+  deleteMany?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
+}
+
 export type BookingCreateWithoutCustomerInput = {
   id?: string
   scheduledAt: Date | string
@@ -1082,6 +1148,7 @@ export type BookingCreateWithoutCustomerInput = {
   updatedAt?: Date | string
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
   service: Prisma.ServiceCreateNestedOneWithoutBookingsInput
+  series?: Prisma.BookingSeriesCreateNestedOneWithoutBookingsInput
   review?: Prisma.ReviewCreateNestedOneWithoutBookingInput
   messages?: Prisma.MessageCreateNestedManyWithoutBookingInput
   timeChanges?: Prisma.BookingTimeChangeCreateNestedManyWithoutBookingInput
@@ -1111,6 +1178,7 @@ export type BookingUncheckedCreateWithoutCustomerInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1172,6 +1240,7 @@ export type BookingScalarWhereInput = {
   noShowDisputedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   noShowDisputeNote?: Prisma.StringNullableFilter<"Booking"> | string | null
   noShowNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  seriesId?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
 }
@@ -1201,6 +1270,7 @@ export type BookingCreateWithoutProviderInput = {
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
   service: Prisma.ServiceCreateNestedOneWithoutBookingsInput
+  series?: Prisma.BookingSeriesCreateNestedOneWithoutBookingsInput
   review?: Prisma.ReviewCreateNestedOneWithoutBookingInput
   messages?: Prisma.MessageCreateNestedManyWithoutBookingInput
   timeChanges?: Prisma.BookingTimeChangeCreateNestedManyWithoutBookingInput
@@ -1230,6 +1300,7 @@ export type BookingUncheckedCreateWithoutProviderInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1289,6 +1360,7 @@ export type BookingCreateWithoutServiceInput = {
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
+  series?: Prisma.BookingSeriesCreateNestedOneWithoutBookingsInput
   review?: Prisma.ReviewCreateNestedOneWithoutBookingInput
   messages?: Prisma.MessageCreateNestedManyWithoutBookingInput
   timeChanges?: Prisma.BookingTimeChangeCreateNestedManyWithoutBookingInput
@@ -1318,6 +1390,7 @@ export type BookingUncheckedCreateWithoutServiceInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1378,6 +1451,7 @@ export type BookingCreateWithoutTimeChangesInput = {
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
   service: Prisma.ServiceCreateNestedOneWithoutBookingsInput
+  series?: Prisma.BookingSeriesCreateNestedOneWithoutBookingsInput
   review?: Prisma.ReviewCreateNestedOneWithoutBookingInput
   messages?: Prisma.MessageCreateNestedManyWithoutBookingInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutBookingInput
@@ -1407,6 +1481,7 @@ export type BookingUncheckedCreateWithoutTimeChangesInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1456,6 +1531,7 @@ export type BookingUpdateWithoutTimeChangesInput = {
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
   service?: Prisma.ServiceUpdateOneRequiredWithoutBookingsNestedInput
+  series?: Prisma.BookingSeriesUpdateOneWithoutBookingsNestedInput
   review?: Prisma.ReviewUpdateOneWithoutBookingNestedInput
   messages?: Prisma.MessageUpdateManyWithoutBookingNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutBookingNestedInput
@@ -1485,6 +1561,7 @@ export type BookingUncheckedUpdateWithoutTimeChangesInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1518,6 +1595,7 @@ export type BookingCreateWithoutReviewInput = {
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
   service: Prisma.ServiceCreateNestedOneWithoutBookingsInput
+  series?: Prisma.BookingSeriesCreateNestedOneWithoutBookingsInput
   messages?: Prisma.MessageCreateNestedManyWithoutBookingInput
   timeChanges?: Prisma.BookingTimeChangeCreateNestedManyWithoutBookingInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutBookingInput
@@ -1547,6 +1625,7 @@ export type BookingUncheckedCreateWithoutReviewInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutBookingInput
@@ -1596,6 +1675,7 @@ export type BookingUpdateWithoutReviewInput = {
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
   service?: Prisma.ServiceUpdateOneRequiredWithoutBookingsNestedInput
+  series?: Prisma.BookingSeriesUpdateOneWithoutBookingsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutBookingNestedInput
   timeChanges?: Prisma.BookingTimeChangeUpdateManyWithoutBookingNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutBookingNestedInput
@@ -1625,6 +1705,7 @@ export type BookingUncheckedUpdateWithoutReviewInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutBookingNestedInput
@@ -1658,6 +1739,7 @@ export type BookingCreateWithoutMessagesInput = {
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
   service: Prisma.ServiceCreateNestedOneWithoutBookingsInput
+  series?: Prisma.BookingSeriesCreateNestedOneWithoutBookingsInput
   review?: Prisma.ReviewCreateNestedOneWithoutBookingInput
   timeChanges?: Prisma.BookingTimeChangeCreateNestedManyWithoutBookingInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutBookingInput
@@ -1687,6 +1769,7 @@ export type BookingUncheckedCreateWithoutMessagesInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1736,6 +1819,7 @@ export type BookingUpdateWithoutMessagesInput = {
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
   service?: Prisma.ServiceUpdateOneRequiredWithoutBookingsNestedInput
+  series?: Prisma.BookingSeriesUpdateOneWithoutBookingsNestedInput
   review?: Prisma.ReviewUpdateOneWithoutBookingNestedInput
   timeChanges?: Prisma.BookingTimeChangeUpdateManyWithoutBookingNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutBookingNestedInput
@@ -1765,6 +1849,7 @@ export type BookingUncheckedUpdateWithoutMessagesInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1798,6 +1883,7 @@ export type BookingCreateWithoutNotificationsInput = {
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
   service: Prisma.ServiceCreateNestedOneWithoutBookingsInput
+  series?: Prisma.BookingSeriesCreateNestedOneWithoutBookingsInput
   review?: Prisma.ReviewCreateNestedOneWithoutBookingInput
   messages?: Prisma.MessageCreateNestedManyWithoutBookingInput
   timeChanges?: Prisma.BookingTimeChangeCreateNestedManyWithoutBookingInput
@@ -1827,6 +1913,7 @@ export type BookingUncheckedCreateWithoutNotificationsInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1876,6 +1963,7 @@ export type BookingUpdateWithoutNotificationsInput = {
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
   service?: Prisma.ServiceUpdateOneRequiredWithoutBookingsNestedInput
+  series?: Prisma.BookingSeriesUpdateOneWithoutBookingsNestedInput
   review?: Prisma.ReviewUpdateOneWithoutBookingNestedInput
   messages?: Prisma.MessageUpdateManyWithoutBookingNestedInput
   timeChanges?: Prisma.BookingTimeChangeUpdateManyWithoutBookingNestedInput
@@ -1905,11 +1993,102 @@ export type BookingUncheckedUpdateWithoutNotificationsInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutBookingNestedInput
   timeChanges?: Prisma.BookingTimeChangeUncheckedUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingCreateWithoutSeriesInput = {
+  id?: string
+  scheduledAt: Date | string
+  address: string
+  details?: string | null
+  status?: $Enums.BookingStatus
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: number
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.UserCreateNestedOneWithoutBookingsInput
+  provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
+  service: Prisma.ServiceCreateNestedOneWithoutBookingsInput
+  review?: Prisma.ReviewCreateNestedOneWithoutBookingInput
+  messages?: Prisma.MessageCreateNestedManyWithoutBookingInput
+  timeChanges?: Prisma.BookingTimeChangeCreateNestedManyWithoutBookingInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutBookingInput
+}
+
+export type BookingUncheckedCreateWithoutSeriesInput = {
+  id?: string
+  customerId: string
+  providerId: string
+  serviceId: string
+  scheduledAt: Date | string
+  address: string
+  details?: string | null
+  status?: $Enums.BookingStatus
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: number
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutBookingInput
+  timeChanges?: Prisma.BookingTimeChangeUncheckedCreateNestedManyWithoutBookingInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutBookingInput
+}
+
+export type BookingCreateOrConnectWithoutSeriesInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutSeriesInput, Prisma.BookingUncheckedCreateWithoutSeriesInput>
+}
+
+export type BookingCreateManySeriesInputEnvelope = {
+  data: Prisma.BookingCreateManySeriesInput | Prisma.BookingCreateManySeriesInput[]
+  skipDuplicates?: boolean
+}
+
+export type BookingUpsertWithWhereUniqueWithoutSeriesInput = {
+  where: Prisma.BookingWhereUniqueInput
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutSeriesInput, Prisma.BookingUncheckedUpdateWithoutSeriesInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutSeriesInput, Prisma.BookingUncheckedCreateWithoutSeriesInput>
+}
+
+export type BookingUpdateWithWhereUniqueWithoutSeriesInput = {
+  where: Prisma.BookingWhereUniqueInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutSeriesInput, Prisma.BookingUncheckedUpdateWithoutSeriesInput>
+}
+
+export type BookingUpdateManyWithWhereWithoutSeriesInput = {
+  where: Prisma.BookingScalarWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateManyMutationInput, Prisma.BookingUncheckedUpdateManyWithoutSeriesInput>
 }
 
 export type BookingCreateManyCustomerInput = {
@@ -1935,6 +2114,7 @@ export type BookingCreateManyCustomerInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1964,6 +2144,7 @@ export type BookingUpdateWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
   service?: Prisma.ServiceUpdateOneRequiredWithoutBookingsNestedInput
+  series?: Prisma.BookingSeriesUpdateOneWithoutBookingsNestedInput
   review?: Prisma.ReviewUpdateOneWithoutBookingNestedInput
   messages?: Prisma.MessageUpdateManyWithoutBookingNestedInput
   timeChanges?: Prisma.BookingTimeChangeUpdateManyWithoutBookingNestedInput
@@ -1993,6 +2174,7 @@ export type BookingUncheckedUpdateWithoutCustomerInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -2024,6 +2206,7 @@ export type BookingUncheckedUpdateManyWithoutCustomerInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2051,6 +2234,7 @@ export type BookingCreateManyProviderInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2080,6 +2264,7 @@ export type BookingUpdateWithoutProviderInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   service?: Prisma.ServiceUpdateOneRequiredWithoutBookingsNestedInput
+  series?: Prisma.BookingSeriesUpdateOneWithoutBookingsNestedInput
   review?: Prisma.ReviewUpdateOneWithoutBookingNestedInput
   messages?: Prisma.MessageUpdateManyWithoutBookingNestedInput
   timeChanges?: Prisma.BookingTimeChangeUpdateManyWithoutBookingNestedInput
@@ -2109,6 +2294,7 @@ export type BookingUncheckedUpdateWithoutProviderInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -2140,6 +2326,7 @@ export type BookingUncheckedUpdateManyWithoutProviderInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2167,6 +2354,7 @@ export type BookingCreateManyServiceInput = {
   noShowDisputedAt?: Date | string | null
   noShowDisputeNote?: string | null
   noShowNudgeSentAt?: Date | string | null
+  seriesId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2196,6 +2384,7 @@ export type BookingUpdateWithoutServiceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
+  series?: Prisma.BookingSeriesUpdateOneWithoutBookingsNestedInput
   review?: Prisma.ReviewUpdateOneWithoutBookingNestedInput
   messages?: Prisma.MessageUpdateManyWithoutBookingNestedInput
   timeChanges?: Prisma.BookingTimeChangeUpdateManyWithoutBookingNestedInput
@@ -2225,6 +2414,7 @@ export type BookingUncheckedUpdateWithoutServiceInput = {
   noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -2237,6 +2427,127 @@ export type BookingUncheckedUpdateManyWithoutServiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BookingCreateManySeriesInput = {
+  id?: string
+  customerId: string
+  providerId: string
+  serviceId: string
+  scheduledAt: Date | string
+  address: string
+  details?: string | null
+  status?: $Enums.BookingStatus
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: number
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
+  cancelWindowHours?: number | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: $Enums.BookingSide | null
+  cancelReason?: string | null
+  cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type BookingUpdateWithoutSeriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
+  service?: Prisma.ServiceUpdateOneRequiredWithoutBookingsNestedInput
+  review?: Prisma.ReviewUpdateOneWithoutBookingNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutBookingNestedInput
+  timeChanges?: Prisma.BookingTimeChangeUpdateManyWithoutBookingNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutSeriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelWindowHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutBookingNestedInput
+  timeChanges?: Prisma.BookingTimeChangeUncheckedUpdateManyWithoutBookingNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateManyWithoutSeriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2333,11 +2644,13 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   noShowDisputedAt?: boolean
   noShowDisputeNote?: boolean
   noShowNudgeSentAt?: boolean
+  seriesId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  series?: boolean | Prisma.Booking$seriesArgs<ExtArgs>
   review?: boolean | Prisma.Booking$reviewArgs<ExtArgs>
   messages?: boolean | Prisma.Booking$messagesArgs<ExtArgs>
   timeChanges?: boolean | Prisma.Booking$timeChangesArgs<ExtArgs>
@@ -2369,11 +2682,13 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   noShowDisputedAt?: boolean
   noShowDisputeNote?: boolean
   noShowNudgeSentAt?: boolean
+  seriesId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  series?: boolean | Prisma.Booking$seriesArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
 export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2400,11 +2715,13 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   noShowDisputedAt?: boolean
   noShowDisputeNote?: boolean
   noShowNudgeSentAt?: boolean
+  seriesId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  series?: boolean | Prisma.Booking$seriesArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
 export type BookingSelectScalar = {
@@ -2431,15 +2748,17 @@ export type BookingSelectScalar = {
   noShowDisputedAt?: boolean
   noShowDisputeNote?: boolean
   noShowNudgeSentAt?: boolean
+  seriesId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "providerId" | "serviceId" | "scheduledAt" | "address" | "details" | "status" | "price" | "durationMinutes" | "reminderSentAt" | "reviewNudgeSentAt" | "cancelWindowHours" | "cancelledAt" | "cancelledBy" | "cancelReason" | "cancelledLate" | "noShowReportedAt" | "noShowReportedBy" | "noShowNote" | "noShowDisputedAt" | "noShowDisputeNote" | "noShowNudgeSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "providerId" | "serviceId" | "scheduledAt" | "address" | "details" | "status" | "price" | "durationMinutes" | "reminderSentAt" | "reviewNudgeSentAt" | "cancelWindowHours" | "cancelledAt" | "cancelledBy" | "cancelReason" | "cancelledLate" | "noShowReportedAt" | "noShowReportedBy" | "noShowNote" | "noShowDisputedAt" | "noShowDisputeNote" | "noShowNudgeSentAt" | "seriesId" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  series?: boolean | Prisma.Booking$seriesArgs<ExtArgs>
   review?: boolean | Prisma.Booking$reviewArgs<ExtArgs>
   messages?: boolean | Prisma.Booking$messagesArgs<ExtArgs>
   timeChanges?: boolean | Prisma.Booking$timeChangesArgs<ExtArgs>
@@ -2450,11 +2769,13 @@ export type BookingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  series?: boolean | Prisma.Booking$seriesArgs<ExtArgs>
 }
 export type BookingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  series?: boolean | Prisma.Booking$seriesArgs<ExtArgs>
 }
 
 export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2463,6 +2784,7 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     customer: Prisma.$UserPayload<ExtArgs>
     provider: Prisma.$ProviderPayload<ExtArgs>
     service: Prisma.$ServicePayload<ExtArgs>
+    series: Prisma.$BookingSeriesPayload<ExtArgs> | null
     review: Prisma.$ReviewPayload<ExtArgs> | null
     messages: Prisma.$MessagePayload<ExtArgs>[]
     timeChanges: Prisma.$BookingTimeChangePayload<ExtArgs>[]
@@ -2526,6 +2848,10 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * by the reminder job
      */
     noShowNudgeSentAt: Date | null
+    /**
+     * The repeat this job is part of (Phase 30); null for one-off jobs
+     */
+    seriesId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["booking"]>
@@ -2925,6 +3251,7 @@ export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.
   customer<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   provider<T extends Prisma.ProviderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProviderDefaultArgs<ExtArgs>>): Prisma.Prisma__ProviderClient<runtime.Types.Result.GetResult<Prisma.$ProviderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   service<T extends Prisma.ServiceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServiceDefaultArgs<ExtArgs>>): Prisma.Prisma__ServiceClient<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  series<T extends Prisma.Booking$seriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$seriesArgs<ExtArgs>>): Prisma.Prisma__BookingSeriesClient<runtime.Types.Result.GetResult<Prisma.$BookingSeriesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   review<T extends Prisma.Booking$reviewArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$reviewArgs<ExtArgs>>): Prisma.Prisma__ReviewClient<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Booking$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   timeChanges<T extends Prisma.Booking$timeChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$timeChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingTimeChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2981,6 +3308,7 @@ export interface BookingFieldRefs {
   readonly noShowDisputedAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly noShowDisputeNote: Prisma.FieldRef<"Booking", 'String'>
   readonly noShowNudgeSentAt: Prisma.FieldRef<"Booking", 'DateTime'>
+  readonly seriesId: Prisma.FieldRef<"Booking", 'String'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Booking", 'DateTime'>
 }
@@ -3381,6 +3709,25 @@ export type BookingDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Bookings to delete.
    */
   limit?: number
+}
+
+/**
+ * Booking.series
+ */
+export type Booking$seriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingSeries
+   */
+  select?: Prisma.BookingSeriesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookingSeries
+   */
+  omit?: Prisma.BookingSeriesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingSeriesInclude<ExtArgs> | null
+  where?: Prisma.BookingSeriesWhereInput
 }
 
 /**

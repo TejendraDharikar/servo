@@ -295,6 +295,7 @@ export type ServiceWhereInput = {
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   bookings?: Prisma.BookingListRelationFilter
+  series?: Prisma.BookingSeriesListRelationFilter
   hours?: Prisma.ServiceHoursListRelationFilter
 }
 
@@ -315,6 +316,7 @@ export type ServiceOrderByWithRelationInput = {
   provider?: Prisma.ProviderOrderByWithRelationInput
   category?: Prisma.CategoryOrderByWithRelationInput
   bookings?: Prisma.BookingOrderByRelationAggregateInput
+  series?: Prisma.BookingSeriesOrderByRelationAggregateInput
   hours?: Prisma.ServiceHoursOrderByRelationAggregateInput
 }
 
@@ -338,6 +340,7 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   bookings?: Prisma.BookingListRelationFilter
+  series?: Prisma.BookingSeriesListRelationFilter
   hours?: Prisma.ServiceHoursListRelationFilter
 }, "id">
 
@@ -396,6 +399,7 @@ export type ServiceCreateInput = {
   provider: Prisma.ProviderCreateNestedOneWithoutServicesInput
   category: Prisma.CategoryCreateNestedOneWithoutServicesInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  series?: Prisma.BookingSeriesCreateNestedManyWithoutServiceInput
   hours?: Prisma.ServiceHoursCreateNestedManyWithoutServiceInput
 }
 
@@ -414,6 +418,7 @@ export type ServiceUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  series?: Prisma.BookingSeriesUncheckedCreateNestedManyWithoutServiceInput
   hours?: Prisma.ServiceHoursUncheckedCreateNestedManyWithoutServiceInput
 }
 
@@ -432,6 +437,7 @@ export type ServiceUpdateInput = {
   provider?: Prisma.ProviderUpdateOneRequiredWithoutServicesNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutServicesNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  series?: Prisma.BookingSeriesUpdateManyWithoutServiceNestedInput
   hours?: Prisma.ServiceHoursUpdateManyWithoutServiceNestedInput
 }
 
@@ -450,6 +456,7 @@ export type ServiceUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  series?: Prisma.BookingSeriesUncheckedUpdateManyWithoutServiceNestedInput
   hours?: Prisma.ServiceHoursUncheckedUpdateManyWithoutServiceNestedInput
 }
 
@@ -696,6 +703,20 @@ export type ServiceUpdateOneRequiredWithoutBookingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutBookingsInput, Prisma.ServiceUpdateWithoutBookingsInput>, Prisma.ServiceUncheckedUpdateWithoutBookingsInput>
 }
 
+export type ServiceCreateNestedOneWithoutSeriesInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutSeriesInput, Prisma.ServiceUncheckedCreateWithoutSeriesInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutSeriesInput
+  connect?: Prisma.ServiceWhereUniqueInput
+}
+
+export type ServiceUpdateOneRequiredWithoutSeriesNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutSeriesInput, Prisma.ServiceUncheckedCreateWithoutSeriesInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutSeriesInput
+  upsert?: Prisma.ServiceUpsertWithoutSeriesInput
+  connect?: Prisma.ServiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutSeriesInput, Prisma.ServiceUpdateWithoutSeriesInput>, Prisma.ServiceUncheckedUpdateWithoutSeriesInput>
+}
+
 export type ServiceCreateWithoutProviderInput = {
   id?: string
   name: string
@@ -710,6 +731,7 @@ export type ServiceCreateWithoutProviderInput = {
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutServicesInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  series?: Prisma.BookingSeriesCreateNestedManyWithoutServiceInput
   hours?: Prisma.ServiceHoursCreateNestedManyWithoutServiceInput
 }
 
@@ -727,6 +749,7 @@ export type ServiceUncheckedCreateWithoutProviderInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  series?: Prisma.BookingSeriesUncheckedCreateNestedManyWithoutServiceInput
   hours?: Prisma.ServiceHoursUncheckedCreateNestedManyWithoutServiceInput
 }
 
@@ -790,6 +813,7 @@ export type ServiceCreateWithoutHoursInput = {
   provider: Prisma.ProviderCreateNestedOneWithoutServicesInput
   category: Prisma.CategoryCreateNestedOneWithoutServicesInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  series?: Prisma.BookingSeriesCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutHoursInput = {
@@ -807,6 +831,7 @@ export type ServiceUncheckedCreateWithoutHoursInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  series?: Prisma.BookingSeriesUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutHoursInput = {
@@ -840,6 +865,7 @@ export type ServiceUpdateWithoutHoursInput = {
   provider?: Prisma.ProviderUpdateOneRequiredWithoutServicesNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutServicesNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  series?: Prisma.BookingSeriesUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutHoursInput = {
@@ -857,6 +883,7 @@ export type ServiceUncheckedUpdateWithoutHoursInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  series?: Prisma.BookingSeriesUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutCategoryInput = {
@@ -873,6 +900,7 @@ export type ServiceCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   provider: Prisma.ProviderCreateNestedOneWithoutServicesInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  series?: Prisma.BookingSeriesCreateNestedManyWithoutServiceInput
   hours?: Prisma.ServiceHoursCreateNestedManyWithoutServiceInput
 }
 
@@ -890,6 +918,7 @@ export type ServiceUncheckedCreateWithoutCategoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  series?: Prisma.BookingSeriesUncheckedCreateNestedManyWithoutServiceInput
   hours?: Prisma.ServiceHoursUncheckedCreateNestedManyWithoutServiceInput
 }
 
@@ -933,6 +962,7 @@ export type ServiceCreateWithoutBookingsInput = {
   updatedAt?: Date | string
   provider: Prisma.ProviderCreateNestedOneWithoutServicesInput
   category: Prisma.CategoryCreateNestedOneWithoutServicesInput
+  series?: Prisma.BookingSeriesCreateNestedManyWithoutServiceInput
   hours?: Prisma.ServiceHoursCreateNestedManyWithoutServiceInput
 }
 
@@ -950,6 +980,7 @@ export type ServiceUncheckedCreateWithoutBookingsInput = {
   reviewsCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  series?: Prisma.BookingSeriesUncheckedCreateNestedManyWithoutServiceInput
   hours?: Prisma.ServiceHoursUncheckedCreateNestedManyWithoutServiceInput
 }
 
@@ -983,6 +1014,7 @@ export type ServiceUpdateWithoutBookingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneRequiredWithoutServicesNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutServicesNestedInput
+  series?: Prisma.BookingSeriesUpdateManyWithoutServiceNestedInput
   hours?: Prisma.ServiceHoursUpdateManyWithoutServiceNestedInput
 }
 
@@ -1000,6 +1032,95 @@ export type ServiceUncheckedUpdateWithoutBookingsInput = {
   reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  series?: Prisma.BookingSeriesUncheckedUpdateManyWithoutServiceNestedInput
+  hours?: Prisma.ServiceHoursUncheckedUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceCreateWithoutSeriesInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: number
+  imageUrl?: string | null
+  isActive?: boolean
+  rating?: number
+  reviewsCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider: Prisma.ProviderCreateNestedOneWithoutServicesInput
+  category: Prisma.CategoryCreateNestedOneWithoutServicesInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  hours?: Prisma.ServiceHoursCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceUncheckedCreateWithoutSeriesInput = {
+  id?: string
+  providerId: string
+  categoryId: string
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: number
+  imageUrl?: string | null
+  isActive?: boolean
+  rating?: number
+  reviewsCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  hours?: Prisma.ServiceHoursUncheckedCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceCreateOrConnectWithoutSeriesInput = {
+  where: Prisma.ServiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutSeriesInput, Prisma.ServiceUncheckedCreateWithoutSeriesInput>
+}
+
+export type ServiceUpsertWithoutSeriesInput = {
+  update: Prisma.XOR<Prisma.ServiceUpdateWithoutSeriesInput, Prisma.ServiceUncheckedUpdateWithoutSeriesInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutSeriesInput, Prisma.ServiceUncheckedCreateWithoutSeriesInput>
+  where?: Prisma.ServiceWhereInput
+}
+
+export type ServiceUpdateToOneWithWhereWithoutSeriesInput = {
+  where?: Prisma.ServiceWhereInput
+  data: Prisma.XOR<Prisma.ServiceUpdateWithoutSeriesInput, Prisma.ServiceUncheckedUpdateWithoutSeriesInput>
+}
+
+export type ServiceUpdateWithoutSeriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneRequiredWithoutServicesNestedInput
+  category?: Prisma.CategoryUpdateOneRequiredWithoutServicesNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  hours?: Prisma.ServiceHoursUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateWithoutSeriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
   hours?: Prisma.ServiceHoursUncheckedUpdateManyWithoutServiceNestedInput
 }
 
@@ -1032,6 +1153,7 @@ export type ServiceUpdateWithoutProviderInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutServicesNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  series?: Prisma.BookingSeriesUpdateManyWithoutServiceNestedInput
   hours?: Prisma.ServiceHoursUpdateManyWithoutServiceNestedInput
 }
 
@@ -1049,6 +1171,7 @@ export type ServiceUncheckedUpdateWithoutProviderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  series?: Prisma.BookingSeriesUncheckedUpdateManyWithoutServiceNestedInput
   hours?: Prisma.ServiceHoursUncheckedUpdateManyWithoutServiceNestedInput
 }
 
@@ -1096,6 +1219,7 @@ export type ServiceUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneRequiredWithoutServicesNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  series?: Prisma.BookingSeriesUpdateManyWithoutServiceNestedInput
   hours?: Prisma.ServiceHoursUpdateManyWithoutServiceNestedInput
 }
 
@@ -1113,6 +1237,7 @@ export type ServiceUncheckedUpdateWithoutCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  series?: Prisma.BookingSeriesUncheckedUpdateManyWithoutServiceNestedInput
   hours?: Prisma.ServiceHoursUncheckedUpdateManyWithoutServiceNestedInput
 }
 
@@ -1138,11 +1263,13 @@ export type ServiceUncheckedUpdateManyWithoutCategoryInput = {
 
 export type ServiceCountOutputType = {
   bookings: number
+  series: number
   hours: number
 }
 
 export type ServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bookings?: boolean | ServiceCountOutputTypeCountBookingsArgs
+  series?: boolean | ServiceCountOutputTypeCountSeriesArgs
   hours?: boolean | ServiceCountOutputTypeCountHoursArgs
 }
 
@@ -1161,6 +1288,13 @@ export type ServiceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
  */
 export type ServiceCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BookingWhereInput
+}
+
+/**
+ * ServiceCountOutputType without action
+ */
+export type ServiceCountOutputTypeCountSeriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingSeriesWhereInput
 }
 
 /**
@@ -1188,6 +1322,7 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   bookings?: boolean | Prisma.Service$bookingsArgs<ExtArgs>
+  series?: boolean | Prisma.Service$seriesArgs<ExtArgs>
   hours?: boolean | Prisma.Service$hoursArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["service"]>
@@ -1249,6 +1384,7 @@ export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   bookings?: boolean | Prisma.Service$bookingsArgs<ExtArgs>
+  series?: boolean | Prisma.Service$seriesArgs<ExtArgs>
   hours?: boolean | Prisma.Service$hoursArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1267,6 +1403,7 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     provider: Prisma.$ProviderPayload<ExtArgs>
     category: Prisma.$CategoryPayload<ExtArgs>
     bookings: Prisma.$BookingPayload<ExtArgs>[]
+    series: Prisma.$BookingSeriesPayload<ExtArgs>[]
     /**
      * When this service can be booked; none means whenever the provider works
      */
@@ -1686,6 +1823,7 @@ export interface Prisma__ServiceClient<T, Null = never, ExtArgs extends runtime.
   provider<T extends Prisma.ProviderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProviderDefaultArgs<ExtArgs>>): Prisma.Prisma__ProviderClient<runtime.Types.Result.GetResult<Prisma.$ProviderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   bookings<T extends Prisma.Service$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  series<T extends Prisma.Service$seriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$seriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingSeriesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   hours<T extends Prisma.Service$hoursArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$hoursArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServiceHoursPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2151,6 +2289,30 @@ export type Service$bookingsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
+}
+
+/**
+ * Service.series
+ */
+export type Service$seriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingSeries
+   */
+  select?: Prisma.BookingSeriesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookingSeries
+   */
+  omit?: Prisma.BookingSeriesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingSeriesInclude<ExtArgs> | null
+  where?: Prisma.BookingSeriesWhereInput
+  orderBy?: Prisma.BookingSeriesOrderByWithRelationInput | Prisma.BookingSeriesOrderByWithRelationInput[]
+  cursor?: Prisma.BookingSeriesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingSeriesScalarFieldEnum | Prisma.BookingSeriesScalarFieldEnum[]
 }
 
 /**
