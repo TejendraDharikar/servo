@@ -3,13 +3,14 @@
 import { Suspense, use, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, CalendarDays, CalendarX2, CheckCircle2, MapPin, Phone, StickyNote, UserRound, UserX } from "lucide-react";
+import { ArrowLeft, CalendarDays, CalendarX2, CheckCircle2, MapPin, Phone, Repeat, StickyNote, UserRound, UserX } from "lucide-react";
 import type { BookingDto, BookingStatus } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { BookingActions } from "@/components/bookings/booking-actions";
 import { BookingMoves, ChangeTimeButton, TimeChangeRequest } from "@/components/bookings/booking-time-change";
 import { CustomerRecord } from "@/components/bookings/cancellation-policy-note";
 import { NoShowHint, NoShowRecord } from "@/components/bookings/no-show";
+import { BookAgainLink, RepeatDetail } from "@/components/bookings/repeat";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
@@ -116,6 +117,7 @@ function BookingDetail({ id }: { id: string }) {
             <BookingStatusBadge status={booking.status} />
             <h1 className="text-2xl font-extrabold tracking-tight">{booking.service.name}</h1>
             <p className="text-sm text-brand-muted">{nextStepText(booking.status, viewer, booking)}</p>
+            <BookAgainLink booking={booking} viewer={viewer} />
           </div>
           <div className="sm:text-right">
             <span className="block text-xs uppercase tracking-wider text-brand-muted">Price</span>
@@ -135,6 +137,11 @@ function BookingDetail({ id }: { id: string }) {
           <Detail icon={MapPin} label="Where">
             {booking.address}
           </Detail>
+          {booking.repeat && (
+            <Detail icon={Repeat} label="Repeats">
+              <RepeatDetail booking={booking} viewer={viewer} />
+            </Detail>
+          )}
           {viewer === "customer" ? (
             <Detail icon={UserRound} label="Provider">
               <Link href={`/providers/${booking.provider.id}`} className="font-semibold text-brand-primary hover:underline">

@@ -165,3 +165,10 @@ export type SavedRoom = Prisma.SavedRoomModel
  * same events as most emails, whatever their email settings. Kept 90 days.
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model BookingSeries
+ * A job that repeats (Phase 30): each time one of its jobs is completed or cancelled, the next
+ * request is made, on the first job's weekday and clock time, every `everyWeeks` weeks. The pro
+ * still accepts each one.
+ */
+export type BookingSeries = Prisma.BookingSeriesModel

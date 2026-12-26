@@ -77,6 +77,8 @@ export interface BookingProps {
   cancellation?: BookingCancellation | null;
   /** Who reported that the other side didn't turn up, and any dispute; null unless reported. */
   noShow?: BookingNoShow | null;
+  /** The repeat it's part of; null for a one-off job. */
+  seriesId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -110,6 +112,7 @@ export interface RequestBookingInput {
   durationMinutes: number;
   /** The provider's cancellation window, copied so a later change doesn't affect this booking. */
   cancelWindowHours: number;
+  seriesId?: string | null;
   now?: Date;
 }
 
@@ -144,6 +147,7 @@ export class Booking {
       durationMinutes: input.durationMinutes,
       cancelWindowHours: input.cancelWindowHours,
       cancellation: null,
+      seriesId: input.seriesId ?? null,
       createdAt: now,
       updatedAt: now,
     });
@@ -239,6 +243,10 @@ export class Booking {
   }
 
   /** When the job is expected to finish. */
+  get seriesId(): string | null {
+    return this.props.seriesId ?? null;
+  }
+
   get endsAt(): Date {
     return new Date(this.props.scheduledAt.getTime() + this.props.durationMinutes * 60_000);
   }

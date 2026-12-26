@@ -48,6 +48,10 @@ host accepts some dates, nobody else can be accepted for the same nights.
   hours, minus time off and jobs they've accepted); the provider accepts or declines, starts
   and completes the job; either side can cancel early on. A provider can't accept two jobs
   that overlap.
+- **Book again and repeat:** "Book again" on a finished job opens the booking form with the
+  address and details filled in. A job can repeat every week, 2 weeks or 4 weeks: each time one
+  is done or cancelled, the next is requested for the same day and time, and the pro accepts it
+  as usual. Either side can stop it.
 - **Change the time:** either side can ask for a new time until an hour before the job; the
   booking keeps its time until the other side accepts. A customer can move a request the
   provider hasn't accepted yet straight away, and a provider can offer another time for a

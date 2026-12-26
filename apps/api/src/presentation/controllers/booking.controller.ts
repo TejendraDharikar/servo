@@ -4,6 +4,7 @@ import type { ListMyBookingsUseCase } from "../../application/use-cases/bookings
 import type { GetBookingUseCase } from "../../application/use-cases/bookings/get-booking.use-case.js";
 import type { PerformBookingActionUseCase } from "../../application/use-cases/bookings/perform-booking-action.use-case.js";
 import type { DisputeNoShowUseCase } from "../../application/use-cases/bookings/dispute-no-show.use-case.js";
+import type { StopRepeatingUseCase } from "../../application/use-cases/bookings/repeat-bookings.use-cases.js";
 import type {
   ChangeBookingTimeUseCase,
   DecideTimeChangeUseCase,
@@ -36,6 +37,7 @@ interface BookingControllerDependencies {
   getBooking: GetBookingUseCase;
   performBookingAction: PerformBookingActionUseCase;
   disputeNoShow: DisputeNoShowUseCase;
+  stopRepeating: StopRepeatingUseCase;
   getBookingAvailability: GetBookingAvailabilityUseCase;
   changeBookingTime: ChangeBookingTimeUseCase;
   decideTimeChange: DecideTimeChangeUseCase;
@@ -126,6 +128,15 @@ export class BookingController {
         note,
       });
       sendSuccess(res, { message: "Dispute sent.", data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  stopRepeating = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const data = await this.deps.stopRepeating.execute({ userId: requireAuth(req).sub, bookingId: String(req.params.id) });
+      sendSuccess(res, { message: "It won't repeat any more.", data });
     } catch (error) {
       next(error);
     }

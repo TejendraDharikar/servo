@@ -31,6 +31,7 @@ import { PrismaUploadedPhotoRepository } from "../../src/infrastructure/reposito
 import { PrismaEmailPreferenceRepository } from "../../src/infrastructure/repositories/prisma-email-preference.repository.js";
 import { PrismaSavedRepository } from "../../src/infrastructure/repositories/prisma-saved.repository.js";
 import { PrismaNotificationRepository } from "../../src/infrastructure/repositories/prisma-notification.repository.js";
+import { PrismaBookingSeriesRepository } from "../../src/infrastructure/repositories/prisma-booking-series.repository.js";
 import { InAppNotifications } from "../../src/application/notifications/in-app-notifications.js";
 import { HmacUnsubscribeLinks } from "../../src/infrastructure/email/hmac-unsubscribe-links.js";
 import { HmacCalendarFeedLinks } from "../../src/infrastructure/email/hmac-calendar-feed-links.js";
@@ -95,6 +96,7 @@ export function buildApp(
     emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
     savedRepository: new PrismaSavedRepository(),
     notificationRepository: new PrismaNotificationRepository(),
+    bookingSeriesRepository: new PrismaBookingSeriesRepository(),
     calendarFeedRepository: new PrismaCalendarFeedRepository(),
     calendarFeedLinks,
     appUrl: TEST_APP_URL,

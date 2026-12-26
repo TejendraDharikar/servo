@@ -1,10 +1,12 @@
 import type { Booking } from "../../domain/entities/booking.entity.js";
 import type { BookingTimeChange } from "../../domain/entities/booking-time-change.entity.js";
 import type { BookingStatus } from "../../domain/enums/booking-status.enum.js";
+import type { NewBookingSeries } from "./booking-series-repository.port.js";
 
 export interface BookingRepository {
   findById(id: string): Promise<Booking | null>;
-  create(booking: Booking): Promise<Booking>;
+  /** Saves a new booking; with `series`, also the repeat it starts (the booking's seriesId must match). */
+  create(booking: Booking, series?: NewBookingSeries): Promise<Booking>;
   /**
    * Saves a status change only if the stored status is still `expectedStatus`, so two
    * simultaneous actions can't both win ("stale" if it had changed). Accepting is refused
