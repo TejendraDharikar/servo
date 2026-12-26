@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { CreateServiceRequest } from "@servo/contracts";
 import { FormAlert, FormField, SelectField, TextareaField } from "@/components/auth/form-field";
 import { PhotoInput } from "@/components/ui/photo-input";
+import { FormSection } from "@/components/dashboard/dashboard-shell";
 import { WeeklyHoursEditor, rowProblem, rowsToHours, toRows, type DayRow } from "@/components/dashboard/weekly-hours-editor";
 import { useMyAvailability } from "@/hooks/use-availability";
 import { useCategories } from "@/hooks/use-catalog";
@@ -116,130 +117,139 @@ export function ServiceForm({ defaultValues, currentCategory, submitLabel, pendi
     <form className="space-y-5" onSubmit={submit} noValidate>
       <FormAlert message={error?.message} />
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <FormField
-          id="name"
-          label="Service name"
-          placeholder="e.g. Deep kitchen cleaning"
-          error={errors.name?.message}
-          {...register("name")}
+      <FormSection step={1} title="The basics" description="What customers see first in search.">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <FormField
+            id="name"
+            label="Service name"
+            placeholder="e.g. Deep kitchen cleaning"
+            error={errors.name?.message}
+            {...register("name")}
+          />
+          <SelectField
+            id="categoryId"
+            label="Category"
+            disabled={categoriesLoading}
+            error={errors.categoryId?.message}
+            {...register("categoryId")}
+          >
+            <option value="">{categoriesLoading ? "Loading…" : "Choose a category"}</option>
+            {categories?.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+            {retiredCategory && (
+              <option value={retiredCategory.id}>{retiredCategory.name} (no longer offered to new services)</option>
+            )}
+          </SelectField>
+        </div>
+
+        <TextareaField
+          id="description"
+          label="Description"
+          rows={4}
+          placeholder="What's included, what customers should prepare…"
+          error={errors.description?.message}
+          {...register("description")}
         />
-        <SelectField
-          id="categoryId"
-          label="Category"
-          disabled={categoriesLoading}
-          error={errors.categoryId?.message}
-          {...register("categoryId")}
-        >
-          <option value="">{categoriesLoading ? "Loading…" : "Choose a category"}</option>
-          {categories?.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-          {retiredCategory && (
-            <option value={retiredCategory.id}>{retiredCategory.name} (no longer offered to new services)</option>
+      </FormSection>
+
+      <FormSection step={2} title="Price and length" description="Customers see the price up front.">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <FormField
+            id="price"
+            label="Starting price (USD)"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            placeholder="e.g. 89"
+            error={errors.price?.message}
+            {...register("price", { valueAsNumber: true })}
+          />
+          <SelectField
+            id="durationMinutes"
+            label="How long it takes"
+            hint="Customers book this much of your day."
+            error={errors.durationMinutes?.message}
+            {...register("durationMinutes", { valueAsNumber: true })}
+          >
+            {durations.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {formatDuration(minutes)}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      </FormSection>
+
+      <FormSection step={3} title="When customers can book it" description="Most services fit any time you work.">
+        <fieldset className="space-y-3">
+          <legend className="sr-only">When customers can book it</legend>
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-zinc-200 px-4 py-3 text-sm transition-colors hover:border-brand-primary/50 has-[:checked]:border-brand-primary has-[:checked]:bg-brand-lavender/60">
+            <input
+              type="radio"
+              name="service-hours-mode"
+              id="service-hours-any"
+              checked={!limited}
+              onChange={() => {
+                setLimited(false);
+                setHours(rows, false);
+              }}
+              className="h-4 w-4 accent-brand-primary"
+            />
+            Whenever I&apos;m working
+          </label>
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-zinc-200 px-4 py-3 text-sm transition-colors hover:border-brand-primary/50 has-[:checked]:border-brand-primary has-[:checked]:bg-brand-lavender/60">
+            <input
+              type="radio"
+              name="service-hours-mode"
+              id="service-hours-limited"
+              checked={limited}
+              onChange={() => {
+                setLimited(true);
+                // Start from the provider's own hours: they can only narrow those.
+                setHours(rows ?? toRows(myHours ?? [], { start: "09:00", end: "17:00" }), true);
+              }}
+              className="h-4 w-4 accent-brand-primary"
+            />
+            Only on some days or at some times
+          </label>
+          {limited && rows && (
+            <div className="rounded-2xl border border-zinc-200 bg-zinc-50/60 px-4 py-1">
+              <p className="pt-3 text-xs text-brand-muted">
+                These only narrow your{" "}
+                <Link href="/dashboard/availability" className="font-semibold text-brand-primary hover:underline">
+                  working hours
+                </Link>
+                : a job has to fit both, and your time off still applies.
+              </p>
+              <WeeklyHoursEditor rows={rows} onChange={(next) => setHours(next)} idPrefix="service-hours" closedLabel="Not offered" />
+            </div>
           )}
-        </SelectField>
-      </div>
-
-      <TextareaField
-        id="description"
-        label="Description"
-        rows={4}
-        placeholder="What's included, what customers should prepare…"
-        error={errors.description?.message}
-        {...register("description")}
-      />
-
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <FormField
-          id="price"
-          label="Starting price (USD)"
-          type="number"
-          inputMode="decimal"
-          min={0}
-          step="0.01"
-          placeholder="e.g. 89"
-          error={errors.price?.message}
-          {...register("price", { valueAsNumber: true })}
-        />
-        <SelectField
-          id="durationMinutes"
-          label="How long it takes"
-          hint="Customers book this much of your day."
-          error={errors.durationMinutes?.message}
-          {...register("durationMinutes", { valueAsNumber: true })}
-        >
-          {durations.map((minutes) => (
-            <option key={minutes} value={minutes}>
-              {formatDuration(minutes)}
-            </option>
-          ))}
-        </SelectField>
-      </div>
-
-      <fieldset className="space-y-3">
-        <legend className="mb-2 text-sm font-medium">When customers can book it</legend>
-        <label className="flex items-center gap-2.5 text-sm">
-          <input
-            type="radio"
-            name="service-hours-mode"
-            id="service-hours-any"
-            checked={!limited}
-            onChange={() => {
-              setLimited(false);
-              setHours(rows, false);
-            }}
-            className="h-4 w-4 accent-brand-primary"
-          />
-          Whenever I&apos;m working
-        </label>
-        <label className="flex items-center gap-2.5 text-sm">
-          <input
-            type="radio"
-            name="service-hours-mode"
-            id="service-hours-limited"
-            checked={limited}
-            onChange={() => {
-              setLimited(true);
-              // Start from the provider's own hours: they can only narrow those.
-              setHours(rows ?? toRows(myHours ?? [], { start: "09:00", end: "17:00" }), true);
-            }}
-            className="h-4 w-4 accent-brand-primary"
-          />
-          Only on some days or at some times
-        </label>
-        {limited && rows && (
-          <div className="rounded-xl border border-zinc-200 px-4 py-1">
-            <p className="pt-3 text-xs text-brand-muted">
-              These only narrow your{" "}
-              <Link href="/dashboard/availability" className="font-semibold text-brand-primary hover:underline">
-                working hours
-              </Link>
-              : a job has to fit both, and your time off still applies.
+          {(hoursProblem || errors.hours?.message) && (
+            <p role="alert" className="text-xs text-red-600">
+              {hoursProblem ?? errors.hours?.message}
             </p>
-            <WeeklyHoursEditor rows={rows} onChange={(next) => setHours(next)} idPrefix="service-hours" closedLabel="Not offered" />
-          </div>
-        )}
-        {(hoursProblem || errors.hours?.message) && (
-          <p role="alert" className="text-xs text-red-600">
-            {hoursProblem ?? errors.hours?.message}
-          </p>
-        )}
-      </fieldset>
+          )}
+        </fieldset>
+      </FormSection>
 
-      <PhotoInput
-        id="imageUrl"
-        label="Photo"
-        value={isHttpUrl(photo.field.value ?? "") ? photo.field.value : ""}
-        onChange={photo.field.onChange}
-        onUploadingChange={setUploading}
-        hint="Optional. A landscape photo works best."
-        error={errors.imageUrl?.message}
-      />
+      <FormSection step={4} title="Photo" description="Services with a photo get booked more.">
+        <PhotoInput
+          id="imageUrl"
+          label="Photo"
+          value={isHttpUrl(photo.field.value ?? "") ? photo.field.value : ""}
+          onChange={photo.field.onChange}
+          onUploadingChange={setUploading}
+          hint="Optional. A landscape photo works best."
+          error={errors.imageUrl?.message}
+        />
+      </FormSection>
 
-      <div className="flex justify-end gap-3 border-t border-zinc-100 pt-5">
+      {/* Stays in view while the form scrolls. */}
+      <div className="sticky bottom-4 z-10 flex justify-end gap-3 rounded-2xl border border-white bg-white/85 p-3 shadow-xl shadow-brand-primary/10 backdrop-blur">
         <Link
           href="/dashboard/services"
           className="rounded-xl border border-zinc-200 px-5 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
@@ -249,7 +259,7 @@ export function ServiceForm({ defaultValues, currentCategory, submitLabel, pendi
         <button
           type="submit"
           disabled={pending || uploading}
-          className="rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-primary-hover disabled:opacity-50"
+          className="btn-brand px-5 py-2.5 text-sm"
         >
           {pending ? "Saving…" : submitLabel}
         </button>

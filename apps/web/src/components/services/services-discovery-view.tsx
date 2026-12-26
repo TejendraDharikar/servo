@@ -136,7 +136,7 @@ export function ServicesDiscoveryView() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search service name, trade, or keywords..."
-            className="w-full rounded-xl border border-zinc-200/90 bg-white pl-10 pr-10 py-2.5 text-sm text-brand-text placeholder:text-zinc-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20 shadow-2xs"
+            className="w-full rounded-2xl border border-zinc-200/90 bg-white pl-10 pr-10 py-3 text-sm text-brand-text placeholder:text-zinc-400 shadow-[0_12px_32px_-20px_rgb(96_65_165/0.45)] transition-shadow focus:border-brand-primary focus:outline-none focus:ring-4 focus:ring-brand-primary/15"
           />
           {searchQuery && (
             <button
@@ -186,14 +186,14 @@ export function ServicesDiscoveryView() {
       </div>
 
       {/* Horizontal Category Chips */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 scrollbar-none" aria-label="Category Filters">
+      <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pt-1 pb-4 mb-5 scrollbar-none" aria-label="Category Filters">
         <button
           type="button"
           onClick={() => setSelectedCategory("all")}
           className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
             selectedCategory === "all"
-              ? "bg-brand-primary text-white shadow-xs"
-              : "bg-white text-zinc-700 border border-zinc-200 hover:border-brand-primary/40 hover:bg-brand-lavender/20"
+              ? "bg-gradient-to-r from-brand-primary to-[#8b5cf6] text-white shadow-md shadow-brand-primary/30"
+              : "bg-white text-zinc-700 border border-zinc-200 hover:-translate-y-0.5 hover:border-brand-primary/40 hover:bg-brand-lavender/30"
           }`}
         >
           All Categories
@@ -205,8 +205,8 @@ export function ServicesDiscoveryView() {
             onClick={() => setSelectedCategory(cat.slug)}
             className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
               selectedCategory === cat.slug
-                ? "bg-brand-primary text-white shadow-xs"
-                : "bg-white text-zinc-700 border border-zinc-200 hover:border-brand-primary/40 hover:bg-brand-lavender/20"
+                ? "bg-gradient-to-r from-brand-primary to-[#8b5cf6] text-white shadow-md shadow-brand-primary/30"
+                : "bg-white text-zinc-700 border border-zinc-200 hover:-translate-y-0.5 hover:border-brand-primary/40 hover:bg-brand-lavender/30"
             }`}
           >
             {cat.name}
@@ -216,7 +216,7 @@ export function ServicesDiscoveryView() {
 
       {/* Active Filter Indicators */}
       {hasActiveFilters && (
-        <div className="flex flex-wrap items-center gap-2 mb-6 p-3 rounded-xl bg-brand-lavender/40 border border-brand-lavender-border text-xs text-brand-text">
+        <div className="flex flex-wrap items-center gap-2 mb-6 p-3 rounded-2xl bg-brand-lavender/40 border border-brand-lavender-border text-xs text-brand-text">
           <span className="font-semibold text-brand-primary">Active Filters:</span>
 
           {searchQuery && (
@@ -280,7 +280,7 @@ export function ServicesDiscoveryView() {
       {/* Main Grid with Sidebar on Desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
         {/* Desktop Sidebar Filters */}
-        <aside className="hidden lg:block lg:col-span-1 rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs sticky top-24 space-y-6">
+        <aside className="hidden lg:block lg:col-span-1 rounded-3xl border border-white bg-white/85 p-6 shadow-[0_24px_48px_-32px_rgb(96_65_165/0.4)] backdrop-blur sticky top-24 space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
             <h3 className="font-bold text-base text-brand-text flex items-center gap-2">
               <Filter className="h-4 w-4 text-brand-primary" />

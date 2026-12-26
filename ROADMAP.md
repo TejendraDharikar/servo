@@ -666,6 +666,19 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ A booking's page opens with the service's photo as a cover, the status, name and price over it,
   and icons on tiles beside each detail
 
+## Phase 35 — Polished services and profiles ✅
+
+- ✅ A pro's services: a grid of cards with the photo, price and length on it, an Active badge that
+  pulses (hidden ones turn grey), and an "Add another service" card at the end
+- ✅ Adding or editing a service: four numbered steps (basics, price and length, when it can be
+  booked, photo), with the save button in a bar that stays in view
+- ✅ A pro's profile form: a live preview of the top of their public page that updates as they type,
+  numbered sections, a character count on the bio, and cancellation policies as cards with icons
+- ✅ The public profile: a taller silk cover, the photo in a brand-coloured ring, the price in its own
+  card, stats on tiles that lean towards the mouse, and a rating summary beside the reviews
+- ✅ Service cards and the services search: display-font titles and prices, gradient buttons,
+  gradient category chips, a softer search box and a glass filter panel
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).
