@@ -915,3 +915,19 @@ html {
     transform: none;
   }
 }
+
+/* ---------- The dashboard's profile ring draws itself ---------- */
+
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+}
+.progress-ring {
+  animation: ring-draw 1400ms var(--ease-out-soft) 200ms backwards;
+}
+
+/* The label above a heading, on a dark background. */
+.on-dark .eyebrow {
+  color: rgb(255 255 255 / 0.78);
+}

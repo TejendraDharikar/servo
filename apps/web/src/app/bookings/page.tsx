@@ -7,10 +7,11 @@ import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { BookingList, BookingTabs } from "@/components/bookings/booking-list";
 import { useBookings } from "@/hooks/use-bookings";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
+import { AppBanner } from "@/components/visual/app-banner";
 
 export default function MyBookingsPage() {
   return (
-    <PageShell width="max-w-4xl">
+    <PageShell width="max-w-5xl">
       <Suspense fallback={<CenteredSpinner />}>
         <MyBookings />
       </Suspense>
@@ -30,19 +31,33 @@ function MyBookings() {
 
   return (
     <div>
-      <div className="mb-6">
-        <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-brand-primary">Bookings</span>
-        <h1 className="text-3xl font-extrabold tracking-tight">{isProvider ? "Jobs booked with you" : "My bookings"}</h1>
-        {isProvider && (
-          <p className="mt-1 text-sm text-brand-muted">
-            Manage requests from your{" "}
-            <Link href="/dashboard/bookings" className="font-semibold text-brand-primary hover:underline">
-              dashboard
+      <AppBanner
+        eyebrow="Bookings"
+        title={isProvider ? "Jobs booked with you" : "My bookings"}
+        description={
+          isProvider ? (
+            <>
+              Manage requests from your{" "}
+              <Link href="/dashboard/bookings" className="font-semibold text-white underline underline-offset-4">
+                dashboard
+              </Link>
+              .
+            </>
+          ) : (
+            "Every job you've booked, what's next for each, and the ones already done."
+          )
+        }
+        aside={
+          !isProvider && (
+            <Link
+              href="/services"
+              className="btn-shine inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-primary shadow-lg shadow-black/20 hover:bg-brand-lavender"
+            >
+              Book a service
             </Link>
-            .
-          </p>
-        )}
-      </div>
+          )
+        }
+      />
 
       <BookingTabs
         tabs={[
@@ -56,7 +71,7 @@ function MyBookings() {
         }}
       />
 
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
+      <div>
         <BookingList
           query={query}
           viewer={isProvider ? "provider" : "customer"}

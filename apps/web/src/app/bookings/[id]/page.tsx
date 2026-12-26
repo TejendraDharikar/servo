@@ -25,7 +25,7 @@ import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
 export default function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   return (
-    <PageShell width="max-w-3xl">
+    <PageShell width="max-w-4xl">
       <Suspense fallback={<CenteredSpinner />}>
         <BookingDetail id={id} />
       </Suspense>
@@ -108,24 +108,34 @@ function BookingDetail({ id }: { id: string }) {
 
       <TimeChangeRequest booking={booking} viewer={viewer} />
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs">
-        <div className="flex flex-col gap-5 border-b border-zinc-100 p-6 sm:flex-row">
-          <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-zinc-100 sm:w-44">
-            <RemoteImage src={booking.service.imageUrl} alt={booking.service.name} sizes="176px" className="object-cover" />
-          </div>
-          <div className="flex-1 space-y-2">
-            <BookingStatusBadge status={booking.status} />
-            <h1 className="text-2xl font-extrabold tracking-tight">{booking.service.name}</h1>
-            <p className="text-sm text-brand-muted">{nextStepText(booking.status, viewer, booking)}</p>
-            <BookAgainLink booking={booking} viewer={viewer} />
-          </div>
-          <div className="sm:text-right">
-            <span className="block text-xs uppercase tracking-wider text-brand-muted">Price</span>
-            <span className="text-2xl font-bold">{formatPrice(booking.price)}</span>
+      <div className="overflow-hidden rounded-[1.75rem] border border-zinc-200/70 bg-white shadow-lg shadow-brand-primary/5">
+        {/* The service's photo as a cover, with the status, name and price over it. */}
+        <div className="relative h-72 bg-[#1E1240] sm:h-64">
+          <RemoteImage
+            src={booking.service.imageUrl}
+            alt={booking.service.name}
+            priority
+            sizes="(max-width: 768px) 100vw, 768px"
+            className="object-cover"
+          />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#1E1240]/95 via-[#1E1240]/40 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 sm:p-7">
+            <div className="min-w-0 space-y-2">
+              <BookingStatusBadge status={booking.status} />
+              <h1 className="text-3xl leading-tight text-white sm:text-4xl">{booking.service.name}</h1>
+            </div>
+            <div className="rounded-2xl border border-white/25 bg-white/15 px-3.5 py-1.5 text-white backdrop-blur-md sm:px-4 sm:py-2">
+              <span className="block text-[11px] tracking-wider text-white/70 uppercase">Price</span>
+              <span className="font-heading text-xl font-bold sm:text-2xl">{formatPrice(booking.price)}</span>
+            </div>
           </div>
         </div>
+        <div className="flex flex-col gap-3 border-b border-zinc-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <p className="text-sm text-brand-muted">{nextStepText(booking.status, viewer, booking)}</p>
+          <BookAgainLink booking={booking} viewer={viewer} />
+        </div>
 
-        <dl className="grid grid-cols-1 gap-5 p-6 text-sm sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-5 p-5 text-sm sm:grid-cols-2 sm:p-7">
           <Detail icon={CalendarDays} label="When">
             {formatDateTime(booking.scheduledAt)}
             <span className="block text-xs text-brand-muted">Takes about {formatDuration(booking.durationMinutes)}</span>
@@ -269,7 +279,9 @@ function Detail({
 }) {
   return (
     <div className="flex gap-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-lavender text-brand-primary">
+        <Icon className="h-4 w-4" />
+      </span>
       <div>
         <dt className="text-xs text-brand-muted">{label}</dt>
         <dd className="font-medium text-brand-text">{children}</dd>

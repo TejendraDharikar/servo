@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { ListBookingsQuery } from "@servo/contracts";
-import { Panel } from "@/components/dashboard/dashboard-shell";
 import { BookingList, BookingTabs } from "@/components/bookings/booking-list";
 import { useBookings } from "@/hooks/use-bookings";
 
@@ -27,7 +26,8 @@ export default function DashboardBookingsPage() {
   const pendingCount = useBookings({ status: "PENDING", limit: 1 }).data?.total;
 
   return (
-    <Panel title="Bookings">
+    <div>
+      <h2 className="mb-4 font-heading text-2xl font-bold tracking-tight text-brand-text">Bookings</h2>
       <BookingTabs
         tabs={[
           { value: "requests", label: "Requests", count: pendingCount },
@@ -41,6 +41,6 @@ export default function DashboardBookingsPage() {
         }}
       />
       <BookingList query={query} viewer="provider" page={page} onPageChange={setPage} emptyMessage={EMPTY[tab]} />
-    </Panel>
+    </div>
   );
 }
