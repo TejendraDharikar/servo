@@ -14,7 +14,10 @@ interface ServiceCardProps {
 
 export function ServiceCard({ service, showProvider = true }: ServiceCardProps) {
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-sm lift hover:border-brand-primary/40">
+    <article
+      data-tilt="5"
+      className="group tilt-glare flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm lift hover:border-brand-primary/40"
+    >
       {/* Top Image & Category Tag */}
       <div className="zoom-on-hover relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
         <RemoteImage

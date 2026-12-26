@@ -17,6 +17,7 @@ import { catalogApi } from "@/lib/catalog-api";
 import { providerTag } from "@/lib/cache-tags";
 import { formatMonthYear, formatPrice } from "@/lib/format";
 import { snippet } from "@/lib/site";
+import { breadcrumbJsonLd, JsonLd, providerJsonLd } from "@/components/seo/json-ld";
 
 /** The API includes this many recent reviews with the profile. */
 const RECENT_REVIEWS = 5;
@@ -73,6 +74,16 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
     <div className="flex min-h-screen flex-col bg-brand-bg text-brand-text">
       <Navbar />
 
+      <JsonLd
+        data={[
+          { "@context": "https://schema.org", ...providerJsonLd(provider) },
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Pros", path: "/providers" },
+            { name: provider.name, path: `/providers/${provider.id}` },
+          ]),
+        ]}
+      />
       <main className="flex-1 container mx-auto px-4 sm:px-8 py-10 max-w-5xl">
         {/* Back Link */}
         <div className="mb-6">

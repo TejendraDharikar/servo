@@ -12,7 +12,8 @@ interface CategoryCardProps {
 export function CategoryCard({ category, isActive = false, onClick }: CategoryCardProps) {
   const content = (
     <div
-      className={`group relative flex flex-col justify-between rounded-xl border p-5 transition-all duration-200 cursor-pointer ${
+      data-tilt={isActive ? undefined : "8"}
+      className={`group tilt-glare relative flex h-full flex-col justify-between rounded-2xl border p-4 sm:p-5 cursor-pointer ${
         isActive
           ? "border-brand-primary bg-brand-lavender/40 shadow-sm ring-1 ring-brand-primary"
           : "border-zinc-200/80 bg-white lift hover:border-brand-primary/40 hover:bg-brand-lavender/10"
@@ -58,7 +59,7 @@ export function CategoryCard({ category, isActive = false, onClick }: CategoryCa
   }
 
   return (
-    <Link href={`/services?category=${category.slug}`} className="block">
+    <Link href={`/services?category=${category.slug}`} className="block h-full">
       {content}
     </Link>
   );

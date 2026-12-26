@@ -1,8 +1,7 @@
-import Link from "next/link";
-import { ArrowRight, ShieldCheck } from "lucide-react";
 import { catalogApi } from "@/lib/catalog-api";
 import { ProviderCard } from "../cards/provider-card";
 import { loadOrNull, SectionUnavailable } from "./section-unavailable";
+import { SectionHeading } from "./section-heading";
 
 export async function RecommendedProvidersSection() {
   const result = await loadOrNull(() =>
@@ -11,31 +10,14 @@ export async function RecommendedProvidersSection() {
   const recommendedProviders = result?.items ?? [];
 
   return (
-    <section className="py-16 md:py-20 bg-white border-b border-zinc-200/60">
+    <section className="py-16 md:py-24 bg-white border-b border-zinc-200/60">
       <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary mb-1">
-              <ShieldCheck className="h-4 w-4" />
-              <span>Local pros</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-text tracking-tight">
-              Recommended Local Providers
-            </h2>
-            <p className="text-sm text-brand-muted mt-1 max-w-lg">
-              Pros near you, with their customers&apos; ratings, jobs done and starting prices.
-            </p>
-          </div>
-
-          <Link
-            href="/providers"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-hover transition-colors"
-          >
-            <span>Explore all providers</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+        <SectionHeading
+          eyebrow="Local pros"
+          title={<>Recommended <span className="text-gradient">local providers</span></>}
+          description="Pros near you, with their customers' ratings, jobs done and starting prices."
+          action={{ href: "/providers", label: "Explore all providers" }}
+        />
 
         {/* Providers Grid */}
         {result === null ? (
