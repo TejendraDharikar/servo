@@ -12,9 +12,13 @@ import type {
 } from "@servo/contracts";
 import type {
   CatalogQueryService,
+  ProviderCandidate,
   ProviderFilters,
   ServiceFilters,
 } from "../../application/ports/catalog-query.port.js";
+import type { CancellationPolicy } from "@servo/contracts";
+import { LATE_CANCELLATION_DAYS } from "../../domain/bookings/cancellation-rules.js";
+import { NO_SHOW_COUNT_DAYS } from "../../domain/bookings/no-show-rules.js";
 
 import { countProviderLateCancellations, countProviderNoShows } from "./prisma-booking-query.service.js";
 
@@ -89,6 +93,7 @@ export function toProviderSummaryDto(record: ProviderSummaryRecord): ProviderSum
     startingPrice: record.startingPrice === null ? null : Number(record.startingPrice),
     servicesOffered: record.services.map((s) => s.name),
     categories: [...categories.values()],
+    cancellationPolicy: record.cancellationPolicy,
   };
 }
 
@@ -124,8 +129,93 @@ function paginate<T>(items: T[], total: number, page: number, limit: number): Pa
   return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
 }
 
+/** The policies at least as flexible as each one, for "this policy or more flexible". */
+const AS_FLEXIBLE_AS: Record<CancellationPolicy, CancellationPolicy[]> = {
+  FLEXIBLE: ["FLEXIBLE"],
+  STANDARD: ["FLEXIBLE", "STANDARD"],
+  STRICT: ["FLEXIBLE", "STANDARD", "STRICT"],
+};
+
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+
+/**
+ * The cancellation policy and reliability filters, on the provider. Reliable means no late
+ * cancellations and no undisputed no-shows in the counted period: a disputed report stays
+ * unresolved, so it doesn't rule anyone out.
+ */
+function providerTrustWhere({ cancellation, reliable }: Pick<ServiceFilters, "cancellation" | "reliable">): Prisma.ProviderWhereInput {
+  return {
+    ...(cancellation && { cancellationPolicy: { in: AS_FLEXIBLE_AS[cancellation] } }),
+    ...(reliable && {
+      bookings: {
+        none: {
+          OR: [
+            { cancelledLate: true, cancelledBy: "PROVIDER", cancelledAt: { gte: daysAgo(LATE_CANCELLATION_DAYS) } },
+            { noShowReportedBy: "CUSTOMER", noShowDisputedAt: null, noShowReportedAt: { gte: daysAgo(NO_SHOW_COUNT_DAYS) } },
+          ],
+        },
+      },
+    }),
+  };
+}
+
+function serviceWhere(filters: ServiceFilters): Prisma.ServiceWhereInput {
+  const { query, category, providerId, location, minPrice, maxPrice, minRating } = filters;
+  return {
+    isActive: true,
+    ...(query && {
+      OR: [
+        { name: contains(query) },
+        { description: contains(query) },
+        { category: { name: contains(query) } },
+      ],
+    }),
+    ...(category && { category: { slug: category } }),
+    ...(providerId && { providerId }),
+    provider: { ...(location && { location: contains(location) }), ...providerTrustWhere(filters) },
+    ...((minPrice !== undefined || maxPrice !== undefined) && {
+      price: {
+        ...(minPrice !== undefined && { gte: minPrice }),
+        ...(maxPrice !== undefined && { lte: maxPrice }),
+      },
+    }),
+    ...(minRating !== undefined && { rating: { gte: minRating } }),
+  };
+}
+
+/** The active services that count for a pro in search: those in the category and price asked for. */
+function matchingServicesWhere({ category, maxPrice }: ProviderFilters): Prisma.ServiceWhereInput {
+  return {
+    isActive: true,
+    ...(category && { category: { slug: category } }),
+    ...(maxPrice !== undefined && { price: { lte: maxPrice } }),
+  };
+}
+
+function providerWhere(filters: ProviderFilters): Prisma.ProviderWhereInput {
+  const { query, location, minRating, verified } = filters;
+  return {
+    // Only providers with something bookable show up in discovery.
+    services: { some: matchingServicesWhere(filters) },
+    ...(query && {
+      OR: [
+        { user: { name: contains(query) } },
+        { profession: contains(query) },
+        { bio: contains(query) },
+        { services: { some: { isActive: true, name: contains(query) } } },
+      ],
+    }),
+    ...(location && { location: contains(location) }),
+    ...(minRating !== undefined && { rating: { gte: minRating } }),
+    ...(verified && { isVerified: true }),
+    ...providerTrustWhere(filters),
+  };
+}
+
 const serviceOrderBy: Record<NonNullable<ServiceFilters["sort"]>, Prisma.ServiceOrderByWithRelationInput[]> = {
   rating: [{ rating: "desc" }, { reviewsCount: "desc" }],
+  // Sorted by free time after the schedules are read; until then, by rating.
+  soonest: [{ rating: "desc" }, { reviewsCount: "desc" }],
   popular: [{ reviewsCount: "desc" }, { rating: "desc" }],
   "price-asc": [{ price: "asc" }],
   "price-desc": [{ price: "desc" }],
@@ -157,28 +247,8 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
   }
 
   async listServices(filters: ServiceFilters): Promise<Paginated<ServiceDto>> {
-    const { query, category, providerId, location, minPrice, maxPrice, minRating, sort, page, limit } = filters;
-
-    const where: Prisma.ServiceWhereInput = {
-      isActive: true,
-      ...(query && {
-        OR: [
-          { name: contains(query) },
-          { description: contains(query) },
-          { category: { name: contains(query) } },
-        ],
-      }),
-      ...(category && { category: { slug: category } }),
-      ...(providerId && { providerId }),
-      ...(location && { provider: { location: contains(location) } }),
-      ...((minPrice !== undefined || maxPrice !== undefined) && {
-        price: {
-          ...(minPrice !== undefined && { gte: minPrice }),
-          ...(maxPrice !== undefined && { lte: maxPrice }),
-        },
-      }),
-      ...(minRating !== undefined && { rating: { gte: minRating } }),
-    };
+    const { sort, page, limit } = filters;
+    const where = serviceWhere(filters);
 
     const [records, total] = await prisma.$transaction([
       prisma.service.findMany({
@@ -195,6 +265,16 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
     return paginate(records.map(toServiceDto), total, page, limit);
   }
 
+  async listServiceCandidates(filters: ServiceFilters, max: number): Promise<ServiceDto[]> {
+    const records = await prisma.service.findMany({
+      where: serviceWhere(filters),
+      include: serviceInclude,
+      orderBy: [...serviceOrderBy[filters.sort ?? "rating"], { id: "asc" }],
+      take: max,
+    });
+    return records.map(toServiceDto);
+  }
+
   async getService(id: string, options: { includeInactive?: boolean } = {}): Promise<ServiceDto | null> {
     const record = await prisma.service.findFirst({
       where: { id, ...(options.includeInactive ? {} : { isActive: true }) },
@@ -204,29 +284,8 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
   }
 
   async listProviders(filters: ProviderFilters): Promise<Paginated<ProviderSummaryDto>> {
-    const { query, category, location, maxPrice, minRating, verified, sort, page, limit } = filters;
-
-    const where: Prisma.ProviderWhereInput = {
-      // Only providers with something bookable show up in discovery.
-      services: {
-        some: {
-          isActive: true,
-          ...(category && { category: { slug: category } }),
-          ...(maxPrice !== undefined && { price: { lte: maxPrice } }),
-        },
-      },
-      ...(query && {
-        OR: [
-          { user: { name: contains(query) } },
-          { profession: contains(query) },
-          { bio: contains(query) },
-          { services: { some: { isActive: true, name: contains(query) } } },
-        ],
-      }),
-      ...(location && { location: contains(location) }),
-      ...(minRating !== undefined && { rating: { gte: minRating } }),
-      ...(verified && { isVerified: true }),
-    };
+    const { sort, page, limit } = filters;
+    const where = providerWhere(filters);
 
     const [records, total] = await prisma.$transaction([
       prisma.provider.findMany({
@@ -240,6 +299,30 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
     ]);
 
     return paginate(records.map(toProviderSummaryDto), total, page, limit);
+  }
+
+  async listProviderCandidates(filters: ProviderFilters, max: number): Promise<ProviderCandidate[]> {
+    const records = await prisma.provider.findMany({
+      where: providerWhere(filters),
+      include: providerSummaryInclude,
+      orderBy: [...providerOrderBy[filters.sort ?? "rating"], { id: "asc" }],
+      take: max,
+    });
+    const services = await prisma.service.findMany({
+      where: { providerId: { in: records.map((r) => r.id) }, ...matchingServicesWhere(filters) },
+      select: {
+        id: true,
+        providerId: true,
+        durationMinutes: true,
+        hours: serviceInclude.hours,
+      },
+    });
+    return records.map((record) => ({
+      provider: toProviderSummaryDto(record),
+      services: services
+        .filter((service) => service.providerId === record.id)
+        .map((service) => ({ ...service, hours: service.hours.length > 0 ? service.hours : null })),
+    }));
   }
 
   async getProvider(id: string, options: { includeInactive?: boolean } = {}): Promise<ProviderDetailDto | null> {
@@ -268,7 +351,6 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
       services: services.map(toServiceDto),
       recentReviews: record.reviews.map(toProviderReviewDto),
       memberSince: record.user.createdAt.toISOString(),
-      cancellationPolicy: record.cancellationPolicy,
       lateCancellations,
       noShows,
     };

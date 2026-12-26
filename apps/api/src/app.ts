@@ -288,9 +288,9 @@ export function createApp(deps: AppDependencies): Express {
 
   const catalogController = new CatalogController({
     listCategories: new ListCategories(catalogQueries),
-    listServices: new ListServices(catalogQueries),
+    listServices: new ListServices(catalogQueries, availabilityRepository, scheduling),
     getService: new GetService(catalogQueries),
-    listProviders: new ListProviders(catalogQueries),
+    listProviders: new ListProviders(catalogQueries, availabilityRepository, scheduling),
     getProvider: new GetProvider(catalogQueries),
     listProviderReviews: new ListProviderReviews(catalogQueries),
     getHighlights: new GetHighlights(catalogQueries),

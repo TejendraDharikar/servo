@@ -174,6 +174,11 @@ export type ServiceDto = {
   rating: number;
   reviewsCount: number;
   category: CategoryRef;
+  /**
+   * In search results only: the first time it can be booked, within the dates searched (or the
+   * next 14 days); null when there's none. Left out elsewhere.
+   */
+  nextAvailableAt?: string | null;
   provider: ServiceProviderRef;
   createdAt: string;
 };
@@ -192,6 +197,7 @@ export type ProviderSummaryDto = {
   startingPrice: number | null;
   servicesOffered: string[];
   categories: CategoryRef[];
+  cancellationPolicy: CancellationPolicy;
 };
 
 export type ProviderReviewDto = {
@@ -231,7 +237,6 @@ export type ProviderDetailDto = ProviderSummaryDto & {
   services: ServiceDto[];
   recentReviews: ProviderReviewDto[];
   memberSince: string;
-  cancellationPolicy: CancellationPolicy;
   /** Accepted jobs the provider cancelled late in the last 12 months. */
   lateCancellations: number;
   /** Jobs this provider didn't turn up for in the last 12 months, as reported by customers. */
@@ -246,10 +251,28 @@ export type SitemapDto = {
   rooms: { id: string; updatedAt: string }[];
 };
 
-export type ServiceSort = "rating" | "popular" | "price-asc" | "price-desc" | "newest";
+export type ServiceSort = "rating" | "popular" | "price-asc" | "price-desc" | "newest" | "soonest";
 export type ProviderSort = "rating" | "reviews" | "jobs" | "price-asc";
 
-export type ListServicesQuery = {
+/** How far ahead search looks for free times, in days (today included). */
+export const SEARCH_AVAILABILITY_DAYS = 14;
+
+/**
+ * Filters search shares between services and pros: when they're free, how flexible their
+ * cancellation policy is, and whether they've been reliable.
+ */
+export type SearchTrustFilters = {
+  /** Only those with a free start time from this day ("YYYY-MM-DD", today or later)... */
+  availableFrom?: string;
+  /** ...to this day, both included; the same as availableFrom if left out. At most 14 days. */
+  availableTo?: string;
+  /** Only pros whose policy is this one or more flexible: FLEXIBLE, or STANDARD (Flexible or Standard). */
+  cancellation?: CancellationPolicy;
+  /** Only pros with no late cancellations and no undisputed no-shows in the last 12 months. */
+  reliable?: boolean;
+};
+
+export type ListServicesQuery = SearchTrustFilters & {
   query?: string;
   category?: string;
   providerId?: string;
@@ -262,7 +285,7 @@ export type ListServicesQuery = {
   limit?: number;
 };
 
-export type ListProvidersQuery = {
+export type ListProvidersQuery = SearchTrustFilters & {
   query?: string;
   category?: string;
   location?: string;
