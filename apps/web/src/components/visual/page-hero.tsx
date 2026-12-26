@@ -1,9 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import { Aurora } from "./aurora";
+import { HeadingWords } from "@/components/home/section-heading";
 
 interface PageHeroProps {
   eyebrow: string;
-  title: React.ReactNode;
+  title: string;
+  /** The highlighted words after the title. */
+  accent?: string;
   description: React.ReactNode;
   /** Three icons for the floating 3D tiles: the big one first. */
   icons: [LucideIcon, LucideIcon, LucideIcon];
@@ -15,7 +18,7 @@ interface PageHeroProps {
  * The banner at the top of a search page: flowing 3D silk behind the title, and three glass
  * tiles floating at different depths that lean towards the mouse.
  */
-export function PageHero({ eyebrow, title, description, icons, children }: PageHeroProps) {
+export function PageHero({ eyebrow, title, accent, description, icons, children }: PageHeroProps) {
   const [Big, Left, Right] = icons;
   return (
     <section className="relative isolate mb-8 overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-brand-lavender via-brand-bg to-amber-50 shadow-xl shadow-brand-primary/10 md:mb-10">
@@ -28,7 +31,9 @@ export function PageHero({ eyebrow, title, description, icons, children }: PageH
       <div className="grid items-center gap-8 px-6 py-10 sm:px-10 sm:py-14 md:grid-cols-[1fr_auto] lg:px-14">
         <div className="hero-copy max-w-2xl space-y-4">
           <span className="eyebrow">{eyebrow}</span>
-          <h1 className="text-page-title text-brand-text">{title}</h1>
+          <h1 className="text-page-title text-brand-text">
+            <HeadingWords title={title} accent={accent} />
+          </h1>
           <p className="text-lede text-brand-muted">{description}</p>
           {children}
         </div>

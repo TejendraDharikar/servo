@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Aurora } from "@/components/visual/aurora";
-import { ArrowRight, BedDouble, CalendarCheck, KeyRound, ShieldCheck, Sparkles, Star, Wrench } from "lucide-react";
-
-/** What Servo does, one thing on each face of the cube. */
-const FACES = [Wrench, BedDouble, Star, ShieldCheck, CalendarCheck, KeyRound];
+import { Orb } from "@/components/visual/orb";
+import { SplitWords } from "@/components/visual/split-words";
+import { ArrowRight, BedDouble, ShieldCheck, Sparkles, Star, Wrench } from "lucide-react";
 
 export function CtaSection() {
   return (
@@ -27,11 +26,9 @@ export function CtaSection() {
               <span>Ready for hassle-free home repairs?</span>
             </div>
 
-            <h2 className="text-title mb-4 text-white">
-              Find the right person{" "}
-              <span className="bg-gradient-to-r from-amber-200 via-rose-200 to-fuchsia-200 bg-clip-text text-transparent">
-                for the job.
-              </span>
+            <h2 className="on-dark text-title mb-4 text-white">
+              <SplitWords text="Find the right person" />{" "}
+              <SplitWords text="for the job." accent offset={4} />
             </h2>
 
             <p className="text-lede text-white/80 mb-8">
@@ -57,18 +54,21 @@ export function CtaSection() {
             </div>
           </div>
 
-          {/* A slowly turning glass cube, with rings around it. Pauses under the mouse. */}
-          <div aria-hidden className="cube-scene relative z-10 mx-auto hidden h-64 w-64 items-center justify-center sm:flex">
+          {/* A glossy 3D orb that turns towards the mouse, with rings and glass chips around it. */}
+          <div aria-hidden className="relative z-10 mx-auto hidden h-72 w-72 items-center justify-center sm:flex">
             <span className="cube-orbit" />
             <span className="cube-orbit cube-orbit-2" />
-            <div className="cube">
-              {FACES.map((Icon, i) => (
-                <span key={i} className="cube-face">
-                  <Icon className="h-12 w-12" strokeWidth={1.5} />
-                </span>
-              ))}
-            </div>
-            <Sparkles className="float-slow absolute -top-2 right-4 h-6 w-6 text-amber-200" />
+            <Orb className="h-full w-full" />
+            <span className="orb-chip top-4 -left-2 [animation-delay:-1s]">
+              <Wrench className="h-5 w-5" />
+            </span>
+            <span className="orb-chip right-0 bottom-10 [animation-delay:-3s]">
+              <BedDouble className="h-5 w-5" />
+            </span>
+            <span className="orb-chip bottom-0 left-8 [animation-delay:-5s]">
+              <Star className="h-5 w-5 fill-amber-200 text-amber-200" />
+            </span>
+            <Sparkles className="float-slow absolute -top-2 right-6 h-6 w-6 text-amber-200" />
           </div>
         </div>
       </div>

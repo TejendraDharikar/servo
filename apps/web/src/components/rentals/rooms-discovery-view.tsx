@@ -76,7 +76,8 @@ export function RoomsDiscoveryView() {
     <div className="container mx-auto max-w-7xl px-4 py-10 sm:px-8 md:py-14">
       <PageHero
         eyebrow="Rooms"
-        title={<>Find a room <span className="text-gradient">to rent.</span></>}
+        title="Find a room"
+        accent="to rent."
         description="Spare rooms from people in your area, by the month or by the night. The exact address is shared once the host accepts your request."
         icons={[BedDouble, KeyRound, MapPin]}
       >

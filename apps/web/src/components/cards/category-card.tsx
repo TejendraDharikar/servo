@@ -21,7 +21,7 @@ export function CategoryCard({ category, isActive = false, onClick }: CategoryCa
     >
       <div className="flex items-start justify-between mb-4">
         <div
-          className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-200 ${
+          className={`icon-flip flex h-12 w-12 items-center justify-center rounded-xl ${
             isActive
               ? "bg-brand-primary text-white"
               : "bg-brand-lavender text-brand-primary group-hover:bg-brand-primary group-hover:text-white"

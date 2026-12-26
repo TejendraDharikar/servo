@@ -32,7 +32,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-heading: var(--font-display), Georgia, serif;
+  --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-accent), Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -171,10 +172,22 @@
 h1,
 h2 {
   font-family: var(--font-heading);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  font-variation-settings: "SOFT" 50;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   font-optical-sizing: auto;
+}
+
+/*
+ * The highlighted words in a heading: the italic serif, in the brand gradient. A little room on
+ * the right so the italic's last letter isn't clipped by the gradient's box.
+ */
+:is(h1, h2, .text-display, .text-title, .text-page-title) .text-gradient {
+  font-family: var(--font-accent), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  padding-right: 0.08em;
+  margin-right: -0.04em;
 }
 
 /* Even line lengths in headings, and no lone word on the last line of a paragraph. */
@@ -418,51 +431,13 @@ body {
   opacity: 1;
 }
 
-/* ---------- Spinning cube (call to action) ---------- */
-
-@keyframes cube-spin {
-  from { transform: rotateX(-18deg) rotateY(0deg); }
-  to { transform: rotateX(-18deg) rotateY(360deg); }
-}
+/* ---------- Orbit rings (call to action) ---------- */
 
 @keyframes orbit {
   from { transform: rotateX(72deg) rotateZ(0deg); }
   to { transform: rotateX(72deg) rotateZ(360deg); }
 }
 
-.cube-scene {
-  perspective: 900px;
-}
-.cube {
-  --size: 9rem;
-  position: relative;
-  width: var(--size);
-  height: var(--size);
-  transform-style: preserve-3d;
-  animation: cube-spin 16s linear infinite;
-}
-.cube-scene:hover .cube {
-  animation-play-state: paused;
-}
-.cube-face {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 1.25rem;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  background: linear-gradient(145deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.06));
-  box-shadow: inset 0 0 30px rgb(255 255 255 / 0.12);
-  color: #fff;
-  backface-visibility: visible;
-}
-.cube-face:nth-child(1) { transform: rotateY(0deg) translateZ(calc(var(--size) / 2)); }
-.cube-face:nth-child(2) { transform: rotateY(90deg) translateZ(calc(var(--size) / 2)); }
-.cube-face:nth-child(3) { transform: rotateY(180deg) translateZ(calc(var(--size) / 2)); }
-.cube-face:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
-.cube-face:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--size) / 2)); }
-.cube-face:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
 .cube-orbit {
   position: absolute;
   inset: -8%;
@@ -582,7 +557,6 @@ body {
   .hero-squiggle path,
   .hero-step,
   .hero-scene,
-  .cube,
   .cube-orbit {
     animation: none !important;
   }
@@ -820,5 +794,124 @@ html {
   .glow-border:hover::before {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---------- Words that flip into place (components/visual/split-words.tsx) ---------- */
+
+.split-word {
+  display: inline-block;
+  perspective: 700px;
+}
+.split-inner {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  transition:
+    opacity 650ms ease,
+    transform 950ms var(--ease-out-soft),
+    filter 650ms ease;
+  transition-delay: calc(var(--i, 0) * 75ms);
+}
+/* Hidden only where a script will show them and motion is welcome. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-split]:not([data-inview]) .split-inner {
+    opacity: 0;
+    transform: translateY(0.35em) rotateX(-88deg);
+    filter: blur(6px);
+  }
+}
+
+/* Highlighted words on a dark background: warm and light, not purple on purple. */
+.on-dark .text-gradient {
+  background-image: linear-gradient(100deg, #fde68a, #fecdd3 50%, #f5d0fe);
+}
+
+/* ---------- Glass chips around the orb ---------- */
+
+.orb-chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0.08));
+  box-shadow: 0 16px 30px -14px rgb(0 0 0 / 0.5);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  animation: card-float 6s ease-in-out infinite;
+}
+
+/* ---------- Ribbons crossing in 3D (components/home/marquee-band.tsx) ---------- */
+
+@keyframes marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+.marquee-band {
+  perspective: 900px;
+}
+.marquee-ribbon {
+  padding: 1rem 0;
+  overflow: hidden;
+}
+.marquee-front {
+  position: relative;
+  z-index: 1;
+  transform: rotateX(16deg) rotateZ(-3deg) scale(1.08);
+}
+.marquee-back {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  translate: 0 -50%;
+  transform: rotateX(-12deg) rotateZ(3deg) scale(1.08);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+  animation-duration: 55s;
+}
+.marquee-band:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ---------- Icons that turn over in 3D on hover ---------- */
+
+.icon-flip {
+  transform: perspective(320px) rotateY(0deg);
+  transition:
+    transform 850ms var(--ease-out-soft),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.group:hover .icon-flip {
+  transform: perspective(320px) rotateY(360deg);
+}
+
+/* ---------- The name at the foot of every page ---------- */
+
+.footer-wordmark {
+  font-size: clamp(4.5rem, 19vw, 13rem);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--color-brand-primary) 26%, white), transparent 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .orb-chip {
+    animation: none !important;
+  }
+  .group:hover .icon-flip {
+    transform: none;
   }
 }
