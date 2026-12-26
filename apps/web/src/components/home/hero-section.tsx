@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, BedDouble, CalendarCheck, KeyRound, MapPin, Search, Star, Wrench } from "lucide-react";
 import type { HighlightsDto } from "@servo/contracts";
+import { Aurora } from "@/components/visual/aurora";
 
 type Mode = "services" | "rooms";
 
@@ -130,6 +131,11 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
         <div className="hero-blob absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-brand-lavender opacity-90 blur-3xl" />
         <div className="hero-blob hero-blob-2 absolute -right-40 top-24 h-[460px] w-[460px] rounded-full bg-amber-100 opacity-80 blur-3xl" />
         <div className="hero-blob hero-blob-3 absolute bottom-[-180px] left-1/3 h-[420px] w-[420px] rounded-full bg-rose-100 opacity-60 blur-3xl" />
+        <div className="absolute inset-0">
+          <Aurora />
+        </div>
+        {/* Calmer behind the text, so it stays easy to read. */}
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-bg/70 via-brand-bg/30 to-brand-bg lg:bg-gradient-to-r lg:from-brand-bg/85 lg:via-brand-bg/40 lg:to-transparent" />
         <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(96,65,165,0.13)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       </div>
 
@@ -232,7 +238,7 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
                 </label>
                 <button
                   type="submit"
-                  className="group inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-5 text-base font-semibold text-white shadow-md shadow-brand-primary/30 hover:bg-brand-primary-hover sm:shrink-0 sm:whitespace-nowrap"
+                  className="group btn-shine inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-5 text-base font-semibold text-white shadow-md shadow-brand-primary/30 hover:bg-brand-primary-hover sm:shrink-0 sm:whitespace-nowrap"
                 >
                   {mode === "services" ? "Find pros" : "Find rooms"}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

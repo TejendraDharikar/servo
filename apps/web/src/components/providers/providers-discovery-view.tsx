@@ -11,9 +11,11 @@ import {
   RotateCcw,
   Star,
   Check,
+  BadgeCheck,
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
+import { PageHero } from "@/components/visual/page-hero";
 import { ProviderCard } from "../cards/provider-card";
 import { CardGridSkeleton, ErrorState, LoadMoreButton } from "../catalog/result-states";
 import { TrustFilterChips, TrustFilters } from "../catalog/search-trust-filters";
@@ -111,19 +113,12 @@ export function ProvidersDiscoveryView() {
 
   return (
     <div className="container mx-auto px-4 sm:px-8 max-w-7xl py-10 md:py-14">
-      {/* Header section */}
-      <div className="mb-8">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary mb-1">
-          <ShieldCheck className="h-4 w-4" />
-          <span>Verified Specialist Directory</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-text tracking-tight mb-2">
-          Find trusted professionals near you.
-        </h1>
-        <p className="text-sm sm:text-base text-brand-muted max-w-2xl">
-          Find electricians, plumbers, cleaners and other local pros. Compare their reviews, jobs done and starting prices.
-        </p>
-      </div>
+      <PageHero
+        eyebrow="Verified specialist directory"
+        title={<>Find trusted <span className="text-gradient">pros near you.</span></>}
+        description="Electricians, plumbers, cleaners and other local pros. Compare their reviews, jobs done and starting prices."
+        icons={[ShieldCheck, Star, BadgeCheck]}
+      />
 
       {/* Search & Sort Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-6">

@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 const controlClass =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-red-500";
+  "w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-brand-text shadow-2xs placeholder:text-zinc-400 hover:border-zinc-300 focus-visible:border-brand-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/15 aria-invalid:border-red-500 aria-invalid:focus-visible:ring-red-500/15";
 
 interface FieldShellProps {
   id: string;
@@ -14,7 +14,7 @@ interface FieldShellProps {
 function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
   return (
     <div>
-      <label className="text-sm font-medium leading-none block mb-2" htmlFor={id}>
+      <label className="mb-2 block text-sm leading-none font-semibold text-brand-text" htmlFor={id}>
         {label}
       </label>
       {children}
@@ -113,7 +113,7 @@ export function FormAlert({ message, tone = "error" }: { message?: string; tone?
       ? "border-red-200 bg-red-50 text-red-700"
       : "border-emerald-200 bg-emerald-50 text-emerald-700";
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-md border px-3 py-2 text-sm ${styles}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-xl border px-3.5 py-2.5 text-sm ${styles}`}>
       {message}
     </div>
   );
