@@ -17,6 +17,7 @@ import { catalogApi } from "@/lib/catalog-api";
 import { providerTag } from "@/lib/cache-tags";
 import { formatMonthYear, formatPrice } from "@/lib/format";
 import { snippet } from "@/lib/site";
+import { Aurora } from "@/components/visual/aurora";
 import { breadcrumbJsonLd, JsonLd, providerJsonLd } from "@/components/seo/json-ld";
 
 /** The API includes this many recent reviews with the profile. */
@@ -97,10 +98,15 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
         </div>
 
         {/* Profile Card */}
-        <div className="relative rounded-2xl border border-zinc-200/80 bg-white p-6 sm:p-10 shadow-sm mb-8">
-          <div className="flex flex-col sm:flex-row items-start gap-6 pb-8 border-b border-zinc-100">
+        <div className="relative overflow-hidden rounded-[1.75rem] border border-zinc-200/80 bg-white p-6 sm:p-10 shadow-lg shadow-brand-primary/5 mb-8">
+          {/* A cover of flowing silk; the photo overlaps its lower edge. */}
+          <div aria-hidden className="relative -mx-6 -mt-6 mb-[-3rem] h-32 overflow-hidden bg-[#1E1240] sm:-mx-10 sm:-mt-10 sm:h-36">
+            <Aurora variant="dark" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1E1240]/40 to-transparent" />
+          </div>
+          <div className="relative flex flex-col sm:flex-row items-start gap-6 pb-8 border-b border-zinc-100">
             {/* Avatar */}
-            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-brand-lavender bg-zinc-100 shadow-sm">
+            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-zinc-100 shadow-lg shadow-brand-primary/20">
               <RemoteImage
                 src={provider.avatarUrl}
                 alt={provider.name}
@@ -111,10 +117,10 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
               />
             </div>
 
-            {/* Info */}
-            <div className="flex-1 space-y-2">
+            {/* Info: below the cover on wide screens, beside the photo. */}
+            <div className="flex-1 space-y-2 sm:pt-14">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-text">{provider.name}</h1>
+                <h1 className="text-3xl sm:text-4xl text-brand-text">{provider.name}</h1>
                 {provider.isVerified && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-brand-lavender px-2.5 py-0.5 text-xs font-bold text-brand-primary border border-brand-lavender-border">
                     <ShieldCheck className="h-3.5 w-3.5" />
@@ -147,7 +153,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
 
             {/* Quick Action */}
             {provider.startingPrice !== null && (
-              <div className="sm:text-right w-full sm:w-auto">
+              <div className="sm:text-right w-full sm:w-auto sm:pt-14">
                 <span className="text-xs text-brand-muted block">Starting rate</span>
                 <span className="text-2xl font-black text-brand-text block mb-3">
                   {formatPrice(provider.startingPrice)}

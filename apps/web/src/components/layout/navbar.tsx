@@ -38,7 +38,12 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/80 transition-all">
+      <header className="header-lift sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
+        {/* Fills as the page scrolls. */}
+        <span
+          aria-hidden
+          className="scroll-progress pointer-events-none absolute inset-x-0 -bottom-px h-[2px] bg-gradient-to-r from-brand-primary via-fuchsia-500 to-amber-400"
+        />
         <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-8 max-w-7xl">
           {/* Brand Logo & Tagline */}
           <div className="flex items-center gap-6">

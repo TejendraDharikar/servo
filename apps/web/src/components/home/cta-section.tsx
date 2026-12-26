@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Aurora } from "@/components/visual/aurora";
 import { ArrowRight, BedDouble, CalendarCheck, KeyRound, ShieldCheck, Sparkles, Star, Wrench } from "lucide-react";
 
 /** What Servo does, one thing on each face of the cube. */
@@ -9,6 +10,9 @@ export function CtaSection() {
     <section className="py-20 bg-white">
       <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         <div className="relative grid items-center gap-12 overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-primary via-[#5a3a9e] to-[#2e1d5c] px-6 py-14 text-white shadow-2xl shadow-brand-primary/30 sm:px-14 sm:py-20 lg:grid-cols-[1fr_auto] lg:px-20">
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70">
+            <Aurora variant="dark" />
+          </div>
           {/* A perspective grid fading into the distance, and a soft glow. */}
           <div
             aria-hidden
@@ -37,7 +41,7 @@ export function CtaSection() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
               <Link
                 href="/services"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-7 text-sm font-bold text-brand-primary shadow-sm hover:bg-brand-lavender active:scale-95 transition-all"
+                className="btn-shine inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-7 text-sm font-bold text-brand-primary shadow-sm hover:bg-brand-lavender active:scale-95 transition-all"
               >
                 <span>Find Services Now</span>
                 <ArrowRight className="h-4 w-4" />

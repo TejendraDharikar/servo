@@ -11,7 +11,11 @@ import {
   RotateCcw,
   Star,
   Check,
+  Paintbrush,
+  Sparkles,
+  Wrench,
 } from "lucide-react";
+import { PageHero } from "@/components/visual/page-hero";
 import { ServiceCard } from "../cards/service-card";
 import { CardGridSkeleton, ErrorState, LoadMoreButton } from "../catalog/result-states";
 import { TrustFilterChips, TrustFilters } from "../catalog/search-trust-filters";
@@ -114,18 +118,12 @@ export function ServicesDiscoveryView() {
 
   return (
     <div className="container mx-auto px-4 sm:px-8 max-w-7xl py-10 md:py-14">
-      {/* Header section */}
-      <div className="mb-8">
-        <span className="text-xs font-bold uppercase tracking-wider text-brand-primary block mb-1">
-          Service Marketplace
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-text tracking-tight mb-2">
-          Find the right service for your needs.
-        </h1>
-        <p className="text-sm sm:text-base text-brand-muted max-w-2xl">
-          Browse local home services, with prices shown up front and reviews from real customers.
-        </p>
-      </div>
+      <PageHero
+        eyebrow="Service marketplace"
+        title={<>Find the right service <span className="text-gradient">for your home.</span></>}
+        description="Browse local home services, with prices shown up front and reviews from real customers."
+        icons={[Wrench, Sparkles, Paintbrush]}
+      />
 
       {/* Search & Mobile Filter Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-6">

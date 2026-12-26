@@ -27,6 +27,8 @@ export function CancellationPolicyNote({
 }) {
   const missed = noShows ? noShowText(noShows) : null;
   const info = CANCELLATION_POLICY_INFO[policy];
+  // A response from an older API has no policy: show nothing rather than break the page.
+  if (!info) return null;
   return (
     <p className={`flex items-start gap-1.5 text-xs text-brand-muted ${className}`}>
       <CalendarX2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
