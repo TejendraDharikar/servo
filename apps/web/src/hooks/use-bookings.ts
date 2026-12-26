@@ -92,6 +92,20 @@ export function useDisputeNoShow() {
   });
 }
 
+/** Either side stops a repeating job; nothing more is requested. */
+export function useStopRepeating() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<BookingDto>(`/bookings/${encodeURIComponent(id)}/stop-repeating`, { method: "POST" }),
+    onSuccess: (booking) => {
+      queryClient.setQueryData([...bookingsKey, "detail", booking.id], booking);
+      return queryClient.invalidateQueries({ queryKey: [...bookingsKey, "list"] });
+    },
+    onError: (_error, id) => queryClient.invalidateQueries({ queryKey: [...bookingsKey, "detail", id] }),
+  });
+}
+
 /** Start times this booking can move to on `date` ("YYYY-MM-DD"); off until a date is chosen. */
 export function useBookingAvailability(bookingId: string, date: string) {
   return useQuery({

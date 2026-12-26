@@ -9,6 +9,11 @@ export const createBookingSchema = z.object({
     .datetime({ offset: true, message: "Enter a valid date and time." })
     .transform((value) => new Date(value)),
   address: z.string().trim().min(5, "Enter the full address.").max(300),
+  repeatEveryWeeks: z
+    .union([z.literal(1), z.literal(2), z.literal(4)], {
+      error: "Choose to repeat every week, every 2 weeks or every 4 weeks.",
+    })
+    .optional(),
   details: z
     .string()
     .trim()

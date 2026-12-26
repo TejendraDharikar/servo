@@ -9,6 +9,7 @@ import { Booking, type BookingActor } from "../../domain/entities/booking.entity
 import { BookingTimeChange, type TimeChangeStatus } from "../../domain/entities/booking-time-change.entity.js";
 import { BookingStatus } from "../../domain/enums/booking-status.enum.js";
 import { findBusyPeriods } from "./prisma-availability.repository.js";
+import type { NewBookingSeries } from "../../application/ports/booking-series-repository.port.js";
 
 function toDomain(record: PrismaBooking): Booking {
   return new Booking({
@@ -42,6 +43,7 @@ function toDomain(record: PrismaBooking): Booking {
             disputeNote: record.noShowDisputeNote,
           }
         : null,
+    seriesId: record.seriesId,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   });
@@ -115,22 +117,28 @@ export class PrismaBookingRepository implements BookingRepository {
     return record ? toDomain(record) : null;
   }
 
-  async create(booking: Booking): Promise<Booking> {
-    const record = await prisma.booking.create({
-      data: {
-        id: booking.id,
-        customerId: booking.customerId,
-        providerId: booking.providerId,
-        serviceId: booking.serviceId,
-        scheduledAt: booking.scheduledAt,
-        address: booking.address,
-        details: booking.details ?? null,
-        status: booking.status,
-        price: booking.price,
-        durationMinutes: booking.durationMinutes,
-        cancelWindowHours: booking.cancelWindowHours,
-      },
-    });
+  async create(booking: Booking, series?: NewBookingSeries): Promise<Booking> {
+    const data = {
+      id: booking.id,
+      customerId: booking.customerId,
+      providerId: booking.providerId,
+      serviceId: booking.serviceId,
+      scheduledAt: booking.scheduledAt,
+      address: booking.address,
+      details: booking.details ?? null,
+      status: booking.status,
+      price: booking.price,
+      durationMinutes: booking.durationMinutes,
+      cancelWindowHours: booking.cancelWindowHours,
+      seriesId: booking.seriesId,
+    };
+    // A new repeat is saved with its first job, or not at all.
+    const record = series
+      ? await prisma.$transaction(async (tx) => {
+          await tx.bookingSeries.create({ data: series });
+          return tx.booking.create({ data });
+        })
+      : await prisma.booking.create({ data });
     return toDomain(record);
   }
 

@@ -114,6 +114,24 @@ describe("InAppNotifications", () => {
     expect(saved[4].body?.endsWith("…")).toBe(true);
   });
 
+  it("tells the customer about repeats, and the other side when one is stopped", async () => {
+    const { bell, saved } = setup();
+    const repeating = { ...booking, repeat: { everyWeeks: 2 as const, active: true, endReason: null, endedAt: null } };
+    bell.repeatBooked(repeating);
+    bell.repeatEnded(repeating, { reason: "unavailable", triedAt: "2027-01-03T09:30:00.000Z" });
+    bell.repeatStopped(repeating, "provider");
+    await bell.idle();
+
+    expect(saved.map((n) => [n.userId, n.title, n.link])).toEqual([
+      ["customer", "Next repeat requested", "/bookings/b1"],
+      ["customer", "Stopped repeating: pick a time", "/services/s1/book?again=b1"],
+      ["customer", "Stopped repeating", "/bookings/b1"],
+    ]);
+    expect(saved[0].body).toBe("Pat Provider still needs to accept it · Window washing · Sun, Dec 20 at 9:30 AM · repeats every 2 weeks");
+    expect(saved[1].body).toBe("Sun, Jan 3 at 9:30 AM isn't free for Pat Provider · Window washing");
+    expect(saved[2].body).toBe("Pat Provider stopped it · Window washing");
+  });
+
   it("leaves out email-only kinds, events with no one to tell, and deleted accounts", async () => {
     const { bell, saved } = setup();
     bell.passwordReset();

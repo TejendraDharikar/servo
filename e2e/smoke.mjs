@@ -685,6 +685,49 @@ async function seededNoShow() {
   );
 }
 
+/** A weekly job: finishing it requests the next; the customer stops it; "Book again" fills the form in. */
+async function repeatingJobs({ providerToken, service }, customerToken) {
+  const { slots } = (await getJson(`/services/${service.id}/availability?date=${localDate(8)}`)).data;
+  check("there's a free time for a repeating job", slots.length > 0, localDate(8));
+  if (slots.length === 0) return;
+  const first = await apiAs(customerToken, "POST", "/bookings", {
+    serviceId: service.id,
+    scheduledAt: slots.at(-1),
+    address: "7 Repeat Road",
+    details: "Weekly tidy",
+    repeatEveryWeeks: 1,
+  });
+  for (const action of ["accept", "start", "complete"]) await apiAs(providerToken, "PATCH", `/bookings/${first.id}`, { action });
+  const { items } = await apiAs(customerToken, "GET", "/bookings?scope=upcoming&limit=50");
+  const next = items.find((b) => b.repeat && b.address === "7 Repeat Road");
+  const gap = next ? new Date(next.scheduledAt) - new Date(first.scheduledAt) : 0;
+  check(
+    "finishing a repeating job requests the next, a week later",
+    Boolean(next) && Math.abs(gap - 7 * 86_400_000) <= 3_600_000,
+    next?.scheduledAt ?? "none",
+  );
+  if (!next) return;
+
+  await signInAs(customerToken);
+  await goto(`/bookings/${next.id}`);
+  check("the booking says it repeats", (await waitFor("Every week")) && (await waitFor("Stop repeating")));
+  await clickButton("Stop repeating");
+  await waitFor("Stop repeating?");
+  await clickButton("Stop repeating", '[data-slot="dialog-content"]');
+  check("the customer stops it", await waitFor("You stopped it."));
+
+  await goto(`/services/${service.id}/book?again=${first.id}`);
+  check(
+    "book again fills in the earlier job, repeat included",
+    await waitFor(
+      `document.querySelector("#address")?.value === "7 Repeat Road" && document.querySelector("#repeat")?.value === "1" && !!document.querySelector("[data-book-again]")`,
+      { expression: true },
+    ),
+  );
+  // Leave the pro's diary as it was.
+  await apiAs(customerToken, "PATCH", `/bookings/${next.id}`, { action: "cancel" });
+}
+
 /**
  * Search by when pros are free, their cancellation policy and their record, on the seeded pros.
  * Maya Patel cancelled a job late; Hannah Kim's no-show was disputed, so it doesn't count.
@@ -1481,6 +1524,7 @@ try {
   const fixture = await providerOnboarding();
   const renter = await bookingLifecycle(fixture);
   await cancellationRules(fixture, renter.customerToken);
+  await repeatingJobs(fixture, renter.customerToken);
   await seededNoShow();
   await searchFilters();
   await moderation(await stayReviews(await roomRentals(renter)));

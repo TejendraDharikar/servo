@@ -13,6 +13,8 @@ import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 import { ValidationError } from "../../../domain/errors/validation.error.js";
 import { withAllowedActions } from "./booking-access.js";
 import { assertProviderIsFree } from "./provider-time.js";
+import { assertRepeatEveryWeeks } from "../../../domain/bookings/repeat-rules.js";
+import type { NewBookingSeries } from "../../ports/booking-series-repository.port.js";
 
 export type CreateBookingInput = Omit<CreateBookingRequest, "scheduledAt"> & {
   userId: string;
@@ -32,7 +34,7 @@ export class CreateBooking implements CreateBookingUseCase {
     private readonly notifications: Notifications = noNotifications,
   ) {}
 
-  async execute({ userId, serviceId, scheduledAt, address, details }: CreateBookingInput): Promise<BookingDto> {
+  async execute({ userId, serviceId, scheduledAt, address, details, repeatEveryWeeks }: CreateBookingInput): Promise<BookingDto> {
     const service = await this.services.findById(serviceId);
     if (!service) throw new NotFoundError("Service");
     if (!service.isActive) {
@@ -41,6 +43,8 @@ export class CreateBooking implements CreateBookingUseCase {
 
     const provider = await this.providers.findById(service.providerId);
     const policy = provider?.cancellationPolicy ?? DEFAULT_CANCELLATION_POLICY;
+    if (repeatEveryWeeks !== undefined) assertRepeatEveryWeeks(repeatEveryWeeks);
+    const seriesId = repeatEveryWeeks ? randomUUID() : null;
 
     const booking = Booking.request({
       id: randomUUID(),
@@ -53,10 +57,24 @@ export class CreateBooking implements CreateBookingUseCase {
       price: service.price,
       durationMinutes: service.durationMinutes,
       cancelWindowHours: CANCEL_WINDOW_HOURS[policy],
+      seriesId,
       now: this.scheduling.now?.(),
     });
     await assertProviderIsFree(this.availability, this.scheduling, booking, service.hours, "customer");
-    await this.bookings.create(booking);
+    const series: NewBookingSeries | undefined =
+      seriesId && repeatEveryWeeks
+        ? {
+            id: seriesId,
+            customerId: userId,
+            providerId: service.providerId,
+            serviceId: service.id,
+            everyWeeks: repeatEveryWeeks,
+            anchorAt: booking.scheduledAt,
+            address: booking.address,
+            details: booking.details ?? null,
+          }
+        : undefined;
+    await this.bookings.create(booking, series);
 
     const view = await this.bookingQueries.getById(booking.id);
     if (!view) throw new NotFoundError("Booking");

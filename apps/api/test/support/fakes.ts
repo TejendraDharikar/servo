@@ -1,3 +1,9 @@
+import type { RepeatEndReason } from "@servo/contracts";
+import type {
+  BookingSeries,
+  BookingSeriesRepository,
+  NewBookingSeries,
+} from "../../src/application/ports/booking-series-repository.port.js";
 import type { BookingDto } from "@servo/contracts";
 import type {
   AvailabilityRepository,
@@ -78,8 +84,25 @@ export class FakeProviderRepository implements ProviderRepository {
   }
 }
 
+/** Repeating jobs, kept in memory. */
+export class FakeBookingSeriesRepository implements BookingSeriesRepository {
+  readonly rows = new Map<string, BookingSeries>();
+  async findById(id: string) {
+    const row = this.rows.get(id);
+    return row ? { ...row } : null;
+  }
+  async end(id: string, reason: RepeatEndReason, at: Date) {
+    const row = this.rows.get(id);
+    if (!row || row.endedAt) return false;
+    this.rows.set(id, { ...row, endedAt: at, endReason: reason });
+    return true;
+  }
+}
+
 export class FakeBookingRepository implements BookingRepository {
   readonly bookings = new Map<string, Booking>();
+  /** Repeats saved with their first job. */
+  readonly series = new FakeBookingSeriesRepository();
   /** Set to simulate someone else changing the booking first. */
   failNextSave = false;
   /** Set to simulate the provider already holding a job at that time. */
@@ -89,7 +112,8 @@ export class FakeBookingRepository implements BookingRepository {
     // Hand out a copy, like a real repository would.
     return booking ? new Booking(booking.toJSON()) : null;
   }
-  async create(booking: Booking) {
+  async create(booking: Booking, series?: NewBookingSeries) {
+    if (series) this.series.rows.set(series.id, { ...series, endedAt: null, endReason: null });
     this.bookings.set(booking.id, booking);
     return booking;
   }
@@ -297,6 +321,17 @@ export class FakeBookingQueries implements BookingQueryService {
           }
         : null,
       customerNoShows: { total: 0, disputed: 0 },
+      repeat: (() => {
+        const series = booking.seriesId ? this.bookings.series.rows.get(booking.seriesId) : undefined;
+        return series
+          ? {
+              everyWeeks: series.everyWeeks,
+              active: !series.endedAt,
+              endReason: series.endReason,
+              endedAt: series.endedAt?.toISOString() ?? null,
+            }
+          : null;
+      })(),
       createdAt: booking.createdAt.toISOString(),
       updatedAt: booking.updatedAt.toISOString(),
     };
