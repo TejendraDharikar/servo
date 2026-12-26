@@ -3,6 +3,7 @@ import { ShieldCheck, MapPin, ArrowRight } from "lucide-react";
 import type { ProviderSummaryDto } from "@servo/contracts";
 import { RatingStars } from "../ui/rating-stars";
 import { SaveButton } from "../ui/save-button";
+import { PolicyTag } from "../ui/policy-tag";
 import { InitialsFallback, RemoteImage } from "../ui/remote-image";
 import { formatPrice } from "@/lib/format";
 
@@ -60,6 +61,10 @@ export function ProviderCard({ provider }: ProviderCardProps) {
             <span className="text-xs text-brand-muted">No reviews yet</span>
           )}
           <span className="text-xs font-medium text-brand-text">{provider.completedJobs} jobs done</span>
+        </div>
+
+        <div className="mb-4">
+          <PolicyTag policy={provider.cancellationPolicy} />
         </div>
 
         {/* Bio */}

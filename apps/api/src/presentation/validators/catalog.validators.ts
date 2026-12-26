@@ -5,6 +5,22 @@ const optionalNumber = z.coerce.number().min(0).optional();
 const page = z.coerce.number().int().min(1).default(1);
 const limit = z.coerce.number().int().min(1).max(50).default(12);
 
+const searchDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-06-30.")
+  .optional();
+
+/** When they're free, how flexible their policy is, and whether they've been reliable. */
+const trustFilters = {
+  availableFrom: searchDay,
+  availableTo: searchDay,
+  cancellation: z.enum(["FLEXIBLE", "STANDARD", "STRICT"]).optional(),
+  reliable: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .optional(),
+};
+
 export const listServicesQuerySchema = z
   .object({
     query: optionalSearch,
@@ -14,7 +30,8 @@ export const listServicesQuerySchema = z
     minPrice: optionalNumber,
     maxPrice: optionalNumber,
     minRating: z.coerce.number().min(0).max(5).optional(),
-    sort: z.enum(["rating", "popular", "price-asc", "price-desc", "newest"]).optional(),
+    sort: z.enum(["rating", "popular", "price-asc", "price-desc", "newest", "soonest"]).optional(),
+    ...trustFilters,
     page,
     limit,
   })
@@ -34,6 +51,7 @@ export const listProvidersQuerySchema = z.object({
     .transform((v) => v === "true")
     .optional(),
   sort: z.enum(["rating", "reviews", "jobs", "price-asc"]).optional(),
+  ...trustFilters,
   page,
   limit,
 });

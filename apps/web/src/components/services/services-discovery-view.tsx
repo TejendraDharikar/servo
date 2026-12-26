@@ -14,8 +14,17 @@ import {
 } from "lucide-react";
 import { ServiceCard } from "../cards/service-card";
 import { CardGridSkeleton, ErrorState, LoadMoreButton } from "../catalog/result-states";
+import { TrustFilterChips, TrustFilters } from "../catalog/search-trust-filters";
 import { useCategories, useInfiniteServices } from "@/hooks/use-catalog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import {
+  NO_TRUST_FILTERS,
+  hasTrustFilters,
+  readTrustParams,
+  trustParams,
+  trustQuery,
+} from "@/lib/search-filters";
 
 /** The slider's top value means "no price limit". */
 const PRICE_CEILING = 250;
@@ -26,22 +35,35 @@ const SORT_OPTIONS: { value: ServiceSort; label: string }[] = [
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
   { value: "newest", label: "Newest" },
+  { value: "soonest", label: "Soonest available" },
 ];
+const SORTS = new Set<string>(SORT_OPTIONS.map((o) => o.value));
+const RATINGS = [0, 4.5, 4.8, 4.9];
+
+/** A number from the address, if it's one of the slider's or list's values. */
+function numberParam(value: string | null, ok: (n: number) => boolean): number | undefined {
+  const n = Number(value);
+  return value && Number.isFinite(n) && ok(n) ? n : undefined;
+}
 
 export function ServicesDiscoveryView() {
   const searchParams = useSearchParams();
 
-  // Read initial query params from URL if present
-  const initialCategory = searchParams.get("category") || "all";
-  const initialQuery = searchParams.get("query") || "";
-  const initialLocation = searchParams.get("location") || "";
-
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [locationQuery, setLocationQuery] = useState(initialLocation);
-  const [maxPrice, setMaxPrice] = useState<number>(PRICE_CEILING);
-  const [minRating, setMinRating] = useState<number>(0);
-  const [sortBy, setSortBy] = useState<ServiceSort>("rating");
+  // Every filter starts from the address, so a shared or bookmarked search opens as it was.
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("query") || "");
+  const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get("category") || "all");
+  const [locationQuery, setLocationQuery] = useState(() => searchParams.get("location") || "");
+  const [maxPrice, setMaxPrice] = useState<number>(
+    () => numberParam(searchParams.get("maxPrice"), (n) => n >= 50 && n < PRICE_CEILING) ?? PRICE_CEILING,
+  );
+  const [minRating, setMinRating] = useState<number>(
+    () => numberParam(searchParams.get("minRating"), (n) => RATINGS.includes(n)) ?? 0,
+  );
+  const [sortBy, setSortBy] = useState<ServiceSort>(() => {
+    const sort = searchParams.get("sort") ?? "";
+    return SORTS.has(sort) ? (sort as ServiceSort) : "rating";
+  });
+  const [trust, setTrust] = useState(() => readTrustParams(searchParams));
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const { data: categories = [] } = useCategories();
@@ -57,6 +79,16 @@ export function ServicesDiscoveryView() {
     maxPrice: maxPrice < PRICE_CEILING ? maxPrice : undefined,
     minRating: minRating > 0 ? minRating : undefined,
     sort: sortBy,
+    ...trustQuery(trust),
+  });
+  useUrlFilters({
+    query: debouncedQuery,
+    category: selectedCategory !== "all" ? selectedCategory : undefined,
+    location: debouncedLocation,
+    maxPrice: maxPrice < PRICE_CEILING ? maxPrice : undefined,
+    minRating: minRating > 0 ? minRating : undefined,
+    sort: sortBy !== "rating" ? sortBy : undefined,
+    ...trustParams(trust),
   });
   const services = servicesQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const totalServices = servicesQuery.data?.pages[0]?.total ?? 0;
@@ -67,7 +99,8 @@ export function ServicesDiscoveryView() {
     selectedCategory !== "all" ||
     locationQuery.trim() !== "" ||
     maxPrice < PRICE_CEILING ||
-    minRating > 0;
+    minRating > 0 ||
+    hasTrustFilters(trust);
 
   const resetFilters = () => {
     setSearchQuery("");
@@ -76,6 +109,7 @@ export function ServicesDiscoveryView() {
     setMaxPrice(PRICE_CEILING);
     setMinRating(0);
     setSortBy("rating");
+    setTrust(NO_TRUST_FILTERS);
   };
 
   return (
@@ -231,6 +265,8 @@ export function ServicesDiscoveryView() {
             </span>
           )}
 
+          <TrustFilterChips value={trust} onChange={setTrust} />
+
           <button
             type="button"
             onClick={resetFilters}
@@ -329,6 +365,8 @@ export function ServicesDiscoveryView() {
               className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 text-xs text-brand-text placeholder:text-zinc-400 focus:border-brand-primary focus:outline-none"
             />
           </div>
+
+          <TrustFilters value={trust} onChange={setTrust} idPrefix="desktop" variant="sidebar" />
         </aside>
 
         {/* Results Area */}
@@ -395,7 +433,7 @@ export function ServicesDiscoveryView() {
       {/* Mobile Filters Slide-over / Modal */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden bg-black/40 backdrop-blur-xs">
-          <div className="ml-auto w-full max-w-xs bg-white h-full p-6 flex flex-col justify-between shadow-2xl animate-in slide-in-from-right">
+          <div className="ml-auto w-full max-w-xs bg-white h-full p-6 flex flex-col justify-between overflow-y-auto shadow-2xl animate-in slide-in-from-right">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-zinc-100 mb-6">
                 <h3 className="font-bold text-base text-brand-text flex items-center gap-2">
@@ -434,7 +472,7 @@ export function ServicesDiscoveryView() {
                   Minimum Rating
                 </span>
                 <div className="grid grid-cols-2 gap-2">
-                  {[0, 4.5, 4.8, 4.9].map((val) => (
+                  {RATINGS.map((val) => (
                     <button
                       key={val}
                       type="button"
@@ -464,6 +502,8 @@ export function ServicesDiscoveryView() {
                   className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 text-xs text-brand-text placeholder:text-zinc-400"
                 />
               </div>
+
+              <TrustFilters value={trust} onChange={setTrust} idPrefix="mobile" variant="drawer" />
             </div>
 
             {/* Mobile Footer Actions */}

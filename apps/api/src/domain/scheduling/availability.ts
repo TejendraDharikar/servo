@@ -224,3 +224,15 @@ export function dayRange(date: string, timeZone: string): { from: Date; to: Date
     to: zonedTimeToInstant(toCalendarString(addDays(day, 2)), 0, timeZone),
   };
 }
+
+/**
+ * The first start time a job of `durationMinutes` can have on any of `days` ("YYYY-MM-DD",
+ * in order), by the same rules as booking; null if every day is closed, away or full.
+ */
+export function firstFreeStart(schedule: Schedule, days: readonly string[], durationMinutes: number, now: Date): Date | null {
+  for (const day of days) {
+    const { slots } = dayAvailability(schedule, day, durationMinutes, now);
+    if (slots.length > 0) return slots[0];
+  }
+  return null;
+}

@@ -659,6 +659,64 @@ async function seededNoShow() {
   );
 }
 
+/**
+ * Search by when pros are free, their cancellation policy and their record, on the seeded pros.
+ * Maya Patel cancelled a job late; Hannah Kim's no-show was disputed, so it doesn't count.
+ */
+async function searchFilters() {
+  await signInAs(null);
+  const shown = (name) => evaluate(`document.body.innerText.includes(${JSON.stringify(name)})`);
+
+  await goto("/providers?reliable=1");
+  check("the pros page reads its filters from the address", await waitFor(`document.querySelector("#desktop-reliable")?.checked === true`, { expression: true }));
+  check(
+    "reliable pros leave out a late canceller, not a disputed no-show",
+    (await waitFor("Hannah Kim")) && !(await shown("Maya Patel")),
+  );
+  // The button reads "Filters" plus a badge while any are on.
+  await evaluate(`[...document.querySelectorAll("button")].find((b) => b.innerText.trim().startsWith("Filters")).click()`);
+  await waitFor(`!!document.querySelector("#mobile-reliable")`, { expression: true });
+  await evaluate(`document.querySelector("#mobile-reliable").click()`);
+  await clickButton("Apply");
+  check(
+    "clearing a filter updates the address and the results",
+    (await waitFor(`!location.search.includes("reliable")`, { expression: true })) && (await waitFor("Maya Patel")),
+  );
+
+  await goto("/services?when=week&cancellation=flexible");
+  const flexibleOnly = `(() => {
+    const tags = [...document.querySelectorAll("article [data-policy]")].map((t) => t.dataset.policy);
+    return tags.length > 0 && tags.every((p) => p === "FLEXIBLE");
+  })()`;
+  check("services can be filtered by cancellation policy", await waitFor(flexibleOnly, { expression: true }));
+  check("free-this-week results say when they're next free", await waitFor("Next free:"));
+  check(
+    "the filters show as chips",
+    (await waitFor("Free this week")) && (await waitFor("Cancellation: Flexible only")),
+  );
+
+  await evaluate(`(() => {
+    const sort = [...document.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "soonest"));
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(sort, "soonest");
+    sort.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  check("the sort is kept in the address", await waitFor(`location.search.includes("sort=soonest")`, { expression: true }));
+
+  const { data: soonest } = await getJson("/services?sort=soonest&limit=50");
+  const times = soonest.items.map((s) => s.nextAvailableAt);
+  const free = times.filter(Boolean);
+  const firstNone = times.indexOf(null);
+  check(
+    "soonest available puts the earliest free times first, then those with none",
+    free.length > 0 &&
+      free.every((t, i) => i === 0 || free[i - 1] <= t) &&
+      (firstNone === -1 || times.slice(firstNone).every((t) => t === null)),
+    `${free.length} of ${times.length} free`,
+  );
+  const behind = await fetch(`${API}/services?availableFrom=${localDate(-1)}&availableTo=${localDate(1)}`);
+  check("a search that starts yesterday (a time zone behind) still works", behind.ok, `status ${behind.status}`);
+}
+
 /** The customer asks to move the accepted job; the provider accepts, and both see the new time. */
 async function rescheduling({ bookingId, providerToken, customerToken }) {
   await signInAs(customerToken);
@@ -1391,6 +1449,7 @@ try {
   const renter = await bookingLifecycle(fixture);
   await cancellationRules(fixture, renter.customerToken);
   await seededNoShow();
+  await searchFilters();
   await moderation(await stayReviews(await roomRentals(renter)));
   await accountSettings();
   await emailChoices();
