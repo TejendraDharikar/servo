@@ -423,6 +423,21 @@ async function bookingLifecycle({ providerToken, service }) {
   await signInAs(providerToken);
   await goto("/dashboard");
   check("provider sees the new-request notice", await waitFor("1 new booking request"));
+  // The bell: the request is counted, listed, and opening it goes to the booking and marks it read.
+  const bell = `[...document.querySelectorAll("[data-notification-bell]")].find((b) => b.offsetParent !== null)`;
+  check(
+    "the bell counts the new request",
+    await waitFor(`${bell}?.querySelector("[data-unread-count]")?.innerText === "1"`, { expression: true }),
+  );
+  await evaluate(`${bell}.click()`);
+  check("the bell lists it, unread", await waitFor(`!!document.querySelector("[data-notification][data-unread]")`, { expression: true }));
+  check("it says what happened", await waitFor("New booking request"));
+  await evaluate(`document.querySelector("[data-notification]").click()`);
+  check(
+    "opening it goes to the booking and marks it read",
+    (await waitFor(`location.pathname === ${JSON.stringify(`/bookings/${bookingId}`)}`, { expression: true })) &&
+      (await waitFor(`!document.querySelector("[data-unread-count]")`, { expression: true })),
+  );
   await goto("/dashboard/bookings");
   check("request is listed for the provider", await waitFor("for Smoke Customer"));
   await clickButton("Accept");
@@ -472,6 +487,17 @@ async function bookingLifecycle({ providerToken, service }) {
   await clickButton("Past");
   check("customer sees it under Past", await waitFor("Completed"));
   check("past booking offers a review", await waitFor("Leave a review"));
+  await goto("/notifications");
+  check(
+    "the customer's notifications page has the job's updates, newest first",
+    (await waitFor("Job done: how did it go?")) &&
+      (await evaluate(`(() => {
+        const titles = [...document.querySelectorAll("[data-notification]")].map((n) => n.innerText);
+        const done = titles.findIndex((t) => t.includes("Job done"));
+        const accepted = titles.findIndex((t) => t.includes("Booking accepted"));
+        return done !== -1 && accepted > done;
+      })()`)),
+  );
 
   // Load the public profile first, so it is cached before the review is posted.
   await goto(`/providers/${service.provider.id}`);

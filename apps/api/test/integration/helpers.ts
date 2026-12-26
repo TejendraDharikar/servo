@@ -30,6 +30,8 @@ import { PrismaMessageRepository } from "../../src/infrastructure/repositories/p
 import { PrismaUploadedPhotoRepository } from "../../src/infrastructure/repositories/prisma-uploaded-photo.repository.js";
 import { PrismaEmailPreferenceRepository } from "../../src/infrastructure/repositories/prisma-email-preference.repository.js";
 import { PrismaSavedRepository } from "../../src/infrastructure/repositories/prisma-saved.repository.js";
+import { PrismaNotificationRepository } from "../../src/infrastructure/repositories/prisma-notification.repository.js";
+import { InAppNotifications } from "../../src/application/notifications/in-app-notifications.js";
 import { HmacUnsubscribeLinks } from "../../src/infrastructure/email/hmac-unsubscribe-links.js";
 import { HmacCalendarFeedLinks } from "../../src/infrastructure/email/hmac-calendar-feed-links.js";
 import { PrismaCalendarFeedRepository } from "../../src/infrastructure/repositories/prisma-calendar-feed.repository.js";
@@ -92,6 +94,7 @@ export function buildApp(
     uploadedPhotoRepository: new PrismaUploadedPhotoRepository(),
     emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
     savedRepository: new PrismaSavedRepository(),
+    notificationRepository: new PrismaNotificationRepository(),
     calendarFeedRepository: new PrismaCalendarFeedRepository(),
     calendarFeedLinks,
     appUrl: TEST_APP_URL,
@@ -136,6 +139,20 @@ export function buildMailingApp() {
     },
   };
   return { app, mail, notifications };
+}
+
+/** An app that puts notifications in the bell (no emails). Await `bell.settled()` before checking. */
+export function buildBellApp() {
+  const notifications = new InAppNotifications(
+    new PrismaRecipientDirectory(),
+    new PrismaNotificationRepository(),
+    { timeZone: "UTC" },
+    (error) => {
+      throw error;
+    },
+  );
+  const app = buildApp({ overrides: { notifications } });
+  return { app, bell: { settled: () => notifications.idle() }, notifications };
 }
 
 /** Empties every table (the guard in global-setup makes sure this is a test database). */

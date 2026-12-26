@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import AuthNav from "./auth-nav";
+import { NotificationBell } from "./notification-bell";
 import { EmailConfirmBar } from "./email-confirm-bar";
 
 export default function Navbar() {
@@ -69,6 +70,7 @@ export default function Navbar() {
 
           {/* Mobile Hamburger Toggle */}
           <div className="flex lg:hidden items-center gap-2">
+            <NotificationBell />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
