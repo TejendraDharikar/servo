@@ -1218,7 +1218,14 @@ async function accountSettings() {
   await goto("/login");
   await waitFor(`!!document.querySelector('a[href="/forgot-password"]')`, { expression: true });
   await evaluate(`(() => { document.querySelector('a[href="/forgot-password"]').click(); return true; })()`);
-  await waitFor(`!!document.querySelector("#email")`, { expression: true });
+  // The login page has an #email field too, so wait for the new page itself.
+  check(
+    "login links to the forgot-password page",
+    await waitFor(
+      `location.pathname === "/forgot-password" && [...document.querySelectorAll("button")].some((b) => b.innerText.trim() === "Send reset link")`,
+      { expression: true },
+    ),
+  );
   await fill("#email", email);
   await clickButton("Send reset link");
   check("forgot password says to check your email", await waitFor("Check your email."));
