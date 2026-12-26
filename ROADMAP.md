@@ -654,6 +654,18 @@ one person keeps one history across services and rooms. **Both monthly and night
   (`MarqueeBand`); icons turn over in 3D on hover; a huge fading "Servo" at the foot of every page
   leans towards the mouse
 
+## Phase 34 — A polished dashboard and bookings ✅
+
+- ✅ Signed-in pages open with `AppBanner`: white text over deep-purple silk. The dashboard's shows
+  the pro's photo, today's date and a link to their public profile
+- ✅ Dashboard: a glass sidebar with the current page in a gradient pill; stat cards with gradient
+  icons that lean towards the mouse; shortcuts to add a service, set hours and edit the profile;
+  the profile checklist with a ring that draws itself; softer panels on every dashboard page
+- ✅ Bookings: each one a card with a calendar-style date on its photo, tabs as a segmented control,
+  status badges with a coloured dot that pulses while a request waits, and a friendlier empty state
+- ✅ A booking's page opens with the service's photo as a cover, the status, name and price over it,
+  and icons on tiles beside each detail
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

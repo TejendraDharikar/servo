@@ -8,6 +8,8 @@ import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useMyProviderProfile } from "@/hooks/use-provider-workspace";
+import { InitialsFallback, RemoteImage } from "@/components/ui/remote-image";
+import { AppBanner } from "@/components/visual/app-banner";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -67,29 +69,40 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   } else {
     content = (
       <div className="container mx-auto max-w-6xl flex-1 px-4 py-10 sm:px-8">
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-brand-primary">
-              Provider dashboard
-            </span>
-            <h1 className="text-2xl font-extrabold tracking-tight text-brand-text sm:text-3xl">
-              Welcome, {user.name.split(" ")[0]}
-            </h1>
-          </div>
-          {profile && (
-            <Link
-              href={`/providers/${profile.id}`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-hover"
-            >
-              View public profile
-              <ExternalLink className="h-4 w-4" />
-            </Link>
-          )}
-        </div>
+        <AppBanner
+          eyebrow="Provider dashboard"
+          title={`Welcome, ${user.name.split(" ")[0]}`}
+          description={new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+          aside={
+            profile && (
+              <div className="flex items-center gap-4">
+                <div className="relative h-16 w-16 overflow-hidden rounded-2xl border-2 border-white/70 shadow-lg shadow-black/30">
+                  <RemoteImage
+                    src={profile.avatarUrl}
+                    alt=""
+                    sizes="64px"
+                    className="object-cover"
+                    fallback={<InitialsFallback name={user.name} className="text-lg" />}
+                  />
+                </div>
+                <Link
+                  href={`/providers/${profile.id}`}
+                  className="btn-shine inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/20"
+                >
+                  View public profile
+                  <ExternalLink className="h-4 w-4" />
+                </Link>
+              </div>
+            )
+          }
+        />
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-4">
           {/* Phones: all five side by side, icon over label, so none hides off the edge. */}
-          <nav aria-label="Dashboard" className="grid grid-cols-5 gap-1 sm:flex sm:flex-wrap lg:flex-col">
+          <nav
+            aria-label="Dashboard"
+            className="grid grid-cols-5 gap-1 rounded-3xl border border-white bg-white/80 p-1.5 shadow-lg shadow-brand-primary/5 backdrop-blur sm:flex sm:flex-wrap lg:sticky lg:top-24 lg:flex-col lg:p-2.5"
+          >
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const active = href === "/dashboard" ? pathname === href : pathname.startsWith(href);
               return (
@@ -97,10 +110,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-w-0 flex-col items-center gap-1 rounded-lg px-1 py-2 text-[0.7rem] font-medium transition-colors sm:inline-flex sm:flex-row sm:gap-2 sm:px-3.5 sm:text-sm ${
+                  className={`group flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[0.7rem] font-medium sm:inline-flex sm:flex-row sm:gap-2.5 sm:px-3.5 sm:py-2.5 sm:text-sm ${
                     active
-                      ? "bg-brand-lavender font-semibold text-brand-primary"
-                      : "text-zinc-600 hover:bg-zinc-100 hover:text-brand-text"
+                      ? "bg-gradient-to-r from-brand-primary to-[#8b5cf6] font-semibold text-white shadow-md shadow-brand-primary/30"
+                      : "text-zinc-600 hover:translate-x-0.5 hover:bg-brand-lavender/60 hover:text-brand-primary"
                   }`}
                 >
                   <Icon className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" />
@@ -127,10 +140,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 /** Card used for dashboard panels. */
 export function Panel({ title, action, children }: { title?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
+    <div className="rounded-3xl border border-zinc-200/70 bg-white p-5 shadow-[0_1px_0_#fff_inset,0_24px_48px_-32px_rgb(96_65_165/0.35)] sm:p-7">
       {(title || action) && (
         <div className="mb-5 flex items-center justify-between gap-3">
-          {title && <h2 className="text-base font-bold text-brand-text">{title}</h2>}
+          {title && <h2 className="font-heading text-xl font-bold tracking-tight text-brand-text">{title}</h2>}
           {action}
         </div>
       )}

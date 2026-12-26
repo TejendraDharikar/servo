@@ -1,5 +1,6 @@
 import type { BookingStatus } from "@servo/contracts";
 
+/** Each status's colour, as a dot before the label; the dot pulses while it waits on someone. */
 const STYLES: Record<BookingStatus, { label: string; className: string }> = {
   PENDING: { label: "Awaiting response", className: "bg-amber-50 text-amber-800 border-amber-200" },
   ACCEPTED: { label: "Confirmed", className: "bg-sky-50 text-sky-800 border-sky-200" },
@@ -12,8 +13,13 @@ const STYLES: Record<BookingStatus, { label: string; className: string }> = {
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   const { label, className } = STYLES[status];
+  const waiting = status === "PENDING";
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${className}`}>
+      <span aria-hidden className="relative flex h-1.5 w-1.5">
+        {waiting && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-60" />}
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
+      </span>
       {label}
     </span>
   );

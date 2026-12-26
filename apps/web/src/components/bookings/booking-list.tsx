@@ -20,15 +20,25 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
   const counterpart = viewer === "customer" ? booking.provider.name : booking.customer.name;
 
   return (
-    <li className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0 sm:flex-row">
-      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-lg bg-zinc-100 sm:w-32">
-        <RemoteImage src={booking.service.imageUrl} alt={booking.service.name} sizes="128px" className="object-cover" />
+    <li className="group lift glow-border relative flex flex-col gap-4 rounded-3xl border border-zinc-200/70 bg-white p-4 shadow-xs sm:flex-row sm:p-5">
+      <div className="zoom-on-hover relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-2xl bg-zinc-100 sm:aspect-square sm:w-28">
+        <RemoteImage src={booking.service.imageUrl} alt={booking.service.name} sizes="(max-width: 640px) 100vw, 112px" className="object-cover" />
+        {/* The day, like a page torn off a calendar. */}
+        <span
+          aria-hidden
+          className="absolute top-2 left-2 flex flex-col items-center rounded-xl bg-white/90 px-2 py-1 leading-none shadow-md backdrop-blur"
+        >
+          <span className="text-[10px] font-bold tracking-wider text-brand-primary uppercase">
+            {new Date(booking.scheduledAt).toLocaleDateString("en-US", { month: "short" })}
+          </span>
+          <span className="font-heading text-lg font-bold text-brand-text">{new Date(booking.scheduledAt).getDate()}</span>
+        </span>
       </div>
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/bookings/${booking.id}`}
-            className="truncate font-semibold text-brand-text hover:text-brand-primary"
+            className="line-clamp-2 font-heading text-lg leading-snug font-bold tracking-tight text-brand-text hover:text-brand-primary sm:truncate"
           >
             {booking.service.name}
           </Link>
@@ -100,7 +110,7 @@ export function BookingList({ query, viewer, emptyMessage, page, onPageChange }:
     return (
       <ul className="space-y-4" aria-busy="true" aria-label="Loading bookings">
         {[0, 1, 2].map((i) => (
-          <li key={i} className="h-20 animate-pulse rounded-lg bg-zinc-100" />
+          <li key={i} className="h-36 animate-pulse rounded-3xl bg-gradient-to-r from-zinc-100 via-zinc-50 to-zinc-100" />
         ))}
       </ul>
     );
@@ -123,26 +133,29 @@ export function BookingList({ query, viewer, emptyMessage, page, onPageChange }:
   const { items, totalPages, total } = query.data;
   if (total === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-zinc-200 p-10 text-center text-sm text-brand-muted">
-        {emptyMessage}
+      <div className="flex flex-col items-center rounded-3xl border border-dashed border-brand-lavender-border bg-white/60 px-6 py-12 text-center text-sm text-brand-muted">
+        <span className="float-slow mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-lavender to-white text-brand-primary shadow-md shadow-brand-primary/10">
+          <CalendarDays className="h-7 w-7" />
+        </span>
+        <p className="max-w-sm">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
     <div className={query.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-      <ul className="divide-y divide-zinc-100">
+      <ul className="stagger space-y-4">
         {items.map((booking) => (
           <BookingListItem key={booking.id} booking={booking} viewer={viewer} />
         ))}
       </ul>
       {totalPages > 1 && (
-        <div className="mt-6 flex items-center justify-between border-t border-zinc-100 pt-4 text-sm">
+        <div className="mt-6 flex items-center justify-between text-sm">
           <button
             type="button"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-1.5 font-medium disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 font-semibold shadow-2xs hover:border-brand-primary hover:text-brand-primary disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" /> Previous
           </button>
@@ -153,7 +166,7 @@ export function BookingList({ query, viewer, emptyMessage, page, onPageChange }:
             type="button"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-1.5 font-medium disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 font-semibold shadow-2xs hover:border-brand-primary hover:text-brand-primary disabled:opacity-40"
           >
             Next <ChevronRight className="h-4 w-4" />
           </button>
@@ -174,7 +187,10 @@ export function BookingTabs<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="tablist" className="mb-6 flex gap-2 overflow-x-auto">
+    <div
+      role="tablist"
+      className="mb-6 inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-zinc-200/70 bg-white p-1 shadow-xs"
+    >
       {tabs.map((tab) => (
         <button
           key={tab.value}
@@ -182,10 +198,10 @@ export function BookingTabs<T extends string>({
           role="tab"
           aria-selected={value === tab.value}
           onClick={() => onChange(tab.value)}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
             value === tab.value
-              ? "bg-brand-primary text-white"
-              : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+              ? "bg-gradient-to-r from-brand-primary to-[#8b5cf6] text-white shadow-md shadow-brand-primary/30"
+              : "text-zinc-600 hover:bg-brand-lavender/60 hover:text-brand-primary"
           }`}
         >
           {tab.label}

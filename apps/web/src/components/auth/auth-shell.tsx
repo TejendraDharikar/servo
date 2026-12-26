@@ -30,7 +30,7 @@ function AuthShowcase() {
   return (
     <aside
       aria-hidden
-      className="relative isolate hidden overflow-hidden rounded-[2rem] bg-[#1E1240] p-12 text-white shadow-2xl shadow-brand-primary/30 lg:flex lg:flex-col lg:justify-between"
+      className="on-dark relative isolate hidden overflow-hidden rounded-[2rem] bg-[#1E1240] p-12 text-white shadow-2xl shadow-brand-primary/30 lg:flex lg:flex-col lg:justify-between"
     >
       <div className="absolute inset-0 -z-10">
         <Aurora variant="dark" />
