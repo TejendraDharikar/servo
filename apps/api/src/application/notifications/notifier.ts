@@ -30,7 +30,10 @@ export type BookingInfo = Pick<
   BookingDto,
   "id" | "scheduledAt" | "durationMinutes" | "address" | "price" | "service" | "provider" | "customer"
 > &
-  Partial<Pick<BookingDto, "cancellation" | "cancelPolicy" | "noShow">>;
+  Partial<Pick<BookingDto, "cancellation" | "cancelPolicy" | "noShow" | "repeat">>;
+
+/** Why a repeat stopped by itself: the next time wasn't free, or the service is gone. */
+export type RepeatEnding = { reason: "unavailable"; triedAt: string } | { reason: "service-gone" };
 
 /**
  * Emails people about changes they need to act on or know about. Each call returns at once:
@@ -76,6 +79,12 @@ export interface Notifications {
   noShowNudge(booking: BookingInfo, reportUntil: Date): void;
   /** A few days after a stay ended, to the sides that haven't reviewed it; `deadline` is when reviews close. */
   stayReviewNudge(stay: RentalView, to: { renter: boolean; host: boolean }, deadline: Date): void;
+  /** The next job of a repeat was requested; to the customer (the pro gets bookingRequested). */
+  repeatBooked(booking: BookingInfo): void;
+  /** A repeat stopped by itself, after `booking`; to the customer. */
+  repeatEnded(booking: BookingInfo, why: RepeatEnding): void;
+  /** `by` stopped repeating; to the other side. */
+  repeatStopped(booking: BookingInfo, by: BookingSide): void;
 }
 
 export interface BookingTimeMove {
@@ -110,7 +119,14 @@ export const noNotifications: Notifications = {
   noShowDisputed: () => {},
   noShowNudge: () => {},
   stayReviewNudge: () => {},
+  repeatBooked: () => {},
+  repeatEnded: () => {},
+  repeatStopped: () => {},
 };
+
+/** The booking form for the same service, filled in from `booking`. */
+export const bookAgainPath = (booking: Pick<BookingInfo, "id" | "service">) =>
+  `/services/${booking.service.id}/book?again=${booking.id}`;
 
 const bookingFacts = (b: BookingInfo): BookingFacts => ({
   id: b.id,
@@ -468,6 +484,43 @@ export class EmailNotifications implements Notifications {
       (to, s) => bookingEmails.reviewNudge(facts, to.name, s),
       "reminders",
     );
+  }
+
+  repeatBooked(booking: BookingInfo): void {
+    const facts = bookingFacts(booking);
+    this.dispatch(
+      () => this.directory.user(booking.customer.id),
+      (to, s) => bookingEmails.repeatBooked(facts, booking.repeat?.everyWeeks ?? 1, to.name, s),
+    );
+  }
+
+  repeatEnded(booking: BookingInfo, why: RepeatEnding): void {
+    const facts = bookingFacts(booking);
+    this.dispatch(
+      () => this.directory.user(booking.customer.id),
+      (to, s) =>
+        bookingEmails.repeatEnded(
+          facts,
+          why.reason === "unavailable" ? { ...why, bookAgainPath: bookAgainPath(booking) } : why,
+          to.name,
+          s,
+        ),
+    );
+  }
+
+  repeatStopped(booking: BookingInfo, by: BookingSide): void {
+    const facts = bookingFacts(booking);
+    if (by === "customer") {
+      this.dispatch(
+        () => this.directory.provider(booking.provider.id),
+        (to, s) => bookingEmails.repeatStopped(facts, facts.customerName, to.name, s),
+      );
+    } else {
+      this.dispatch(
+        () => this.directory.user(booking.customer.id),
+        (to, s) => bookingEmails.repeatStopped(facts, facts.providerName, to.name, s),
+      );
+    }
   }
 
   stayReviewNudge(stay: RentalView, to: { renter: boolean; host: boolean }, deadline: Date): void {

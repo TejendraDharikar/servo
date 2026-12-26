@@ -521,6 +521,23 @@ export type EnumNotificationKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumNotificationKindFilter<$PrismaModel>
 }
 
+export type EnumRepeatEndReasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.RepeatEndReason | Prisma.EnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RepeatEndReason[] | Prisma.ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RepeatEndReason[] | Prisma.ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRepeatEndReasonNullableFilter<$PrismaModel> | $Enums.RepeatEndReason | null
+}
+
+export type EnumRepeatEndReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RepeatEndReason | Prisma.EnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RepeatEndReason[] | Prisma.ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RepeatEndReason[] | Prisma.ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRepeatEndReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.RepeatEndReason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRepeatEndReasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRepeatEndReasonNullableFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1028,6 +1045,23 @@ export type NestedEnumNotificationKindWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumNotificationKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumNotificationKindFilter<$PrismaModel>
+}
+
+export type NestedEnumRepeatEndReasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.RepeatEndReason | Prisma.EnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RepeatEndReason[] | Prisma.ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RepeatEndReason[] | Prisma.ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRepeatEndReasonNullableFilter<$PrismaModel> | $Enums.RepeatEndReason | null
+}
+
+export type NestedEnumRepeatEndReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RepeatEndReason | Prisma.EnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RepeatEndReason[] | Prisma.ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RepeatEndReason[] | Prisma.ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRepeatEndReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.RepeatEndReason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRepeatEndReasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRepeatEndReasonNullableFilter<$PrismaModel>
 }
 
 

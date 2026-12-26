@@ -7,6 +7,7 @@ import type { ProviderRepository } from "../../ports/provider-repository.port.js
 import { ConflictError } from "../../../domain/errors/conflict.error.js";
 import { NotFoundError } from "../../../domain/errors/not-found.error.js";
 import { resolveBookingActor, withAllowedActions } from "./booking-access.js";
+import type { RepeatBookings } from "./repeat-bookings.use-cases.js";
 
 export interface PerformBookingActionInput {
   userId: string;
@@ -26,6 +27,8 @@ export class PerformBookingAction implements PerformBookingActionUseCase {
     private readonly bookingQueries: BookingQueryService,
     private readonly notifications: Notifications = noNotifications,
     private readonly now: () => Date = () => new Date(),
+    /** Books the next job of a repeat, or stops it. */
+    private readonly repeats?: RepeatBookings,
   ) {}
 
   async execute({ userId, bookingId, action, reason }: PerformBookingActionInput): Promise<BookingDto> {
@@ -47,6 +50,7 @@ export class PerformBookingAction implements PerformBookingActionUseCase {
       );
     }
 
+    await this.repeats?.afterChange(booking, action);
     const view = await this.bookingQueries.getById(booking.id);
     if (!view) throw new NotFoundError("Booking");
     this.notifications.bookingChanged(view, action, actor);

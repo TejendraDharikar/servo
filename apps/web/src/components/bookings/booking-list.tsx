@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Star, UserRound } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Repeat, Star, UserRound } from "lucide-react";
 import type { BookingDto, Paginated } from "@servo/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { RemoteImage } from "@/components/ui/remote-image";
@@ -11,6 +11,7 @@ import { BookingActions } from "./booking-actions";
 import { BookingStatusBadge } from "./booking-status-badge";
 import { TimeChangeBadge } from "./booking-time-change";
 import { CustomerRecord } from "./cancellation-policy-note";
+import { BookAgainLink, repeatText } from "./repeat";
 
 /** Whose list this is: customers see the provider, providers see the customer. */
 export type BookingViewer = "customer" | "provider";
@@ -53,9 +54,15 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
               {booking.address}
             </span>
           )}
+          {booking.repeat?.active && (
+            <span className="inline-flex items-center gap-1">
+              <Repeat className="h-3.5 w-3.5" />
+              {repeatText(booking.repeat.everyWeeks)}
+            </span>
+          )}
           <span className="font-semibold text-brand-text">{formatPrice(booking.price)}</span>
         </div>
-        <div className="pt-1.5">
+        <div className="flex flex-wrap items-center gap-2 pt-1.5">
           <BookingActions booking={booking} viewer={viewer} size="sm" />
           {booking.canReview && (
             <Link
@@ -72,6 +79,7 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
               {viewer === "customer" ? "You rated" : "Rated"} {booking.review.rating}/5
             </span>
           )}
+          <BookAgainLink booking={booking} viewer={viewer} />
         </div>
       </div>
     </li>

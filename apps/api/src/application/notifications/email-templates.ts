@@ -114,6 +114,9 @@ function render(settings: EmailSettings, { subject, greeting, lines, facts = [],
   return { subject, text, html, ...(headers ? { headers } : {}) };
 }
 
+/** 1 -> "every week", 2 -> "every 2 weeks" */
+export const repeatLabel = (everyWeeks: number) => (everyWeeks === 1 ? "every week" : `every ${everyWeeks} weeks`);
+
 const hi = (name: string) => `Hi ${name.split(" ")[0]},`;
 
 // ---------- Bookings ----------
@@ -332,6 +335,46 @@ export const bookingEmails = {
         `If it happened, open the booking to start it and mark it completed. If ${b.customerName} wasn't there, you can report a no-show until ${formatJobTime(reportUntil, s.timeZone)}. This is the only reminder we'll send.`,
       ],
       action: { label: "Open the booking", path: `/bookings/${b.id}` },
+    }),
+  repeatBooked: (b: BookingFacts, everyWeeks: number, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Your next ${b.service} is requested`,
+      greeting: hi(to),
+      lines: [
+        `Your ${b.service} with ${b.providerName} repeats ${repeatLabel(everyWeeks)}, so we've asked for the next one. ${b.providerName} still needs to accept it.`,
+        "You can change the time, cancel this one, or stop repeating from the booking.",
+      ],
+      facts: bookingFacts(b, s),
+      action: { label: "View the booking", path: `/bookings/${b.id}` },
+    }),
+  repeatEnded: (
+    b: BookingFacts,
+    why: { reason: "unavailable"; triedAt: string; bookAgainPath: string } | { reason: "service-gone" },
+    to: string,
+    s: EmailSettings,
+  ) =>
+    why.reason === "unavailable"
+      ? render(s, {
+          subject: `Your ${b.service} isn't repeating any more`,
+          greeting: hi(to),
+          lines: [
+            `We couldn't ask ${b.providerName} for your next ${b.service}: ${formatJobTime(why.triedAt, s.timeZone)} isn't free for them, so it has stopped repeating.`,
+            "Book again to choose another time. You can set it to repeat again.",
+          ],
+          action: { label: "Book again", path: why.bookAgainPath },
+        })
+      : render(s, {
+          subject: `Your ${b.service} isn't repeating any more`,
+          greeting: hi(to),
+          lines: [`${b.providerName} isn't offering ${b.service} any more, so it has stopped repeating.`],
+          action: { label: "Find another pro", path: "/services" },
+        }),
+  repeatStopped: (b: BookingFacts, by: string, to: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${by} stopped repeating ${b.service}`,
+      greeting: hi(to),
+      lines: [`${by} stopped repeating ${b.service}. No more requests will be made; jobs already booked stay as they are.`],
+      action: { label: "View the booking", path: `/bookings/${b.id}` },
     }),
   reviewNudge: (b: BookingFacts, to: string, s: EmailSettings) =>
     render(s, {
