@@ -400,6 +400,8 @@ export type BookingDto = {
   canDisputeNoShow: boolean;
   /** For the provider only: jobs this customer didn't turn up for in the last 12 months. */
   customerNoShows: NoShowCountDto | null;
+  /** The repeat it's part of; null for a one-off job. Either side can stop it while it's active. */
+  repeat: BookingRepeatDto | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -464,6 +466,37 @@ export type CreateBookingRequest = {
   scheduledAt: string;
   address: string;
   details?: string | null;
+  /** Repeat it: the next request is made each time one is done or cancelled. Left out: once. */
+  repeatEveryWeeks?: RepeatEveryWeeks;
+};
+
+// ---------- Repeating jobs ----------
+
+export type RepeatEveryWeeks = 1 | 2 | 4;
+
+export const REPEAT_OPTIONS: { weeks: RepeatEveryWeeks; label: string }[] = [
+  { weeks: 1, label: "Every week" },
+  { weeks: 2, label: "Every 2 weeks" },
+  { weeks: 4, label: "Every 4 weeks" },
+];
+
+/** Why a repeating job stopped. */
+export type RepeatEndReason =
+  | "customer"
+  | "provider"
+  | "declined"
+  | "no-show"
+  | "unavailable"
+  | "service-gone"
+  | "account-deleted";
+
+/** The repeat a booking is part of. */
+export type BookingRepeatDto = {
+  everyWeeks: RepeatEveryWeeks;
+  /** False once it has stopped: no more requests are made. */
+  active: boolean;
+  endReason: RepeatEndReason | null;
+  endedAt: string | null;
 };
 
 export type BookingScope = "upcoming" | "past" | "all";

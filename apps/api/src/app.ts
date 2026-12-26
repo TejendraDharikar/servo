@@ -154,6 +154,8 @@ import {
 } from "./application/use-cases/notifications/notifications.use-cases.js";
 import { NotificationController } from "./presentation/controllers/notification.controller.js";
 import { createNotificationRoutes } from "./presentation/routes/notification.routes.js";
+import type { BookingSeriesRepository } from "./application/ports/booking-series-repository.port.js";
+import { RepeatBookings, StopRepeating } from "./application/use-cases/bookings/repeat-bookings.use-cases.js";
 import type { CalendarFeedLinks, CalendarFeedRepository } from "./application/ports/calendar-feed.port.js";
 import {
   ChangeCalendarFeed,
@@ -216,6 +218,8 @@ export interface AppDependencies {
   savedRepository: SavedRepository;
   /** What's in each person's bell; the in-app notifier writes it. */
   notificationRepository: NotificationRepository;
+  /** Repeating jobs. */
+  bookingSeriesRepository: BookingSeriesRepository;
   /** Signs the unsubscribe links in emails; the notifier must use the same one. */
   unsubscribeLinks: UnsubscribeLinks;
   calendarFeedRepository: CalendarFeedRepository;
@@ -334,6 +338,21 @@ export function createApp(deps: AppDependencies): Express {
     scheduling,
     notifications,
   };
+  const errorReporter = deps.errorReporter ?? logErrorReporter(deps.logger);
+  const repeatDeps = {
+    series: deps.bookingSeriesRepository,
+    services: serviceRepository,
+    providers: providerRepository,
+    bookings: bookingRepository,
+    bookingQueries,
+    availability: availabilityRepository,
+    scheduling,
+    notifications,
+  };
+  const repeats = new RepeatBookings({
+    ...repeatDeps,
+    onError: (error) => errorReporter.report(error, { path: "Booking the next repeat" }),
+  });
   const bookingController = new BookingController({
     createBooking: new CreateBooking(
       serviceRepository,
@@ -346,7 +365,15 @@ export function createApp(deps: AppDependencies): Express {
     ),
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
     getBooking,
-    performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries, notifications),
+    performBookingAction: new PerformBookingAction(
+      providerRepository,
+      bookingRepository,
+      bookingQueries,
+      notifications,
+      scheduling.now,
+      repeats,
+    ),
+    stopRepeating: new StopRepeating(repeatDeps, scheduling.now),
     disputeNoShow: new DisputeNoShow(providerRepository, bookingRepository, bookingQueries, notifications),
     getBookingAvailability: new GetBookingAvailability(bookingTime),
     changeBookingTime: new ChangeBookingTime(bookingTime),
@@ -495,7 +522,7 @@ export function createApp(deps: AppDependencies): Express {
     apiRateLimit: deps.rateLimiters.api,
     photoDirectory: deps.photoDirectory,
     logger: deps.logger,
-    errorReporter: deps.errorReporter ?? logErrorReporter(deps.logger),
+    errorReporter,
   });
 }
 

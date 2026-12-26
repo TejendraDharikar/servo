@@ -3,7 +3,15 @@ import type { NotificationRepository } from "../ports/notification-repository.po
 import type { Recipient, RecipientDirectory } from "../ports/recipient-directory.port.js";
 import type { RentalView } from "../ports/rental-query.port.js";
 import { formatDay, formatJobTime } from "./email-templates.js";
-import { noNotifications, type BookingInfo, type BookingTimeMove, type Notifications } from "./notifier.js";
+import {
+  bookAgainPath,
+  noNotifications,
+  type BookingInfo,
+  type BookingTimeMove,
+  type Notifications,
+  type RepeatEnding,
+} from "./notifier.js";
+import { repeatLabel } from "./email-templates.js";
 
 /** Longest free text (a reason) kept in a notification; the full text is a click away. */
 const REASON_LENGTH = 200;
@@ -191,6 +199,48 @@ export class InAppNotifications implements Notifications {
       title: "How did it go?",
       body: line(`Review ${booking.provider.name}`, booking.service.name),
       anchor: "#review",
+    });
+  }
+
+  repeatBooked(booking: BookingInfo): void {
+    this.aboutBooking(booking, "customer", {
+      kind: "BOOKING",
+      title: "Next repeat requested",
+      body: line(
+        `${booking.provider.name} still needs to accept it`,
+        booking.service.name,
+        this.when(booking.scheduledAt),
+        booking.repeat ? `repeats ${repeatLabel(booking.repeat.everyWeeks)}` : null,
+      ),
+    });
+  }
+
+  repeatEnded(booking: BookingInfo, why: RepeatEnding): void {
+    this.add(
+      this.customer(booking),
+      why.reason === "unavailable"
+        ? {
+            kind: "BOOKING",
+            title: "Stopped repeating: pick a time",
+            body: line(`${this.when(why.triedAt)} isn't free for ${booking.provider.name}`, booking.service.name),
+            link: bookAgainPath(booking),
+          }
+        : {
+            kind: "BOOKING",
+            title: "Stopped repeating",
+            body: line(`${booking.provider.name} isn't offering it any more`, booking.service.name),
+            link: `/bookings/${booking.id}`,
+          },
+      { bookingId: booking.id },
+    );
+  }
+
+  repeatStopped(booking: BookingInfo, by: BookingSide): void {
+    const byName = by === "customer" ? booking.customer.name : booking.provider.name;
+    this.aboutBooking(booking, by === "customer" ? "provider" : "customer", {
+      kind: "BOOKING",
+      title: "Stopped repeating",
+      body: line(`${byName} stopped it`, booking.service.name),
     });
   }
 

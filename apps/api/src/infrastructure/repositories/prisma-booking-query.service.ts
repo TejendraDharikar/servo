@@ -1,5 +1,6 @@
 import { prisma, type Prisma } from "@servo/database";
-import type { NoShowCountDto, Paginated } from "@servo/contracts";
+import type { NoShowCountDto, Paginated, RepeatEveryWeeks } from "@servo/contracts";
+import { fromStoredReason } from "./prisma-booking-series.repository.js";
 import type {
   BookingFilters,
   BookingQueryService,
@@ -39,6 +40,7 @@ const bookingInclude = {
     orderBy: { createdAt: "asc" },
     select: { id: true, fromAt: true, toAt: true, proposedBy: true, status: true, createdAt: true, decidedAt: true },
   },
+  series: { select: { everyWeeks: true, endedAt: true, endReason: true } },
 } satisfies Prisma.BookingInclude;
 
 const side = (value: "CUSTOMER" | "PROVIDER") => (value === "CUSTOMER" ? "customer" : "provider");
@@ -189,6 +191,14 @@ function toView(
           }
         : null,
     customerNoShows: customer.noShows,
+    repeat: record.series
+      ? {
+          everyWeeks: record.series.everyWeeks as RepeatEveryWeeks,
+          active: record.series.endedAt === null,
+          endReason: record.series.endReason ? fromStoredReason(record.series.endReason) : null,
+          endedAt: record.series.endedAt?.toISOString() ?? null,
+        }
+      : null,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

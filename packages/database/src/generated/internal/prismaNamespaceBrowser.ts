@@ -73,7 +73,8 @@ export const ModelName = {
   UploadedPhoto: 'UploadedPhoto',
   SavedProvider: 'SavedProvider',
   SavedRoom: 'SavedRoom',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  BookingSeries: 'BookingSeries'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -252,6 +253,7 @@ export const BookingScalarFieldEnum = {
   noShowDisputedAt: 'noShowDisputedAt',
   noShowDisputeNote: 'noShowDisputeNote',
   noShowNudgeSentAt: 'noShowNudgeSentAt',
+  seriesId: 'seriesId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -459,6 +461,23 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const BookingSeriesScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  providerId: 'providerId',
+  serviceId: 'serviceId',
+  everyWeeks: 'everyWeeks',
+  anchorAt: 'anchorAt',
+  address: 'address',
+  details: 'details',
+  endedAt: 'endedAt',
+  endReason: 'endReason',
+  createdAt: 'createdAt'
+} as const
+
+export type BookingSeriesScalarFieldEnum = (typeof BookingSeriesScalarFieldEnum)[keyof typeof BookingSeriesScalarFieldEnum]
 
 
 export const SortOrder = {
