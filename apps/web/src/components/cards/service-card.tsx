@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Clock, MapPin, ArrowRight, UserRound } from "lucide-react";
-import type { ServiceDto } from "@servo/contracts";
+import { Clock, MapPin, ArrowRight, UserRound, CalendarClock } from "lucide-react";
+import { SEARCH_AVAILABILITY_DAYS, type ServiceDto } from "@servo/contracts";
 import { RatingStars } from "../ui/rating-stars";
 import { RemoteImage } from "../ui/remote-image";
-import { formatDuration, formatPrice } from "@/lib/format";
+import { PolicyTag } from "../ui/policy-tag";
+import { formatDuration, formatNextFree, formatPrice } from "@/lib/format";
 
 interface ServiceCardProps {
   service: ServiceDto;
@@ -31,12 +32,13 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
 
       {/* Content */}
       <div className="flex flex-1 flex-col p-5">
-        <div className="mb-2">
+        <div className="mb-2 flex items-center justify-between gap-2">
           {service.reviewsCount > 0 ? (
             <RatingStars rating={service.rating} reviewsCount={service.reviewsCount} />
           ) : (
             <span className="text-xs text-brand-muted">No reviews yet</span>
           )}
+          <PolicyTag policy={service.provider.cancellationPolicy} />
         </div>
 
         <h3 className="font-semibold text-base text-brand-text group-hover:text-brand-primary transition-colors line-clamp-1 mb-2">
@@ -64,6 +66,19 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
             <Clock className="h-3.5 w-3.5 text-zinc-400" />
             <span>About {formatDuration(service.durationMinutes)}</span>
           </div>
+          {/* Search results say when it's next free; other lists leave it out. */}
+          {service.nextAvailableAt !== undefined && (
+            <div className="flex items-center gap-1.5" data-next-free>
+              <CalendarClock className="h-3.5 w-3.5 text-zinc-400" />
+              {service.nextAvailableAt ? (
+                <span>
+                  Next free: <span className="font-medium text-brand-text">{formatNextFree(service.nextAvailableAt)}</span>
+                </span>
+              ) : (
+                <span>No free times in the next {SEARCH_AVAILABILITY_DAYS} days</span>
+              )}
+            </div>
+          )}
           {service.provider.location && (
             <div className="flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-zinc-400" />

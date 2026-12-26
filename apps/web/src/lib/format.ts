@@ -21,6 +21,17 @@ export function formatDateTime(iso: string): string {
   });
 }
 
+/** "Today, 2:30 PM", "Tomorrow, 9:00 AM" or "Tue, Jun 2, 9:00 AM", on this device's clock. */
+export function formatNextFree(iso: string, now = new Date()): string {
+  const at = new Date(iso);
+  const time = at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const dayOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((dayOf(at) - dayOf(now)) / 86_400_000);
+  if (days === 0) return `Today, ${time}`;
+  if (days === 1) return `Tomorrow, ${time}`;
+  return `${at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${time}`;
+}
+
 /** 30 -> "30 min", 60 -> "1 hr", 90 -> "1 hr 30 min", 480 -> "8 hrs" */
 export function formatDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60);

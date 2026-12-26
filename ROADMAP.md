@@ -541,6 +541,29 @@ one person keeps one history across services and rooms. **Both monthly and night
   disputed it. Smoke test: reporting isn't offered before the job's time, and Hannah's profile
   shows her disputed no-show
 
+## Phase 28 — Better search for pros ✅
+
+- ✅ "Free to book": Any time, Today, Tomorrow, This week or a picked day, up to 14 days ahead
+  (`availableFrom` and `availableTo` on `GET /api/services` and `GET /api/providers`). A
+  service counts if it has a start time that can be booked under the usual rules: the pro's
+  hours and the service's, time off, other jobs and an hour's notice. A pro counts if any of
+  their matching services does. Days already past on the app's calendar are left out, so a
+  visitor a time zone behind still gets results
+- ✅ Search results give each service's next free start time in the next 14 days
+  (`nextAvailableAt`), shown on its card, and "Soonest available" sorts by it, with services
+  that have none last
+- ✅ Cancellation policy filter: Flexible only, or Flexible and Standard (`cancellation`). Service
+  and pro cards show the pro's policy
+- ✅ "Reliable pros only" (`reliable`): leaves out pros with a late cancellation or an
+  undisputed no-show reported by a customer in the last 12 months. Disputed reports don't count
+- ✅ Every filter on both search pages is kept in the address, so a search can be shared or
+  bookmarked and Back returns to it
+- ✅ Filtering by time, or sorting by it, looks at up to 300 matching services (or pros) in the
+  chosen order (best rated first for "Soonest available"), and works out free times once per
+  pro. No migration
+- ✅ Tests: the search window and free times (unit), each filter and the sort against a database
+  (integration), and in the smoke test the filters, chips, address and sort on seeded pros
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

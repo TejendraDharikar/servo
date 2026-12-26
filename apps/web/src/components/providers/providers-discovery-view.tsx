@@ -16,26 +16,48 @@ import {
 } from "lucide-react";
 import { ProviderCard } from "../cards/provider-card";
 import { CardGridSkeleton, ErrorState, LoadMoreButton } from "../catalog/result-states";
+import { TrustFilterChips, TrustFilters } from "../catalog/search-trust-filters";
 import { useCategories, useInfiniteProviders } from "@/hooks/use-catalog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import {
+  NO_TRUST_FILTERS,
+  hasTrustFilters,
+  readTrustParams,
+  trustParams,
+  trustQuery,
+} from "@/lib/search-filters";
 
 /** The slider's top value means "no price limit". */
 const PRICE_CEILING = 200;
+const SORTS = new Set<string>(["rating", "reviews", "jobs", "price-asc"] satisfies ProviderSort[]);
+const RATINGS = [0, 4.8, 4.9, 4.95];
+
+/** A number from the address, if it's one of the slider's or list's values. */
+function numberParam(value: string | null, ok: (n: number) => boolean): number | undefined {
+  const n = Number(value);
+  return value && Number.isFinite(n) && ok(n) ? n : undefined;
+}
 
 export function ProvidersDiscoveryView() {
   const searchParams = useSearchParams();
 
-  const initialCategory = searchParams.get("category") || "all";
-  const initialQuery = searchParams.get("query") || "";
-  const initialLocation = searchParams.get("location") || "";
-
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [locationQuery, setLocationQuery] = useState(initialLocation);
-  const [minRating, setMinRating] = useState<number>(0);
-  const [maxPrice, setMaxPrice] = useState<number>(PRICE_CEILING);
-  const [onlyVerified, setOnlyVerified] = useState<boolean>(false);
-  const [sortBy, setSortBy] = useState<ProviderSort>("rating");
+  // Every filter starts from the address, so a shared or bookmarked search opens as it was.
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("query") || "");
+  const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get("category") || "all");
+  const [locationQuery, setLocationQuery] = useState(() => searchParams.get("location") || "");
+  const [minRating, setMinRating] = useState<number>(
+    () => numberParam(searchParams.get("minRating"), (n) => RATINGS.includes(n)) ?? 0,
+  );
+  const [maxPrice, setMaxPrice] = useState<number>(
+    () => numberParam(searchParams.get("maxPrice"), (n) => n >= 70 && n < PRICE_CEILING) ?? PRICE_CEILING,
+  );
+  const [onlyVerified, setOnlyVerified] = useState<boolean>(() => searchParams.get("verified") === "1");
+  const [sortBy, setSortBy] = useState<ProviderSort>(() => {
+    const sort = searchParams.get("sort") ?? "";
+    return SORTS.has(sort) ? (sort as ProviderSort) : "rating";
+  });
+  const [trust, setTrust] = useState(() => readTrustParams(searchParams));
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const { data: categories = [] } = useCategories();
@@ -52,6 +74,17 @@ export function ProvidersDiscoveryView() {
     minRating: minRating > 0 ? minRating : undefined,
     verified: onlyVerified || undefined,
     sort: sortBy,
+    ...trustQuery(trust),
+  });
+  useUrlFilters({
+    query: debouncedQuery,
+    category: selectedCategory !== "all" ? selectedCategory : undefined,
+    location: debouncedLocation,
+    maxPrice: maxPrice < PRICE_CEILING ? maxPrice : undefined,
+    minRating: minRating > 0 ? minRating : undefined,
+    verified: onlyVerified ? "1" : undefined,
+    sort: sortBy !== "rating" ? sortBy : undefined,
+    ...trustParams(trust),
   });
   const providers = providersQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const totalProviders = providersQuery.data?.pages[0]?.total ?? 0;
@@ -62,7 +95,8 @@ export function ProvidersDiscoveryView() {
     locationQuery.trim() !== "" ||
     minRating > 0 ||
     maxPrice < PRICE_CEILING ||
-    onlyVerified;
+    onlyVerified ||
+    hasTrustFilters(trust);
 
   const resetFilters = () => {
     setSearchQuery("");
@@ -72,6 +106,7 @@ export function ProvidersDiscoveryView() {
     setMaxPrice(PRICE_CEILING);
     setOnlyVerified(false);
     setSortBy("rating");
+    setTrust(NO_TRUST_FILTERS);
   };
 
   return (
@@ -207,6 +242,8 @@ export function ProvidersDiscoveryView() {
             </span>
           )}
 
+          <TrustFilterChips value={trust} onChange={setTrust} />
+
           <button
             type="button"
             onClick={resetFilters}
@@ -339,6 +376,8 @@ export function ProvidersDiscoveryView() {
               className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 text-xs text-brand-text placeholder:text-zinc-400 focus:border-brand-primary focus:outline-none"
             />
           </div>
+
+          <TrustFilters value={trust} onChange={setTrust} idPrefix="desktop" variant="sidebar" />
         </aside>
 
         {/* Results Grid */}
@@ -402,7 +441,7 @@ export function ProvidersDiscoveryView() {
       {/* Mobile Filters Drawer */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden bg-black/40 backdrop-blur-xs">
-          <div className="ml-auto w-full max-w-xs bg-white h-full p-6 flex flex-col justify-between shadow-2xl animate-in slide-in-from-right">
+          <div className="ml-auto w-full max-w-xs bg-white h-full p-6 flex flex-col justify-between overflow-y-auto shadow-2xl animate-in slide-in-from-right">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-zinc-100 mb-6">
                 <h3 className="font-bold text-base text-brand-text flex items-center gap-2">
@@ -478,6 +517,8 @@ export function ProvidersDiscoveryView() {
                   className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 text-xs text-brand-text placeholder:text-zinc-400"
                 />
               </div>
+
+              <TrustFilters value={trust} onChange={setTrust} idPrefix="mobile" variant="drawer" />
             </div>
 
             <div className="border-t border-zinc-100 pt-4 flex gap-3">

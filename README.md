@@ -39,6 +39,11 @@ host accepts some dates, nobody else can be accepted for the same nights.
 ## What works today
 
 - **Discover:** browse and search services and providers by category, area, price and rating.
+  Narrow it to pros free today, tomorrow, this week or on a day you pick, to Flexible (or
+  Flexible and Standard) cancellation, or to reliable pros: no late cancellations and no
+  undisputed no-shows in the past year. Every service card shows when it's next free and the
+  pro's policy, and "Soonest available" sorts by it. Filters stay in the address, so a search
+  can be shared and Back returns to it.
 - **Book:** pick a date, then one of the start times the provider is free (their working
   hours, minus time off and jobs they've accepted); the provider accepts or declines, starts
   and completes the job; either side can cancel early on. A provider can't accept two jobs
