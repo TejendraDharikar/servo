@@ -172,8 +172,31 @@ h1,
 h2 {
   font-family: var(--font-heading);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   font-variation-settings: "SOFT" 50;
+  font-optical-sizing: auto;
+}
+
+/* Even line lengths in headings, and no lone word on the last line of a paragraph. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+blockquote {
+  text-wrap: pretty;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  /*
+   * Nothing may widen the page sideways, e.g. a section mid-way through its 3D reveal. "clip",
+   * unlike "hidden", doesn't make the body a scroll box, so the sticky header still sticks.
+   */
+  overflow-x: clip;
 }
 
 ::selection {
@@ -182,17 +205,22 @@ h2 {
 
 /* ---------- Motion ---------- */
 
+/*
+ * Entrances move with the `translate` and `scale` properties and only fill backwards, so once
+ * they've played nothing is left on `transform`: the 3D tilt below is free to use it.
+ */
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    translate: 0 10px;
   }
 }
 
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    translate: 0 14px;
+    scale: 0.985;
   }
 }
 
@@ -202,17 +230,18 @@ h2 {
   }
 }
 
+/* Sections swing up out of the page as they scroll in. */
 @keyframes reveal-in {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: perspective(1200px) translateY(48px) rotateX(9deg) scale(0.98);
   }
 }
 
 @layer base {
   /* Every page eases in when it opens. */
   main {
-    animation: page-in 520ms var(--ease-out-soft) both;
+    animation: page-in 520ms var(--ease-out-soft) backwards;
   }
 
   a,
@@ -234,7 +263,7 @@ h2 {
 @layer utilities {
   /* Children of a grid or list rise in one after another. */
   .stagger > * {
-    animation: rise-in 560ms var(--ease-out-soft) both;
+    animation: rise-in 560ms var(--ease-out-soft) backwards;
   }
   .stagger > :nth-child(2) { animation-delay: 60ms; }
   .stagger > :nth-child(3) { animation-delay: 120ms; }
@@ -251,13 +280,66 @@ h2 {
   /* Cards lift towards the pointer. */
   .lift {
     transition:
-      transform 260ms var(--ease-out-soft),
+      translate 260ms var(--ease-out-soft),
+      transform 500ms var(--ease-out-soft),
       box-shadow 260ms var(--ease-out-soft),
       border-color 200ms ease;
   }
   .lift:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--color-brand-primary) 35%, transparent);
+    translate: 0 -4px;
+    box-shadow: 0 22px 44px -20px color-mix(in oklab, var(--color-brand-primary) 40%, transparent);
+  }
+
+  /* ---------- Type ---------- */
+
+  /* The hero's headline: grows with the screen, from phones to wide monitors. */
+  .text-display {
+    font-size: clamp(2.5rem, 1.55rem + 4.2vw, 4.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+  /* A section's heading. */
+  .text-title {
+    font-size: clamp(1.85rem, 1.35rem + 2vw, 2.9rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+  /* The short label above a heading. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-brand-primary);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-brand-primary), #e0a458);
+  }
+  .eyebrow-center::after {
+    content: "";
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e0a458, var(--color-brand-primary));
+  }
+  /* Brand colours running through a word or two. */
+  .text-gradient {
+    background: linear-gradient(100deg, var(--color-brand-primary) 10%, #9b5de5 50%, #e07a5f 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-lede {
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+    line-height: 1.7;
   }
 
   /* Images inside a card zoom gently on hover. */
@@ -285,10 +367,109 @@ h2 {
 /* Sections fade up as they scroll into view, where the browser supports scroll-driven animation. */
 @supports (animation-timeline: view()) {
   .reveal {
-    animation: reveal-in linear both;
+    transform-origin: 50% 0%;
+    animation: reveal-in linear backwards;
     animation-timeline: view();
-    animation-range: entry 0% cover 22%;
+    animation-range: entry 0% cover 24%;
   }
+}
+
+/* ---------- 3D tilt (components/ui/tilt-layer.tsx sets the variables) ---------- */
+
+[data-tilt] {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 600ms var(--ease-out-soft),
+    translate 260ms var(--ease-out-soft),
+    box-shadow 260ms var(--ease-out-soft),
+    border-color 200ms ease;
+}
+/* While the mouse moves, follow it closely; let go slowly. */
+[data-tilt][data-tilting] {
+  transition-duration: 140ms, 260ms, 260ms, 200ms;
+}
+
+/* A soft highlight that follows the mouse across a tilted card. */
+.tilt-glare {
+  position: relative;
+}
+.tilt-glare::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 0%),
+    rgb(255 255 255 / 0.42),
+    rgb(255 255 255 / 0) 55%
+  );
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.tilt-glare[data-tilting]::after {
+  opacity: 1;
+}
+
+/* ---------- Spinning cube (call to action) ---------- */
+
+@keyframes cube-spin {
+  from { transform: rotateX(-18deg) rotateY(0deg); }
+  to { transform: rotateX(-18deg) rotateY(360deg); }
+}
+
+@keyframes orbit {
+  from { transform: rotateX(72deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateZ(360deg); }
+}
+
+.cube-scene {
+  perspective: 900px;
+}
+.cube {
+  --size: 9rem;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  transform-style: preserve-3d;
+  animation: cube-spin 16s linear infinite;
+}
+.cube-scene:hover .cube {
+  animation-play-state: paused;
+}
+.cube-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.25rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.06));
+  box-shadow: inset 0 0 30px rgb(255 255 255 / 0.12);
+  color: #fff;
+  backface-visibility: visible;
+}
+.cube-face:nth-child(1) { transform: rotateY(0deg) translateZ(calc(var(--size) / 2)); }
+.cube-face:nth-child(2) { transform: rotateY(90deg) translateZ(calc(var(--size) / 2)); }
+.cube-face:nth-child(3) { transform: rotateY(180deg) translateZ(calc(var(--size) / 2)); }
+.cube-face:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
+.cube-face:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--size) / 2)); }
+.cube-face:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
+.cube-orbit {
+  position: absolute;
+  inset: -8%;
+  border-radius: 999px;
+  border: 1.5px dashed rgb(255 255 255 / 0.3);
+  animation: orbit 24s linear infinite;
+}
+.cube-orbit-2 {
+  inset: -26%;
+  border-style: solid;
+  border-color: rgb(255 255 255 / 0.12);
+  animation-duration: 36s;
+  animation-direction: reverse;
 }
 
 /* ---------- Home hero ---------- */
@@ -315,17 +496,20 @@ h2 {
 @keyframes card-in {
   from {
     opacity: 0;
-    transform: translateY(40px) rotate(var(--tilt, 0deg)) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) rotate(var(--tilt, 0deg));
+    translate: 0 40px;
+    scale: 0.94;
   }
 }
 
 @keyframes card-float {
-  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
-  50% { transform: translateY(-10px) rotate(var(--tilt, 0deg)); }
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+/* On touch screens nothing follows a mouse, so the hero's scene sways by itself. */
+@keyframes scene-sway {
+  0%, 100% { transform: perspective(1100px) rotateX(3deg) rotateY(-4deg); }
+  50% { transform: perspective(1100px) rotateX(-2deg) rotateY(4deg); }
 }
 
 @keyframes step-in {
@@ -339,7 +523,7 @@ h2 {
 .hero-blob-2 { animation-duration: 22s; animation-delay: -6s; }
 .hero-blob-3 { animation-duration: 26s; animation-delay: -12s; }
 
-.hero-copy > * { animation: rise-in 700ms var(--ease-out-soft) both; }
+.hero-copy > * { animation: rise-in 700ms var(--ease-out-soft) backwards; }
 .hero-copy > :nth-child(2) { animation-delay: 90ms; }
 .hero-copy > :nth-child(3) { animation-delay: 180ms; }
 .hero-copy > :nth-child(4) { animation-delay: 270ms; }
@@ -358,16 +542,29 @@ h2 {
 
 .hero-fields { animation: rise-in 360ms var(--ease-out-soft) both; }
 
-/* Each card flies in at its own tilt, then keeps floating gently. */
+/*
+ * The collage is a little 3D scene: it leans towards the mouse (data-tilt), and each card sits
+ * at its own depth (--z), so nearer cards move more than the ones behind.
+ */
+.hero-scene {
+  transform-style: preserve-3d;
+}
 .hero-card {
+  rotate: var(--tilt, 0deg);
+  transform: translateZ(var(--z, 0px));
   animation:
-    card-in 900ms var(--ease-out-soft) both,
+    card-in 900ms var(--ease-out-soft) backwards,
     card-float 7s ease-in-out infinite;
 }
-.hero-card-1 { --tilt: -3deg; animation-delay: 150ms, 1100ms; }
-.hero-card-2 { --tilt: 2.5deg; animation-delay: 350ms, 2600ms; }
-.hero-card-3 { --tilt: 2deg; animation-delay: 650ms, 1800ms; z-index: 2; }
-.hero-card-4 { --tilt: -2deg; animation-delay: 850ms, 3400ms; z-index: 2; }
+@media (hover: none) {
+  .hero-scene {
+    animation: scene-sway 14s ease-in-out infinite;
+  }
+}
+.hero-card-1 { --tilt: -3deg; --z: 0px; animation-delay: 150ms, 1100ms; }
+.hero-card-2 { --tilt: 2.5deg; --z: 30px; animation-delay: 350ms, 2600ms; }
+.hero-card-3 { --tilt: 2deg; --z: 90px; animation-delay: 650ms, 1800ms; z-index: 2; }
+.hero-card-4 { --tilt: -2deg; --z: 120px; animation-delay: 850ms, 3400ms; z-index: 2; }
 
 .hero-step { animation: step-in 500ms var(--ease-out-soft) both; }
 
@@ -377,10 +574,12 @@ h2 {
   .hero-copy > *,
   .hero-word,
   .hero-squiggle path,
-  .hero-step {
+  .hero-step,
+  .hero-scene,
+  .cube,
+  .cube-orbit {
     animation: none !important;
   }
-  .hero-card { transform: rotate(var(--tilt, 0deg)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -393,8 +592,14 @@ h2 {
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
-  .lift:hover,
-  .group:hover .zoom-on-hover img {
+  .lift:hover {
+    translate: none;
+  }
+  .group:hover .zoom-on-hover img,
+  [data-tilt] {
+    transform: none;
+  }
+  .hero-card {
     transform: none;
   }
   .reveal,

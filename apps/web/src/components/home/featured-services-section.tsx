@@ -1,8 +1,7 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { catalogApi } from "@/lib/catalog-api";
 import { ServiceCard } from "../cards/service-card";
 import { loadOrNull, SectionUnavailable } from "./section-unavailable";
+import { SectionHeading } from "./section-heading";
 
 export async function FeaturedServicesSection() {
   // "Featured" = most reviewed for now; revisit once there is a curated flag.
@@ -12,30 +11,14 @@ export async function FeaturedServicesSection() {
   const featuredServices = result?.items ?? [];
 
   return (
-    <section className="py-16 md:py-20 bg-brand-bg border-b border-zinc-200/60">
+    <section className="py-16 md:py-24 bg-brand-bg border-b border-zinc-200/60">
       <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-primary block mb-1">
-              Top Picks
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-text tracking-tight">
-              Featured Home Services
-            </h2>
-            <p className="text-sm text-brand-muted mt-1 max-w-lg">
-              Popular services, each with its price shown before you book.
-            </p>
-          </div>
-
-          <Link
-            href="/services"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-hover transition-colors"
-          >
-            <span>View all services</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+        <SectionHeading
+          eyebrow="Top picks"
+          title={<>Featured <span className="text-gradient">home services</span></>}
+          description="The services customers book most, each with its price shown before you book."
+          action={{ href: "/services", label: "View all services" }}
+        />
 
         {/* Services Grid */}
         {result === null ? (

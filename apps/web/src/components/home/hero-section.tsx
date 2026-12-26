@@ -76,9 +76,9 @@ function RotatingWord() {
     return () => clearInterval(timer);
   }, [reduced]);
   return (
-    <span className="relative inline-block text-brand-primary">
+    <span className="relative inline-block pb-1 text-brand-primary">
       <span className="sr-only">{ROTATING.join(", ")}</span>
-      <span key={ROTATING[index]} aria-hidden className="hero-word inline-block">
+      <span key={ROTATING[index]} aria-hidden className="hero-word text-gradient inline-block">
         {ROTATING[index]}
       </span>
       <svg
@@ -145,7 +145,7 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
               Local services &amp; rooms to rent, in one place
             </p>
 
-            <h1 className="text-[2.6rem] leading-[1.08] text-brand-text sm:text-6xl lg:text-[4.1rem]">
+            <h1 className="text-display text-brand-text">
               Find a trusted
               <br />
               <RotatingWord />
@@ -153,7 +153,7 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
               near you.
             </h1>
 
-            <p className="max-w-xl text-lg leading-relaxed text-brand-muted">
+            <p className="text-lede max-w-xl text-brand-muted">
               Servo connects you with people nearby. Book a local pro for jobs around the home, or rent a spare room
               from a local host by the month or the night. Prices up front, reviews only from real bookings, and a
               host&apos;s number stays private until they say yes.
@@ -280,7 +280,11 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
           </div>
 
           {/* ---------- The two sides of Servo, as a collage ---------- */}
-          <div aria-hidden className="relative mx-auto h-[460px] w-full max-w-lg sm:h-[560px] lg:col-span-6 lg:max-w-none">
+          <div
+            aria-hidden
+            data-tilt="6"
+            className="hero-scene relative mx-auto h-[400px] w-full max-w-lg min-[400px]:h-[460px] sm:h-[560px] lg:col-span-6 lg:max-w-none"
+          >
             {/* Services */}
             <div className="hero-card hero-card-1 absolute top-0 left-0 w-[58%] overflow-hidden rounded-3xl border border-white bg-white shadow-2xl shadow-brand-primary/15">
               <div className="relative aspect-[4/5]">
@@ -317,7 +321,7 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
             </div>
 
             {/* How a request goes: a little picture of the app itself. */}
-            <div className="hero-card hero-card-3 absolute top-2 right-0 w-60 rounded-2xl border border-zinc-200/80 bg-white/95 p-4 shadow-xl backdrop-blur sm:right-6">
+            <div className="hero-card hero-card-3 absolute top-2 right-2 w-52 rounded-2xl min-[400px]:w-60 border border-zinc-200/80 bg-white p-4 shadow-xl sm:right-6">
               <p className="mb-3 text-xs font-bold tracking-wider text-brand-muted uppercase">Your request</p>
               <ol className="space-y-2.5 text-sm">
                 {[
@@ -335,7 +339,7 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
               </ol>
             </div>
 
-            <div className="hero-card hero-card-4 absolute bottom-3 left-4 flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/95 p-3.5 shadow-xl backdrop-blur sm:left-6">
+            <div className="hero-card hero-card-4 absolute bottom-3 left-4 flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white p-3.5 shadow-xl sm:left-6">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                 <BadgeCheck className="h-5 w-5" />
               </span>

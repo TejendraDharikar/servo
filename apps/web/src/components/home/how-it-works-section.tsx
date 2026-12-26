@@ -1,4 +1,5 @@
 import { Search, CalendarCheck, CheckCircle2 } from "lucide-react";
+import { SectionHeading } from "./section-heading";
 
 export function HowItWorksSection() {
   const steps = [
@@ -16,57 +17,61 @@ export function HowItWorksSection() {
     },
     {
       step: "03",
-      title: "Get It Done",
+      title: "Get it done",
       description: "The pro does the job and marks it done. Your review then helps the next person choose.",
       icon: CheckCircle2,
     },
   ];
 
   return (
-    <section className="py-16 md:py-24 bg-brand-bg border-b border-zinc-200/60">
+    <section className="relative overflow-hidden py-16 md:py-24 bg-brand-bg border-b border-zinc-200/60">
       <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-primary block mb-2">
-            Simple & Transparent
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-text tracking-tight mb-3">
-            How Servo Works
-          </h2>
-          <p className="text-sm sm:text-base text-brand-muted">
-            From search to completion in three frictionless steps. Find. Book. Done.
-          </p>
-        </div>
+        <SectionHeading
+          align="center"
+          eyebrow="Simple & transparent"
+          title={<>How <span className="text-gradient">Servo works</span></>}
+          description="From search to a finished job in three steps. Find. Book. Done."
+        />
 
-        {/* Steps Grid */}
-        <div className="stagger grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          {steps.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.step}
-                className="relative flex flex-col items-center text-center rounded-2xl border border-zinc-200/80 bg-white p-8 shadow-xs hover:shadow-md transition-shadow"
-              >
-                {/* Step badge */}
-                <div className="absolute top-4 right-4 text-xs font-bold tracking-widest text-brand-primary/40">
-                  {item.step}
-                </div>
-
-                {/* Icon */}
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-lavender text-brand-primary mb-6 shadow-inner">
-                  <Icon className="h-8 w-8" />
-                </div>
-
-                <h3 className="text-xl font-bold text-brand-text mb-3">
-                  {item.title}
-                </h3>
-
-                <p className="text-sm text-brand-muted leading-relaxed max-w-xs">
-                  {item.description}
-                </p>
-              </div>
-            );
-          })}
+        <div className="relative">
+          {/* The path from one step to the next, behind the cards. */}
+          <div aria-hidden className="pointer-events-none absolute top-16 right-[16%] left-[16%] hidden border-t-2 border-dashed border-brand-lavender-border md:block" />
+          <ol className="stagger relative grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
+            {steps.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li
+                  key={item.step}
+                  data-tilt="8"
+                  className="tilt-glare lift relative flex flex-col items-center rounded-3xl border border-zinc-200/80 bg-white/90 p-8 text-center shadow-xs backdrop-blur"
+                >
+                  {/* A big number in the corner, in outline. */}
+                  <span
+                    aria-hidden
+                    className="absolute top-3 right-5 font-heading text-6xl font-semibold text-transparent [-webkit-text-stroke:1.5px_var(--color-brand-lavender-border)]"
+                  >
+                    {item.step}
+                  </span>
+  
+                  {/* An icon on a stack of tiles, for a little depth. */}
+                  <div className="relative mb-7 h-16 w-16">
+                    <span aria-hidden className="absolute inset-0 translate-x-2 translate-y-2 rounded-2xl bg-amber-200/70" />
+                    <span aria-hidden className="absolute inset-0 translate-x-1 translate-y-1 rounded-2xl bg-brand-lavender-border" />
+                    <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-primary to-[#8b5cf6] text-white shadow-lg shadow-brand-primary/30">
+                      <Icon className="h-8 w-8" />
+                    </span>
+                  </div>
+  
+                  <h3 className="mb-3 font-heading text-2xl font-semibold text-brand-text">
+                    <span className="sr-only">Step {Number(item.step)}: </span>
+                    {item.title}
+                  </h3>
+  
+                  <p className="max-w-xs text-base leading-relaxed text-brand-muted">{item.description}</p>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
     </section>
