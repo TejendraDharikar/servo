@@ -56,6 +56,12 @@ export type BookingMinAggregateOutputType = {
   cancelledBy: $Enums.BookingSide | null
   cancelReason: string | null
   cancelledLate: boolean | null
+  noShowReportedAt: Date | null
+  noShowReportedBy: $Enums.BookingSide | null
+  noShowNote: string | null
+  noShowDisputedAt: Date | null
+  noShowDisputeNote: string | null
+  noShowNudgeSentAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -78,6 +84,12 @@ export type BookingMaxAggregateOutputType = {
   cancelledBy: $Enums.BookingSide | null
   cancelReason: string | null
   cancelledLate: boolean | null
+  noShowReportedAt: Date | null
+  noShowReportedBy: $Enums.BookingSide | null
+  noShowNote: string | null
+  noShowDisputedAt: Date | null
+  noShowDisputeNote: string | null
+  noShowNudgeSentAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -100,6 +112,12 @@ export type BookingCountAggregateOutputType = {
   cancelledBy: number
   cancelReason: number
   cancelledLate: number
+  noShowReportedAt: number
+  noShowReportedBy: number
+  noShowNote: number
+  noShowDisputedAt: number
+  noShowDisputeNote: number
+  noShowNudgeSentAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -136,6 +154,12 @@ export type BookingMinAggregateInputType = {
   cancelledBy?: true
   cancelReason?: true
   cancelledLate?: true
+  noShowReportedAt?: true
+  noShowReportedBy?: true
+  noShowNote?: true
+  noShowDisputedAt?: true
+  noShowDisputeNote?: true
+  noShowNudgeSentAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -158,6 +182,12 @@ export type BookingMaxAggregateInputType = {
   cancelledBy?: true
   cancelReason?: true
   cancelledLate?: true
+  noShowReportedAt?: true
+  noShowReportedBy?: true
+  noShowNote?: true
+  noShowDisputedAt?: true
+  noShowDisputeNote?: true
+  noShowNudgeSentAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -180,6 +210,12 @@ export type BookingCountAggregateInputType = {
   cancelledBy?: true
   cancelReason?: true
   cancelledLate?: true
+  noShowReportedAt?: true
+  noShowReportedBy?: true
+  noShowNote?: true
+  noShowDisputedAt?: true
+  noShowDisputeNote?: true
+  noShowNudgeSentAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -289,6 +325,12 @@ export type BookingGroupByOutputType = {
   cancelledBy: $Enums.BookingSide | null
   cancelReason: string | null
   cancelledLate: boolean
+  noShowReportedAt: Date | null
+  noShowReportedBy: $Enums.BookingSide | null
+  noShowNote: string | null
+  noShowDisputedAt: Date | null
+  noShowDisputeNote: string | null
+  noShowNudgeSentAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: BookingCountAggregateOutputType | null
@@ -334,6 +376,12 @@ export type BookingWhereInput = {
   cancelledBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
   cancelReason?: Prisma.StringNullableFilter<"Booking"> | string | null
   cancelledLate?: Prisma.BoolFilter<"Booking"> | boolean
+  noShowReportedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  noShowReportedBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
+  noShowNote?: Prisma.StringNullableFilter<"Booking"> | string | null
+  noShowDisputedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  noShowDisputeNote?: Prisma.StringNullableFilter<"Booking"> | string | null
+  noShowNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -362,6 +410,12 @@ export type BookingOrderByWithRelationInput = {
   cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledLate?: Prisma.SortOrder
+  noShowReportedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowReportedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowDisputedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowDisputeNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowNudgeSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.UserOrderByWithRelationInput
@@ -393,6 +447,12 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   cancelledBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
   cancelReason?: Prisma.StringNullableFilter<"Booking"> | string | null
   cancelledLate?: Prisma.BoolFilter<"Booking"> | boolean
+  noShowReportedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  noShowReportedBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
+  noShowNote?: Prisma.StringNullableFilter<"Booking"> | string | null
+  noShowDisputedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  noShowDisputeNote?: Prisma.StringNullableFilter<"Booking"> | string | null
+  noShowNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -421,6 +481,12 @@ export type BookingOrderByWithAggregationInput = {
   cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledLate?: Prisma.SortOrder
+  noShowReportedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowReportedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowDisputedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowDisputeNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  noShowNudgeSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BookingCountOrderByAggregateInput
@@ -451,6 +517,12 @@ export type BookingScalarWhereWithAggregatesInput = {
   cancelledBy?: Prisma.EnumBookingSideNullableWithAggregatesFilter<"Booking"> | $Enums.BookingSide | null
   cancelReason?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   cancelledLate?: Prisma.BoolWithAggregatesFilter<"Booking"> | boolean
+  noShowReportedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
+  noShowReportedBy?: Prisma.EnumBookingSideNullableWithAggregatesFilter<"Booking"> | $Enums.BookingSide | null
+  noShowNote?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  noShowDisputedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
+  noShowDisputeNote?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  noShowNudgeSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
 }
@@ -470,6 +542,12 @@ export type BookingCreateInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -498,6 +576,12 @@ export type BookingUncheckedCreateInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -520,6 +604,12 @@ export type BookingUpdateInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -548,6 +638,12 @@ export type BookingUncheckedUpdateInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -573,6 +669,12 @@ export type BookingCreateManyInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -592,6 +694,12 @@ export type BookingUpdateManyMutationInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -614,6 +722,12 @@ export type BookingUncheckedUpdateManyInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -646,6 +760,12 @@ export type BookingCountOrderByAggregateInput = {
   cancelledBy?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
   cancelledLate?: Prisma.SortOrder
+  noShowReportedAt?: Prisma.SortOrder
+  noShowReportedBy?: Prisma.SortOrder
+  noShowNote?: Prisma.SortOrder
+  noShowDisputedAt?: Prisma.SortOrder
+  noShowDisputeNote?: Prisma.SortOrder
+  noShowNudgeSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -674,6 +794,12 @@ export type BookingMaxOrderByAggregateInput = {
   cancelledBy?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
   cancelledLate?: Prisma.SortOrder
+  noShowReportedAt?: Prisma.SortOrder
+  noShowReportedBy?: Prisma.SortOrder
+  noShowNote?: Prisma.SortOrder
+  noShowDisputedAt?: Prisma.SortOrder
+  noShowDisputeNote?: Prisma.SortOrder
+  noShowNudgeSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -696,6 +822,12 @@ export type BookingMinOrderByAggregateInput = {
   cancelledBy?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
   cancelledLate?: Prisma.SortOrder
+  noShowReportedAt?: Prisma.SortOrder
+  noShowReportedBy?: Prisma.SortOrder
+  noShowNote?: Prisma.SortOrder
+  noShowDisputedAt?: Prisma.SortOrder
+  noShowDisputeNote?: Prisma.SortOrder
+  noShowNudgeSentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -917,6 +1049,12 @@ export type BookingCreateWithoutCustomerInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   provider: Prisma.ProviderCreateNestedOneWithoutBookingsInput
@@ -943,6 +1081,12 @@ export type BookingUncheckedCreateWithoutCustomerInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -997,6 +1141,12 @@ export type BookingScalarWhereInput = {
   cancelledBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
   cancelReason?: Prisma.StringNullableFilter<"Booking"> | string | null
   cancelledLate?: Prisma.BoolFilter<"Booking"> | boolean
+  noShowReportedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  noShowReportedBy?: Prisma.EnumBookingSideNullableFilter<"Booking"> | $Enums.BookingSide | null
+  noShowNote?: Prisma.StringNullableFilter<"Booking"> | string | null
+  noShowDisputedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  noShowDisputeNote?: Prisma.StringNullableFilter<"Booking"> | string | null
+  noShowNudgeSentAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
 }
@@ -1016,6 +1166,12 @@ export type BookingCreateWithoutProviderInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -1042,6 +1198,12 @@ export type BookingUncheckedCreateWithoutProviderInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1090,6 +1252,12 @@ export type BookingCreateWithoutServiceInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -1116,6 +1284,12 @@ export type BookingUncheckedCreateWithoutServiceInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1164,6 +1338,12 @@ export type BookingCreateWithoutTimeChangesInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -1191,6 +1371,12 @@ export type BookingUncheckedCreateWithoutTimeChangesInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1228,6 +1414,12 @@ export type BookingUpdateWithoutTimeChangesInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1255,6 +1447,12 @@ export type BookingUncheckedUpdateWithoutTimeChangesInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1276,6 +1474,12 @@ export type BookingCreateWithoutReviewInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -1303,6 +1507,12 @@ export type BookingUncheckedCreateWithoutReviewInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutBookingInput
@@ -1340,6 +1550,12 @@ export type BookingUpdateWithoutReviewInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1367,6 +1583,12 @@ export type BookingUncheckedUpdateWithoutReviewInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutBookingNestedInput
@@ -1388,6 +1610,12 @@ export type BookingCreateWithoutMessagesInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutBookingsInput
@@ -1415,6 +1643,12 @@ export type BookingUncheckedCreateWithoutMessagesInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   review?: Prisma.ReviewUncheckedCreateNestedOneWithoutBookingInput
@@ -1452,6 +1686,12 @@ export type BookingUpdateWithoutMessagesInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1479,6 +1719,12 @@ export type BookingUncheckedUpdateWithoutMessagesInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1502,6 +1748,12 @@ export type BookingCreateManyCustomerInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1521,6 +1773,12 @@ export type BookingUpdateWithoutCustomerInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneRequiredWithoutBookingsNestedInput
@@ -1547,6 +1805,12 @@ export type BookingUncheckedUpdateWithoutCustomerInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1571,6 +1835,12 @@ export type BookingUncheckedUpdateManyWithoutCustomerInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1592,6 +1862,12 @@ export type BookingCreateManyProviderInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1611,6 +1887,12 @@ export type BookingUpdateWithoutProviderInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1637,6 +1919,12 @@ export type BookingUncheckedUpdateWithoutProviderInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1661,6 +1949,12 @@ export type BookingUncheckedUpdateManyWithoutProviderInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1682,6 +1976,12 @@ export type BookingCreateManyServiceInput = {
   cancelledBy?: $Enums.BookingSide | null
   cancelReason?: string | null
   cancelledLate?: boolean
+  noShowReportedAt?: Date | string | null
+  noShowReportedBy?: $Enums.BookingSide | null
+  noShowNote?: string | null
+  noShowDisputedAt?: Date | string | null
+  noShowDisputeNote?: string | null
+  noShowNudgeSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1701,6 +2001,12 @@ export type BookingUpdateWithoutServiceInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
@@ -1727,6 +2033,12 @@ export type BookingUncheckedUpdateWithoutServiceInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUncheckedUpdateOneWithoutBookingNestedInput
@@ -1751,6 +2063,12 @@ export type BookingUncheckedUpdateManyWithoutServiceInput = {
   cancelledBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  noShowReportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowReportedBy?: Prisma.NullableEnumBookingSideFieldUpdateOperationsInput | $Enums.BookingSide | null
+  noShowNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowDisputedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noShowDisputeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noShowNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1813,6 +2131,12 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   cancelledBy?: boolean
   cancelReason?: boolean
   cancelledLate?: boolean
+  noShowReportedAt?: boolean
+  noShowReportedBy?: boolean
+  noShowNote?: boolean
+  noShowDisputedAt?: boolean
+  noShowDisputeNote?: boolean
+  noShowNudgeSentAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1842,6 +2166,12 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   cancelledBy?: boolean
   cancelReason?: boolean
   cancelledLate?: boolean
+  noShowReportedAt?: boolean
+  noShowReportedBy?: boolean
+  noShowNote?: boolean
+  noShowDisputedAt?: boolean
+  noShowDisputeNote?: boolean
+  noShowNudgeSentAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1867,6 +2197,12 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   cancelledBy?: boolean
   cancelReason?: boolean
   cancelledLate?: boolean
+  noShowReportedAt?: boolean
+  noShowReportedBy?: boolean
+  noShowNote?: boolean
+  noShowDisputedAt?: boolean
+  noShowDisputeNote?: boolean
+  noShowNudgeSentAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1892,11 +2228,17 @@ export type BookingSelectScalar = {
   cancelledBy?: boolean
   cancelReason?: boolean
   cancelledLate?: boolean
+  noShowReportedAt?: boolean
+  noShowReportedBy?: boolean
+  noShowNote?: boolean
+  noShowDisputedAt?: boolean
+  noShowDisputeNote?: boolean
+  noShowNudgeSentAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "providerId" | "serviceId" | "scheduledAt" | "address" | "details" | "status" | "price" | "durationMinutes" | "reminderSentAt" | "reviewNudgeSentAt" | "cancelWindowHours" | "cancelledAt" | "cancelledBy" | "cancelReason" | "cancelledLate" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "providerId" | "serviceId" | "scheduledAt" | "address" | "details" | "status" | "price" | "durationMinutes" | "reminderSentAt" | "reviewNudgeSentAt" | "cancelWindowHours" | "cancelledAt" | "cancelledBy" | "cancelReason" | "cancelledLate" | "noShowReportedAt" | "noShowReportedBy" | "noShowNote" | "noShowDisputedAt" | "noShowDisputeNote" | "noShowNudgeSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
@@ -1969,6 +2311,22 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * Cancelled once accepted, inside the window before the job
      */
     cancelledLate: boolean
+    /**
+     * A no-show report: who reported it (the other side didn't turn up), when, and their note
+     */
+    noShowReportedAt: Date | null
+    noShowReportedBy: $Enums.BookingSide | null
+    noShowNote: string | null
+    /**
+     * The other side's dispute of the report, once, with why
+     */
+    noShowDisputedAt: Date | null
+    noShowDisputeNote: string | null
+    /**
+     * When the provider was asked whether a job that was never started happened; set once,
+     * by the reminder job
+     */
+    noShowNudgeSentAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["booking"]>
@@ -2417,6 +2775,12 @@ export interface BookingFieldRefs {
   readonly cancelledBy: Prisma.FieldRef<"Booking", 'BookingSide'>
   readonly cancelReason: Prisma.FieldRef<"Booking", 'String'>
   readonly cancelledLate: Prisma.FieldRef<"Booking", 'Boolean'>
+  readonly noShowReportedAt: Prisma.FieldRef<"Booking", 'DateTime'>
+  readonly noShowReportedBy: Prisma.FieldRef<"Booking", 'BookingSide'>
+  readonly noShowNote: Prisma.FieldRef<"Booking", 'String'>
+  readonly noShowDisputedAt: Prisma.FieldRef<"Booking", 'DateTime'>
+  readonly noShowDisputeNote: Prisma.FieldRef<"Booking", 'String'>
+  readonly noShowNudgeSentAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Booking", 'DateTime'>
 }

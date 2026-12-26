@@ -54,7 +54,12 @@ export class Threads {
         kind: "booking",
         status: view.status,
         // Bookings don't record when they were completed; nothing changes them after that.
-        finishedAt: view.status === "COMPLETED" ? new Date(view.updatedAt) : null,
+        finishedAt:
+          view.status === "COMPLETED"
+            ? new Date(view.updatedAt)
+            : view.noShow
+              ? new Date(view.noShow.reportedAt)
+              : null,
         otherDeleted: !otherAlive,
         now: this.now(),
       }),

@@ -355,6 +355,27 @@ export const seedData = {
       "by": "PROVIDER",
       "reason": "Our truck failed its safety check the evening before. We've offered the next free day instead."
     }
+  ],
+  // No-shows from the past few weeks: one a pro reported a few days ago (so it can still be
+  // disputed), one a customer reported and the pro disputed. Dates are relative to the day you
+  // seed, like the cancellations.
+  "noShows": [
+    {
+      "customerKey": "cust-4",
+      "serviceName": "Bathroom Tile & Grout Deep Restoration",
+      "daysAgo": 3,
+      "reportedBy": "PROVIDER",
+      "note": "Rang the bell and called twice between 10:00 and 10:40. Nobody was home.",
+      "disputeNote": null
+    },
+    {
+      "customerKey": "cust-3",
+      "serviceName": "Interior Accent Wall & Room Painting",
+      "daysAgo": 19,
+      "reportedBy": "CUSTOMER",
+      "note": "Waited in all morning and nobody came or called.",
+      "disputeNote": "I came at 9 as agreed, but the buzzer wasn't working and my calls went to voicemail. I left a note at the door."
+    }
   ]
 } as const;
 

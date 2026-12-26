@@ -21,7 +21,7 @@ export async function resolveBookingActor(
   throw new NotFoundError("Booking");
 }
 
-/** Adds what `actor` may do next. `now` decides whether a time can still be changed. */
+/** Adds what `actor` may do next. `now` decides what the job's time still allows. */
 export function withAllowedActions(view: BookingView, actor: BookingActor, now: Date = new Date()): BookingDto {
   const scheduledAt = new Date(view.scheduledAt);
   const open = view.timeChange
@@ -30,7 +30,7 @@ export function withAllowedActions(view: BookingView, actor: BookingActor, now: 
   const theirsIsOpen = open !== null && open.proposedBy !== actor && isTimeChangePossible(open, scheduledAt, now);
   return {
     ...view,
-    allowedActions: Booking.allowedActions(view.status, actor),
+    allowedActions: Booking.allowedActions(view.status, actor, scheduledAt, now),
     canReview: view.review === null && Booking.canBeReviewed(view.status, actor),
     canEditReview: view.review !== null && actor === "customer",
     canReplyToReview: view.review !== null && actor === "provider",
@@ -44,5 +44,18 @@ export function withAllowedActions(view: BookingView, actor: BookingActor, now: 
       now,
     ),
     customerLateCancellations: actor === "provider" ? view.customerLateCancellations : null,
+    canDisputeNoShow: Booking.canDisputeNoShow(
+      view.status,
+      view.noShow
+        ? {
+            ...view.noShow,
+            reportedAt: new Date(view.noShow.reportedAt),
+            disputedAt: view.noShow.disputedAt ? new Date(view.noShow.disputedAt) : null,
+          }
+        : null,
+      actor,
+      now,
+    ),
+    customerNoShows: actor === "provider" ? view.customerNoShows : null,
   };
 }

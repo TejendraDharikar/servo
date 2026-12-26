@@ -3,6 +3,7 @@ import type { CreateBookingUseCase } from "../../application/use-cases/bookings/
 import type { ListMyBookingsUseCase } from "../../application/use-cases/bookings/list-my-bookings.use-case.js";
 import type { GetBookingUseCase } from "../../application/use-cases/bookings/get-booking.use-case.js";
 import type { PerformBookingActionUseCase } from "../../application/use-cases/bookings/perform-booking-action.use-case.js";
+import type { DisputeNoShowUseCase } from "../../application/use-cases/bookings/dispute-no-show.use-case.js";
 import type {
   ChangeBookingTimeUseCase,
   DecideTimeChangeUseCase,
@@ -21,6 +22,7 @@ import {
   createBookingSchema,
   createReviewSchema,
   decideTimeChangeSchema,
+  disputeNoShowSchema,
   listBookingsQuerySchema,
   reviewReplySchema,
   updateBookingSchema,
@@ -33,6 +35,7 @@ interface BookingControllerDependencies {
   listMyBookings: ListMyBookingsUseCase;
   getBooking: GetBookingUseCase;
   performBookingAction: PerformBookingActionUseCase;
+  disputeNoShow: DisputeNoShowUseCase;
   getBookingAvailability: GetBookingAvailabilityUseCase;
   changeBookingTime: ChangeBookingTimeUseCase;
   decideTimeChange: DecideTimeChangeUseCase;
@@ -54,6 +57,7 @@ const SUCCESS_MESSAGES = {
   start: "Job started.",
   complete: "Job marked as completed.",
   cancel: "Booking cancelled.",
+  "no-show": "No-show reported.",
 } as const;
 
 const TIME_CHANGE_MESSAGES = {
@@ -108,6 +112,20 @@ export class BookingController {
         reason,
       });
       sendSuccess(res, { message: SUCCESS_MESSAGES[action], data });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  disputeNoShow = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { note } = disputeNoShowSchema.parse(req.body);
+      const data = await this.deps.disputeNoShow.execute({
+        userId: requireAuth(req).sub,
+        bookingId: String(req.params.id),
+        note,
+      });
+      sendSuccess(res, { message: "Dispute sent.", data });
     } catch (error) {
       next(error);
     }

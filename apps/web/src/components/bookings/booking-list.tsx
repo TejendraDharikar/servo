@@ -10,7 +10,7 @@ import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
 import { BookingActions } from "./booking-actions";
 import { BookingStatusBadge } from "./booking-status-badge";
 import { TimeChangeBadge } from "./booking-time-change";
-import { CustomerLateCancellations } from "./cancellation-policy-note";
+import { CustomerRecord } from "./cancellation-policy-note";
 
 /** Whose list this is: customers see the provider, providers see the customer. */
 export type BookingViewer = "customer" | "provider";
@@ -45,7 +45,7 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
             {viewer === "customer" ? "with" : "for"} {counterpart}
           </span>
           {viewer === "provider" && booking.status === "PENDING" && (
-            <CustomerLateCancellations count={booking.customerLateCancellations} />
+            <CustomerRecord lateCancellations={booking.customerLateCancellations} noShows={booking.customerNoShows} />
           )}
           {viewer === "provider" && (
             <span className="inline-flex items-center gap-1">
@@ -56,7 +56,7 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
           <span className="font-semibold text-brand-text">{formatPrice(booking.price)}</span>
         </div>
         <div className="pt-1.5">
-          <BookingActions booking={booking} size="sm" />
+          <BookingActions booking={booking} viewer={viewer} size="sm" />
           {booking.canReview && (
             <Link
               href={`/bookings/${booking.id}#review`}

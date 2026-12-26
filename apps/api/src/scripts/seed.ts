@@ -1,8 +1,8 @@
 /**
  * Seeds demo categories, providers, services, customers, completed bookings with reviews, and
- * a couple of late cancellations. Safe to run repeatedly: existing rows are matched (category by
- * slug, user by email, service by provider + name, booking by customer + service + time, a late
- * cancellation by customer + service) and updated.
+ * a couple of late cancellations and no-shows. Safe to run repeatedly: existing rows are matched
+ * (category by slug, user by email, service by provider + name, booking by customer + service +
+ * time, a late cancellation or no-show by customer + service) and updated.
  *
  *   npm run seed -w apps/api            (or: npm run db:seed from the repo root)
  *
@@ -154,6 +154,45 @@ async function main(): Promise<void> {
     }
   }
 
+  // No-shows: accepted jobs one side reported the other didn't turn up for, a couple of hours after.
+  for (const { customerKey, serviceName, daysAgo, reportedBy, note, disputeNote } of seedData.noShows) {
+    const customer = customers.get(customerKey)!;
+    const service = services.get(serviceName)!;
+    const scheduledAt = new Date(Date.now() - daysAgo * DAY_MS);
+    scheduledAt.setUTCHours(10, 0, 0, 0);
+    const reportedAt = new Date(scheduledAt.getTime() + 2 * 60 * 60 * 1000);
+    const data = {
+      scheduledAt,
+      status: "NO_SHOW" as const,
+      cancelWindowHours: cancelWindows.get(service.providerId),
+      noShowReportedAt: reportedAt,
+      noShowReportedBy: reportedBy,
+      noShowNote: note,
+      noShowDisputedAt: disputeNote ? new Date(reportedAt.getTime() + DAY_MS) : null,
+      noShowDisputeNote: disputeNote,
+      createdAt: new Date(scheduledAt.getTime() - 5 * DAY_MS),
+      updatedAt: reportedAt,
+    };
+    const existing = await prisma.booking.findFirst({
+      where: { customerId: customer.id, serviceId: service.id, status: "NO_SHOW" },
+    });
+    if (existing) {
+      await prisma.booking.update({ where: { id: existing.id }, data });
+    } else {
+      await prisma.booking.create({
+        data: {
+          ...data,
+          customerId: customer.id,
+          serviceId: service.id,
+          providerId: service.providerId,
+          address: customer.address,
+          price: service.price,
+          durationMinutes: service.durationMinutes,
+        },
+      });
+    }
+  }
+
   // Derived numbers: starting price, completed jobs, and ratings from the real rows.
   for (const providerId of providerIds.values()) {
     const [price, completedJobs, reviews] = await Promise.all([
@@ -188,7 +227,7 @@ async function main(): Promise<void> {
   console.log(
     `Seeded ${seedData.categories.length} categories, ${seedData.providers.length} providers, ` +
       `${seedData.services.length} services, ${seedData.customers.length} customers, ${seedData.reviews.length} reviews, ` +
-      `${seedData.cancellations.length} late cancellations.`,
+      `${seedData.cancellations.length} late cancellations, ${seedData.noShows.length} no-shows.`,
   );
   console.log(`Seeded ${rentals.hosts} hosts, ${rentals.listings} rooms, ${rentals.stays} stays.`);
   console.log(`Demo provider login: ${seedData.providers[0].email} / ${password}`);

@@ -30,7 +30,7 @@ export type BookingInfo = Pick<
   BookingDto,
   "id" | "scheduledAt" | "durationMinutes" | "address" | "price" | "service" | "provider" | "customer"
 > &
-  Partial<Pick<BookingDto, "cancellation" | "cancelPolicy">>;
+  Partial<Pick<BookingDto, "cancellation" | "cancelPolicy" | "noShow">>;
 
 /**
  * Emails people about changes they need to act on or know about. Each call returns at once:
@@ -70,6 +70,10 @@ export interface Notifications {
   moveInReminder(stay: RentalView): void;
   /** A few days after a job, to a customer who hasn't reviewed it. */
   jobReviewNudge(booking: BookingInfo): void;
+  /** The side a no-show report was about disputed it; to the side that reported it. */
+  noShowDisputed(booking: BookingInfo, by: BookingSide): void;
+  /** A day after an accepted job that was never started, to the provider; `reportUntil` is when no-show reports close. */
+  noShowNudge(booking: BookingInfo, reportUntil: Date): void;
   /** A few days after a stay ended, to the sides that haven't reviewed it; `deadline` is when reviews close. */
   stayReviewNudge(stay: RentalView, to: { renter: boolean; host: boolean }, deadline: Date): void;
 }
@@ -103,6 +107,8 @@ export const noNotifications: Notifications = {
   jobReminder: () => {},
   moveInReminder: () => {},
   jobReviewNudge: () => {},
+  noShowDisputed: () => {},
+  noShowNudge: () => {},
   stayReviewNudge: () => {},
 };
 
@@ -230,9 +236,43 @@ export class EmailNotifications implements Notifications {
           ? this.dispatch(provider, (to, s) => bookingEmails.cancelled(facts, to.name, facts.customerName, s, details))
           : this.dispatch(customer, (to, s) => bookingEmails.cancelled(facts, to.name, facts.providerName, s, details));
       }
+      case "no-show": {
+        const report = {
+          note: booking.noShow?.note ?? null,
+          disputeUntil: booking.noShow?.disputeClosesAt ?? booking.scheduledAt,
+        };
+        return by === "customer"
+          ? this.dispatch(provider, (to, s) => bookingEmails.noShowReported(facts, to.name, facts.customerName, report, s))
+          : this.dispatch(customer, (to, s) => bookingEmails.noShowReported(facts, to.name, facts.providerName, report, s));
+      }
       case "start":
         return; // they're together when it starts
     }
+  }
+
+  noShowDisputed(booking: BookingInfo, by: BookingSide): void {
+    const facts = bookingFacts(booking);
+    const note = booking.noShow?.disputeNote ?? "";
+    if (by === "customer") {
+      this.dispatch(
+        () => this.directory.provider(booking.provider.id),
+        (to, s) => bookingEmails.noShowDisputed(facts, to.name, facts.customerName, note, s),
+      );
+    } else {
+      this.dispatch(
+        () => this.directory.user(booking.customer.id),
+        (to, s) => bookingEmails.noShowDisputed(facts, to.name, facts.providerName, note, s),
+      );
+    }
+  }
+
+  noShowNudge(booking: BookingInfo, reportUntil: Date): void {
+    const facts = bookingFacts(booking);
+    this.dispatch(
+      () => this.directory.provider(booking.provider.id),
+      (to, s) => bookingEmails.noShowNudge(facts, to.name, reportUntil.toISOString(), s),
+      "reminders",
+    );
   }
 
   bookingTimeProposed(booking: BookingInfo, change: { fromAt: string; toAt: string }, by: BookingSide): void {

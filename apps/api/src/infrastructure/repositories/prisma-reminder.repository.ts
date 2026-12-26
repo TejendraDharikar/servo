@@ -56,6 +56,20 @@ export class PrismaReminderRepository implements ReminderRepository {
     return rows.map((row) => row.id);
   }
 
+  async claimNoShowNudges(started: { from: Date; to: Date }, now: Date): Promise<string[]> {
+    const rows = await prisma.$queryRaw<{ id: string }[]>`
+      UPDATE "Booking" SET "noShowNudgeSentAt" = ${now}
+      WHERE "id" IN (
+        SELECT b."id" FROM "Booking" b
+        WHERE b."status" = 'ACCEPTED'
+          AND b."noShowNudgeSentAt" IS NULL
+          AND b."scheduledAt" > ${started.from} AND b."scheduledAt" <= ${started.to}
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING "id"`;
+    return rows.map((row) => row.id);
+  }
+
   async claimStayReviewNudges(
     ended: { from: Date; to: Date },
     now: Date,

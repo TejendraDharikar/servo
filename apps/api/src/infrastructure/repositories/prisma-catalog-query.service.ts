@@ -16,7 +16,7 @@ import type {
   ServiceFilters,
 } from "../../application/ports/catalog-query.port.js";
 
-import { countProviderLateCancellations } from "./prisma-booking-query.service.js";
+import { countProviderLateCancellations, countProviderNoShows } from "./prisma-booking-query.service.js";
 
 const contains = (value: string) => ({ contains: value, mode: "insensitive" as const });
 
@@ -253,13 +253,14 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
     });
     if (!record) return null;
 
-    const [services, lateCancellations] = await Promise.all([
+    const [services, lateCancellations, noShows] = await Promise.all([
       prisma.service.findMany({
         where: { providerId: id, ...(options.includeInactive ? {} : { isActive: true }) },
         include: serviceInclude,
         orderBy: [{ isActive: "desc" }, { createdAt: "asc" }],
       }),
       countProviderLateCancellations(id),
+      countProviderNoShows(id),
     ]);
 
     return {
@@ -269,6 +270,7 @@ export class PrismaCatalogQueryService implements CatalogQueryService {
       memberSince: record.user.createdAt.toISOString(),
       cancellationPolicy: record.cancellationPolicy,
       lateCancellations,
+      noShows,
     };
   }
 
