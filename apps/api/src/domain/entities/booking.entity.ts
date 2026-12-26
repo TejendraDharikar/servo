@@ -5,8 +5,15 @@ import { ValidationError } from "../errors/validation.error.js";
 import { assertValidJobLength } from "../scheduling/availability.js";
 import { TIME_CHANGE_NOTICE_MS } from "./booking-time-change.entity.js";
 import { CANCEL_REASON_MAX_LENGTH, isLateCancellation } from "../bookings/cancellation-rules.js";
+import {
+  NO_SHOW_GRACE_MINUTES,
+  NO_SHOW_NOTE_MAX_LENGTH,
+  NO_SHOW_REPORT_DAYS,
+  canReportNoShow,
+  noShowDisputeClosesAt,
+} from "../bookings/no-show-rules.js";
 
-export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel";
+export type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel" | "no-show";
 
 /** Which side of the booking is acting. */
 export type BookingActor = "customer" | "provider";
@@ -22,9 +29,12 @@ interface TransitionRule {
  * checks and the actions offered in the UI (allowedActions) always agree.
  *
  *   PENDING ──accept──> ACCEPTED ──start──> IN_PROGRESS ──complete──> COMPLETED
- *      │                   │
- *      ├──reject──> REJECTED
+ *      │                   │  │
+ *      ├──reject──> REJECTED  └──no-show──> NO_SHOW
  *      └──cancel──> CANCELLED <──cancel──┘
+ *
+ * Timing matters too (see `timingProblem`): an accepted job can be cancelled only until its
+ * start time, and a no-show reported only from a little after it, for a week.
  */
 const TRANSITIONS: Record<BookingAction, TransitionRule> = {
   accept: { from: [BookingStatus.PENDING], to: BookingStatus.ACCEPTED, actors: ["provider"] },
@@ -36,9 +46,10 @@ const TRANSITIONS: Record<BookingAction, TransitionRule> = {
     to: BookingStatus.CANCELLED,
     actors: ["customer", "provider"],
   },
+  "no-show": { from: [BookingStatus.ACCEPTED], to: BookingStatus.NO_SHOW, actors: ["customer", "provider"] },
 };
 
-const ACTION_ORDER: readonly BookingAction[] = ["accept", "reject", "start", "complete", "cancel"];
+const ACTION_ORDER: readonly BookingAction[] = ["accept", "reject", "start", "complete", "cancel", "no-show"];
 
 const MAX_DAYS_AHEAD = 365;
 
@@ -64,6 +75,8 @@ export interface BookingProps {
   cancelWindowHours?: number | null;
   /** Who cancelled it, when and why; null unless cancelled. */
   cancellation?: BookingCancellation | null;
+  /** Who reported that the other side didn't turn up, and any dispute; null unless reported. */
+  noShow?: BookingNoShow | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -74,6 +87,15 @@ export interface BookingCancellation {
   reason: string | null;
   /** Cancelled once accepted, inside the window before the job. */
   late: boolean;
+}
+
+export interface BookingNoShow {
+  reportedAt: Date;
+  /** Who reported it: the other side is the one who didn't turn up. */
+  reportedBy: BookingActor;
+  note: string | null;
+  disputedAt: Date | null;
+  disputeNote: string | null;
 }
 
 export interface RequestBookingInput {
@@ -127,12 +149,23 @@ export class Booking {
     });
   }
 
-  /** Actions `actor` may take on a booking in `status`. */
-  static allowedActions(status: BookingStatus, actor: BookingActor): BookingAction[] {
+  /** Actions `actor` may take now on a booking in `status`, booked for `scheduledAt`. */
+  static allowedActions(status: BookingStatus, actor: BookingActor, scheduledAt: Date, now: Date): BookingAction[] {
     return ACTION_ORDER.filter((action) => {
       const rule = TRANSITIONS[action];
-      return rule.from.includes(status) && rule.actors.includes(actor);
+      return rule.from.includes(status) && rule.actors.includes(actor) && !timingProblem(action, status, scheduledAt, now);
     });
+  }
+
+  /** The other side of a no-show report may dispute it once, within a week of the report. */
+  static canDisputeNoShow(status: BookingStatus, noShow: BookingNoShow | null, actor: BookingActor, now: Date): boolean {
+    return (
+      status === BookingStatus.NO_SHOW &&
+      noShow !== null &&
+      noShow.reportedBy !== actor &&
+      noShow.disputedAt === null &&
+      now.getTime() <= noShowDisputeClosesAt(noShow.reportedAt).getTime()
+    );
   }
 
   /** Only the customer reviews, and only once the job is completed. One review per booking is enforced on save. */
@@ -201,6 +234,10 @@ export class Booking {
     return this.props.cancellation ?? null;
   }
 
+  get noShow(): BookingNoShow | null {
+    return this.props.noShow ?? null;
+  }
+
   /** When the job is expected to finish. */
   get endsAt(): Date {
     return new Date(this.props.scheduledAt.getTime() + this.props.durationMinutes * 60_000);
@@ -215,8 +252,9 @@ export class Booking {
   }
 
   /**
-   * Applies a lifecycle action, enforcing who may do it and from which status. Cancelling
-   * records who, when and why; cancelling an accepted job late needs a reason.
+   * Applies a lifecycle action, enforcing who may do it, from which status and when. Cancelling
+   * records who, when and why; cancelling an accepted job late needs a reason. Reporting a
+   * no-show records who reported it, when, and their note (`reason`, optional).
    */
   perform(action: BookingAction, actor: BookingActor, { now = new Date(), reason }: { now?: Date; reason?: string | null } = {}): void {
     const rule = TRANSITIONS[action];
@@ -227,6 +265,18 @@ export class Booking {
       throw new ConflictError(
         `This booking is ${describeStatus(this.props.status)} and can't be ${PAST_TENSE[action]} now.`,
       );
+    }
+    const timing = timingProblem(action, this.props.status, this.props.scheduledAt, now);
+    if (timing) throw new ConflictError(timing);
+    if (action === "no-show") {
+      const note = reason?.trim() || null;
+      if (note && note.length > NO_SHOW_NOTE_MAX_LENGTH) {
+        throw new ValidationError(`Keep the note under ${NO_SHOW_NOTE_MAX_LENGTH} characters.`);
+      }
+      this.props = {
+        ...this.props,
+        noShow: { reportedAt: now, reportedBy: actor, note, disputedAt: null, disputeNote: null },
+      };
     }
     if (action === "cancel") {
       const late = isLateCancellation(this.props, now);
@@ -241,6 +291,28 @@ export class Booking {
       this.props = { ...this.props, cancellation: { at: now, by: actor, reason: why, late } };
     }
     this.props = { ...this.props, status: rule.to, updatedAt: now };
+  }
+
+  /** `actor` disputes the other side's no-show report, saying why. */
+  disputeNoShow(actor: BookingActor, note: string, now: Date = new Date()): void {
+    const noShow = this.props.noShow ?? null;
+    if (this.props.status !== BookingStatus.NO_SHOW || !noShow) {
+      throw new ConflictError("Nobody reported a no-show for this booking.");
+    }
+    if (noShow.reportedBy === actor) throw new ForbiddenError("You reported this no-show, so you can't dispute it.");
+    if (noShow.disputedAt) throw new ConflictError("You've already disputed this report.");
+    if (!Booking.canDisputeNoShow(this.props.status, noShow, actor, now)) {
+      throw new ConflictError("Reports can be disputed for 7 days after they're made, and that time has passed.");
+    }
+    const why = note.trim();
+    if (!why) {
+      const message = "Say what happened: the other side will see it.";
+      throw new ValidationError(message, [{ path: ["note"], message }]);
+    }
+    if (why.length > NO_SHOW_NOTE_MAX_LENGTH) {
+      throw new ValidationError(`Keep it under ${NO_SHOW_NOTE_MAX_LENGTH} characters.`);
+    }
+    this.props = { ...this.props, noShow: { ...noShow, disputedAt: now, disputeNote: why } };
   }
 
   /** Checks that this booking may be moved to `newStart` now. */
@@ -295,4 +367,22 @@ const PAST_TENSE: Record<BookingAction, string> = {
   start: "started",
   complete: "completed",
   cancel: "cancelled",
+  "no-show": "reported as a no-show",
 };
+
+/**
+ * Why `action` can't be taken now because of the job's time, or null if the time is fine. Once
+ * an accepted job's start time has passed it either happened (start) or someone didn't turn up
+ * (no-show), so it can no longer be cancelled.
+ */
+function timingProblem(action: BookingAction, status: BookingStatus, scheduledAt: Date, now: Date): string | null {
+  if (action === "cancel" && status === BookingStatus.ACCEPTED && now.getTime() >= scheduledAt.getTime()) {
+    return `The job's start time has passed, so it can't be cancelled. If the other side didn't turn up, you can report it from ${NO_SHOW_GRACE_MINUTES} minutes after the start time.`;
+  }
+  if (action === "no-show" && !canReportNoShow(status, scheduledAt, now)) {
+    return now.getTime() < scheduledAt.getTime() + NO_SHOW_GRACE_MINUTES * 60_000
+      ? `You can report a no-show from ${NO_SHOW_GRACE_MINUTES} minutes after the start time.`
+      : `No-shows can be reported for up to ${NO_SHOW_REPORT_DAYS} days after the job, and that time has passed.`;
+  }
+  return null;
+}

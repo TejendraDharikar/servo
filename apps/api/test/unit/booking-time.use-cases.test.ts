@@ -178,7 +178,7 @@ describe("asking for a new time on an accepted job", () => {
   it("lapses when the booking is cancelled", async () => {
     await book(BookingStatus.ACCEPTED);
     await changeTime(CUSTOMER, "03T14:00:00");
-    const cancelled = await new PerformBookingAction(deps.providers, bookings, deps.bookingQueries).execute({
+    const cancelled = await new PerformBookingAction(deps.providers, bookings, deps.bookingQueries, noNotifications, () => NOW).execute({
       userId: CUSTOMER,
       bookingId: "booking-1",
       action: "cancel",

@@ -3,12 +3,13 @@
 import { Suspense, use, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, CalendarDays, CalendarX2, CheckCircle2, MapPin, Phone, StickyNote, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, CalendarX2, CheckCircle2, MapPin, Phone, StickyNote, UserRound, UserX } from "lucide-react";
 import type { BookingDto, BookingStatus } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { BookingActions } from "@/components/bookings/booking-actions";
 import { BookingMoves, ChangeTimeButton, TimeChangeRequest } from "@/components/bookings/booking-time-change";
-import { CustomerLateCancellations } from "@/components/bookings/cancellation-policy-note";
+import { CustomerRecord } from "@/components/bookings/cancellation-policy-note";
+import { NoShowHint, NoShowRecord } from "@/components/bookings/no-show";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
@@ -49,6 +50,10 @@ function nextStepText(status: BookingStatus, viewer: "customer" | "provider", bo
       return viewer === "customer" ? `${them} couldn't take this booking.` : "You declined this request.";
     case "CANCELLED":
       return "This booking was cancelled.";
+    case "NO_SHOW":
+      return booking.noShow?.reportedBy === viewer
+        ? `You reported that ${them} didn't turn up.`
+        : `${them} reported that you didn't turn up.`;
   }
 }
 
@@ -124,6 +129,7 @@ function BookingDetail({ id }: { id: string }) {
             <span className="block text-xs text-brand-muted">Takes about {formatDuration(booking.durationMinutes)}</span>
             <BookingMoves booking={booking} viewer={viewer} />
             <CancelPolicyLine booking={booking} />
+            <NoShowHint booking={booking} viewer={viewer} />
             {(booking.status === "ACCEPTED" || booking.status === "IN_PROGRESS") && <AddToCalendar kind="bookings" id={booking.id} />}
           </Detail>
           <Detail icon={MapPin} label="Where">
@@ -138,7 +144,7 @@ function BookingDetail({ id }: { id: string }) {
           ) : (
             <Detail icon={UserRound} label="Customer">
               {booking.customer.name}
-              <CustomerLateCancellations count={booking.customerLateCancellations} />
+              <CustomerRecord lateCancellations={booking.customerLateCancellations} noShows={booking.customerNoShows} />
             </Detail>
           )}
           {viewer === "provider" && booking.customer.phone && (
@@ -166,6 +172,13 @@ function BookingDetail({ id }: { id: string }) {
               </Detail>
             </div>
           )}
+          {booking.noShow && (
+            <div className="sm:col-span-2">
+              <Detail icon={UserX} label="No-show">
+                <NoShowRecord booking={booking} viewer={viewer} />
+              </Detail>
+            </div>
+          )}
           {booking.details && (
             <div className="sm:col-span-2">
               <Detail icon={StickyNote} label="Details">
@@ -179,6 +192,7 @@ function BookingDetail({ id }: { id: string }) {
           <div className="flex flex-wrap items-start gap-2 border-t border-zinc-100 bg-zinc-50/60 p-6">
             <BookingActions
               booking={booking}
+              viewer={viewer}
               onAskForNewTime={booking.canChangeTime ? () => setChangingTime(true) : undefined}
             />
             <ChangeTimeButton booking={booking} viewer={viewer} open={changingTime} onOpenChange={setChangingTime} />

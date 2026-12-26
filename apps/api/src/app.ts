@@ -72,6 +72,7 @@ import { CreateBooking } from "./application/use-cases/bookings/create-booking.u
 import { ListMyBookings } from "./application/use-cases/bookings/list-my-bookings.use-case.js";
 import { GetBooking } from "./application/use-cases/bookings/get-booking.use-case.js";
 import { PerformBookingAction } from "./application/use-cases/bookings/perform-booking-action.use-case.js";
+import { DisputeNoShow } from "./application/use-cases/bookings/dispute-no-show.use-case.js";
 import {
   ChangeBookingTime,
   DecideTimeChange,
@@ -336,6 +337,7 @@ export function createApp(deps: AppDependencies): Express {
     listMyBookings: new ListMyBookings(providerRepository, bookingQueries),
     getBooking,
     performBookingAction: new PerformBookingAction(providerRepository, bookingRepository, bookingQueries, notifications),
+    disputeNoShow: new DisputeNoShow(providerRepository, bookingRepository, bookingQueries, notifications),
     getBookingAvailability: new GetBookingAvailability(bookingTime),
     changeBookingTime: new ChangeBookingTime(bookingTime),
     decideTimeChange: new DecideTimeChange(bookingTime),

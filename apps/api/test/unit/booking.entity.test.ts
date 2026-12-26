@@ -52,7 +52,8 @@ describe("Booking lifecycle", () => {
     [BookingStatus.COMPLETED, "provider", []],
     [BookingStatus.CANCELLED, "customer", []],
   ] as const)("in %s the %s may %j", (status, actor, actions) => {
-    expect(Booking.allowedActions(status, actor)).toEqual(actions);
+    // A job well in the future: nothing about its time limits what can be done.
+    expect(Booking.allowedActions(status, actor, new Date("2026-06-05T09:00:00Z"), now)).toEqual(actions);
   });
 
   it("walks the happy path", () => {

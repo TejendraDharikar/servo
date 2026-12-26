@@ -12,19 +12,20 @@ export interface PerformBookingActionInput {
   userId: string;
   bookingId: string;
   action: BookingAction;
-  /** Why it's being cancelled; required when cancelling an accepted job late. */
+  /** Why it's being cancelled (required when cancelling an accepted job late), or a no-show note. */
   reason?: string | null;
 }
 
 export interface PerformBookingActionUseCase extends UseCase<PerformBookingActionInput, BookingDto> {}
 
-/** accept / reject / start / complete / cancel — rules live in the Booking entity. */
+/** accept / reject / start / complete / cancel / no-show — rules live in the Booking entity. */
 export class PerformBookingAction implements PerformBookingActionUseCase {
   constructor(
     private readonly providers: ProviderRepository,
     private readonly bookings: BookingRepository,
     private readonly bookingQueries: BookingQueryService,
     private readonly notifications: Notifications = noNotifications,
+    private readonly now: () => Date = () => new Date(),
   ) {}
 
   async execute({ userId, bookingId, action, reason }: PerformBookingActionInput): Promise<BookingDto> {
@@ -33,7 +34,8 @@ export class PerformBookingAction implements PerformBookingActionUseCase {
 
     const actor = await resolveBookingActor(this.providers, userId, booking);
     const previousStatus = booking.status;
-    booking.perform(action, actor, { reason });
+    const now = this.now();
+    booking.perform(action, actor, { now, reason });
 
     const result = await this.bookings.saveStatusChange(booking, previousStatus);
     if (result === "stale") {
@@ -48,6 +50,6 @@ export class PerformBookingAction implements PerformBookingActionUseCase {
     const view = await this.bookingQueries.getById(booking.id);
     if (!view) throw new NotFoundError("Booking");
     this.notifications.bookingChanged(view, action, actor);
-    return withAllowedActions(view, actor);
+    return withAllowedActions(view, actor, now);
   }
 }

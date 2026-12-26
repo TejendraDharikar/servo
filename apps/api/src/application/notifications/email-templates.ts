@@ -290,6 +290,49 @@ export const bookingEmails = {
       action: { label: "See the booking", path: `/bookings/${b.id}` },
     }),
   /** A few days after the job, to a customer who hasn't reviewed it. Sent once. */
+  /** One side reported that the other didn't turn up; to the side reported. */
+  noShowReported: (
+    b: BookingFacts,
+    to: string,
+    reporter: string,
+    report: { note: string | null; disputeUntil: string },
+    s: EmailSettings,
+  ) =>
+    render(s, {
+      subject: `${reporter} reported that you didn't turn up: ${b.service}`,
+      greeting: hi(to),
+      lines: [
+        `${reporter} reported that you didn't turn up for this job. It counts as a no-show on your record for 12 months.`,
+        ...(report.note ? [`What they said: "${report.note}"`] : []),
+        `If that's not what happened, you can dispute it from the booking until ${formatJobTime(report.disputeUntil, s.timeZone)}. Your side is shown next to theirs, and the count says it's disputed.`,
+      ],
+      facts: bookingFacts(b, s),
+      action: { label: "See the booking", path: `/bookings/${b.id}` },
+    }),
+  /** The side reported disputed the report; to the side that made it. */
+  noShowDisputed: (b: BookingFacts, to: string, by: string, note: string, s: EmailSettings) =>
+    render(s, {
+      subject: `${by} disputed your no-show report: ${b.service}`,
+      greeting: hi(to),
+      lines: [
+        `${by} disputed your report that they didn't turn up for this job.`,
+        `What they said: "${note}"`,
+        "The report stays on the booking, marked as disputed. You can still message each other about it for two weeks after the report.",
+      ],
+      facts: bookingFacts(b, s),
+      action: { label: "See the booking", path: `/bookings/${b.id}` },
+    }),
+  /** A day after an accepted job's time, when it was never started; to the provider. */
+  noShowNudge: (b: BookingFacts, to: string, reportUntil: string, s: EmailSettings) =>
+    render(s, {
+      subject: `Did the ${b.service} job happen?`,
+      greeting: hi(to),
+      lines: [
+        `Your job with ${b.customerName} was booked for ${formatJobTime(b.scheduledAt, s.timeZone)}, but it hasn't been started in Servo.`,
+        `If it happened, open the booking to start it and mark it completed. If ${b.customerName} wasn't there, you can report a no-show until ${formatJobTime(reportUntil, s.timeZone)}. This is the only reminder we'll send.`,
+      ],
+      action: { label: "Open the booking", path: `/bookings/${b.id}` },
+    }),
   reviewNudge: (b: BookingFacts, to: string, s: EmailSettings) =>
     render(s, {
       subject: `How did ${b.providerName} do?`,

@@ -515,6 +515,32 @@ one person keeps one history across services and rooms. **Both monthly and night
   from the past few weeks show the counts and reasons: a customer's on one of Clara's jobs, and
   Maya's own on a move
 
+## Phase 27 — No-shows ✅
+
+- ✅ Once an accepted job's start time has passed without it being started, either side can
+  report that the other didn't turn up (`PATCH /api/bookings/:id` with `no-show` and an optional
+  note), from 30 minutes after the start time until 7 days after. The booking becomes "No-show"
+  and moves to Past. A started job can't be reported, and only one report is possible
+- ✅ An accepted job can no longer be cancelled once its start time has passed, so a no-show
+  can't be turned into a cancellation afterwards. Pending requests still can be
+- ✅ The side reported can dispute it once, within 7 days, saying what happened
+  (`POST /api/bookings/:id/no-show-dispute`). The report stays, with both sides shown; Servo
+  doesn't decide who's right
+- ✅ Counts for the last 12 months, with how many were disputed: a pro's on their public
+  profile, a customer's shown only to pros, next to late cancellations
+- ✅ Emails: the side reported is told, with the note and until when to dispute; the reporter
+  is told about a dispute. A day after an accepted job that was never started, the pro is asked
+  once whether it happened (a reminder, so it can be turned off)
+- ✅ Messages stay open for two weeks after a report, so the two sides can sort it out. A
+  no-show can't be reviewed, and drops out of calendar feeds
+- ✅ Booking page: when a no-show can be reported, a "Report a no-show" dialog, the report with
+  any dispute, and a dispute dialog. Terms and privacy policy explain reporting and the counts
+- ✅ Migration `20261226090000_no_shows`: the `NO_SHOW` status and the booking's report, dispute
+  and reminder fields
+- ✅ Seed: Clara reported that a customer didn't turn up; a customer reported Hannah, who
+  disputed it. Smoke test: reporting isn't offered before the job's time, and Hannah's profile
+  shows her disputed no-show
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

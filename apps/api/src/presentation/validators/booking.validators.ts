@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { REVIEW_COMMENT_MAX_LENGTH, REVIEW_REPLY_MAX_LENGTH } from "../../domain/entities/review.entity.js";
 import { CANCEL_REASON_MAX_LENGTH } from "../../domain/bookings/cancellation-rules.js";
+import { NO_SHOW_NOTE_MAX_LENGTH } from "../../domain/bookings/no-show-rules.js";
 
 export const createBookingSchema = z.object({
   serviceId: z.string().trim().min(1, "Service is required."),
@@ -18,14 +19,14 @@ export const createBookingSchema = z.object({
 });
 
 export const listBookingsQuerySchema = z.object({
-  status: z.enum(["PENDING", "ACCEPTED", "REJECTED", "IN_PROGRESS", "COMPLETED", "CANCELLED"]).optional(),
+  status: z.enum(["PENDING", "ACCEPTED", "REJECTED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW"]).optional(),
   scope: z.enum(["upcoming", "past", "all"]).default("all"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
 export const updateBookingSchema = z.object({
-  action: z.enum(["accept", "reject", "start", "complete", "cancel"]),
+  action: z.enum(["accept", "reject", "start", "complete", "cancel", "no-show"]),
   reason: z
     .string()
     .trim()
@@ -33,6 +34,14 @@ export const updateBookingSchema = z.object({
     .transform((v) => (v === "" ? null : v))
     .nullable()
     .optional(),
+});
+
+export const disputeNoShowSchema = z.object({
+  note: z
+    .string({ message: "Say what happened: the other side will see it." })
+    .trim()
+    .min(1, "Say what happened: the other side will see it.")
+    .max(NO_SHOW_NOTE_MAX_LENGTH, `Keep it under ${NO_SHOW_NOTE_MAX_LENGTH} characters.`),
 });
 
 export const changeBookingTimeSchema = z.object({
