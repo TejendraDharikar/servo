@@ -72,7 +72,8 @@ export const ModelName = {
   Message: 'Message',
   UploadedPhoto: 'UploadedPhoto',
   SavedProvider: 'SavedProvider',
-  SavedRoom: 'SavedRoom'
+  SavedRoom: 'SavedRoom',
+  Notification: 'Notification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -442,6 +443,22 @@ export const SavedRoomScalarFieldEnum = {
 } as const
 
 export type SavedRoomScalarFieldEnum = (typeof SavedRoomScalarFieldEnum)[keyof typeof SavedRoomScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  title: 'title',
+  body: 'body',
+  link: 'link',
+  bookingId: 'bookingId',
+  rentalId: 'rentalId',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
 export const SortOrder = {

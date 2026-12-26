@@ -1037,6 +1037,35 @@ export type UnreadMessagesDto = {
   byArea: { bookings: number; stays: number; hosting: number };
 };
 
+// ---------- Notifications (the bell) ----------
+
+/** What a notification is about, for its icon. */
+export type NotificationKind = "BOOKING" | "REVIEW" | "STAY" | "REMINDER" | "ACCOUNT";
+
+/** How long notifications are kept, in days. */
+export const NOTIFICATION_KEEP_DAYS = 90;
+
+export type NotificationDto = {
+  id: string;
+  kind: NotificationKind;
+  /** e.g. "New booking request" */
+  title: string;
+  /** e.g. "Priya Raman · Deep Home Cleaning · Tue, Dec 16 at 2:30 PM" */
+  body: string | null;
+  /** Where it leads in the web app, e.g. "/bookings/<id>" */
+  link: string;
+  readAt: string | null;
+  createdAt: string;
+};
+
+/** A page of someone's notifications, newest first, and how many they haven't read. */
+export type NotificationListDto = Paginated<NotificationDto> & { unread: number };
+
+export type UnreadNotificationsDto = { unread: number };
+
+/** Marks these as read, or all of them. */
+export type MarkNotificationsReadRequest = { ids: string[] } | { all: true };
+
 // ---------- Email preferences ----------
 
 /** Kinds of email people can turn off. Account, security, booking and stay updates always send. */

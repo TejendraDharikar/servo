@@ -564,6 +564,30 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Tests: the search window and free times (unit), each filter and the sort against a database
   (integration), and in the smoke test the filters, chips, address and sort on seeded pros
 
+## Phase 29 — In-app notifications ✅
+
+- ✅ A bell in the header (desktop and mobile) with the number of unread notifications, checked
+  every 30 seconds. Clicking it shows the newest 10, with "Mark all as read" and "See all";
+  each one leads to its booking, stay (or its review) or the hosting page, and opening it marks
+  it read. `/notifications` lists them all, a page at a time
+- ✅ The same events as the emails: requests, accepted, declined, completed and cancelled (late
+  ones say so, with the reason), time changes and their answers, no-show reports, disputes and the
+  "did this job happen?" check, reviews and replies, stay requests and changes, rooms taken down,
+  hosting suspended, and the reminders. Email settings don't turn them off. Password resets and
+  email confirmations stay email only, and new messages keep their own counts in the header
+- ✅ One notifier sends to both email and the bell (`allOf`), so no use case changed. Saving a
+  notification can fail without breaking the action, like an email
+- ✅ API: `GET /api/notifications` (newest first, paged, with the unread count),
+  `GET /api/notifications/unread-count`, `POST /api/notifications/read` with `{ ids }` or
+  `{ all: true }`. Each person only sees and marks their own
+- ✅ Kept 90 days (the hourly job deletes older ones). Deleting an account deletes its
+  notifications, and other people's about bookings and stays with it, since they name it. The
+  privacy policy says so
+- ✅ Migration `20261227090000_notifications`: the `Notification` table
+- ✅ Tests: what each event puts in whose bell and the fan-out (unit), the routes, marking read,
+  paging, pruning and account deletion (integration), and in the smoke test the pro's bell
+  counting a new request, opening it to the booking, and the customer's notifications page
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

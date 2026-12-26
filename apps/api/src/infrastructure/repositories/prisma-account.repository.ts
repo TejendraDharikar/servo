@@ -71,6 +71,16 @@ export class PrismaAccountRepository implements AccountRepository, SessionStore 
       await tx.savedProvider.deleteMany({ where: { OR: [{ userId }, { provider: { userId } }] } });
       await tx.savedRoom.deleteMany({ where: { OR: [{ userId }, { listing: { host: { userId } } }] } });
       await tx.hostProfile.updateMany({ where: { userId }, data: { about: "", isVerified: false, verifiedAt: null } });
+      // Their bell, and other people's notifications about jobs and stays with them (which name them).
+      await tx.notification.deleteMany({
+        where: {
+          OR: [
+            { userId },
+            { booking: { OR: [{ customerId: userId }, { provider: { userId } }] } },
+            { rental: { OR: [{ renterId: userId }, { host: { userId } }] } },
+          ],
+        },
+      });
       await tx.user.update({
         where: { id: userId },
         data: {

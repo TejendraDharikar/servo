@@ -51,6 +51,10 @@ const sections: LegalSection[] = [
             told.
           </li>
           <li>
+            <strong>Notifications:</strong> the updates in your bell, such as a new request or an accepted
+            booking, with the other person&apos;s name, and whether you&apos;ve read them. Only you can see them.
+          </li>
+          <li>
             <strong>Calendar link:</strong> if you turn it on, a private link that shows your accepted jobs and
             stays (times, addresses and the other person&apos;s name) to whoever has it, such as your calendar
             app. Off until you turn it on; you can get a new link or turn it off at any time.
@@ -187,7 +191,8 @@ const sections: LegalSection[] = [
           and reviews stay attached to the other person&apos;s history too, so they can see what was agreed.
         </p>
         <p>
-          Records of admin decisions are kept after a room is deleted, so decisions can be checked later. Server
+          Notifications are deleted after 90 days. Records of admin decisions are kept after a room is deleted,
+          so decisions can be checked later. Server
           logs are kept only as long as needed to run and secure the service.
         </p>
       </>
@@ -216,7 +221,8 @@ const sections: LegalSection[] = [
         </ul>
         <p>
           Deleting your account wipes your name, email, phone and profiles, takes your services and rooms off
-          Servo, forgets what you saved (and other people&apos;s saves of you and your rooms), stops your calendar
+          Servo, forgets what you saved (and other people&apos;s saves of you and your rooms), deletes your
+          notifications (and other people&apos;s about your bookings and stays with them), stops your calendar
           link and signs you out
           everywhere. Finished bookings, stays, messages and reviews stay in the other
           person&apos;s history, shown as from &quot;Deleted user&quot;, and we keep records of reports and admin
