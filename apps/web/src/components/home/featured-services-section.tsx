@@ -15,7 +15,8 @@ export async function FeaturedServicesSection() {
       <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         <SectionHeading
           eyebrow="Top picks"
-          title={<>Featured <span className="text-gradient">home services</span></>}
+          title="Featured"
+          accent="home services"
           description="The services customers book most, each with its price shown before you book."
           action={{ href: "/services", label: "View all services" }}
         />

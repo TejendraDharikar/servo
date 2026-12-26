@@ -641,6 +641,19 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ A progress bar under the header as the page scrolls, and the header gains a shadow; cards get
   a glowing border that runs round them on hover; brand-coloured scrollbars and focus rings
 
+## Phase 33 — New type and more 3D ✅
+
+- ✅ Type: Bricolage Grotesque for headings, Instrument Serif italic for the highlighted words in
+  them, Plus Jakarta Sans for text, all self-hosted by next/font. Review quotes in the italic serif
+- ✅ Heading words flip up into place in 3D, one after another, the first time they scroll into
+  view (`SplitWords`); only hidden beforehand where scripts run and motion is welcome
+- ✅ A glossy 3D orb in the call to action, ray-marched in a WebGL shader (`Orb`): it morphs, turns
+  towards the mouse and has a rainbow sheen at its edges; glass chips float around it. The silk
+  and the orb share one hook (`use-shader-canvas.ts`) for drawing, pausing and cleaning up
+- ✅ Two ribbons of what Servo offers cross in 3D under the hero, sliding opposite ways
+  (`MarqueeBand`); icons turn over in 3D on hover; a huge fading "Servo" at the foot of every page
+  leans towards the mouse
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

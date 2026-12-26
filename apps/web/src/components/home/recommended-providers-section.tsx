@@ -14,7 +14,8 @@ export async function RecommendedProvidersSection() {
       <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         <SectionHeading
           eyebrow="Local pros"
-          title={<>Recommended <span className="text-gradient">local providers</span></>}
+          title="Recommended"
+          accent="local providers"
           description="Pros near you, with their customers' ratings, jobs done and starting prices."
           action={{ href: "/providers", label: "Explore all providers" }}
         />

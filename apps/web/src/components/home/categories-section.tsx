@@ -12,7 +12,8 @@ export async function CategoriesSection() {
       <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
         <SectionHeading
           eyebrow="Explore services"
-          title={<>Popular <span className="text-gradient">service categories</span></>}
+          title="Popular"
+          accent="service categories"
           description="Reliable specialists across the jobs people ask for most, from a deep clean to a new light fitting."
           action={{ href: "/services", label: "Browse all categories" }}
         />

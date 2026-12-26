@@ -16,7 +16,8 @@ export function TestimonialsSection({ highlights }: { highlights: HighlightsDto 
         <SectionHeading
           align="center"
           eyebrow="Customer reviews"
-          title={<>What <span className="text-gradient">customers say</span></>}
+          title="What"
+          accent="customers say"
           description={
             <>
               Recent reviews from customers who booked through Servo. Only customers with a finished job can
@@ -38,7 +39,7 @@ export function TestimonialsSection({ highlights }: { highlights: HighlightsDto 
                   <RatingStars rating={review.rating} showScore={false} />
                   <Quote className="h-6 w-6 text-brand-primary/20" />
                 </div>
-                <blockquote className="font-heading text-lg leading-relaxed text-zinc-800 mb-6">
+                <blockquote className="font-serif text-[1.35rem] leading-snug italic text-zinc-800 mb-6">
                   &ldquo;{review.comment}&rdquo;
                 </blockquote>
               </div>

@@ -120,7 +120,8 @@ export function ServicesDiscoveryView() {
     <div className="container mx-auto px-4 sm:px-8 max-w-7xl py-10 md:py-14">
       <PageHero
         eyebrow="Service marketplace"
-        title={<>Find the right service <span className="text-gradient">for your home.</span></>}
+        title="Find the right service"
+        accent="for your home."
         description="Browse local home services, with prices shown up front and reviews from real customers."
         icons={[Wrench, Sparkles, Paintbrush]}
       />

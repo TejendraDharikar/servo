@@ -4,6 +4,7 @@ import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import { HeroSection } from "@/components/home/hero-section";
 import { CategoriesSection } from "@/components/home/categories-section";
+import { MarqueeBand } from "@/components/home/marquee-band";
 import { FeaturedServicesSection } from "@/components/home/featured-services-section";
 import { RecommendedProvidersSection } from "@/components/home/recommended-providers-section";
 import { HowItWorksSection } from "@/components/home/how-it-works-section";
@@ -50,6 +51,9 @@ export default async function LandingPage() {
       <main className="flex-1">
         {/* 1. Hero Section with practical search bar & quick pills */}
         <HeroSection highlights={highlights} />
+
+        {/* What Servo offers, on two ribbons crossing in 3D */}
+        <MarqueeBand />
 
         {/* 2. Popular Service Categories (Cleaning, Plumbing, Electrical, Painting, Appliance Repair, Moving) */}
         <CategoriesSection />

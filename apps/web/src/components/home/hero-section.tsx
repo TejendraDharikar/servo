@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, BedDouble, CalendarCheck, KeyRound, MapPin, Search, Star, Wrench } from "lucide-react";
 import type { HighlightsDto } from "@servo/contracts";
 import { Aurora } from "@/components/visual/aurora";
+import { SplitWords } from "@/components/visual/split-words";
 
 type Mode = "services" | "rooms";
 
@@ -152,11 +153,11 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
             </p>
 
             <h1 className="text-display text-brand-text">
-              Find a trusted
+              <SplitWords text="Find a trusted" />
               <br />
               <RotatingWord />
               <br />
-              near you.
+              <SplitWords text="near you." offset={4} />
             </h1>
 
             <p className="text-lede max-w-xl text-brand-muted">
