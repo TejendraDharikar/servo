@@ -16,7 +16,7 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
   return (
     <article
       data-tilt="5"
-      className="group tilt-glare glow-border flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm lift hover:border-brand-primary/40"
+      className="group tilt-glare glow-border flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200/70 bg-white shadow-[0_24px_48px_-36px_rgb(96_65_165/0.4)] lift hover:border-brand-primary/40"
     >
       {/* Top Image & Category Tag */}
       <div className="zoom-on-hover relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
@@ -44,7 +44,7 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
           <PolicyTag policy={service.provider.cancellationPolicy} />
         </div>
 
-        <h3 className="font-semibold text-base text-brand-text group-hover:text-brand-primary transition-colors line-clamp-1 mb-2">
+        <h3 className="font-heading text-lg font-bold tracking-tight text-brand-text group-hover:text-brand-primary transition-colors line-clamp-1 mb-1.5">
           {service.name}
         </h3>
 
@@ -94,15 +94,15 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
         <div className="flex items-center justify-between border-t border-zinc-100 pt-3">
           <div>
             <span className="text-[12px] text-brand-muted block uppercase tracking-wider">Starts at</span>
-            <span className="text-lg font-bold text-brand-text">{formatPrice(service.price)}</span>
+            <span className="font-heading text-xl font-bold tracking-tight text-brand-text">{formatPrice(service.price)}</span>
           </div>
 
           <Link
             href={`/services/${service.id}/book`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-brand-primary-hover active:scale-95"
+            className="btn-brand gap-1.5 rounded-xl px-3.5 py-2 text-xs active:scale-95"
           >
             <span>Book Now</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </div>

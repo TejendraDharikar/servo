@@ -3,7 +3,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Panel, ProfileGate } from "@/components/dashboard/dashboard-shell";
+import { PageHeading, Panel, ProfileGate } from "@/components/dashboard/dashboard-shell";
 import { ServiceForm, toServiceRequest } from "@/components/dashboard/service-form";
 import { useMyProviderProfile, useUpdateService } from "@/hooks/use-provider-workspace";
 
@@ -24,7 +24,11 @@ export default function EditServicePage({ params }: { params: Promise<{ id: stri
           </Link>
         </Panel>
       ) : (
-        <Panel title={`Edit “${service.name}”`}>
+        <div>
+          <PageHeading
+            title={`Edit “${service.name}”`}
+            description="Changes show to customers as soon as you save. Bookings already made keep their price."
+          />
           <ServiceForm
             currentCategory={service.category}
             defaultValues={{
@@ -44,7 +48,7 @@ export default function EditServicePage({ params }: { params: Promise<{ id: stri
               router.push("/dashboard/services");
             }}
           />
-        </Panel>
+        </div>
       )}
     </ProfileGate>
   );

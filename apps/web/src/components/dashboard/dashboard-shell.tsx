@@ -137,6 +137,58 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The title row of a dashboard page: heading and a line of context, with an action on the right. */
+export function PageHeading({
+  title,
+  description,
+  action,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h2 className="font-heading text-2xl font-bold tracking-tight text-brand-text">{title}</h2>
+        {description && <p className="mt-1 text-sm text-brand-muted">{description}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}
+
+/** A numbered card of a dashboard form. */
+export function FormSection({
+  step,
+  title,
+  description,
+  children,
+}: {
+  step: number;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-3xl border border-zinc-200/70 bg-white p-5 shadow-[0_1px_0_#fff_inset,0_24px_48px_-32px_rgb(96_65_165/0.35)] sm:p-7">
+      <div className="mb-5 flex items-center gap-3.5">
+        <span
+          aria-hidden
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-primary to-[#8b5cf6] font-heading text-sm font-bold text-white shadow-md shadow-brand-primary/30"
+        >
+          {step}
+        </span>
+        <div>
+          <h3 className="font-heading text-lg font-bold tracking-tight text-brand-text">{title}</h3>
+          <p className="text-xs text-brand-muted">{description}</p>
+        </div>
+      </div>
+      <div className="space-y-5">{children}</div>
+    </section>
+  );
+}
+
 /** Card used for dashboard panels. */
 export function Panel({ title, action, children }: { title?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
