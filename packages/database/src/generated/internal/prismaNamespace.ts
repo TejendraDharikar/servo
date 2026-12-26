@@ -419,7 +419,8 @@ export const ModelName = {
   UploadedPhoto: 'UploadedPhoto',
   SavedProvider: 'SavedProvider',
   SavedRoom: 'SavedRoom',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  BookingSeries: 'BookingSeries'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -435,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "serviceHours" | "timeOff" | "service" | "category" | "booking" | "bookingTimeChange" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto" | "savedProvider" | "savedRoom" | "notification"
+    modelProps: "user" | "passwordReset" | "emailVerification" | "provider" | "workingHours" | "serviceHours" | "timeOff" | "service" | "category" | "booking" | "bookingTimeChange" | "review" | "hostProfile" | "roomListing" | "rentalRequest" | "stayReview" | "listingReport" | "adminAction" | "message" | "uploadedPhoto" | "savedProvider" | "savedRoom" | "notification" | "bookingSeries"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2141,6 +2142,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BookingSeries: {
+      payload: Prisma.$BookingSeriesPayload<ExtArgs>
+      fields: Prisma.BookingSeriesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BookingSeriesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BookingSeriesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>
+        }
+        findFirst: {
+          args: Prisma.BookingSeriesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BookingSeriesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>
+        }
+        findMany: {
+          args: Prisma.BookingSeriesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>[]
+        }
+        create: {
+          args: Prisma.BookingSeriesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>
+        }
+        createMany: {
+          args: Prisma.BookingSeriesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BookingSeriesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>[]
+        }
+        delete: {
+          args: Prisma.BookingSeriesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>
+        }
+        update: {
+          args: Prisma.BookingSeriesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>
+        }
+        deleteMany: {
+          args: Prisma.BookingSeriesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BookingSeriesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BookingSeriesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>[]
+        }
+        upsert: {
+          args: Prisma.BookingSeriesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingSeriesPayload>
+        }
+        aggregate: {
+          args: Prisma.BookingSeriesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBookingSeries>
+        }
+        groupBy: {
+          args: Prisma.BookingSeriesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingSeriesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BookingSeriesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingSeriesCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2340,6 +2415,7 @@ export const BookingScalarFieldEnum = {
   noShowDisputedAt: 'noShowDisputedAt',
   noShowDisputeNote: 'noShowDisputeNote',
   noShowNudgeSentAt: 'noShowNudgeSentAt',
+  seriesId: 'seriesId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2547,6 +2623,23 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const BookingSeriesScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  providerId: 'providerId',
+  serviceId: 'serviceId',
+  everyWeeks: 'everyWeeks',
+  anchorAt: 'anchorAt',
+  address: 'address',
+  details: 'details',
+  endedAt: 'endedAt',
+  endReason: 'endReason',
+  createdAt: 'createdAt'
+} as const
+
+export type BookingSeriesScalarFieldEnum = (typeof BookingSeriesScalarFieldEnum)[keyof typeof BookingSeriesScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2837,6 +2930,20 @@ export type EnumNotificationKindFieldRefInput<$PrismaModel> = FieldRefInputType<
 export type ListEnumNotificationKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationKind[]'>
     
 
+
+/**
+ * Reference to a field of type 'RepeatEndReason'
+ */
+export type EnumRepeatEndReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RepeatEndReason'>
+    
+
+
+/**
+ * Reference to a field of type 'RepeatEndReason[]'
+ */
+export type ListEnumRepeatEndReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RepeatEndReason[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3011,6 +3118,7 @@ export type GlobalOmitConfig = {
   savedProvider?: Prisma.SavedProviderOmit
   savedRoom?: Prisma.SavedRoomOmit
   notification?: Prisma.NotificationOmit
+  bookingSeries?: Prisma.BookingSeriesOmit
 }
 
 /* Types for Logging */

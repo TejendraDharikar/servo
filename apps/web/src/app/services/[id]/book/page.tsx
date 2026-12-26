@@ -2,25 +2,25 @@
 
 import { Suspense, use } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowLeft, CalendarClock, Clock, MapPin, ShieldCheck } from "lucide-react";
-import type { ServiceDto } from "@servo/contracts";
+import { REPEAT_OPTIONS, type BookingDto, type RepeatEveryWeeks, type ServiceDto } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
-import { FormAlert, FormField, TextareaField } from "@/components/auth/form-field";
+import { FormAlert, FormField, SelectField, TextareaField } from "@/components/auth/form-field";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { SlotPicker, localDay } from "@/components/bookings/slot-picker";
 import { CancellationPolicyNote } from "@/components/bookings/cancellation-policy-note";
 import { useServiceAvailability } from "@/hooks/use-availability";
-import { useCreateBooking } from "@/hooks/use-bookings";
+import { useBooking, useCreateBooking } from "@/hooks/use-bookings";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { catalogApi } from "@/lib/catalog-api";
 import { ApiError } from "@/lib/api-client";
 import { applyApiFieldErrors } from "@/lib/form-errors";
-import { formatDuration, formatPrice, formatWeeklyHours } from "@/lib/format";
+import { formatDateTime, formatDuration, formatPrice, formatWeeklyHours } from "@/lib/format";
 
 const bookingSchema = z.object({
   date: z.string().min(1, "Choose a date."),
@@ -28,6 +28,8 @@ const bookingSchema = z.object({
   slot: z.string().min(1, "Choose a start time."),
   address: z.string().trim().min(5, "Enter the full address.").max(300),
   details: z.string().trim().max(1000, "Keep the details under 1000 characters."),
+  /** "0" for once, else every 1, 2 or 4 weeks. */
+  repeat: z.enum(["0", "1", "2", "4"]),
 });
 
 type BookingValues = z.infer<typeof bookingSchema>;
@@ -50,15 +52,23 @@ function BookService({ serviceId }: { serviceId: string }) {
     queryKey: ["service", serviceId],
     queryFn: () => catalogApi.getService(serviceId),
   });
+  // "Book again": fill the form in from an earlier booking of this service.
+  const againId = useSearchParams().get("again");
+  const again = useBooking(againId ?? "", Boolean(againId && user?.role === "CUSTOMER"));
+  const from = again.data?.service.id === serviceId ? again.data : undefined;
 
-  if (isLoading || serviceQuery.isPending) return <CenteredSpinner />;
+  if (isLoading || serviceQuery.isPending || (again.fetchStatus === "fetching" && again.isPending)) return <CenteredSpinner />;
   if (isError) return <Notice title="Can't reach Servo right now" body="Please try again in a moment." />;
   if (serviceQuery.isError) {
     return (
       <Notice
         title="This service isn't available"
         body="It may have been removed or paused by the provider."
-        action={{ href: "/services", label: "Browse services" }}
+        action={
+          from
+            ? { href: `/providers/${from.provider.id}`, label: `See ${from.provider.name}'s other services` }
+            : { href: "/services", label: "Browse services" }
+        }
       />
     );
   }
@@ -72,10 +82,10 @@ function BookService({ serviceId }: { serviceId: string }) {
     );
   }
 
-  return <BookingForm service={serviceQuery.data} />;
+  return <BookingForm service={serviceQuery.data} from={from} />;
 }
 
-function BookingForm({ service }: { service: ServiceDto }) {
+function BookingForm({ service, from }: { service: ServiceDto; from?: BookingDto }) {
   const router = useRouter();
   const createBooking = useCreateBooking();
   const {
@@ -87,7 +97,13 @@ function BookingForm({ service }: { service: ServiceDto }) {
     formState: { errors },
   } = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema),
-    defaultValues: { date: "", slot: "", address: "", details: "" },
+    defaultValues: {
+      date: "",
+      slot: "",
+      address: from?.address ?? "",
+      details: from?.details ?? "",
+      repeat: from?.repeat ? (String(from.repeat.everyWeeks) as BookingValues["repeat"]) : "0",
+    },
   });
   const date = useWatch({ control, name: "date" });
   const slot = useWatch({ control, name: "slot" });
@@ -100,11 +116,14 @@ function BookingForm({ service }: { service: ServiceDto }) {
         scheduledAt: values.slot,
         address: values.address,
         details: values.details,
+        repeatEveryWeeks: values.repeat === "0" ? undefined : (Number(values.repeat) as RepeatEveryWeeks),
       },
       {
         onSuccess: (booking) => router.push(`/bookings/${booking.id}?new=1`),
         onError: (error) => {
           if (applyApiFieldErrors(error, setError, ["address", "details"])) return;
+          // A bad repeat choice isn't about the time: keep the time, show the message above the form.
+          if (error instanceof ApiError && error.message.includes("repeat")) return;
           // The time was taken meanwhile, or no longer fits: show fresh times.
           if (error instanceof ApiError && (error.status === 409 || error.status === 400)) {
             setValue("slot", "");
@@ -182,6 +201,12 @@ function BookingForm({ service }: { service: ServiceDto }) {
 
           <form className="space-y-5" onSubmit={onSubmit} noValidate>
             <FormAlert message={formError} />
+            {from && (
+              <p data-book-again className="rounded-xl border border-brand-lavender-border bg-brand-lavender/40 p-3 text-xs text-brand-text">
+                Booking again: the address and details from your job on {formatDateTime(from.scheduledAt)} are filled in.
+                Pick a new time, and change anything else you need.
+              </p>
+            )}
 
             <FormField
               id="date"
@@ -220,6 +245,21 @@ function BookingForm({ service }: { service: ServiceDto }) {
               error={errors.details?.message}
               {...register("details")}
             />
+
+            <SelectField
+              id="repeat"
+              label="Repeat"
+              hint={`Each time one is done or cancelled, we ask ${service.provider.name} for the next, on the same day and time. Either of you can stop it.`}
+              error={errors.repeat?.message}
+              {...register("repeat")}
+            >
+              <option value="0">Just once</option>
+              {REPEAT_OPTIONS.map((option) => (
+                <option key={option.weeks} value={String(option.weeks)}>
+                  {option.label}
+                </option>
+              ))}
+            </SelectField>
 
             <button
               type="submit"

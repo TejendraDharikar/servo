@@ -75,6 +75,7 @@ model User {
   savedProviders     SavedProvider[]
   savedRooms         SavedRoom[]
   notifications      Notification[]
+  bookingSeries      BookingSeries[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -138,6 +139,7 @@ model Provider {
 
   services     Service[]
   bookings     Booking[]
+  bookingSeries BookingSeries[]
   reviews      Review[]
   workingHours WorkingHours[]
   timeOff      TimeOff[]
@@ -213,6 +215,7 @@ model Service {
   reviewsCount Int   @default(0)
 
   bookings Booking[]
+  series   BookingSeries[]
   /// When this service can be booked; none means whenever the provider works
   hours    ServiceHours[]
 
@@ -286,6 +289,9 @@ model Booking {
   /// When the provider was asked whether a job that was never started happened; set once,
   /// by the reminder job
   noShowNudgeSentAt DateTime?
+  /// The repeat this job is part of (Phase 30); null for one-off jobs
+  seriesId          String?
+  series            BookingSeries? @relation(fields: [seriesId], references: [id])
 
   review      Review?
   messages    Message[]
@@ -298,6 +304,7 @@ model Booking {
   @@index([customerId, scheduledAt])
   @@index([providerId, scheduledAt])
   @@index([providerId, cancelledLate, cancelledAt])
+  @@index([seriesId])
   @@index([customerId, cancelledLate, cancelledAt])
   @@index([providerId, noShowReportedBy, noShowReportedAt])
   @@index([customerId, noShowReportedBy, noShowReportedAt])
@@ -709,4 +716,50 @@ model Notification {
   @@index([createdAt])
   @@index([bookingId])
   @@index([rentalId])
+}
+
+/// Why a repeating job stopped.
+enum RepeatEndReason {
+  /// The customer stopped it
+  CUSTOMER
+  /// The pro stopped it
+  PROVIDER
+  /// The pro declined one of its requests
+  DECLINED
+  /// One of its jobs was reported as a no-show
+  NO_SHOW
+  /// The next time wasn't free
+  UNAVAILABLE
+  /// The service was hidden or deleted
+  SERVICE_GONE
+  /// The customer or the pro deleted their account
+  ACCOUNT_DELETED
+}
+
+/// A job that repeats (Phase 30): each time one of its jobs is completed or cancelled, the next
+/// request is made, on the first job's weekday and clock time, every `everyWeeks` weeks. The pro
+/// still accepts each one.
+model BookingSeries {
+  id         String           @id @default(uuid())
+  customerId String
+  customer   User             @relation(fields: [customerId], references: [id])
+  providerId String
+  provider   Provider         @relation(fields: [providerId], references: [id])
+  serviceId  String
+  service    Service          @relation(fields: [serviceId], references: [id])
+  /// 1, 2 or 4
+  everyWeeks Int
+  /// The first job's time: later ones keep its weekday and clock time
+  anchorAt   DateTime
+  address    String
+  details    String?
+  /// Set once it stops; nothing more is booked after that
+  endedAt    DateTime?
+  endReason  RepeatEndReason?
+  createdAt  DateTime         @default(now())
+
+  bookings Booking[]
+
+  @@index([customerId])
+  @@index([providerId])
 }

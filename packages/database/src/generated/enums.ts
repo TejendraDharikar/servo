@@ -147,3 +147,16 @@ export const NotificationKind = {
 } as const
 
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
+
+
+export const RepeatEndReason = {
+  CUSTOMER: 'CUSTOMER',
+  PROVIDER: 'PROVIDER',
+  DECLINED: 'DECLINED',
+  NO_SHOW: 'NO_SHOW',
+  UNAVAILABLE: 'UNAVAILABLE',
+  SERVICE_GONE: 'SERVICE_GONE',
+  ACCOUNT_DELETED: 'ACCOUNT_DELETED'
+} as const
+
+export type RepeatEndReason = (typeof RepeatEndReason)[keyof typeof RepeatEndReason]

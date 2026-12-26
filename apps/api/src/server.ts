@@ -50,6 +50,7 @@ import { EmailNotifications } from "./application/notifications/notifier.js";
 import { InAppNotifications, allOf } from "./application/notifications/in-app-notifications.js";
 import { PruneNotifications } from "./application/use-cases/notifications/notifications.use-cases.js";
 import { PrismaNotificationRepository } from "./infrastructure/repositories/prisma-notification.repository.js";
+import { PrismaBookingSeriesRepository } from "./infrastructure/repositories/prisma-booking-series.repository.js";
 import { ResendEmailSender } from "./infrastructure/email/resend-email-sender.js";
 import { LogEmailSender } from "./infrastructure/email/log-email-sender.js";
 import { SmtpEmailSender } from "./infrastructure/email/smtp-email-sender.js";
@@ -187,6 +188,7 @@ const app = createApp({
   emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
   savedRepository: new PrismaSavedRepository(),
   notificationRepository,
+  bookingSeriesRepository: new PrismaBookingSeriesRepository(),
   calendarFeedRepository: new PrismaCalendarFeedRepository(),
   calendarFeedLinks: new HmacCalendarFeedLinks(env.JWT_SECRET),
   appUrl: env.APP_URL,
