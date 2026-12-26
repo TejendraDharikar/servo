@@ -333,6 +333,7 @@ export type RentalRequestWhereInput = {
   host?: Prisma.XOR<Prisma.HostProfileScalarRelationFilter, Prisma.HostProfileWhereInput>
   reviews?: Prisma.StayReviewListRelationFilter
   messages?: Prisma.MessageListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
 }
 
 export type RentalRequestOrderByWithRelationInput = {
@@ -359,6 +360,7 @@ export type RentalRequestOrderByWithRelationInput = {
   host?: Prisma.HostProfileOrderByWithRelationInput
   reviews?: Prisma.StayReviewOrderByRelationAggregateInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
+  notifications?: Prisma.NotificationOrderByRelationAggregateInput
 }
 
 export type RentalRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -388,6 +390,7 @@ export type RentalRequestWhereUniqueInput = Prisma.AtLeast<{
   host?: Prisma.XOR<Prisma.HostProfileScalarRelationFilter, Prisma.HostProfileWhereInput>
   reviews?: Prisma.StayReviewListRelationFilter
   messages?: Prisma.MessageListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
 }, "id">
 
 export type RentalRequestOrderByWithAggregationInput = {
@@ -461,6 +464,7 @@ export type RentalRequestCreateInput = {
   host: Prisma.HostProfileCreateNestedOneWithoutRentalsInput
   reviews?: Prisma.StayReviewCreateNestedManyWithoutRentalInput
   messages?: Prisma.MessageCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestUncheckedCreateInput = {
@@ -484,6 +488,7 @@ export type RentalRequestUncheckedCreateInput = {
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestUpdateInput = {
@@ -507,6 +512,7 @@ export type RentalRequestUpdateInput = {
   host?: Prisma.HostProfileUpdateOneRequiredWithoutRentalsNestedInput
   reviews?: Prisma.StayReviewUpdateManyWithoutRentalNestedInput
   messages?: Prisma.MessageUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateInput = {
@@ -530,6 +536,7 @@ export type RentalRequestUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestCreateManyInput = {
@@ -847,6 +854,22 @@ export type RentalRequestUpdateOneWithoutMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RentalRequestUpdateToOneWithWhereWithoutMessagesInput, Prisma.RentalRequestUpdateWithoutMessagesInput>, Prisma.RentalRequestUncheckedUpdateWithoutMessagesInput>
 }
 
+export type RentalRequestCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.RentalRequestCreateWithoutNotificationsInput, Prisma.RentalRequestUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.RentalRequestCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.RentalRequestWhereUniqueInput
+}
+
+export type RentalRequestUpdateOneWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.RentalRequestCreateWithoutNotificationsInput, Prisma.RentalRequestUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.RentalRequestCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.RentalRequestUpsertWithoutNotificationsInput
+  disconnect?: Prisma.RentalRequestWhereInput | boolean
+  delete?: Prisma.RentalRequestWhereInput | boolean
+  connect?: Prisma.RentalRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RentalRequestUpdateToOneWithWhereWithoutNotificationsInput, Prisma.RentalRequestUpdateWithoutNotificationsInput>, Prisma.RentalRequestUncheckedUpdateWithoutNotificationsInput>
+}
+
 export type RentalRequestCreateWithoutRenterInput = {
   id?: string
   startDate: Date | string
@@ -867,6 +890,7 @@ export type RentalRequestCreateWithoutRenterInput = {
   host: Prisma.HostProfileCreateNestedOneWithoutRentalsInput
   reviews?: Prisma.StayReviewCreateNestedManyWithoutRentalInput
   messages?: Prisma.MessageCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestUncheckedCreateWithoutRenterInput = {
@@ -889,6 +913,7 @@ export type RentalRequestUncheckedCreateWithoutRenterInput = {
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestCreateOrConnectWithoutRenterInput = {
@@ -961,6 +986,7 @@ export type RentalRequestCreateWithoutHostInput = {
   renter: Prisma.UserCreateNestedOneWithoutRentalsInput
   reviews?: Prisma.StayReviewCreateNestedManyWithoutRentalInput
   messages?: Prisma.MessageCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestUncheckedCreateWithoutHostInput = {
@@ -983,6 +1009,7 @@ export type RentalRequestUncheckedCreateWithoutHostInput = {
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestCreateOrConnectWithoutHostInput = {
@@ -1031,6 +1058,7 @@ export type RentalRequestCreateWithoutListingInput = {
   host: Prisma.HostProfileCreateNestedOneWithoutRentalsInput
   reviews?: Prisma.StayReviewCreateNestedManyWithoutRentalInput
   messages?: Prisma.MessageCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestUncheckedCreateWithoutListingInput = {
@@ -1053,6 +1081,7 @@ export type RentalRequestUncheckedCreateWithoutListingInput = {
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestCreateOrConnectWithoutListingInput = {
@@ -1101,6 +1130,7 @@ export type RentalRequestCreateWithoutReviewsInput = {
   renter: Prisma.UserCreateNestedOneWithoutRentalsInput
   host: Prisma.HostProfileCreateNestedOneWithoutRentalsInput
   messages?: Prisma.MessageCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestUncheckedCreateWithoutReviewsInput = {
@@ -1123,6 +1153,7 @@ export type RentalRequestUncheckedCreateWithoutReviewsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestCreateOrConnectWithoutReviewsInput = {
@@ -1161,6 +1192,7 @@ export type RentalRequestUpdateWithoutReviewsInput = {
   renter?: Prisma.UserUpdateOneRequiredWithoutRentalsNestedInput
   host?: Prisma.HostProfileUpdateOneRequiredWithoutRentalsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateWithoutReviewsInput = {
@@ -1183,6 +1215,7 @@ export type RentalRequestUncheckedUpdateWithoutReviewsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestCreateWithoutMessagesInput = {
@@ -1205,6 +1238,7 @@ export type RentalRequestCreateWithoutMessagesInput = {
   renter: Prisma.UserCreateNestedOneWithoutRentalsInput
   host: Prisma.HostProfileCreateNestedOneWithoutRentalsInput
   reviews?: Prisma.StayReviewCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestUncheckedCreateWithoutMessagesInput = {
@@ -1227,6 +1261,7 @@ export type RentalRequestUncheckedCreateWithoutMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRentalInput
 }
 
 export type RentalRequestCreateOrConnectWithoutMessagesInput = {
@@ -1265,6 +1300,7 @@ export type RentalRequestUpdateWithoutMessagesInput = {
   renter?: Prisma.UserUpdateOneRequiredWithoutRentalsNestedInput
   host?: Prisma.HostProfileUpdateOneRequiredWithoutRentalsNestedInput
   reviews?: Prisma.StayReviewUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateWithoutMessagesInput = {
@@ -1287,6 +1323,115 @@ export type RentalRequestUncheckedUpdateWithoutMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRentalNestedInput
+}
+
+export type RentalRequestCreateWithoutNotificationsInput = {
+  id?: string
+  startDate: Date | string
+  endDate: Date | string
+  stayType: $Enums.StayType
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
+  message?: string | null
+  status?: $Enums.RentalStatus
+  endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  listing: Prisma.RoomListingCreateNestedOneWithoutRentalsInput
+  renter: Prisma.UserCreateNestedOneWithoutRentalsInput
+  host: Prisma.HostProfileCreateNestedOneWithoutRentalsInput
+  reviews?: Prisma.StayReviewCreateNestedManyWithoutRentalInput
+  messages?: Prisma.MessageCreateNestedManyWithoutRentalInput
+}
+
+export type RentalRequestUncheckedCreateWithoutNotificationsInput = {
+  id?: string
+  listingId: string
+  renterId: string
+  hostId: string
+  startDate: Date | string
+  endDate: Date | string
+  stayType: $Enums.StayType
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: string | null
+  message?: string | null
+  status?: $Enums.RentalStatus
+  endedAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  reviewNudgeSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviews?: Prisma.StayReviewUncheckedCreateNestedManyWithoutRentalInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutRentalInput
+}
+
+export type RentalRequestCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.RentalRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.RentalRequestCreateWithoutNotificationsInput, Prisma.RentalRequestUncheckedCreateWithoutNotificationsInput>
+}
+
+export type RentalRequestUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.RentalRequestUpdateWithoutNotificationsInput, Prisma.RentalRequestUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.RentalRequestCreateWithoutNotificationsInput, Prisma.RentalRequestUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.RentalRequestWhereInput
+}
+
+export type RentalRequestUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.RentalRequestWhereInput
+  data: Prisma.XOR<Prisma.RentalRequestUpdateWithoutNotificationsInput, Prisma.RentalRequestUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type RentalRequestUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listing?: Prisma.RoomListingUpdateOneRequiredWithoutRentalsNestedInput
+  renter?: Prisma.UserUpdateOneRequiredWithoutRentalsNestedInput
+  host?: Prisma.HostProfileUpdateOneRequiredWithoutRentalsNestedInput
+  reviews?: Prisma.StayReviewUpdateManyWithoutRentalNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutRentalNestedInput
+}
+
+export type RentalRequestUncheckedUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  renterId?: Prisma.StringFieldUpdateOperationsInput | string
+  hostId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stayType?: Prisma.EnumStayTypeFieldUpdateOperationsInput | $Enums.StayType
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  houseRules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNudgeSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestCreateManyRenterInput = {
@@ -1329,6 +1474,7 @@ export type RentalRequestUpdateWithoutRenterInput = {
   host?: Prisma.HostProfileUpdateOneRequiredWithoutRentalsNestedInput
   reviews?: Prisma.StayReviewUpdateManyWithoutRentalNestedInput
   messages?: Prisma.MessageUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateWithoutRenterInput = {
@@ -1351,6 +1497,7 @@ export type RentalRequestUncheckedUpdateWithoutRenterInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateManyWithoutRenterInput = {
@@ -1413,6 +1560,7 @@ export type RentalRequestUpdateWithoutHostInput = {
   renter?: Prisma.UserUpdateOneRequiredWithoutRentalsNestedInput
   reviews?: Prisma.StayReviewUpdateManyWithoutRentalNestedInput
   messages?: Prisma.MessageUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateWithoutHostInput = {
@@ -1435,6 +1583,7 @@ export type RentalRequestUncheckedUpdateWithoutHostInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateManyWithoutHostInput = {
@@ -1497,6 +1646,7 @@ export type RentalRequestUpdateWithoutListingInput = {
   host?: Prisma.HostProfileUpdateOneRequiredWithoutRentalsNestedInput
   reviews?: Prisma.StayReviewUpdateManyWithoutRentalNestedInput
   messages?: Prisma.MessageUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateWithoutListingInput = {
@@ -1519,6 +1669,7 @@ export type RentalRequestUncheckedUpdateWithoutListingInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.StayReviewUncheckedUpdateManyWithoutRentalNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutRentalNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRentalNestedInput
 }
 
 export type RentalRequestUncheckedUpdateManyWithoutListingInput = {
@@ -1549,11 +1700,13 @@ export type RentalRequestUncheckedUpdateManyWithoutListingInput = {
 export type RentalRequestCountOutputType = {
   reviews: number
   messages: number
+  notifications: number
 }
 
 export type RentalRequestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reviews?: boolean | RentalRequestCountOutputTypeCountReviewsArgs
   messages?: boolean | RentalRequestCountOutputTypeCountMessagesArgs
+  notifications?: boolean | RentalRequestCountOutputTypeCountNotificationsArgs
 }
 
 /**
@@ -1578,6 +1731,13 @@ export type RentalRequestCountOutputTypeCountReviewsArgs<ExtArgs extends runtime
  */
 export type RentalRequestCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.MessageWhereInput
+}
+
+/**
+ * RentalRequestCountOutputType without action
+ */
+export type RentalRequestCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
 }
 
 
@@ -1605,6 +1765,7 @@ export type RentalRequestSelect<ExtArgs extends runtime.Types.Extensions.Interna
   host?: boolean | Prisma.HostProfileDefaultArgs<ExtArgs>
   reviews?: boolean | Prisma.RentalRequest$reviewsArgs<ExtArgs>
   messages?: boolean | Prisma.RentalRequest$messagesArgs<ExtArgs>
+  notifications?: boolean | Prisma.RentalRequest$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.RentalRequestCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rentalRequest"]>
 
@@ -1684,6 +1845,7 @@ export type RentalRequestInclude<ExtArgs extends runtime.Types.Extensions.Intern
   host?: boolean | Prisma.HostProfileDefaultArgs<ExtArgs>
   reviews?: boolean | Prisma.RentalRequest$reviewsArgs<ExtArgs>
   messages?: boolean | Prisma.RentalRequest$messagesArgs<ExtArgs>
+  notifications?: boolean | Prisma.RentalRequest$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.RentalRequestCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RentalRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1705,6 +1867,7 @@ export type $RentalRequestPayload<ExtArgs extends runtime.Types.Extensions.Inter
     host: Prisma.$HostProfilePayload<ExtArgs>
     reviews: Prisma.$StayReviewPayload<ExtArgs>[]
     messages: Prisma.$MessagePayload<ExtArgs>[]
+    notifications: Prisma.$NotificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2148,6 +2311,7 @@ export interface Prisma__RentalRequestClient<T, Null = never, ExtArgs extends ru
   host<T extends Prisma.HostProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HostProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__HostProfileClient<runtime.Types.Result.GetResult<Prisma.$HostProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   reviews<T extends Prisma.RentalRequest$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalRequest$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StayReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   messages<T extends Prisma.RentalRequest$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalRequest$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notifications<T extends Prisma.RentalRequest$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RentalRequest$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2641,6 +2805,30 @@ export type RentalRequest$messagesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * RentalRequest.notifications
+ */
+export type RentalRequest$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
 }
 
 /**

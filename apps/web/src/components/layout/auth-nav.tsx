@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, BedDouble, CalendarDays, Heart, Home, LayoutDashboard, LogOut, ShieldCheck, UserCircle2 } from "lucide-react";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
 import { useUnreadMessages } from "@/hooks/use-messages";
+import { NotificationBell } from "./notification-bell";
 
 /** Unread messages waiting behind a link. */
 function NavCount({ count }: { count: number | undefined }) {
@@ -89,6 +90,7 @@ export default function AuthNav({ variant, onNavigate }: AuthNavProps) {
             Hosting
             <NavCount count={unread?.hosting} />
           </Link>
+          <NotificationBell />
           <Link
             href="/saved"
             title="Saved"

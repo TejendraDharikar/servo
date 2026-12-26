@@ -146,6 +146,14 @@ import type { SavedRepository } from "./application/ports/saved-repository.port.
 import { GetSaved, GetSavedIds, Save, Unsave } from "./application/use-cases/saved/saved.use-cases.js";
 import { SavedController } from "./presentation/controllers/saved.controller.js";
 import { createSavedRoutes } from "./presentation/routes/saved.routes.js";
+import type { NotificationRepository } from "./application/ports/notification-repository.port.js";
+import {
+  CountUnreadNotifications,
+  ListNotifications,
+  MarkNotificationsRead,
+} from "./application/use-cases/notifications/notifications.use-cases.js";
+import { NotificationController } from "./presentation/controllers/notification.controller.js";
+import { createNotificationRoutes } from "./presentation/routes/notification.routes.js";
 import type { CalendarFeedLinks, CalendarFeedRepository } from "./application/ports/calendar-feed.port.js";
 import {
   ChangeCalendarFeed,
@@ -206,6 +214,8 @@ export interface AppDependencies {
   uploadedPhotoRepository: UploadedPhotoRepository;
   emailPreferenceRepository: EmailPreferenceRepository;
   savedRepository: SavedRepository;
+  /** What's in each person's bell; the in-app notifier writes it. */
+  notificationRepository: NotificationRepository;
   /** Signs the unsubscribe links in emails; the notifier must use the same one. */
   unsubscribeLinks: UnsubscribeLinks;
   calendarFeedRepository: CalendarFeedRepository;
@@ -227,7 +237,7 @@ export interface AppDependencies {
   logger: Logger;
   /** Defaults to writing unexpected errors to the log. */
   errorReporter?: ErrorReporter;
-  /** Emails about bookings, stays and moderation. Defaults to sending none. */
+  /** Emails and bell notifications about bookings, stays and moderation. Defaults to none. */
   notifications?: Notifications;
 }
 
@@ -442,6 +452,14 @@ export function createApp(deps: AppDependencies): Express {
         getSavedIds: new GetSavedIds(deps.savedRepository),
         save: new Save(deps.savedRepository),
         unsave: new Unsave(deps.savedRepository),
+      }),
+      requireAuth,
+    }),
+    notificationRoutes: createNotificationRoutes({
+      controller: new NotificationController({
+        listNotifications: new ListNotifications(deps.notificationRepository),
+        countUnreadNotifications: new CountUnreadNotifications(deps.notificationRepository),
+        markNotificationsRead: new MarkNotificationsRead(deps.notificationRepository, scheduling.now),
       }),
       requireAuth,
     }),

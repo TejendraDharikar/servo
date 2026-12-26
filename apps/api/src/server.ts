@@ -47,6 +47,9 @@ import {
   sentryErrorReporter,
 } from "./infrastructure/observability/sentry-error-reporter.js";
 import { EmailNotifications } from "./application/notifications/notifier.js";
+import { InAppNotifications, allOf } from "./application/notifications/in-app-notifications.js";
+import { PruneNotifications } from "./application/use-cases/notifications/notifications.use-cases.js";
+import { PrismaNotificationRepository } from "./infrastructure/repositories/prisma-notification.repository.js";
 import { ResendEmailSender } from "./infrastructure/email/resend-email-sender.js";
 import { LogEmailSender } from "./infrastructure/email/log-email-sender.js";
 import { SmtpEmailSender } from "./infrastructure/email/smtp-email-sender.js";
@@ -96,12 +99,23 @@ if (!env.RESEND_API_KEY) {
 }
 const recipientDirectory = new PrismaRecipientDirectory();
 const unsubscribeLinks = new HmacUnsubscribeLinks(env.JWT_SECRET);
-const notifications = new EmailNotifications(
+const emailNotifications = new EmailNotifications(
   emailSender,
   recipientDirectory,
   { appUrl: env.APP_URL, timeZone: env.APP_TIME_ZONE },
   (err, { subject }) => logger.error({ err, subject }, "Email failed to send"),
   unsubscribeLinks,
+);
+// The bell gets the same events, saved next to the email being sent.
+const notificationRepository = new PrismaNotificationRepository();
+const notifications = allOf(
+  [
+    emailNotifications,
+    new InAppNotifications(recipientDirectory, notificationRepository, { timeZone: env.APP_TIME_ZONE }, (err, { title }) =>
+      logger.error({ err, title }, "Notification failed to save"),
+    ),
+  ],
+  (err) => logger.error({ err }, "Notification failed"),
 );
 
 // Photos: Cloudinary or a bucket when one is configured, else a folder on this machine
@@ -172,6 +186,7 @@ const app = createApp({
   uploadedPhotoRepository,
   emailPreferenceRepository: new PrismaEmailPreferenceRepository(),
   savedRepository: new PrismaSavedRepository(),
+  notificationRepository,
   calendarFeedRepository: new PrismaCalendarFeedRepository(),
   calendarFeedLinks: new HmacCalendarFeedLinks(env.JWT_SECRET),
   appUrl: env.APP_URL,
@@ -195,7 +210,7 @@ const server = app.listen(env.PORT, () => {
 });
 
 // Hourly jobs, first run shortly after start: delete uploaded photos nobody has used for a day,
-// and email the reminders that are due.
+// send the reminders that are due, and delete notifications older than 90 days.
 const photoSweep = new SweepPhotos(photoStorage, uploadedPhotoRepository, undefined, (error, photo) =>
   logger.warn({ err: error, photo: photo.name }, "Couldn't delete an unused photo; trying again tomorrow"),
 );
@@ -218,6 +233,7 @@ async function hourly(name: string, job: () => Promise<object>) {
 async function runHourlyJobs() {
   await hourly("Photo sweep", () => photoSweep.execute());
   await hourly("Reminders", () => reminders.execute());
+  await hourly("Notification cleanup", () => new PruneNotifications(notificationRepository).execute());
 }
 setTimeout(runHourlyJobs, 60_000).unref();
 setInterval(runHourlyJobs, 60 * 60_000).unref();
