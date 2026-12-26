@@ -11,7 +11,10 @@ export function RoomCard({ room }: { room: RoomListingDto }) {
   const availableNow = room.availableFrom <= todayLocal();
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-sm lift hover:border-brand-primary/40">
+    <article
+      data-tilt="5"
+      className="group tilt-glare glow-border relative flex flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm lift hover:border-brand-primary/40"
+    >
       <div className="zoom-on-hover relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
         <RemoteImage
           src={room.photoUrl}
