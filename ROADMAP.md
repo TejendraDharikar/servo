@@ -626,6 +626,21 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Phones: categories two to a row, smaller hero cards on narrow screens, and nothing can widen
   the page sideways
 
+## Phase 32 — 3D graphics and visual effects ✅
+
+- ✅ Flowing 3D "silk" drawn with WebGL (`components/visual/aurora.tsx`): one small shader, no
+  library. Lit folds that drift and follow the mouse, in a pale and a deep-purple palette. Drawn
+  at half resolution, paused off screen and in background tabs, one still frame with reduced
+  motion, and the CSS gradient behind it shows where WebGL isn't available
+- ✅ Behind the home hero and the call to action, on a new banner for the services, pros and rooms
+  pages (`PageHero`, with glass tiles floating at different depths), as the cover of a pro's
+  profile, and in a showcase beside the sign-in forms
+- ✅ Sign-in, sign-up, password and email-link pages share `AuthShell`: the form on a glass card,
+  and on wide screens a dark 3D panel with floating cards. Brand buttons with a shine on hover;
+  form fields restyled everywhere
+- ✅ A progress bar under the header as the page scrolls, and the header gains a shadow; cards get
+  a glowing border that runs round them on hover; brand-coloured scrollbars and focus rings
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

@@ -13,7 +13,7 @@ export function CategoryCard({ category, isActive = false, onClick }: CategoryCa
   const content = (
     <div
       data-tilt={isActive ? undefined : "8"}
-      className={`group tilt-glare relative flex h-full flex-col justify-between rounded-2xl border p-4 sm:p-5 cursor-pointer ${
+      className={`group tilt-glare glow-border relative flex h-full flex-col justify-between rounded-2xl border p-4 sm:p-5 cursor-pointer ${
         isActive
           ? "border-brand-primary bg-brand-lavender/40 shadow-sm ring-1 ring-brand-primary"
           : "border-zinc-200/80 bg-white lift hover:border-brand-primary/40 hover:bg-brand-lavender/10"

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BedDouble, MapPin, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { BedDouble, KeyRound, MapPin, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { PageHero } from "@/components/visual/page-hero";
 import type { ListingSort, RoomType, StayType } from "@servo/contracts";
 import { CardGridSkeleton, ErrorState, LoadMoreButton } from "@/components/catalog/result-states";
 import { RoomCard } from "@/components/rentals/room-card";
@@ -73,24 +74,19 @@ export function RoomsDiscoveryView() {
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-10 sm:px-8 md:py-14">
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-brand-primary">Rooms</span>
-          <h1 className="mb-2 text-3xl font-extrabold tracking-tight text-brand-text sm:text-4xl">
-            Find a room to rent.
-          </h1>
-          <p className="max-w-2xl text-sm text-brand-muted sm:text-base">
-            Spare rooms from people in your area, by the month or by the night. The exact address is shared once the
-            host accepts your request.
-          </p>
-        </div>
+      <PageHero
+        eyebrow="Rooms"
+        title={<>Find a room <span className="text-gradient">to rent.</span></>}
+        description="Spare rooms from people in your area, by the month or by the night. The exact address is shared once the host accepts your request."
+        icons={[BedDouble, KeyRound, MapPin]}
+      >
         <Link
           href="/hosting"
-          className="shrink-0 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-brand-text shadow-2xs hover:bg-zinc-50"
+          className="inline-flex rounded-xl border border-brand-lavender-border bg-white/80 px-4 py-2.5 text-sm font-semibold text-brand-text shadow-2xs backdrop-blur hover:border-brand-primary hover:text-brand-primary"
         >
           Have a spare room? Host it
         </Link>
-      </div>
+      </PageHero>
 
       <div className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-6">
         <label className="relative lg:col-span-2">

@@ -5,28 +5,23 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BellOff, BellRing } from "lucide-react";
 import { EMAIL_TOPIC_INFO } from "@servo/contracts";
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { FormAlert } from "@/components/auth/form-field";
 import { useUnsubscribe, useUnsubscribeLink } from "@/hooks/use-email-preferences";
 
 export default function UnsubscribePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Navbar />
-      <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
-        {/* useSearchParams needs a Suspense boundary */}
-        <Suspense fallback={null}>
-          <UnsubscribeCard />
-        </Suspense>
-      </main>
-      <Footer />
-    </div>
+    <AuthShell>
+      {/* useSearchParams needs a Suspense boundary */}
+      <Suspense fallback={null}>
+        <UnsubscribeCard />
+      </Suspense>
+    </AuthShell>
   );
 }
 
 const button =
-  "inline-block w-full rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:bg-foreground/90 disabled:opacity-60";
+  "inline-block w-full btn-brand";
 const quiet = "text-sm font-semibold text-brand-primary hover:underline";
 
 /**
@@ -41,7 +36,7 @@ function UnsubscribeCard() {
   if (!token || link.isError) {
     return (
       <Card>
-        <h1 className="text-2xl font-bold tracking-tight">That link didn&apos;t work</h1>
+        <h1 className="text-3xl text-brand-text">That link didn&apos;t work</h1>
         <FormAlert
           message={link.error?.message ?? "This link is missing its code. Open the link from the email again."}
         />
@@ -64,7 +59,7 @@ function UnsubscribeCard() {
         <BellOff className="mx-auto h-10 w-10 text-emerald-600" aria-hidden />
       )}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="text-3xl text-brand-text">
           {subscribed ? `Stop emails about ${what}?` : `You won't get emails about ${what}`}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -90,7 +85,7 @@ function UnsubscribeCard() {
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-md space-y-5 rounded-xl border border-border bg-card p-8 text-center shadow-sm">
+    <div className="w-full max-w-md space-y-5 auth-card text-center">
       {children}
     </div>
   );

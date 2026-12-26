@@ -78,7 +78,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: #6041a5;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -89,7 +89,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: color-mix(in oklab, #6041a5 55%, white);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -336,6 +336,12 @@ body {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+  /* A page's own heading, e.g. at the top of a search page. */
+  .text-page-title {
+    font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
   }
   .text-lede {
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
@@ -626,4 +632,193 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .group:hover .logo-dot,
   .group:hover .logo-roof { transform: none; }
+}
+
+/* ---------- Floating glass (page banners, the sign-in showcase) ---------- */
+
+.tile-scene {
+  transform-style: preserve-3d;
+}
+.glass-tile,
+.glass-card {
+  position: absolute;
+  rotate: var(--r, 0deg);
+  transform: translateZ(var(--z, 0px));
+  animation: card-float 7s ease-in-out infinite;
+}
+.glass-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.6rem;
+  border: 1px solid #fff;
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.55));
+  box-shadow:
+    0 24px 48px -20px rgb(96 65 165 / 0.5),
+    inset 0 1px 0 #fff;
+  color: var(--color-brand-primary);
+}
+.glass-tile-dot {
+  border-radius: 999px;
+  background: linear-gradient(145deg, #c4b0f2, #f6c177);
+  border: none;
+}
+.glass-card {
+  border-radius: 1.25rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07));
+  box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.55);
+  padding: 1rem 1.15rem;
+}
+
+/* ---------- Forms and buttons ---------- */
+
+/* The card a sign-in or sign-up form sits on. */
+.auth-card {
+  border-radius: 1.75rem;
+  border: 1px solid #fff;
+  background: rgb(255 255 255 / 0.85);
+  padding: 2rem 1.5rem;
+  box-shadow:
+    0 30px 70px -30px rgb(96 65 165 / 0.35),
+    0 1px 0 #fff inset;
+  backdrop-filter: blur(12px);
+}
+@media (min-width: 640px) {
+  .auth-card {
+    padding: 2.5rem;
+  }
+}
+
+/* The main action: brand gradient, with a shine that sweeps across on hover. */
+@layer components {
+  .btn-brand {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    overflow: hidden;
+    border-radius: 0.85rem;
+    padding: 0.75rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: #fff;
+    background: linear-gradient(135deg, #6f4fc0, var(--color-brand-primary) 55%, #4c2f8e);
+    box-shadow:
+      0 10px 24px -10px rgb(96 65 165 / 0.7),
+      inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+  .btn-brand:hover {
+    box-shadow:
+      0 14px 30px -10px rgb(96 65 165 / 0.8),
+      inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+  .btn-brand:disabled {
+    opacity: 0.6;
+  }
+}
+.btn-brand::after,
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  translate: -120% 0;
+  transition: translate 0s;
+}
+.btn-brand:not(:disabled):hover::after,
+.btn-shine:hover::after {
+  translate: 120% 0;
+  transition: translate 800ms var(--ease-out-soft);
+}
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---------- Glowing border on hover ---------- */
+
+@property --glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes glow-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--glow-angle), transparent 0 55%, #8b5cf6 70%, #e07a5f 82%, #f6c177 92%, transparent);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.glow-border:hover::before {
+  opacity: 1;
+  animation: glow-spin 3.5s linear infinite;
+}
+
+/* ---------- Scrolling ---------- */
+
+html {
+  scrollbar-color: color-mix(in oklab, var(--color-brand-primary) 45%, white) transparent;
+}
+
+/* A thin bar under the header that fills as the page scrolls; the header gains a shadow. */
+@keyframes scroll-fill {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes header-lift {
+  to {
+    box-shadow: 0 10px 30px -18px rgb(31 27 45 / 0.35);
+  }
+}
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform-origin: 0 50%;
+    animation: scroll-fill linear both;
+    animation-timeline: scroll(root);
+  }
+  .header-lift {
+    animation: header-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-tile,
+  .glass-card {
+    animation: none !important;
+    transform: none;
+  }
+  .btn-brand::after,
+  .btn-shine::after,
+  .glow-border:hover::before {
+    animation: none !important;
+    transition: none !important;
+  }
 }

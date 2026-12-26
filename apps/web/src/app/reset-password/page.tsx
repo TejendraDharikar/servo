@@ -6,8 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { FormAlert, FormField } from "@/components/auth/form-field";
 import { useResetPassword } from "@/hooks/use-auth";
 
@@ -25,16 +24,12 @@ type ResetValues = z.infer<typeof resetSchema>;
 
 export default function ResetPasswordPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Navbar />
-      <main className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6">
-        {/* useSearchParams needs a Suspense boundary */}
-        <Suspense fallback={null}>
-          <ResetCard />
-        </Suspense>
-      </main>
-      <Footer />
-    </div>
+    <AuthShell>
+      {/* useSearchParams needs a Suspense boundary */}
+      <Suspense fallback={null}>
+        <ResetCard />
+      </Suspense>
+    </AuthShell>
   );
 }
 
@@ -62,9 +57,9 @@ function ResetCard() {
   );
 
   return (
-    <div className="w-full max-w-md space-y-6 rounded-xl border border-border bg-card p-8 shadow-sm">
+    <div className="w-full max-w-md space-y-6 auth-card">
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Choose a new password</h1>
+        <h1 className="text-3xl text-brand-text">Choose a new password</h1>
         <p className="text-sm text-muted-foreground mt-1">
           You&apos;ll be signed in here, and signed out everywhere else.
         </p>
@@ -93,7 +88,7 @@ function ResetCard() {
           <button
             type="submit"
             disabled={reset.isPending || reset.isSuccess}
-            className="w-full rounded-md bg-foreground py-2 px-4 text-sm font-medium text-background hover:bg-foreground/90 transition-colors disabled:opacity-60"
+            className="w-full btn-brand"
           >
             {reset.isPending ? "Saving…" : reset.isSuccess ? "Signing you in…" : "Save new password"}
           </button>

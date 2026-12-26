@@ -7,8 +7,10 @@ const TONE: Record<CancellationPolicy, string> = {
 };
 
 /** "Flexible cancellation" and the like, with the policy's meaning on hover. */
-export function PolicyTag({ policy }: { policy: CancellationPolicy }) {
-  const info = CANCELLATION_POLICY_INFO[policy];
+export function PolicyTag({ policy }: { policy: CancellationPolicy | undefined }) {
+  // A response from an older API (or one cached before policies existed) has none: show nothing.
+  const info = policy ? CANCELLATION_POLICY_INFO[policy] : undefined;
+  if (!policy || !info) return null;
   return (
     <span
       title={info.description}
