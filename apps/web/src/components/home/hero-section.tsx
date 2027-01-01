@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, BedDouble, CalendarCheck, KeyRound, MapPin, Search, Star, Wrench } from "lucide-react";
 import type { HighlightsDto } from "@servo/contracts";
-import { Aurora } from "@/components/visual/aurora";
+import { Neighborhood } from "@/components/visual/neighborhood";
 import { SplitWords } from "@/components/visual/split-words";
 
 type Mode = "services" | "rooms";
@@ -127,17 +127,18 @@ export function HeroSection({ highlights }: { highlights: HighlightsDto | null }
 
   return (
     <section className="relative isolate overflow-hidden border-b border-zinc-200/60 bg-brand-bg">
-      {/* Soft drifting colour behind everything, and a faint dot grid. */}
+      {/* A little neighbourhood at work behind everything, with soft drifting colour. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="hero-blob absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-brand-lavender opacity-90 blur-3xl" />
         <div className="hero-blob hero-blob-2 absolute -right-40 top-24 h-[460px] w-[460px] rounded-full bg-amber-100 opacity-80 blur-3xl" />
         <div className="hero-blob hero-blob-3 absolute bottom-[-180px] left-1/3 h-[420px] w-[420px] rounded-full bg-rose-100 opacity-60 blur-3xl" />
         <div className="absolute inset-0">
-          <Aurora />
+          <Neighborhood focus={[0.72, 0.5]} />
         </div>
+        {/* Melts into the page at the bottom. */}
+        <div className="absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-brand-bg to-transparent" />
         {/* Calmer behind the text, so it stays easy to read. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-brand-bg/70 via-brand-bg/30 to-brand-bg lg:bg-gradient-to-r lg:from-brand-bg/85 lg:via-brand-bg/40 lg:to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(96,65,165,0.13)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-bg/85 via-brand-bg/85 via-65% to-brand-bg/10 lg:bg-gradient-to-r lg:from-brand-bg/95 lg:via-brand-bg/90 lg:via-42% lg:to-brand-bg/10 lg:to-72%" />
       </div>
 
       <div className="container mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-8 md:pt-20 md:pb-28">

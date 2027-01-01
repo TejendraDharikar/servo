@@ -679,6 +679,15 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Service cards and the services search: display-font titles and prices, gradient buttons,
   gradient category chips, a softer search box and a glass filter panel
 
+## Phase 36 — A living neighbourhood on the landing page ✅
+
+- ✅ The flowing silk and the rippling orb are gone from the landing page. In their place, a small
+  3D neighbourhood drawn on a canvas: houses pop up out of the ground, service vans drive the
+  streets, and a house lights up with a check mark when its pro arrives; houses near the mouse hop
+- ✅ Morning colours behind the headline, and the same streets at night in the closing card
+- ✅ Lighter than the WebGL silk it replaces: paused off screen, and one still picture for visitors
+  who ask for less motion
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).
