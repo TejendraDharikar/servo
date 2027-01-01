@@ -319,7 +319,8 @@ export function Neighborhood({ time = "day", focus = [0.5, 0.5], className = "" 
       scale = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
-      half = width < 640 ? 30 : width < 1024 ? 36 : 44;
+      // Smaller houses in a short banner, so it still shows whole streets.
+      half = clamp(height / 6.5, 20, width < 640 ? 30 : width < 1024 ? 36 : 44);
       origin = { x: width * focusX, y: height * focusY };
       stamps.clear();
       litUntil.clear();
@@ -385,7 +386,7 @@ export function Neighborhood({ time = "day", focus = [0.5, 0.5], className = "" 
         }
       }
       // Jobs where they can be seen whole.
-      jobs = tiles.filter((t) => t.kind !== "tree" && t.x > half * 2 && t.x < width - half * 2 && t.y > half * 3 && t.y < height - half);
+      jobs = tiles.filter((t) => t.kind !== "tree" && t.x > half * 2 && t.x < width - half * 2 && t.y > half * 2.2 && t.y < height - half * 0.6);
 
       const count = Math.round(clamp((width * height) / 90_000, 3, 9));
       vans = [];
