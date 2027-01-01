@@ -10,7 +10,7 @@ import { CheckCircle2, ExternalLink, MapPin, Scale, ShieldCheck, Wind, type Luci
 import { FormSection, PageHeading, ProfileGate } from "@/components/dashboard/dashboard-shell";
 import { FormAlert, FormField, TextareaField } from "@/components/auth/form-field";
 import { InitialsFallback, RemoteImage } from "@/components/ui/remote-image";
-import { Aurora } from "@/components/visual/aurora";
+import { Neighborhood } from "@/components/visual/neighborhood";
 import { PhotoInput } from "@/components/ui/photo-input";
 import { useMyProviderProfile, useUpdateMyProfile } from "@/hooks/use-provider-workspace";
 import { applyApiFieldErrors } from "@/lib/form-errors";
@@ -219,7 +219,7 @@ function ProfilePreview({
   return (
     <div className="overflow-hidden rounded-3xl border border-zinc-200/70 bg-white shadow-[0_24px_48px_-32px_rgb(96_65_165/0.45)]">
       <div aria-hidden className="relative h-24 overflow-hidden bg-[#1E1240]">
-        <Aurora variant="dark" />
+        <Neighborhood time="night" />
         <span className="absolute top-3 right-4 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white/85 backdrop-blur">
           Preview
         </span>

@@ -28,7 +28,7 @@ import { catalogApi } from "@/lib/catalog-api";
 import { providerTag } from "@/lib/cache-tags";
 import { formatMonthYear, formatPrice } from "@/lib/format";
 import { snippet } from "@/lib/site";
-import { Aurora } from "@/components/visual/aurora";
+import { Neighborhood } from "@/components/visual/neighborhood";
 import { breadcrumbJsonLd, JsonLd, providerJsonLd } from "@/components/seo/json-ld";
 
 /** The API includes this many recent reviews with the profile. */
@@ -109,11 +109,10 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
 
         {/* Profile card */}
         <div className="relative mb-10 overflow-hidden rounded-[2rem] border border-zinc-200/70 bg-white p-6 shadow-[0_1px_0_#fff_inset,0_40px_80px_-48px_rgb(96_65_165/0.55)] sm:p-10">
-          {/* A cover of flowing silk; the photo overlaps its lower edge. */}
+          {/* The neighbourhood at night as a cover; the photo overlaps its lower edge. */}
           <div aria-hidden className="relative -mx-6 -mt-6 mb-[-3.5rem] h-40 overflow-hidden bg-[#1E1240] sm:-mx-10 sm:-mt-10 sm:h-48">
-            <Aurora variant="dark" />
+            <Neighborhood time="night" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1E1240]/50 to-transparent" />
-            <div className="absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:linear-gradient(to_left,black,transparent_75%)]" />
           </div>
           <div className="relative flex flex-col items-start gap-6 sm:flex-row">
             {/* Photo, framed by a ring in the brand colours. */}
@@ -164,7 +163,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
 
             {/* Quick action */}
             {provider.startingPrice !== null && (
-              <div className="w-full rounded-2xl border border-brand-lavender-border bg-gradient-to-br from-brand-lavender/70 to-white p-4 sm:w-auto sm:min-w-44 sm:self-end sm:text-right">
+              <div className="w-full rounded-2xl border border-brand-lavender-border bg-gradient-to-br from-brand-lavender to-white p-4 shadow-lg shadow-brand-primary/10 sm:w-auto sm:min-w-44 sm:self-end sm:text-right">
                 <span className="block text-xs text-brand-muted">Starting rate</span>
                 <span className="mb-3 block font-heading text-3xl font-bold tracking-tight text-brand-text">
                   {formatPrice(provider.startingPrice)}

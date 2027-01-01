@@ -688,6 +688,13 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Lighter than the WebGL silk it replaces: paused off screen, and one still picture for visitors
   who ask for less motion
 
+## Phase 37 — The neighbourhood everywhere ✅
+
+- ✅ The same neighbourhood replaces the silk on every other page: by day behind the services, pros
+  and rooms search banners; at night on the dashboard, bookings, sign-in pages and pro profiles
+- ✅ Houses shrink in short banners so whole streets still show; text areas fade to plain colour
+- ✅ The WebGL shader code is gone: nothing uses it any more
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

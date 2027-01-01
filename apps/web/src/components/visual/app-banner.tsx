@@ -1,4 +1,4 @@
-import { Aurora } from "./aurora";
+import { Neighborhood } from "./neighborhood";
 
 interface AppBannerProps {
   eyebrow: string;
@@ -9,20 +9,16 @@ interface AppBannerProps {
 }
 
 /**
- * The header of a signed-in page (dashboard, bookings): white text over deep-purple silk, with
- * a soft glow and a fine grid for depth.
+ * The header of a signed-in page (dashboard, bookings): white text over the
+ * neighbourhood at night, which fades away behind the words.
  */
 export function AppBanner({ eyebrow, title, description, aside }: AppBannerProps) {
   return (
     <section className="on-dark relative isolate mb-8 overflow-hidden rounded-[2rem] bg-[#1E1240] text-white shadow-2xl shadow-brand-primary/25">
-      <div aria-hidden className="absolute inset-0 -z-10 opacity-80">
-        <Aurora variant="dark" />
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <Neighborhood time="night" focus={[0.75, 0.5]} />
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1E1240]/85 via-[#1E1240]/45 to-transparent" />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 [background-image:linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:linear-gradient(to_left,black,transparent_70%)]"
-      />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[#1E1240]/80 md:bg-transparent md:bg-gradient-to-r md:from-[#1E1240] md:via-[#1E1240]/85 md:via-45% md:to-[#1E1240]/15 md:to-75%" />
 
       <div className="flex flex-col gap-6 px-6 py-8 sm:px-10 sm:py-10 md:flex-row md:items-center md:justify-between">
         <div className="hero-copy max-w-2xl space-y-3">

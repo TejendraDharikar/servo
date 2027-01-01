@@ -617,7 +617,8 @@ html {
 .glass-card {
   border-radius: 1.25rem;
   border: 1px solid rgb(255 255 255 / 0.25);
-  background: linear-gradient(145deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07));
+  /* Mostly solid: the cards float over a busy picture. */
+  background: linear-gradient(145deg, rgb(104 76 176 / 0.94), rgb(58 37 118 / 0.94));
   box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.55);
   padding: 1rem 1.15rem;
 }

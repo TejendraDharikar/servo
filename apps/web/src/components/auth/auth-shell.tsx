@@ -1,11 +1,11 @@
 import { BadgeCheck, CalendarCheck, Star } from "lucide-react";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
-import { Aurora } from "@/components/visual/aurora";
+import { Neighborhood } from "@/components/visual/neighborhood";
 
 /**
  * The sign-in, sign-up and email-link pages: the form on a soft gradient, and on wide screens
- * a dark 3D showcase beside it, with glass cards floating over flowing silk.
+ * a dark 3D showcase beside it, with glass cards floating over the neighbourhood at night.
  */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
@@ -33,9 +33,9 @@ function AuthShowcase() {
       className="on-dark relative isolate hidden overflow-hidden rounded-[2rem] bg-[#1E1240] p-12 text-white shadow-2xl shadow-brand-primary/30 lg:flex lg:flex-col lg:justify-between"
     >
       <div className="absolute inset-0 -z-10">
-        <Aurora variant="dark" />
+        <Neighborhood time="night" focus={[0.5, 0.7]} />
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#1E1240]/70 via-transparent to-[#1E1240]/80" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#1E1240] via-[#1E1240]/85 via-40% to-[#1E1240]/25 to-70%" />
 
       <div className="hero-copy max-w-md space-y-4">
         <span className="eyebrow text-white/80">Servo</span>
