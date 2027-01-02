@@ -1551,6 +1551,38 @@ async function apiWakesUp() {
   check("signing in works once it's up", await waitFor(`location.pathname !== "/login"`, { expression: true }));
 }
 
+/** The landing page's sections come in with 3D movement. Nothing may stay hidden or widen the page. */
+async function landingScenes() {
+  const hidden = `[...document.querySelectorAll("[data-scene] > *")].filter((el) => getComputedStyle(el).opacity !== "1").length`;
+  const scenesReady = `document.querySelectorAll("[data-scene][data-ready]").length >= 6`;
+  await signInAs(null);
+
+  await goto("/");
+  check("the landing page's 3D scenes start", await waitFor(scenesReady, { expression: true }));
+  check("cards further down wait to come in", (await evaluate(hidden)) > 0);
+  const sideways = await evaluate(`(async () => {
+    let most = 0;
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+      scrollTo({ top: y, left: 200, behavior: "instant" });
+      await new Promise((done) => setTimeout(done, 120));
+      most = Math.max(most, scrollX);
+    }
+    return most;
+  })()`);
+  check("every card has come in by the foot of the page", await waitFor(`${hidden} === 0`, { expression: true, timeout: 10_000 }));
+  check("the page never scrolls sideways", sideways === 0, `${sideways}px`);
+  check("scenes off screen stop moving", await waitFor(
+    `getComputedStyle(document.querySelector(".arriving-van")).animationPlayState === "paused"`,
+    { expression: true, timeout: 5_000 },
+  ));
+
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await goto("/");
+  await waitFor(scenesReady, { expression: true });
+  check("with less motion, every card is there from the start", (await evaluate(hidden)) === 0);
+  await send("Emulation.setEmulatedMedia", { features: [] });
+}
+
 // ---------- run ----------
 const profileDir = await mkdtemp(join(tmpdir(), "servo-smoke-"));
 let chrome;
@@ -1580,6 +1612,7 @@ try {
   await calendarFeed();
   await searchEngines();
   await apiWakesUp();
+  await landingScenes();
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));
 } catch (error) {

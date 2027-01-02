@@ -35,7 +35,7 @@ export function ServiceCard({ service, showProvider = true }: ServiceCardProps) 
 
       {/* Content */}
       <div className="flex flex-1 flex-col p-5">
-        <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           {service.reviewsCount > 0 ? (
             <RatingStars rating={service.rating} reviewsCount={service.reviewsCount} />
           ) : (

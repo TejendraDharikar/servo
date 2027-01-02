@@ -1,0 +1,538 @@
+/*
+ * Scenes: the 3D movement in the landing page's sections.
+ *
+ * components/visual/scene.tsx marks each child `data-inview` when it's seen and the scene
+ * `data-playing` while it's on screen. Every resting style here is the finished picture, so with
+ * less motion (globals.css cuts animations to an instant) each scene is simply still.
+ */
+
+/* ---------- Coming in ---------- */
+
+@keyframes scene-show {
+  to {
+    opacity: 1;
+  }
+}
+
+/* A door on its hinge. Neighbours hinge on opposite sides, so pairs open like double doors. */
+@keyframes scene-door {
+  from {
+    opacity: 0;
+    transform-origin: var(--hinge, 0%) 50%;
+    transform: perspective(900px) rotateY(var(--swing, 96deg));
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform-origin: var(--hinge, 0%) 50%;
+    transform: perspective(900px) rotateY(0deg);
+  }
+}
+
+/* Cards dealt from a deck in the middle of the row to their own places. */
+@keyframes scene-deal {
+  from {
+    opacity: 0;
+    transform: perspective(1300px) translate3d(calc(var(--deck, 0) * (100% + 1.5rem)), 90px, 0) rotateX(-38deg)
+      rotateZ(calc(var(--deck, 0) * -5deg)) scale(0.84);
+  }
+  30% {
+    opacity: 1;
+    transform: perspective(1300px) translate3d(calc(var(--deck, 0) * (100% + 1.5rem)), 0, 0) rotateX(-8deg)
+      rotateZ(calc(var(--deck, 0) * -5deg)) scale(0.9);
+  }
+  to {
+    transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg) scale(1);
+  }
+}
+
+/* Signs that stand up from lying on their backs. */
+@keyframes scene-stand {
+  from {
+    opacity: 0;
+    transform-origin: 50% 100%;
+    transform: perspective(900px) rotateX(88deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform-origin: 50% 100%;
+    transform: perspective(900px) rotateX(0deg);
+  }
+}
+
+/* Set down from nearer the viewer. */
+@keyframes scene-land {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(0, -70px, 260px) rotateX(-28deg);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+/* The side panels of a folding screen, opening out from the middle one. */
+@keyframes scene-unfold {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(var(--folded, 0deg)) translateY(var(--drop, 0px));
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes scene-turn-over {
+  from {
+    transform: translateY(70px) rotateY(-180deg) scale(0.82);
+  }
+  35% {
+    transform: translateY(0) rotateY(-180deg) scale(0.94);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-scene] > :not([data-inview]) {
+    opacity: 0;
+  }
+  /* If the script never gets going, show everything anyway. */
+  [data-scene]:not([data-ready]) > * {
+    animation: scene-show 1ms linear 4s forwards;
+  }
+
+  [data-scene="door"] > [data-inview] { animation: scene-door 1100ms var(--ease-out-soft) backwards; }
+  [data-scene="deal"] > [data-inview] { animation: scene-deal 1300ms var(--ease-out-soft) backwards; }
+  [data-scene="stand"] > [data-inview] { animation: scene-stand 1000ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards; }
+  [data-scene="land"] > [data-inview] { animation: scene-land 1000ms var(--ease-out-soft) backwards; }
+  [data-scene="unfold"] > [data-inview] { animation: scene-unfold 1400ms var(--ease-out-soft) backwards; }
+  [data-scene="flip"] > [data-inview] .flip-body { animation: scene-turn-over 1500ms var(--ease-out-soft) backwards; }
+  [data-scene="door"] > [data-inview] .icon-cube-body { animation: cube-roll 1700ms var(--ease-out-soft) 250ms backwards; }
+
+  [data-scene] > :nth-child(2) { --wait: 90ms; }
+  [data-scene] > :nth-child(3) { --wait: 180ms; }
+  [data-scene] > :nth-child(4) { --wait: 270ms; }
+  [data-scene] > :nth-child(5) { --wait: 360ms; }
+  [data-scene] > :nth-child(n + 6) { --wait: 450ms; }
+  [data-scene] > [data-inview],
+  [data-scene="flip"] > [data-inview] .flip-body {
+    animation-delay: var(--wait, 0ms);
+  }
+}
+
+[data-scene="door"] > :nth-child(even) {
+  --hinge: 100%;
+  --swing: -96deg;
+}
+
+/* How many places each card is from the middle of its row, where the deck is. */
+@media (min-width: 768px) {
+  [data-scene="deal"] > :nth-child(odd) { --deck: 0.5; }
+  [data-scene="deal"] > :nth-child(even) { --deck: -0.5; }
+}
+@media (min-width: 1024px) {
+  [data-scene="deal"] > :nth-child(4n + 1) { --deck: 1.5; }
+  [data-scene="deal"] > :nth-child(4n + 2) { --deck: 0.5; }
+  [data-scene="deal"] > :nth-child(4n + 3) { --deck: -0.5; }
+  [data-scene="deal"] > :nth-child(4n) { --deck: -1.5; }
+}
+
+/* Loops (`.scene-loop`) stand still while nobody can see them. */
+[data-scene]:not([data-playing]) .scene-loop,
+[data-scene]:not([data-playing]) .scene-loop * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Cards with a back (recommended pros) ---------- */
+
+.flip-card {
+  display: grid;
+  perspective: 1300px;
+}
+.flip-body {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+}
+.flip-front {
+  display: grid;
+  min-width: 0;
+  backface-visibility: hidden;
+}
+.flip-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 14px),
+    linear-gradient(135deg, #7a57c7, #4c2f8e);
+  box-shadow: inset 0 0 0 8px rgb(255 255 255 / 0.12);
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+/* ---------- A folding screen (reviews) ---------- */
+
+@media (min-width: 768px) {
+  [data-scene="unfold"] > * {
+    transition: transform 600ms var(--ease-out-soft);
+  }
+  [data-scene="unfold"] > :first-child:nth-last-child(3) {
+    --folded: 96deg;
+    transform-origin: 100% 50%;
+    transform: perspective(1400px) rotateY(11deg);
+  }
+  [data-scene="unfold"] > :nth-child(3):last-child {
+    --folded: -96deg;
+    transform-origin: 0% 50%;
+    transform: perspective(1400px) rotateY(-11deg);
+  }
+  /* Flat to read. */
+  [data-scene="unfold"] > :hover,
+  [data-scene="unfold"] > :focus-within {
+    transform: perspective(1400px) rotateY(0deg);
+  }
+}
+@media (max-width: 767px) {
+  [data-scene="unfold"] > * {
+    --folded: 55deg;
+    --drop: 40px;
+  }
+}
+
+/* ---------- Icon cubes (categories) ---------- */
+
+@keyframes cube-roll {
+  from {
+    transform: rotateX(-200deg) rotateY(-390deg);
+  }
+}
+
+.icon-cube {
+  --side: 2.75rem;
+  display: block;
+  width: var(--side);
+  height: var(--side);
+  margin: 0.35rem 0 0 0.35rem;
+  perspective: 420px;
+}
+.icon-cube-body {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-20deg) rotateY(-30deg);
+  transition: transform 1100ms var(--ease-out-soft);
+}
+.group:hover .icon-cube-body {
+  transform: rotateX(-20deg) rotateY(-390deg);
+}
+.icon-cube-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.3rem;
+  color: white;
+  backface-visibility: hidden;
+}
+.icon-cube-front { background: #7a57c7; transform: translateZ(calc(var(--side) / 2)); }
+.icon-cube-right { background: #50348d; transform: rotateY(90deg) translateZ(calc(var(--side) / 2)); }
+.icon-cube-back { background: #7a57c7; transform: rotateY(180deg) translateZ(calc(var(--side) / 2)); }
+.icon-cube-left { background: #50348d; transform: rotateY(-90deg) translateZ(calc(var(--side) / 2)); }
+.icon-cube-top { background: #b9a0ee; transform: rotateX(90deg) translateZ(calc(var(--side) / 2)); }
+
+/* ---------- Isometric boards (how it works; components/visual/solids.tsx) ---------- */
+
+/* How far the board is turned. Registered, so it can glide and everything standing can follow. */
+@property --turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 45deg;
+}
+
+.iso {
+  --lean: 57deg;
+  position: relative;
+  width: 100%;
+  height: 13.5rem;
+  margin-bottom: 1.25rem;
+  perspective: 1100px;
+  pointer-events: none;
+  transition: --turn 900ms var(--ease-out-soft);
+}
+.group:hover .iso {
+  --turn: 24deg;
+}
+.iso-board {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  translate: -50% -50%;
+  transform: rotateX(var(--lean)) rotateZ(var(--turn));
+  transform-style: preserve-3d;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .iso {
+    height: 10.5rem;
+    scale: 0.72;
+  }
+}
+.iso-layer,
+.iso-solid {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.iso-layer {
+  inset: 0;
+}
+.iso-solid {
+  transform: translateZ(var(--z, 0px));
+}
+.iso-solid > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+.iso-solid > .iso-left {
+  transform-origin: 50% 100%;
+  transform: rotateX(-90deg);
+}
+.iso-solid > .iso-right {
+  transform-origin: 0 50%;
+  transform: rotateY(-90deg);
+}
+.iso-solid > .iso-gable {
+  transform-origin: 0 50%;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.iso-top {
+  overflow: hidden;
+}
+.iso-door,
+.iso-window {
+  position: absolute;
+  display: block;
+}
+.iso-door {
+  bottom: 0;
+  left: 18%;
+  width: 22%;
+  height: 62%;
+  border-radius: 2px 2px 0 0;
+  background: #6b4a33;
+}
+.iso-window {
+  top: 24%;
+  right: 16%;
+  width: 28%;
+  height: 38%;
+  background: #ffd36e;
+}
+/* On this side, "across" runs up the wall. */
+.iso-window-side {
+  top: 34%;
+  right: 24%;
+  width: 38%;
+  height: 32%;
+}
+/*
+ * Pins, ticks and the lens are flat and always in front, so they're ordinary elements over the
+ * board rather than part of its 3D: browsers without a graphics card lose pieces of flat things
+ * that cut across solids. The sums put each one's foot where (--x, --y, --z) on the board appears.
+ */
+.iso-standing {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  transform: translate(
+    calc(var(--x) * cos(var(--turn)) - var(--y) * sin(var(--turn))),
+    calc((var(--x) * sin(var(--turn)) + var(--y) * cos(var(--turn))) * cos(var(--lean)) - var(--z) * sin(var(--lean)))
+  );
+}
+.iso-standing-inner {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: max-content;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+}
+.iso-wheel {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2b2540;
+  box-shadow: inset 0 0 0 2.5px #2b2540, inset 0 0 0 5px #d9d3e6;
+  transform-origin: 50% 100%;
+  transform: rotateX(-90deg);
+}
+
+/* Step 1: look around, then find it. */
+@keyframes seek {
+  0%, 6% { transform: translate(0, 6px); }
+  20%, 28% { transform: translate(-64px, 22px); }
+  42%, 50% { transform: translate(62px, 22px); }
+  62%, 90% { transform: translate(44px, 64px); }
+  100% { transform: translate(0, 6px); }
+}
+@keyframes pin-drop {
+  0%, 62% { transform: translateY(-46px) scale(0); }
+  70% { transform: translateY(0) scale(1.1, 0.88); }
+  75%, 92% { transform: none; }
+  98%, 100% { transform: scale(0); }
+}
+@keyframes found-hop {
+  0%, 68%, 84%, 100% { transform: translateZ(0); }
+  76% { transform: translateZ(9px); }
+}
+.seeking-lens {
+  transform: translate(44px, 64px);
+  animation: seek 8s var(--ease-out-soft) infinite;
+}
+.found-pin { animation: pin-drop 8s var(--ease-out-soft) infinite; }
+.found-house { animation: found-hop 8s ease-in-out infinite; }
+
+/* Step 2: one day rises and is ticked. */
+@keyframes day-rise {
+  0%, 18% { transform: translateZ(-5px); }
+  34%, 88% { transform: translateZ(18px); }
+  97%, 100% { transform: translateZ(-5px); }
+}
+@keyframes tick-pop {
+  0%, 36% { transform: scale(0) rotateY(-180deg); }
+  50%, 84% { transform: none; }
+  92%, 100% { transform: scale(0) rotateY(180deg); }
+}
+.chosen-day {
+  transform: translateZ(18px);
+  animation: day-rise 6.5s var(--ease-out-soft) infinite;
+}
+.chosen-tick { animation: tick-pop 6.5s var(--ease-out-soft) infinite; }
+
+/* Step 3: the van arrives, the lights come on, the job is ticked, the stars fly. */
+@keyframes van-visit {
+  0% { transform: translateX(-4px) scale3d(0, 0, 0); }
+  8% { transform: translateX(4px); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  34%, 80% { transform: translateX(58px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6); }
+  94% { transform: translateX(112px); }
+  100% { transform: translateX(114px) scale3d(0, 0, 0); }
+}
+@keyframes lights-on {
+  0%, 38% { background: #a9a1c2; }
+  42%, 92% { background: #ffd36e; }
+  100% { background: #a9a1c2; }
+}
+@keyframes done-pop {
+  0%, 48% { transform: scale(0) rotateY(-180deg); }
+  60%, 90% { transform: none; }
+  97%, 100% { transform: scale(0); }
+}
+@keyframes star-fly {
+  0%, 54% { opacity: 0; transform: translate(0, -14px) scale(0.2); }
+  60% { opacity: 1; }
+  76%, 100% { opacity: 0; transform: translate(var(--fly)) scale(1.1) rotate(80deg); }
+}
+.arriving-van {
+  transform: translateX(58px);
+  transform-origin: 26px 135px;
+  animation: van-visit 8s linear infinite;
+}
+.done-house .iso-window { animation: lights-on 8s linear infinite; }
+.done-tick { animation: done-pop 8s var(--ease-out-soft) infinite; }
+.done-star {
+  opacity: 0;
+  animation: star-fly 8s var(--ease-out-soft) infinite;
+}
+.done-star-1 { --fly: -62px, -34px; }
+.done-star-2 { --fly: 4px, -74px; }
+.done-star-3 { --fly: 66px, -30px; }
+
+/* ---------- The solid shield (trust & safety) ---------- */
+
+@keyframes shield-sway {
+  0%, 100% { transform: rotateY(-38deg) rotateX(5deg); }
+  50% { transform: rotateY(38deg) rotateX(-5deg); }
+}
+@keyframes orbit-arm {
+  from { transform: rotateY(var(--at)) translateZ(var(--reach)); }
+  to { transform: rotateY(calc(var(--at) + 360deg)) translateZ(var(--reach)); }
+}
+@keyframes orbit-badge {
+  from { transform: rotateY(calc(var(--at) * -1)) rotateX(16deg); }
+  to { transform: rotateY(calc(var(--at) * -1 - 360deg)) rotateX(16deg); }
+}
+
+.trust-emblem {
+  --reach: 7.5rem;
+  position: relative;
+  width: 19rem;
+  max-width: 100%;
+  height: 14rem;
+  margin-bottom: 1.5rem;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+.trust-shield,
+.trust-orbit {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.trust-shield {
+  transform: rotateY(-28deg) rotateX(4deg);
+  animation: shield-sway 9s ease-in-out infinite;
+}
+.trust-shield > svg {
+  position: absolute;
+  top: calc(50% - 5rem);
+  left: calc(50% - 4.25rem);
+  width: 8.5rem;
+  height: 10rem;
+}
+.trust-orbit {
+  transform: rotateX(-16deg);
+}
+.trust-arm {
+  position: absolute;
+  top: calc(50% - 1.375rem);
+  left: calc(50% - 1.375rem);
+  display: block;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--at)) translateZ(var(--reach));
+  animation: orbit-arm 22s linear infinite;
+}
+.trust-badge {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid white;
+  background: linear-gradient(135deg, #fde68a, #f0a93b);
+  color: #4c2f8e;
+  box-shadow: 0 10px 20px -8px rgb(96 65 165 / 0.5);
+  transform: rotateY(calc(var(--at) * -1)) rotateX(16deg);
+  animation: orbit-badge 22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .icon-cube-body {
+    transform: rotateX(-20deg) rotateY(-30deg);
+  }
+  .group:hover .iso {
+    --turn: 45deg;
+  }
+}

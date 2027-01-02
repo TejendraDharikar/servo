@@ -1,5 +1,7 @@
 import { ShieldCheck, CircleDollarSign, Star, Flag } from "lucide-react";
+import { Scene } from "@/components/visual/scene";
 import { SectionHeading } from "./section-heading";
+import { TrustEmblem } from "./trust-emblem";
 
 export function TrustSafetySection() {
   const pillars = [
@@ -27,17 +29,26 @@ export function TrustSafetySection() {
 
   return (
     <section className="py-16 md:py-24 bg-white border-b border-zinc-200/60">
-      <div className="reveal container mx-auto px-4 sm:px-8 max-w-7xl">
+      <div className="container mx-auto px-4 sm:px-8 max-w-7xl">
         <div className="relative overflow-hidden rounded-[2rem] border border-brand-lavender-border bg-gradient-to-br from-brand-lavender/40 via-white to-brand-bg p-6 sm:p-12 lg:p-16">
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-lavender opacity-70 blur-3xl" />
-          <SectionHeading
-            eyebrow="Trust & safety"
-            title="What keeps it"
-            accent="honest"
-            description="Letting someone into your home, or moving into theirs, takes trust. Here is what Servo actually does about it."
-          />
+          <div className="relative flex flex-col items-center gap-x-8 lg:flex-row lg:justify-between">
+            <div className="reveal">
+              <SectionHeading
+                eyebrow="Trust & safety"
+                title="What keeps it"
+                accent="honest"
+                description="Letting someone into your home, or moving into theirs, takes trust. Here is what Servo actually does about it."
+              />
+            </div>
+            <Scene enter="land" className="order-first shrink-0 lg:order-none">
+              <div>
+                <TrustEmblem />
+              </div>
+            </Scene>
+          </div>
 
-          <div className="stagger relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <Scene enter="stand" className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
@@ -56,7 +67,7 @@ export function TrustSafetySection() {
                 </div>
               );
             })}
-          </div>
+          </Scene>
         </div>
       </div>
     </section>
