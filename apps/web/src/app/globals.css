@@ -690,6 +690,21 @@ html {
   overflow: hidden;
 }
 
+/* ---------- The API waking up (components/layout/server-wake-notice.tsx) ---------- */
+
+@keyframes wake-glow {
+  50% {
+    background-color: rgb(253 230 138 / 0.28);
+    box-shadow: 0 0 26px rgb(253 230 138 / 0.45);
+  }
+}
+.wake-notice {
+  animation: rise-in 420ms var(--ease-out-soft) backwards;
+}
+.wake-house {
+  animation: wake-glow 2.4s ease-in-out infinite;
+}
+
 /* ---------- Glowing border on hover ---------- */
 
 @property --glow-angle {
