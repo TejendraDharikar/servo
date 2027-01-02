@@ -11,11 +11,10 @@ import {
   RotateCcw,
   Star,
   Check,
-  BadgeCheck,
   ShieldCheck,
-  UserCheck,
 } from "lucide-react";
 import { PageHero } from "@/components/visual/page-hero";
+import { FlipCard } from "../cards/flip-card";
 import { ProviderCard } from "../cards/provider-card";
 import { CardGridSkeleton, ErrorState, LoadMoreButton } from "../catalog/result-states";
 import { TrustFilterChips, TrustFilters } from "../catalog/search-trust-filters";
@@ -29,6 +28,9 @@ import {
   trustParams,
   trustQuery,
 } from "@/lib/search-filters";
+import { Diorama, PodiumScene } from "@/components/visual/diorama";
+import { Scene } from "@/components/visual/scene";
+import { EmptyScene } from "@/components/visual/empty-scene";
 
 /** The slider's top value means "no price limit". */
 const PRICE_CEILING = 200;
@@ -118,7 +120,11 @@ export function ProvidersDiscoveryView() {
         title="Find trusted"
         accent="pros near you."
         description="Electricians, plumbers, cleaners and other local pros. Compare their reviews, jobs done and starting prices."
-        icons={[ShieldCheck, Star, BadgeCheck]}
+        scene={
+          <Diorama size="lg">
+            <PodiumScene />
+          </Diorama>
+        }
       />
 
       {/* Search & Sort Bar */}
@@ -398,11 +404,13 @@ export function ProvidersDiscoveryView() {
             <ErrorState message={providersQuery.error.message} onRetry={() => providersQuery.refetch()} />
           ) : providers.length > 0 ? (
             <div className={providersQuery.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-              <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Scene enter="flip" results className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {providers.map((provider) => (
-                  <ProviderCard key={provider.id} provider={provider} />
+                  <FlipCard key={provider.id}>
+                    <ProviderCard provider={provider} />
+                  </FlipCard>
                 ))}
-              </div>
+              </Scene>
               {providersQuery.hasNextPage && (
                 <LoadMoreButton
                   onClick={() => providersQuery.fetchNextPage()}
@@ -411,10 +419,7 @@ export function ProvidersDiscoveryView() {
               )}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-lavender text-brand-primary mb-4">
-                <UserCheck className="h-6 w-6" />
-              </div>
+            <EmptyScene>
               <h3 className="text-lg font-bold text-brand-text mb-2">
                 No specialists match your criteria
               </h3>
@@ -429,7 +434,7 @@ export function ProvidersDiscoveryView() {
                 <RotateCcw className="h-4 w-4" />
                 <span>Reset All Filters</span>
               </button>
-            </div>
+            </EmptyScene>
           )}
         </section>
       </div>

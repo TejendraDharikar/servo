@@ -21,6 +21,7 @@ import { catalogApi } from "@/lib/catalog-api";
 import { ApiError } from "@/lib/api-client";
 import { applyApiFieldErrors } from "@/lib/form-errors";
 import { formatDateTime, formatDuration, formatPrice, formatWeeklyHours } from "@/lib/format";
+import { Scene } from "@/components/visual/scene";
 
 const bookingSchema = z.object({
   date: z.string().min(1, "Choose a date."),
@@ -147,7 +148,7 @@ function BookingForm({ service, from }: { service: ServiceDto; from?: BookingDto
         Back to {service.provider.name}
       </Link>
 
-      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-5">
+      <Scene enter="door" className="grid grid-cols-1 items-start gap-8 md:grid-cols-5">
         {/* Summary */}
         <aside className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs md:col-span-2">
           <div className="relative aspect-[16/10] bg-zinc-100">
@@ -270,7 +271,7 @@ function BookingForm({ service, from }: { service: ServiceDto; from?: BookingDto
             </button>
           </form>
         </section>
-      </div>
+      </Scene>
     </div>
   );
 }

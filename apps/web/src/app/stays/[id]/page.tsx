@@ -96,7 +96,7 @@ function StayDetail({ id }: { id: string }) {
           role="status"
           className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800"
         >
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+          <CheckCircle2 className="coin-spin mt-0.5 h-6 w-6 shrink-0 fill-emerald-600 text-emerald-50" />
           <p>
             <span className="font-semibold">Request sent.</span> {rental.host.name} will accept or decline it. You&apos;ll
             see the address and their phone number here once they accept.

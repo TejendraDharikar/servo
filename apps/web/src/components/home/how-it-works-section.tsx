@@ -40,7 +40,7 @@ export function HowItWorksSection() {
         <div className="relative">
           {/* The path from one step to the next, behind the cards. */}
           <div aria-hidden className="pointer-events-none absolute top-40 right-[16%] left-[16%] hidden border-t-2 border-dashed border-brand-lavender-border md:block" />
-          <Scene as="ol" enter="land" className="relative grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
+          <Scene as="ol" enter="land" className="iso-columns relative grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
             {steps.map((item) => (
               <li
                 key={item.step}

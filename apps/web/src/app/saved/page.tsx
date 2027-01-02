@@ -8,6 +8,11 @@ import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { RoomCard } from "@/components/rentals/room-card";
 import { useSaved } from "@/hooks/use-saved";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
+import { FlipCard } from "@/components/cards/flip-card";
+import { AppBanner } from "@/components/visual/app-banner";
+import { Diorama, SavedScene } from "@/components/visual/diorama";
+import { EmptyScene } from "@/components/visual/empty-scene";
+import { Scene } from "@/components/visual/scene";
 
 export default function SavedPage() {
   return (
@@ -27,14 +32,21 @@ function Saved() {
 
   return (
     <div className="space-y-10">
-      <div>
-        <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-brand-primary">Your list</span>
-        <h1 className="text-3xl font-extrabold tracking-tight">Saved</h1>
-        <p className="mt-1 text-sm text-brand-muted">
-          Pros and rooms you&apos;ve saved with the <Heart className="inline h-3.5 w-3.5 align-[-2px]" aria-label="heart" />.
-          Only you can see this list.
-        </p>
-      </div>
+      <AppBanner
+        eyebrow="Your list"
+        title="Saved"
+        description={
+          <>
+            Pros and rooms you&apos;ve saved with the{" "}
+            <Heart className="inline h-4 w-4 align-[-2px]" aria-label="heart" />. Only you can see this list.
+          </>
+        }
+        scene={
+          <Diorama size="sm">
+            <SavedScene />
+          </Diorama>
+        }
+      />
 
       {saved.isError ? (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -51,11 +63,13 @@ function Saved() {
             {saved.data.providers.length === 0 ? (
               <Empty href="/providers" what="pros" />
             ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Scene enter="flip" results className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {saved.data.providers.map((provider) => (
-                  <ProviderCard key={provider.id} provider={provider} />
+                  <FlipCard key={provider.id}>
+                    <ProviderCard provider={provider} />
+                  </FlipCard>
                 ))}
-              </div>
+              </Scene>
             )}
           </section>
 
@@ -66,11 +80,13 @@ function Saved() {
             {saved.data.rooms.length === 0 ? (
               <Empty href="/rooms" what="rooms" />
             ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Scene enter="door" results className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {saved.data.rooms.map((room) => (
-                  <RoomCard key={room.id} room={room} />
+                  <div key={room.id} className="grid">
+                    <RoomCard room={room} />
+                  </div>
                 ))}
-              </div>
+              </Scene>
             )}
             <p className="mt-3 text-xs text-brand-muted">
               A saved room that its host hides, or that&apos;s taken down, is left off until it&apos;s back.
@@ -84,12 +100,12 @@ function Saved() {
 
 function Empty({ href, what }: { href: string; what: string }) {
   return (
-    <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-brand-muted">
+    <EmptyScene>
       No saved {what} yet.{" "}
       <Link href={href} className="font-semibold text-brand-primary hover:underline">
         Browse {what}
       </Link>{" "}
       and tap the heart to keep one here.
-    </p>
+    </EmptyScene>
   );
 }

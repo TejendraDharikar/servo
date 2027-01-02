@@ -719,6 +719,19 @@ Every landing page section used to fade up the same way. Now each has its own mo
 - ✅ Scenes stop while off screen, and are still pictures for visitors who ask for less motion
 - ✅ Leaning cards no longer let the page scroll a few pixels sideways
 
+## Phase 40 — 3D on the other pages ✅
+
+- ✅ Search pages: a toolbox, a podium of pros and a furnished room in the banners; results are dealt,
+  turn over or open like doors, quicker than on the landing page
+- ✅ Stays, hosting, saved and notifications get the night banner, each with its own little scene, like
+  the dashboard and bookings
+- ✅ A booking shows where the job is: a day picked, confirmed, the van there, done
+- ✅ Swiping a room's photos is like turning round inside the room
+- ✅ Icons on cubes, sign-in cards and the booking form that open like doors, an open box for empty
+  lists, and a small turning cube instead of the loading spinner
+- ✅ Terms, privacy, admin and account settings stay still: people go there to read or work
+- ✅ Signed in, the menu no longer runs off the side of small laptops
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

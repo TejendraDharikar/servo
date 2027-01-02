@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BedDouble, KeyRound, MapPin, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { MapPin, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { PageHero } from "@/components/visual/page-hero";
 import type { ListingSort, RoomType, StayType } from "@servo/contracts";
 import { CardGridSkeleton, ErrorState, LoadMoreButton } from "@/components/catalog/result-states";
@@ -11,6 +11,9 @@ import { RoomCard } from "@/components/rentals/room-card";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useInfiniteRooms } from "@/hooks/use-rentals";
 import { ROOM_TYPE_LABEL } from "@/lib/rentals";
+import { Diorama, RoomScene } from "@/components/visual/diorama";
+import { Scene } from "@/components/visual/scene";
+import { EmptyScene } from "@/components/visual/empty-scene";
 
 const STAY_OPTIONS: { value: StayType | "all"; label: string }[] = [
   { value: "all", label: "Any stay" },
@@ -79,7 +82,11 @@ export function RoomsDiscoveryView() {
         title="Find a room"
         accent="to rent."
         description="Spare rooms from people in your area, by the month or by the night. The exact address is shared once the host accepts your request."
-        icons={[BedDouble, KeyRound, MapPin]}
+        scene={
+          <Diorama size="lg">
+            <RoomScene />
+          </Diorama>
+        }
       >
         <Link
           href="/hosting"
@@ -198,25 +205,28 @@ export function RoomsDiscoveryView() {
       ) : roomsQuery.isError ? (
         <ErrorState message={roomsQuery.error.message} onRetry={() => roomsQuery.refetch()} />
       ) : total === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-12 text-center">
-          <BedDouble className="mx-auto mb-3 h-8 w-8 text-zinc-300" />
-          <h2 className="mb-1 font-bold">No rooms match</h2>
-          <p className="text-sm text-brand-muted">Try a wider area, a later move-in date or a higher price.</p>
-        </div>
+        <EmptyScene>
+          <h2 className="mb-1 text-lg font-bold text-brand-text">No rooms match</h2>
+          <p>Try a wider area, a later move-in date or a higher price.</p>
+        </EmptyScene>
       ) : (
         <>
           <p className="mb-4 text-xs text-brand-muted" aria-live="polite">
             {total} {total === 1 ? "room" : "rooms"}
           </p>
-          <div
-            className={`stagger grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 ${
+          <Scene
+            enter="door"
+            results
+            className={`grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 ${
               roomsQuery.isPlaceholderData ? "opacity-60 transition-opacity" : ""
             }`}
           >
             {rooms.map((room) => (
-              <RoomCard key={room.id} room={room} />
+              <div key={room.id} className="grid">
+                <RoomCard room={room} />
+              </div>
             ))}
-          </div>
+          </Scene>
           {roomsQuery.hasNextPage && (
             <LoadMoreButton onClick={() => roomsQuery.fetchNextPage()} loading={roomsQuery.isFetchingNextPage} />
           )}

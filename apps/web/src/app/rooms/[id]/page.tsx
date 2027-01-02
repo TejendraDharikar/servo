@@ -38,6 +38,8 @@ import {
   stayLength,
   todayLocal,
 } from "@/lib/rentals";
+import { Scene } from "@/components/visual/scene";
+import { IconCube } from "@/components/visual/icon-cube";
 
 const barButton =
   "shrink-0 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover";
@@ -122,27 +124,29 @@ function Room({ id }: { id: string }) {
             </p>
           </div>
 
-          <dl className="grid grid-cols-1 gap-4 rounded-2xl border border-zinc-200/80 bg-white p-6 text-sm shadow-xs sm:grid-cols-2">
-            <Fact icon={CalendarDays} label="Available">
-              {availableNow ? "Now" : `From ${formatDay(room.availableFrom)}`}
-            </Fact>
-            <Fact icon={BedDouble} label="Minimum stay">
-              {stayLength(room.stayType, room.minStay)}
-            </Fact>
-            <Fact icon={Wallet} label="Deposit">
-              {room.deposit === null || room.deposit === 0 ? "None" : formatPrice(room.deposit)}
-              {room.deposit !== null && depositInRent(room.deposit, room.price, room.stayType) && (
-                <span className="block text-xs font-normal text-brand-muted">
-                  {depositInRent(room.deposit, room.price, room.stayType)}, paid to the host
-                </span>
-              )}
-            </Fact>
-            <Fact icon={Sofa} label="Furnishing">
-              {room.furnished ? "Furnished" : "Unfurnished"}
-            </Fact>
-          </dl>
+          <Scene enter="stand">
+            <dl className="group grid grid-cols-1 gap-4 rounded-2xl border border-zinc-200/80 bg-white p-6 text-sm shadow-xs sm:grid-cols-2">
+              <Fact icon={CalendarDays} label="Available">
+                {availableNow ? "Now" : `From ${formatDay(room.availableFrom)}`}
+              </Fact>
+              <Fact icon={BedDouble} label="Minimum stay">
+                {stayLength(room.stayType, room.minStay)}
+              </Fact>
+              <Fact icon={Wallet} label="Deposit">
+                {room.deposit === null || room.deposit === 0 ? "None" : formatPrice(room.deposit)}
+                {room.deposit !== null && depositInRent(room.deposit, room.price, room.stayType) && (
+                  <span className="block text-xs font-normal text-brand-muted">
+                    {depositInRent(room.deposit, room.price, room.stayType)}, paid to the host
+                  </span>
+                )}
+              </Fact>
+              <Fact icon={Sofa} label="Furnishing">
+                {room.furnished ? "Furnished" : "Unfurnished"}
+              </Fact>
+            </dl>
+          </Scene>
 
-          <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
+          <section className="reveal rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
             <h2 className="mb-3 text-base font-bold">About the room</h2>
             <p className="whitespace-pre-line text-sm leading-relaxed text-zinc-700">{room.description}</p>
             {room.houseRules && (
@@ -155,7 +159,7 @@ function Room({ id }: { id: string }) {
             )}
           </section>
 
-          <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs" aria-labelledby="host-heading">
+          <section className="reveal rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs" aria-labelledby="host-heading">
             <h2 id="host-heading" className="mb-3 flex flex-wrap items-center gap-2 text-base font-bold">
               Hosted by {room.host.name}
               {room.host.isVerified ? (
@@ -277,7 +281,9 @@ function Fact({
 }) {
   return (
     <div className="flex gap-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
+      <IconCube size="sm">
+        <Icon className="h-4 w-4" />
+      </IconCube>
       <div>
         <dt className="text-xs text-brand-muted">{label}</dt>
         <dd className="font-medium text-brand-text">{children}</dd>

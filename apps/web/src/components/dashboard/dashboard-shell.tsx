@@ -10,6 +10,8 @@ import { useCurrentUser } from "@/hooks/use-auth";
 import { useMyProviderProfile } from "@/hooks/use-provider-workspace";
 import { InitialsFallback, RemoteImage } from "@/components/ui/remote-image";
 import { AppBanner } from "@/components/visual/app-banner";
+import { DoneScene } from "@/components/home/step-scenes";
+import { Diorama } from "@/components/visual/diorama";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -73,6 +75,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           eyebrow="Provider dashboard"
           title={`Welcome, ${user.name.split(" ")[0]}`}
           description={new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+          scene={
+            <Diorama size="sm">
+              <DoneScene />
+            </Diorama>
+          }
           aside={
             profile && (
               <div className="flex items-center gap-4">

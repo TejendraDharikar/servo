@@ -10,7 +10,8 @@ const arrow =
 
 /**
  * A room's photos: swipe (or scroll) between them, use the arrows or pick a thumbnail.
- * Built on CSS scroll snapping, so touch swiping and the keyboard work natively.
+ * Built on CSS scroll snapping, so touch swiping and the keyboard work natively. Where the browser
+ * can, the photos are like the walls of a room, and a swipe turns you round in it (app/scenes.css).
  */
 export function RoomGallery({ photos, title }: { photos: string[]; title: string }) {
   const track = useRef<HTMLDivElement>(null);
@@ -40,7 +41,7 @@ export function RoomGallery({ photos, title }: { photos: string[]; title: string
             const el = event.currentTarget;
             setIndex(Math.round(el.scrollLeft / el.clientWidth));
           }}
-          className="flex aspect-[16/9] snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-zinc-100 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary [&::-webkit-scrollbar]:hidden"
+          className="flex aspect-[16/9] snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-[#1E1240] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary [&::-webkit-scrollbar]:hidden"
         >
           {photos.map((src, i) => (
             <div
@@ -48,15 +49,17 @@ export function RoomGallery({ photos, title }: { photos: string[]; title: string
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${count}`}
-              className="relative h-full w-full shrink-0 snap-center"
+              className="cube-slide relative h-full w-full shrink-0 snap-center"
             >
-              <RemoteImage
-                src={src}
-                alt={i === 0 ? title : `${title}, photo ${i + 1}`}
-                sizes="(max-width: 1024px) 100vw, 700px"
-                className="object-cover"
-                priority={i === 0}
-              />
+              <div className="cube-face relative h-full w-full">
+                <RemoteImage
+                  src={src}
+                  alt={i === 0 ? title : `${title}, photo ${i + 1}`}
+                  sizes="(max-width: 1024px) 100vw, 700px"
+                  className="object-cover"
+                  priority={i === 0}
+                />
+              </div>
             </div>
           ))}
         </div>

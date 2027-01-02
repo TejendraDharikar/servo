@@ -23,6 +23,8 @@ import { useMyAvailability } from "@/hooks/use-availability";
 import { useBookings } from "@/hooks/use-bookings";
 import { useMyProviderProfile } from "@/hooks/use-provider-workspace";
 import { formatPrice } from "@/lib/format";
+import { Scene } from "@/components/visual/scene";
+import { IconCube } from "@/components/visual/icon-cube";
 
 export default function DashboardOverviewPage() {
   const profileQuery = useMyProviderProfile();
@@ -91,7 +93,7 @@ function Overview({ profile }: { profile: NonNullable<ReturnType<typeof useMyPro
       )}
 
       {/* Stats */}
-      <div className="stagger grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <Scene enter="stand" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat icon={ListChecks} label="Active services" value={`${activeServices.length} of ${profile.services.length}`} />
         <Stat
           icon={BadgeDollarSign}
@@ -106,14 +108,14 @@ function Overview({ profile }: { profile: NonNullable<ReturnType<typeof useMyPro
           )}
         </Stat>
         <Stat icon={Trophy} label="Completed jobs" value={String(profile.completedJobs)} tone="emerald" />
-      </div>
+      </Scene>
 
       {/* Shortcuts to the pages a pro uses most. */}
-      <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <Scene enter="door" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <QuickAction href="/dashboard/services/new" icon={Plus} title="Add a service" text="Price, duration and photo" />
         <QuickAction href="/dashboard/availability" icon={Clock} title="Working hours" text="When customers can book" />
         <QuickAction href="/dashboard/profile" icon={UserRound} title="Your profile" text="Photo, bio and area" />
-      </div>
+      </Scene>
 
       {/* Profile checklist */}
       {completed < checklist.length && (
@@ -171,13 +173,7 @@ function PendingRequestsNotice() {
   );
 }
 
-const TONES = {
-  brand: "from-brand-primary to-[#8b5cf6] shadow-brand-primary/30",
-  amber: "from-amber-400 to-orange-400 shadow-amber-400/30",
-  emerald: "from-emerald-400 to-teal-500 shadow-emerald-500/30",
-} as const;
-
-/** A number on the overview: an icon on a gradient tile, leaning towards the mouse. */
+/** A number on the overview: an icon on a cube, leaning towards the mouse. */
 function Stat({
   icon: Icon,
   label,
@@ -188,17 +184,15 @@ function Stat({
   icon: LucideIcon;
   label: string;
   value?: string;
-  tone?: keyof typeof TONES;
+  tone?: "brand" | "amber" | "emerald";
   children?: React.ReactNode;
 }) {
   return (
-    <div data-tilt="6" className="lift tilt-glare rounded-3xl border border-zinc-200/70 bg-white p-4 shadow-xs sm:p-5">
-      <span
-        className={`mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md ${TONES[tone]}`}
-      >
-        <Icon className="h-5 w-5" />
-      </span>
-      <span className="block text-xs font-medium text-brand-muted">{label}</span>
+    <div data-tilt="6" className="group lift tilt-glare rounded-3xl border border-zinc-200/70 bg-white p-4 shadow-xs sm:p-5">
+      <IconCube size="sm" tone={tone}>
+        <Icon className="h-4.5 w-4.5" />
+      </IconCube>
+      <span className="mt-4 block text-xs font-medium text-brand-muted">{label}</span>
       {children ?? <span className="font-heading text-2xl font-bold tracking-tight text-brand-text">{value}</span>}
     </div>
   );
@@ -211,9 +205,9 @@ function QuickAction({ href, icon: Icon, title, text }: { href: string; icon: Lu
       data-tilt="6"
       className="group lift tilt-glare glow-border flex items-center gap-4 rounded-3xl border border-zinc-200/70 bg-white p-4 shadow-xs"
     >
-      <span className="icon-flip flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-lavender text-brand-primary group-hover:bg-brand-primary group-hover:text-white">
-        <Icon className="h-5 w-5" />
-      </span>
+      <IconCube size="sm">
+        <Icon className="h-4.5 w-4.5" />
+      </IconCube>
       <span className="min-w-0">
         <span className="block font-semibold text-brand-text">{title}</span>
         <span className="block truncate text-xs text-brand-muted">{text}</span>

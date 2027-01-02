@@ -1,9 +1,15 @@
 import type { ReactNode } from "react";
 
+interface IconCubeProps {
+  children: ReactNode;
+  tone?: "brand" | "amber" | "emerald";
+  size?: "sm" | "md";
+}
+
 /** An icon on the faces of a small cube. It rolls in with its card, and again on `.group:hover`. */
-export function IconCube({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function IconCube({ children, tone = "brand", size = "md" }: IconCubeProps) {
   return (
-    <span aria-hidden className={`icon-cube ${className}`}>
+    <span aria-hidden data-tone={tone} data-size={size} className="icon-cube">
       <span className="icon-cube-body">
         <span className="icon-cube-face icon-cube-front">{children}</span>
         <span className="icon-cube-face icon-cube-right">{children}</span>

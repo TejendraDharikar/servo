@@ -1583,6 +1583,49 @@ async function landingScenes() {
   await send("Emulation.setEmulatedMedia", { features: [] });
 }
 
+/** 3D scenes on the other pages: everything comes in, and nothing is wider than the screen. */
+async function otherPagesScenes({ service }, customerToken) {
+  // Phones leave out the scenes in the banners (display: none): those never come in.
+  const settled = `[...document.querySelectorAll("[data-scene] > *")]
+    .filter((el) => el.getClientRects().length > 0)
+    .every((el) => getComputedStyle(el).opacity === "1")`;
+  const pages = [
+    ["/services", null],
+    ["/providers", null],
+    ["/rooms", null],
+    [`/services/${service.id}/book`, customerToken],
+    ["/bookings", customerToken],
+    ["/stays", customerToken],
+    ["/saved", customerToken],
+    ["/notifications", customerToken],
+  ];
+  const problems = [];
+  for (const [width, height] of [[375, 780], [1024, 768]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 700 });
+    for (const [path, token] of pages) {
+      await signInAs(token);
+      await goto(path);
+      if (!(await waitFor(`document.querySelectorAll("[data-scene][data-ready]").length > 0`, { expression: true }))) {
+        problems.push(`${path} at ${width}px has no scene`);
+        continue;
+      }
+      const sideways = await evaluate(`(async () => {
+        let most = 0;
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+          scrollTo({ top: y, left: 200, behavior: "instant" });
+          await new Promise((done) => setTimeout(done, 80));
+          most = Math.max(most, scrollX);
+        }
+        return most;
+      })()`);
+      if (sideways) problems.push(`${path} at ${width}px scrolls ${sideways}px sideways`);
+      if (!(await waitFor(settled, { expression: true, timeout: 8_000 }))) problems.push(`${path} at ${width}px leaves something hidden`);
+    }
+  }
+  await send("Emulation.clearDeviceMetricsOverride");
+  check("scenes on the other pages all come in, and fit phones and small laptops", problems.length === 0, problems.join(" | "));
+}
+
 // ---------- run ----------
 const profileDir = await mkdtemp(join(tmpdir(), "servo-smoke-"));
 let chrome;
@@ -1613,6 +1656,7 @@ try {
   await searchEngines();
   await apiWakesUp();
   await landingScenes();
+  await otherPagesScenes(fixture, renter.customerToken);
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));
 } catch (error) {

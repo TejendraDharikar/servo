@@ -1,5 +1,5 @@
-import { LogoMark } from "@/components/brand/logo";
 import { catalogApi } from "@/lib/catalog-api";
+import { FlipCard } from "../cards/flip-card";
 import { ProviderCard } from "../cards/provider-card";
 import { loadOrNull, SectionUnavailable } from "./section-unavailable";
 import { Scene } from "@/components/visual/scene";
@@ -30,16 +30,9 @@ export async function RecommendedProvidersSection() {
         ) : (
           <Scene enter="flip" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {recommendedProviders.map((provider) => (
-              <div key={provider.id} className="flip-card">
-                <div className="flip-body">
-                  <div className="flip-front">
-                    <ProviderCard provider={provider} />
-                  </div>
-                  <div aria-hidden className="flip-back">
-                    <LogoMark className="h-16 w-16" />
-                  </div>
-                </div>
-              </div>
+              <FlipCard key={provider.id}>
+                <ProviderCard provider={provider} />
+              </FlipCard>
             ))}
           </Scene>
         )}

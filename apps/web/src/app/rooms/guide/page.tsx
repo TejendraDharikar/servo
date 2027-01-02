@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, FileText, Flag, Home, KeyRound, Wallet } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
+import { IconCube } from "@/components/visual/icon-cube";
 
 export const metadata: Metadata = {
   title: "Deposits and agreements",
@@ -33,9 +34,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs sm:p-8">
-      <h2 id={`${id}-heading`} className="mb-4 flex items-center gap-2 text-xl font-bold">
-        <Icon className="h-5 w-5 text-brand-primary" />
+    <section id={id} aria-labelledby={`${id}-heading`} className="group reveal rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs sm:p-8">
+      <h2 id={`${id}-heading`} className="mb-4 flex items-center gap-3 text-xl font-bold">
+        <IconCube size="sm">
+          <Icon className="h-4 w-4" />
+        </IconCube>
         {title}
       </h2>
       <div className="space-y-3 text-sm leading-relaxed text-zinc-700">{children}</div>

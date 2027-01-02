@@ -45,9 +45,12 @@ interface BlockProps {
   style?: CSSProperties;
   /** Drawn on the top side. */
   children?: ReactNode;
+  /** Drawn on the left and right sides. On the right one, "across" runs up the wall. */
+  onLeft?: ReactNode;
+  onRight?: ReactNode;
 }
 
-export function Block({ x, y, z = 0, w, d, h, top, left, right, radius, className = "", style, children }: BlockProps) {
+export function Block({ x, y, z = 0, w, d, h, top, left, right, radius, className = "", style, children, onLeft, onRight }: BlockProps) {
   return (
     <div
       className={`iso-solid ${className}`}
@@ -56,8 +59,12 @@ export function Block({ x, y, z = 0, w, d, h, top, left, right, radius, classNam
       <span
         className="iso-left"
         style={{ top: px(d - h), width: px(w), height: px(h), background: left }}
-      />
-      <span className="iso-right" style={{ left: px(w), width: px(h), height: px(d), background: right }} />
+      >
+        {onLeft}
+      </span>
+      <span className="iso-right" style={{ left: px(w), width: px(h), height: px(d), background: right }}>
+        {onRight}
+      </span>
       <span
         className="iso-top"
         style={{ width: px(w), height: px(d), background: top, borderRadius: radius, transform: `translateZ(${h}px)` }}
