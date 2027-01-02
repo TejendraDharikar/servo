@@ -695,6 +695,18 @@ one person keeps one history across services and rooms. **Both monthly and night
 - ✅ Houses shrink in short banners so whole streets still show; text areas fade to plain colour
 - ✅ The WebGL shader code is gone: nothing uses it any more
 
+## Phase 38 — Waking up gracefully ✅
+
+The API's host puts it to sleep when it's quiet, and refuses requests for a minute or so after the
+next visit. Visitors used to get errors.
+
+- ✅ A small "Waking things up" card shows while the API doesn't answer, and "We're back" when it does
+- ✅ Pages and searches wait for it and fill in by themselves, including what the server couldn't
+  load on the home page and pro profiles
+- ✅ Anything that changes data (signing in, booking, messages) is never sent twice: it says to try
+  again. After three minutes the card says Servo isn't answering, and it keeps checking
+- ✅ The browser smoke test covers it
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

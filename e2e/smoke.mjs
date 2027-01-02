@@ -169,6 +169,7 @@ async function attach() {
         await new Promise((resolve) => ws.addEventListener("open", resolve, { once: true }));
         ws.addEventListener("message", (event) => {
           const msg = JSON.parse(event.data);
+          if (msg.method === "Fetch.requestPaused") return refuse(msg.params);
           if (msg.method) return recordCspViolation(msg);
           const entry = msg.id && pending.get(msg.id);
           if (!entry) return;
@@ -183,6 +184,16 @@ async function attach() {
     await sleep(200);
   }
   return false;
+}
+
+/** Requests turned away while the API "sleeps" (apiWakesUp), as its host does in production. */
+const refused = [];
+function refuse({ requestId, request }) {
+  refused.push(`${request.method} ${new URL(request.url).pathname}`);
+  const body = Buffer.from("Too Many Requests").toString("base64");
+  const responseHeaders = [{ name: "Content-Type", value: "text/plain" }];
+  // The page may have moved on, which cancels the request.
+  send("Fetch.fulfillRequest", { requestId, responseCode: 429, responseHeaders, body }).catch(() => {});
 }
 
 /** CSP violations, from the console ("Refused to ...") and from Chrome's Issues panel. */
@@ -1506,6 +1517,40 @@ async function calendarFeed() {
   check("and the link stops working", (await fetch(second)).status === 404);
 }
 
+/** The API's host puts it to sleep when it's quiet: pages say so, wait, and fill in by themselves. */
+async function apiWakesUp() {
+  const sleepNow = () => send("Fetch.enable", { patterns: [{ urlPattern: `${API}/*` }] });
+  const showsServices = `document.querySelectorAll('a[href$="/book"]').length > 0`;
+  await signInAs(null);
+
+  await sleepNow();
+  await goto("/services");
+  check("a page opened while the API sleeps says it's waking up", await waitFor("Waking things up"));
+  check("and shows no error meanwhile", !(await evaluate(`document.body.innerText.includes("Couldn't load results")`)));
+  await send("Fetch.disable");
+  check("once it's up, the page fills in by itself", await waitFor(showsServices, { expression: true }));
+  check(
+    "and the message goes away",
+    await waitFor(`!/Waking things up|We're back/.test(document.body.innerText)`, { expression: true }),
+  );
+
+  await goto("/login");
+  await waitFor(`!!document.querySelector("#password")`, { expression: true });
+  await sleepNow();
+  refused.length = 0;
+  await fill("#email", customerEmail);
+  await fill("#password", "password123");
+  await clickButton("Sign In");
+  check("signing in while it sleeps says to try again", await waitFor("Servo is waking up. Please try again in a minute."));
+  await send("Fetch.disable");
+  await waitFor("We're back");
+  await sleep(1000);
+  const sent = refused.filter((r) => r.startsWith("POST ")).length;
+  check("the sign-in isn't sent again by itself", sent === 1 && (await evaluate(`location.pathname === "/login"`)), `sent ${sent}`);
+  await clickButton("Sign In");
+  check("signing in works once it's up", await waitFor(`location.pathname !== "/login"`, { expression: true }));
+}
+
 // ---------- run ----------
 const profileDir = await mkdtemp(join(tmpdir(), "servo-smoke-"));
 let chrome;
@@ -1534,6 +1579,7 @@ try {
   await serviceHours();
   await calendarFeed();
   await searchEngines();
+  await apiWakesUp();
   await sleep(500);
   check("no Content Security Policy violations", cspViolations.size === 0, [...cspViolations].slice(0, 3).join(" | "));
 } catch (error) {
