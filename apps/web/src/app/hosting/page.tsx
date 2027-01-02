@@ -22,6 +22,10 @@ import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { ApiError } from "@/lib/api-client";
 import { formatPrice } from "@/lib/format";
 import { STAY_TYPE_LABEL, perUnit } from "@/lib/rentals";
+import { AppBanner } from "@/components/visual/app-banner";
+import { Diorama, RoomScene } from "@/components/visual/diorama";
+import { EmptyScene } from "@/components/visual/empty-scene";
+import { Scene } from "@/components/visual/scene";
 
 export default function HostingPage() {
   return (
@@ -100,35 +104,45 @@ function HostDashboard({ profile }: { profile: HostProfileDto }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-brand-primary">Hosting</span>
-          <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight">
+      <AppBanner
+        eyebrow="Hosting"
+        title={
+          <span className="flex items-center gap-2">
             Your rooms
-            {verified && <BadgeCheck className="h-6 w-6 text-emerald-600" aria-label="Verified host" />}
-          </h1>
-          {!verified && !profile.suspendedAt && (
-            <p className="mt-1 text-sm text-brand-muted">
+            {verified && <BadgeCheck className="h-7 w-7 text-emerald-300" aria-label="Verified host" />}
+          </span>
+        }
+        description={
+          !verified &&
+          !profile.suspendedAt && (
+            <>
               Your rooms are live. Servo&apos;s team verifies hosts once they&apos;ve checked who they are; verified hosts
               get a badge.
-            </p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <Link
-            href="/hosting/profile"
-            className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-zinc-50"
-          >
-            Host profile
-          </Link>
-          <Link
-            href="/hosting/listings/new"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover"
-          >
-            <Plus className="h-4 w-4" /> List a room
-          </Link>
-        </div>
-      </div>
+            </>
+          )
+        }
+        scene={
+          <Diorama size="sm">
+            <RoomScene />
+          </Diorama>
+        }
+        aside={
+          <div className="flex gap-2 lg:flex-col">
+            <Link
+              href="/hosting/listings/new"
+              className="btn-shine inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-primary shadow-lg shadow-black/20 hover:bg-brand-lavender"
+            >
+              <Plus className="h-4 w-4" /> List a room
+            </Link>
+            <Link
+              href="/hosting/profile"
+              className="btn-shine inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/20"
+            >
+              Host profile
+            </Link>
+          </div>
+        }
+      />
 
       {profile.suspendedAt && (
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -181,18 +195,18 @@ function HostDashboard({ profile }: { profile: HostProfileDto }) {
             {listings.error.message}
           </p>
         ) : listings.data.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-10 text-center text-sm text-brand-muted">
+          <EmptyScene>
             You haven&apos;t listed a room yet.{" "}
             <Link href="/hosting/listings/new" className="font-semibold text-brand-primary hover:underline">
               List your first room
             </Link>
-          </div>
+          </EmptyScene>
         ) : (
-          <ul className="divide-y divide-zinc-100 rounded-2xl border border-zinc-200/80 bg-white px-6 shadow-xs">
+          <Scene as="ul" enter="tip" className="divide-y divide-zinc-100 rounded-2xl border border-zinc-200/80 bg-white px-6 shadow-xs">
             {listings.data.map((listing) => (
               <ListingRow key={listing.id} listing={listing} />
             ))}
-          </ul>
+          </Scene>
         )}
       </section>
     </div>

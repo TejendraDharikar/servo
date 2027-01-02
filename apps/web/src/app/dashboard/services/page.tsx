@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarClock, Clock, Eye, EyeOff, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { CalendarClock, Clock, Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
 import type { ServiceDto } from "@servo/contracts";
 import { PageHeading, ProfileGate } from "@/components/dashboard/dashboard-shell";
 import { RemoteImage } from "@/components/ui/remote-image";
@@ -17,6 +17,8 @@ import {
 import { useDeleteService, useMyProviderProfile, useUpdateService } from "@/hooks/use-provider-workspace";
 import { ApiError } from "@/lib/api-client";
 import { formatDuration, formatPrice, formatWeeklyHours } from "@/lib/format";
+import { Scene } from "@/components/visual/scene";
+import { EmptyScene } from "@/components/visual/empty-scene";
 
 export default function DashboardServicesPage() {
   const profileQuery = useMyProviderProfile();
@@ -53,10 +55,7 @@ export default function DashboardServicesPage() {
       )}
 
       {services.length === 0 ? (
-        <div className="relative overflow-hidden rounded-3xl border border-dashed border-brand-lavender-border bg-gradient-to-b from-white to-brand-lavender/40 px-6 py-14 text-center">
-          <span className="float-slow mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-primary to-[#8b5cf6] text-white shadow-xl shadow-brand-primary/30">
-            <Sparkles className="h-7 w-7" />
-          </span>
+        <EmptyScene>
           <p className="mb-1 font-heading text-xl font-bold text-brand-text">No services yet</p>
           <p className="mx-auto mb-6 max-w-sm text-sm text-brand-muted">
             Add a service so customers can find and book you.
@@ -65,9 +64,9 @@ export default function DashboardServicesPage() {
             <Plus className="h-4 w-4" />
             Add your first service
           </Link>
-        </div>
+        </EmptyScene>
       ) : (
-        <ul className="stagger grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Scene as="ul" enter="deal" className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {services.map((service) => (
             <ServiceTile
               key={service.id}
@@ -88,7 +87,7 @@ export default function DashboardServicesPage() {
               Add another service
             </Link>
           </li>
-        </ul>
+        </Scene>
       )}
 
       <DeleteServiceDialog service={toDelete} onClose={() => setToDelete(null)} />

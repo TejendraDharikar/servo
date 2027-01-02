@@ -12,6 +12,8 @@ import { BookingStatusBadge } from "./booking-status-badge";
 import { TimeChangeBadge } from "./booking-time-change";
 import { CustomerRecord } from "./cancellation-policy-note";
 import { BookAgainLink, repeatText } from "./repeat";
+import { Scene } from "@/components/visual/scene";
+import { EmptyScene } from "@/components/visual/empty-scene";
 
 /** Whose list this is: customers see the provider, providers see the customer. */
 export type BookingViewer = "customer" | "provider";
@@ -26,7 +28,7 @@ export function BookingListItem({ booking, viewer }: { booking: BookingDto; view
         {/* The day, like a page torn off a calendar. */}
         <span
           aria-hidden
-          className="absolute top-2 left-2 flex flex-col items-center rounded-xl bg-white/90 px-2 py-1 leading-none shadow-md backdrop-blur"
+          className="calendar-leaf absolute top-2 left-2 flex flex-col items-center rounded-xl bg-white/90 px-2 py-1 leading-none shadow-md backdrop-blur"
         >
           <span className="text-[10px] font-bold tracking-wider text-brand-primary uppercase">
             {new Date(booking.scheduledAt).toLocaleDateString("en-US", { month: "short" })}
@@ -133,22 +135,19 @@ export function BookingList({ query, viewer, emptyMessage, page, onPageChange }:
   const { items, totalPages, total } = query.data;
   if (total === 0) {
     return (
-      <div className="flex flex-col items-center rounded-3xl border border-dashed border-brand-lavender-border bg-white/60 px-6 py-12 text-center text-sm text-brand-muted">
-        <span className="float-slow mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-lavender to-white text-brand-primary shadow-md shadow-brand-primary/10">
-          <CalendarDays className="h-7 w-7" />
-        </span>
-        <p className="max-w-sm">{emptyMessage}</p>
-      </div>
+      <EmptyScene>
+        <p>{emptyMessage}</p>
+      </EmptyScene>
     );
   }
 
   return (
     <div className={query.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-      <ul className="stagger space-y-4">
+      <Scene as="ul" enter="tip" className="space-y-4">
         {items.map((booking) => (
           <BookingListItem key={booking.id} booking={booking} viewer={viewer} />
         ))}
-      </ul>
+      </Scene>
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-between text-sm">
           <button

@@ -8,6 +8,8 @@ import { BookingList, BookingTabs } from "@/components/bookings/booking-list";
 import { useBookings } from "@/hooks/use-bookings";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { AppBanner } from "@/components/visual/app-banner";
+import { BookScene } from "@/components/home/step-scenes";
+import { Diorama } from "@/components/visual/diorama";
 
 export default function MyBookingsPage() {
   return (
@@ -46,6 +48,11 @@ function MyBookings() {
           ) : (
             "Every job you've booked, what's next for each, and the ones already done."
           )
+        }
+        scene={
+          <Diorama size="sm">
+            <BookScene />
+          </Diorama>
         }
         aside={
           !isProvider && (

@@ -11,9 +11,6 @@ import {
   RotateCcw,
   Star,
   Check,
-  Paintbrush,
-  Sparkles,
-  Wrench,
 } from "lucide-react";
 import { PageHero } from "@/components/visual/page-hero";
 import { ServiceCard } from "../cards/service-card";
@@ -29,6 +26,9 @@ import {
   trustParams,
   trustQuery,
 } from "@/lib/search-filters";
+import { Diorama, ToolboxScene } from "@/components/visual/diorama";
+import { Scene } from "@/components/visual/scene";
+import { EmptyScene } from "@/components/visual/empty-scene";
 
 /** The slider's top value means "no price limit". */
 const PRICE_CEILING = 250;
@@ -123,7 +123,11 @@ export function ServicesDiscoveryView() {
         title="Find the right service"
         accent="for your home."
         description="Browse local home services, with prices shown up front and reviews from real customers."
-        icons={[Wrench, Sparkles, Paintbrush]}
+        scene={
+          <Diorama size="lg">
+            <ToolboxScene />
+          </Diorama>
+        }
       />
 
       {/* Search & Mobile Filter Bar */}
@@ -392,11 +396,13 @@ export function ServicesDiscoveryView() {
             <ErrorState message={servicesQuery.error.message} onRetry={() => servicesQuery.refetch()} />
           ) : services.length > 0 ? (
             <div className={servicesQuery.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-              <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Scene enter="deal" results className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {services.map((service) => (
-                  <ServiceCard key={service.id} service={service} />
+                  <div key={service.id} className="grid">
+                    <ServiceCard service={service} />
+                  </div>
                 ))}
-              </div>
+              </Scene>
               {servicesQuery.hasNextPage && (
                 <LoadMoreButton
                   onClick={() => servicesQuery.fetchNextPage()}
@@ -405,11 +411,7 @@ export function ServicesDiscoveryView() {
               )}
             </div>
           ) : (
-            /* Clean Empty State */
-            <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-lavender text-brand-primary mb-4">
-                <Search className="h-6 w-6" />
-              </div>
+            <EmptyScene>
               <h3 className="text-lg font-bold text-brand-text mb-2">
                 No matching services found
               </h3>
@@ -424,7 +426,7 @@ export function ServicesDiscoveryView() {
                 <RotateCcw className="h-4 w-4" />
                 <span>Reset All Filters</span>
               </button>
-            </div>
+            </EmptyScene>
           )}
         </section>
       </div>

@@ -19,10 +19,13 @@ export function PageShell({ children, width = "max-w-5xl" }: { children: React.R
 export function CenteredSpinner() {
   return (
     <div className="flex justify-center py-24">
-      <span
-        className="h-6 w-6 animate-spin rounded-full border-2 border-brand-primary border-t-transparent"
-        aria-label="Loading"
-      />
+      <span role="status" aria-label="Loading" className="icon-cube cube-wait" data-size="sm">
+        <span className="icon-cube-body">
+          {["front", "right", "back", "left", "top", "foot"].map((side) => (
+            <span key={side} className={`icon-cube-face icon-cube-${side}`} />
+          ))}
+        </span>
+      </span>
     </div>
   );
 }

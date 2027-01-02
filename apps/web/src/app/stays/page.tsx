@@ -8,6 +8,8 @@ import { BookingTabs } from "@/components/bookings/booking-list";
 import { RentalList } from "@/components/rentals/rental-list";
 import { useRentals } from "@/hooks/use-rentals";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
+import { AppBanner } from "@/components/visual/app-banner";
+import { Diorama, RoomScene } from "@/components/visual/diorama";
 
 export default function MyStaysPage() {
   return (
@@ -29,17 +31,24 @@ function MyStays() {
 
   return (
     <div>
-      <div className="mb-6">
-        <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-brand-primary">Rooms</span>
-        <h1 className="text-3xl font-extrabold tracking-tight">My stays</h1>
-        <p className="mt-1 text-sm text-brand-muted">
-          Rooms you&apos;ve asked to rent. Requests for your own rooms are under{" "}
-          <Link href="/hosting" className="font-semibold text-brand-primary hover:underline">
-            Hosting
-          </Link>
-          .
-        </p>
-      </div>
+      <AppBanner
+        eyebrow="Rooms"
+        title="My stays"
+        description={
+          <>
+            Rooms you&apos;ve asked to rent. Requests for your own rooms are under{" "}
+            <Link href="/hosting" className="font-semibold text-white underline underline-offset-4">
+              Hosting
+            </Link>
+            .
+          </>
+        }
+        scene={
+          <Diorama size="sm">
+            <RoomScene />
+          </Diorama>
+        }
+      />
 
       <BookingTabs
         tabs={[

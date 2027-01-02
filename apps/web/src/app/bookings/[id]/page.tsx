@@ -21,6 +21,8 @@ import { useBooking } from "@/hooks/use-bookings";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { ApiError } from "@/lib/api-client";
 import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
+import { BookScene, DoneScene } from "@/components/home/step-scenes";
+import { Diorama } from "@/components/visual/diorama";
 
 export default function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -56,6 +58,26 @@ function nextStepText(status: BookingStatus, viewer: "customer" | "provider", bo
         ? `You reported that ${them} didn't turn up.`
         : `${them} reported that you didn't turn up.`;
   }
+}
+
+/** Where the job is, as a small 3D scene: a day picked, a day confirmed, the van there, the job done. */
+function StatusScene({ status }: { status: BookingStatus }) {
+  const scene = {
+    PENDING: <BookScene ticked={false} />,
+    ACCEPTED: <BookScene />,
+    IN_PROGRESS: <DoneScene done={false} />,
+    COMPLETED: <DoneScene />,
+    REJECTED: null,
+    CANCELLED: null,
+    NO_SHOW: null,
+  }[status];
+  return (
+    scene && (
+      <div className="-my-3 shrink-0 self-center">
+        <Diorama size="sm">{scene}</Diorama>
+      </div>
+    )
+  );
 }
 
 function BookingDetail({ id }: { id: string }) {
@@ -99,7 +121,7 @@ function BookingDetail({ id }: { id: string }) {
 
       {justCreated && booking.status === "PENDING" && (
         <div role="status" className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+          <CheckCircle2 className="coin-spin mt-0.5 h-6 w-6 shrink-0 fill-emerald-600 text-emerald-50" />
           <p>
             <span className="font-semibold">Request sent.</span> {booking.provider.name} will confirm or decline it.
           </p>
@@ -130,8 +152,9 @@ function BookingDetail({ id }: { id: string }) {
             </div>
           </div>
         </div>
-        <div className="flex flex-col gap-3 border-b border-zinc-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-          <p className="text-sm text-brand-muted">{nextStepText(booking.status, viewer, booking)}</p>
+        <div className="flex flex-col gap-3 border-b border-zinc-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-4">
+          <StatusScene status={booking.status} />
+          <p className="flex-1 text-sm text-brand-muted">{nextStepText(booking.status, viewer, booking)}</p>
           <BookAgainLink booking={booking} viewer={viewer} />
         </div>
 

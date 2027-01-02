@@ -30,6 +30,8 @@ import { formatMonthYear, formatPrice } from "@/lib/format";
 import { snippet } from "@/lib/site";
 import { Neighborhood } from "@/components/visual/neighborhood";
 import { breadcrumbJsonLd, JsonLd, providerJsonLd } from "@/components/seo/json-ld";
+import { Scene } from "@/components/visual/scene";
+import { IconCube } from "@/components/visual/icon-cube";
 
 /** The API includes this many recent reviews with the profile. */
 const RECENT_REVIEWS = 5;
@@ -116,7 +118,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
           </div>
           <div className="relative flex flex-col items-start gap-6 sm:flex-row">
             {/* Photo, framed by a ring in the brand colours. */}
-            <div className="shrink-0 rounded-[1.6rem] bg-gradient-to-br from-brand-primary via-[#8b5cf6] to-[#e07a5f] p-1 shadow-xl shadow-brand-primary/30">
+            <div className="coin-spin shrink-0 rounded-[1.6rem] bg-gradient-to-br from-brand-primary via-[#8b5cf6] to-[#e07a5f] p-1 shadow-xl shadow-brand-primary/30">
               <div className="relative h-28 w-28 overflow-hidden rounded-[1.35rem] border-4 border-white bg-zinc-100">
                 <RemoteImage
                   src={provider.avatarUrl}
@@ -177,7 +179,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
           </div>
 
           {/* Numbers at a glance */}
-          <div className="stagger grid grid-cols-2 gap-3 py-8 sm:grid-cols-4 sm:gap-4">
+          <Scene enter="stand" className="grid grid-cols-2 gap-3 py-8 sm:grid-cols-4 sm:gap-4">
             <ProfileStat icon={Star} label="Client Rating" tone="amber">
               {provider.reviewsCount > 0 ? (
                 <RatingStars rating={provider.rating} reviewsCount={provider.reviewsCount} size="md" />
@@ -188,7 +190,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
             <ProfileStat icon={Trophy} label="Completed Jobs" tone="emerald" value={String(provider.completedJobs)} />
             <ProfileStat icon={ListChecks} label="Services Offered" value={String(provider.services.length)} />
             <ProfileStat icon={CalendarDays} label="On Servo Since" value={formatMonthYear(provider.memberSince)} />
-          </div>
+          </Scene>
 
           <CancellationPolicyNote
             policy={provider.cancellationPolicy}
@@ -234,11 +236,13 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
             Services by {provider.name}
           </h2>
           {provider.services.length > 0 ? (
-            <div className="stagger grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <Scene enter="deal" results className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {provider.services.map((service) => (
-                <ServiceCard key={service.id} service={service} showProvider={false} />
+                <div key={service.id} className="grid">
+                  <ServiceCard service={service} showProvider={false} />
+                </div>
               ))}
-            </div>
+            </Scene>
           ) : (
             <p className="rounded-3xl border border-dashed border-zinc-200 bg-white p-10 text-center text-sm text-brand-muted">
               {provider.name} has no services listed right now.
@@ -248,7 +252,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
 
         {/* Reviews */}
         <section
-          className="rounded-[2rem] border border-zinc-200/70 bg-white p-6 shadow-[0_24px_48px_-32px_rgb(96_65_165/0.35)] sm:p-10"
+          className="reveal rounded-[2rem] border border-zinc-200/70 bg-white p-6 shadow-[0_24px_48px_-32px_rgb(96_65_165/0.35)] sm:p-10"
           aria-labelledby="reviews-heading"
         >
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -298,13 +302,7 @@ export default async function ProviderDetailsPage({ params }: ProviderDetailsPag
   );
 }
 
-const TONES = {
-  brand: "from-brand-primary to-[#8b5cf6] shadow-brand-primary/30",
-  amber: "from-amber-400 to-orange-400 shadow-amber-400/30",
-  emerald: "from-emerald-400 to-teal-500 shadow-emerald-500/30",
-} as const;
-
-/** One of the numbers under the profile: an icon on a gradient tile that leans towards the mouse. */
+/** One of the numbers under the profile: an icon on a cube, on a card that leans towards the mouse. */
 function ProfileStat({
   icon: Icon,
   label,
@@ -315,15 +313,15 @@ function ProfileStat({
   icon: LucideIcon;
   label: string;
   value?: string;
-  tone?: keyof typeof TONES;
+  tone?: "brand" | "amber" | "emerald";
   children?: React.ReactNode;
 }) {
   return (
-    <div data-tilt="6" className="lift tilt-glare rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-xs">
-      <span className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md ${TONES[tone]}`}>
-        <Icon className="h-4.5 w-4.5" aria-hidden />
-      </span>
-      <span className="block text-xs text-brand-muted">{label}</span>
+    <div data-tilt="6" className="group lift tilt-glare rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-xs">
+      <IconCube size="sm" tone={tone}>
+        <Icon className="h-4.5 w-4.5" />
+      </IconCube>
+      <span className="mt-4 block text-xs text-brand-muted">{label}</span>
       {children ?? <span className="font-heading text-xl font-bold tracking-tight text-brand-text">{value}</span>}
     </div>
   );

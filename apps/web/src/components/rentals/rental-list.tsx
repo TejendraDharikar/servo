@@ -10,6 +10,8 @@ import { formatPrice } from "@/lib/format";
 import { formatDay, stayLength } from "@/lib/rentals";
 import { RentalActions } from "./rental-actions";
 import { RentalStatusBadge } from "./rental-status-badge";
+import { Scene } from "@/components/visual/scene";
+import { EmptyScene } from "@/components/visual/empty-scene";
 
 export function RentalListItem({ rental }: { rental: RentalDto }) {
   const asHost = rental.viewerRole === "host";
@@ -100,19 +102,19 @@ export function RentalList({ query, emptyMessage, page, onPageChange }: RentalLi
   const { items, totalPages, total } = query.data;
   if (total === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-zinc-200 p-10 text-center text-sm text-brand-muted">
-        {emptyMessage}
-      </div>
+      <EmptyScene>
+        <p>{emptyMessage}</p>
+      </EmptyScene>
     );
   }
 
   return (
     <div className={query.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-      <ul className="divide-y divide-zinc-100">
+      <Scene as="ul" enter="tip" className="divide-y divide-zinc-100">
         {items.map((rental) => (
           <RentalListItem key={rental.id} rental={rental} />
         ))}
-      </ul>
+      </Scene>
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-between border-t border-zinc-100 pt-4 text-sm">
           <button

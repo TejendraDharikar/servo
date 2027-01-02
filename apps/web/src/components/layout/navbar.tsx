@@ -52,7 +52,7 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-1 pl-4" aria-label="Main Navigation">
+            <nav className="hidden xl:flex items-center gap-1 pl-4" aria-label="Main Navigation">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
@@ -68,13 +68,13 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Right CTA / Auth Buttons */}
-          <div className="hidden lg:flex items-center gap-3">
+          {/* Right CTA / Auth Buttons. From xl: signed in, they don't fit beside the links before. */}
+          <div className="hidden xl:flex items-center gap-3">
             <AuthNav variant="desktop" />
           </div>
 
           {/* Mobile Hamburger Toggle */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className="flex xl:hidden items-center gap-2">
             <NotificationBell />
             <button
               type="button"
@@ -90,7 +90,7 @@ export default function Navbar() {
 
         {/* Mobile Menu Dropdown */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-b border-zinc-200 bg-white px-4 pt-2 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2">
+          <div className="xl:hidden border-b border-zinc-200 bg-white px-4 pt-2 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2">
             <nav className="flex flex-col space-y-1">
               <Link
                 href="/"
@@ -128,7 +128,7 @@ export default function Navbar() {
       </header>
       {/* Tapping the page under an open menu closes it. */}
       {mobileMenuOpen && (
-        <div aria-hidden="true" className="fixed inset-0 z-40 bg-zinc-950/20 lg:hidden" onClick={() => setMobileMenuOpen(false)} />
+        <div aria-hidden="true" className="fixed inset-0 z-40 bg-zinc-950/20 xl:hidden" onClick={() => setMobileMenuOpen(false)} />
       )}
     </>
   );

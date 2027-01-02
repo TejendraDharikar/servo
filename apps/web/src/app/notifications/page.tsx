@@ -1,17 +1,21 @@
 "use client";
 
 import { Suspense } from "react";
-import { Bell, CheckCheck } from "lucide-react";
+import { CheckCheck } from "lucide-react";
 import { NOTIFICATION_KEEP_DAYS } from "@servo/contracts";
 import { CenteredSpinner, PageShell } from "@/components/layout/page-shell";
 import { LoadMoreButton } from "@/components/catalog/result-states";
 import { NotificationItem } from "@/components/notifications/notification-item";
 import { useRequireSignIn } from "@/hooks/use-require-sign-in";
 import { useInfiniteNotifications, useMarkNotificationsRead } from "@/hooks/use-notifications";
+import { AppBanner } from "@/components/visual/app-banner";
+import { Diorama, PostBoxScene } from "@/components/visual/diorama";
+import { EmptyScene } from "@/components/visual/empty-scene";
+import { Scene } from "@/components/visual/scene";
 
 export default function NotificationsPage() {
   return (
-    <PageShell width="max-w-2xl">
+    <PageShell width="max-w-4xl">
       <Suspense fallback={<CenteredSpinner />}>
         <Notifications />
       </Suspense>
@@ -31,26 +35,29 @@ function Notifications() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-brand-primary">Updates</span>
-          <h1 className="text-3xl font-extrabold tracking-tight">Notifications</h1>
-          <p className="mt-1 text-sm text-brand-muted">
-            What happened on your bookings and stays, from the last {NOTIFICATION_KEEP_DAYS} days.
-          </p>
-        </div>
-        {unread > 0 && (
-          <button
-            type="button"
-            onClick={() => markRead.mutate({ all: true })}
-            disabled={markRead.isPending}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-brand-text hover:bg-zinc-50 disabled:opacity-60"
-          >
-            <CheckCheck className="h-4 w-4 text-brand-primary" aria-hidden />
-            Mark all as read
-          </button>
-        )}
-      </div>
+      <AppBanner
+        eyebrow="Updates"
+        title="Notifications"
+        description={`What happened on your bookings and stays, from the last ${NOTIFICATION_KEEP_DAYS} days.`}
+        scene={
+          <Diorama size="sm">
+            <PostBoxScene />
+          </Diorama>
+        }
+        aside={
+          unread > 0 && (
+            <button
+              type="button"
+              onClick={() => markRead.mutate({ all: true })}
+              disabled={markRead.isPending}
+              className="btn-shine inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-primary shadow-lg shadow-black/20 hover:bg-brand-lavender disabled:opacity-60"
+            >
+              <CheckCheck className="h-4 w-4" aria-hidden />
+              Mark all as read
+            </button>
+          )
+        }
+      />
 
       {list.isPending ? (
         <CenteredSpinner />
@@ -59,13 +66,12 @@ function Notifications() {
           {list.error.message}
         </p>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-10 text-center">
-          <Bell className="mx-auto mb-3 h-8 w-8 text-brand-primary" aria-hidden />
-          <p className="text-sm text-brand-muted">No notifications yet. Updates on your bookings and stays show up here.</p>
-        </div>
+        <EmptyScene>
+          <p>No notifications yet. Updates on your bookings and stays show up here.</p>
+        </EmptyScene>
       ) : (
         <div>
-          <div className="space-y-1 rounded-2xl border border-zinc-200 bg-white p-2">
+          <Scene enter="tip" className="space-y-1 rounded-2xl border border-zinc-200 bg-white p-2">
             {items.map((n) => (
               <NotificationItem
                 key={n.id}
@@ -73,7 +79,7 @@ function Notifications() {
                 onOpen={(opened) => !opened.readAt && markRead.mutate({ ids: [opened.id] })}
               />
             ))}
-          </div>
+          </Scene>
           {list.hasNextPage && <LoadMoreButton onClick={() => list.fetchNextPage()} loading={list.isFetchingNextPage} />}
         </div>
       )}

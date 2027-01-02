@@ -6,13 +6,15 @@ interface AppBannerProps {
   description?: React.ReactNode;
   /** Shown on the right on wide screens, under the text on phones. */
   aside?: React.ReactNode;
+  /** A 3D scene between the text and the aside, on wide screens: a `Diorama`. */
+  scene?: React.ReactNode;
 }
 
 /**
- * The header of a signed-in page (dashboard, bookings): white text over the
+ * The header of a signed-in page (dashboard, bookings, stays…): white text over the
  * neighbourhood at night, which fades away behind the words.
  */
-export function AppBanner({ eyebrow, title, description, aside }: AppBannerProps) {
+export function AppBanner({ eyebrow, title, description, aside, scene }: AppBannerProps) {
   return (
     <section className="on-dark relative isolate mb-8 overflow-hidden rounded-[2rem] bg-[#1E1240] text-white shadow-2xl shadow-brand-primary/25">
       <div aria-hidden className="absolute inset-0 -z-10">
@@ -26,6 +28,7 @@ export function AppBanner({ eyebrow, title, description, aside }: AppBannerProps
           <h1 className="text-page-title text-white">{title}</h1>
           {description && <div className="text-base text-white/75 sm:text-lg">{description}</div>}
         </div>
+        {scene && <div className="-my-4 ml-auto hidden shrink-0 lg:block">{scene}</div>}
         {aside && <div className="shrink-0">{aside}</div>}
       </div>
     </section>

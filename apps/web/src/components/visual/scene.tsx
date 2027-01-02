@@ -5,8 +5,10 @@ import { useEffect, useRef, type ReactNode } from "react";
 interface SceneProps {
   children: ReactNode;
   /** How each child comes in, in 3D. The movements are in app/scenes.css. */
-  enter: "door" | "deal" | "flip" | "stand" | "unfold" | "land";
-  as?: "div" | "ol";
+  enter: "door" | "deal" | "flip" | "stand" | "unfold" | "land" | "tip";
+  /** A long grid of results, three to a row: quicker, and each row starts its own ripple. */
+  results?: boolean;
+  as?: "div" | "ol" | "ul";
   className?: string;
 }
 
@@ -18,9 +20,9 @@ interface SceneProps {
  * seen, and `data-playing` while on screen. Children are hidden beforehand only where scripts run
  * and motion is welcome, and they show anyway if this never starts.
  */
-export function Scene({ children, enter, as = "div", className }: SceneProps) {
+export function Scene({ children, enter, as = "div", results = false, className }: SceneProps) {
   const Tag = as;
-  const ref = useRef<HTMLDivElement & HTMLOListElement>(null);
+  const ref = useRef<HTMLDivElement & HTMLOListElement & HTMLUListElement>(null);
 
   useEffect(() => {
     const scene = ref.current;
@@ -62,7 +64,7 @@ export function Scene({ children, enter, as = "div", className }: SceneProps) {
   }, []);
 
   return (
-    <Tag ref={ref} data-scene={enter} className={className}>
+    <Tag ref={ref} data-scene={enter} data-results={results || undefined} className={className}>
       {children}
     </Tag>
   );

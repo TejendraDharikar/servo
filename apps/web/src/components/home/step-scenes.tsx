@@ -34,21 +34,23 @@ export function DiscoverScene() {
   );
 }
 
-/** Step 2: a calendar of little blocks. One day rises out of it and gets ticked. */
-export function BookScene() {
+/** Step 2: a calendar of little blocks. One day rises out of it and, unless told otherwise, gets ticked. */
+export function BookScene({ ticked = true }: { ticked?: boolean }) {
   const days = Array.from({ length: 16 }, (_, i) => ({ col: i % 4, row: Math.floor(i / 4) }));
   const chosen = 9;
   return (
     <Board
       size={170}
       front={
-        <>
-          <Standing x={-20} y={30} z={50} className="scene-loop chosen-tick">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg ring-4 ring-white">
-              <Check className="h-6 w-6" strokeWidth={3} />
-            </span>
-          </Standing>
-        </>
+        ticked && (
+          <>
+            <Standing x={-20} y={30} z={50} className="scene-loop chosen-tick">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg ring-4 ring-white">
+                <Check className="h-6 w-6" strokeWidth={3} />
+              </span>
+            </Standing>
+          </>
+        )
       }
     >
       <Block x={0} y={0} w={170} d={170} h={14} radius={10} top="#ffffff" left="#ded3f2" right="#cbbce8">
@@ -93,24 +95,26 @@ export function BookScene() {
   );
 }
 
-/** Step 3: the van pulls up at the house, the lights come on and the job is ticked off. */
-export function DoneScene() {
+/** Step 3: the van pulls up at the house, the lights come on and, once it's done, the job is ticked off. */
+export function DoneScene({ done = true }: { done?: boolean }) {
   return (
     <Board
       size={170}
       front={
-        <>
-          <Standing x={-7} y={-32} z={72} className="scene-loop done-tick">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg ring-4 ring-white">
-              <Check className="h-7 w-7" strokeWidth={3} />
-            </span>
-          </Standing>
-          {[0, 1, 2].map((i) => (
-            <Standing key={i} x={-7} y={-32} z={72} className={`scene-loop done-star done-star-${i + 1}`}>
-              <Star className="h-5 w-5 fill-amber-400 text-amber-500" />
+        done && (
+          <>
+            <Standing x={-7} y={-32} z={72} className="scene-loop done-tick">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg ring-4 ring-white">
+                <Check className="h-7 w-7" strokeWidth={3} />
+              </span>
             </Standing>
-          ))}
-        </>
+            {[0, 1, 2].map((i) => (
+              <Standing key={i} x={-7} y={-32} z={72} className={`scene-loop done-star done-star-${i + 1}`}>
+                <Star className="h-5 w-5 fill-amber-400 text-amber-500" />
+              </Standing>
+            ))}
+          </>
+        )
       }
     >
       <Block x={0} y={0} w={170} d={170} h={10} radius={10} {...LAWN}>
