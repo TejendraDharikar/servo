@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./scenes.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -252,8 +253,10 @@ body {
 }
 
 @layer base {
-  /* Every page eases in when it opens. */
+  /* Every page eases in when it opens. Cards leaning in 3D can reach past the edge of a narrow
+     screen for a moment: that mustn't make the page scroll sideways. */
   main {
+    overflow-x: clip;
     animation: page-in 520ms var(--ease-out-soft) backwards;
   }
 

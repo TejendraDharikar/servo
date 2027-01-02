@@ -707,6 +707,18 @@ next visit. Visitors used to get errors.
   again. After three minutes the card says Servo isn't answering, and it keeps checking
 - ✅ The browser smoke test covers it
 
+## Phase 39 — 3D in every section ✅
+
+Every landing page section used to fade up the same way. Now each has its own movement in 3D.
+
+- ✅ Categories swing open like doors, with their icons on little cubes that roll
+- ✅ Featured services are dealt from a deck; recommended pros turn over like business cards
+- ✅ How it works has three small 3D scenes: a magnifying glass finds a house, a day rises out of a
+  calendar, a van arrives and the lights come on. They turn a little under the mouse
+- ✅ Trust & safety has a solid shield with its promises circling it; reviews open like a folding screen
+- ✅ Scenes stop while off screen, and are still pictures for visitors who ask for less motion
+- ✅ Leaning cards no longer let the page scroll a few pixels sideways
+
 ## Next phases (planned)
 
 All planned phases are done. Payments are on hold (below).

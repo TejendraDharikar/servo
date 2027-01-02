@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { CategoryDto } from "@servo/contracts";
 import { CategoryIconImage } from "@/components/ui/category-icon";
+import { IconCube } from "@/components/visual/icon-cube";
 
 interface CategoryCardProps {
   category: CategoryDto;
@@ -20,15 +21,9 @@ export function CategoryCard({ category, isActive = false, onClick }: CategoryCa
       }`}
     >
       <div className="flex items-start justify-between mb-4">
-        <div
-          className={`icon-flip flex h-12 w-12 items-center justify-center rounded-xl ${
-            isActive
-              ? "bg-brand-primary text-white"
-              : "bg-brand-lavender text-brand-primary group-hover:bg-brand-primary group-hover:text-white"
-          }`}
-        >
-          <CategoryIconImage name={category.iconName} className="h-6 w-6 transition-transform group-hover:scale-110" />
-        </div>
+        <IconCube>
+          <CategoryIconImage name={category.iconName} className="h-6 w-6" />
+        </IconCube>
         <span className="text-xs font-medium text-brand-muted">
           {category.serviceCount} {category.serviceCount === 1 ? "service" : "services"}
         </span>
